@@ -1,7 +1,10 @@
 import { useEffect, useMemo } from 'react';
-import { BoxGeometry, CylinderGeometry } from 'three';
+import { AdditiveBlending, BoxGeometry, CylinderGeometry, PlaneGeometry } from 'three';
 import {
   GARAGE_TURN,
+  HALO,
+  ROOM_LIGHT,
+  haloSpots,
   SCREENS,
   SCREEN_Z,
   TYRES,
@@ -16,6 +19,7 @@ import { GARAGE } from '../core/layout.ts';
 import { PALETTE } from '../core/palette.ts';
 import type { Route } from '../core/route.ts';
 import { opens } from './clickable.ts';
+import { glowTexture } from './glowTexture.ts';
 import { mergeParts, type Part } from './mergeParts.ts';
 
 const CAREER: Route = { space: 'career', stop: null };
@@ -52,12 +56,28 @@ export function Garage() {
     [],
   );
   const strips = useMemo(() => mergeParts(lightStrips().map(toPart)), []);
+  // The halos are flat sheets that face the opening, not points: a point sprite has no upper
+  // size, and the camera comes within a metre or two of these when the car is indoors.
+  const halos = useMemo(
+    () =>
+      mergeParts(
+        haloSpots().map((h): Part => ({
+          geometry: new PlaneGeometry(HALO.width, HALO.height),
+          colour: PALETTE[h.colour],
+          at: h.at,
+        })),
+      ),
+    [],
+  );
+  const glow = useMemo(() => glowTexture(), []);
   useEffect(
     () => () => {
       shell.dispose();
       strips.dispose();
+      halos.dispose();
+      glow.dispose();
     },
-    [shell, strips],
+    [shell, strips, halos, glow],
   );
 
   return (
@@ -68,6 +88,23 @@ export function Garage() {
       <mesh geometry={strips}>
         <meshBasicMaterial vertexColors />
       </mesh>
+      <mesh geometry={halos} renderOrder={1}>
+        <meshBasicMaterial
+          map={glow}
+          vertexColors
+          transparent
+          opacity={HALO.opacity}
+          blending={AdditiveBlending}
+          depthWrite={false}
+        />
+      </mesh>
+      <pointLight
+        position={ROOM_LIGHT.at}
+        color={PALETTE.signWarm}
+        intensity={ROOM_LIGHT.intensity}
+        distance={ROOM_LIGHT.distance}
+        decay={ROOM_LIGHT.decay}
+      />
       {SCREENS.map((s) => (
         <mesh key={s.id} position={[s.x, s.y, SCREEN_Z]}>
           <planeGeometry args={[s.width, s.height]} />

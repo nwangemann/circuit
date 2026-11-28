@@ -199,6 +199,9 @@ export function lightStrips(): BoxPart[] {
   ];
 }
 
+/** The halos: soft sheets of glow that face the opening, this size, at this strength. */
+export const HALO = { width: 3.6, height: 1.3, opacity: 0.4 } as const;
+
 /** Where the soft halos sit, as x, y, z, and which colour each takes. */
 export function haloSpots(): { at: readonly [number, number, number]; colour: PaletteKey }[] {
   const y = ROOM.high - BEAMS.height - 0.1;
