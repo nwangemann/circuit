@@ -82,12 +82,23 @@ test('Tab reaches every control, in a sensible order, and each shows its focus',
   const dock = ['Home', 'Career', 'Projects', 'Contact'];
   const laps = VISIT.map((s, i) => `Lap ${i + 1}: ${s.role}, ${s.organisation}`.slice(0, 40));
   for (const [path, expected] of [
-    ['/', ['About', 'Plain resume', ...dock]],
-    ['/#/career/hovrtek', ['About', 'Plain resume', ...dock, ...laps, 'Previous', 'Next', 'Close']],
-    ['/#/projects', ['About', 'Plain resume', ...dock, PROJECTS[0]!.title]],
+    ['/', ['Keys', 'About', 'Plain resume', ...dock]],
+    [
+      '/#/career/hovrtek',
+      ['Keys', 'About', 'Plain resume', ...dock, ...laps, 'Previous', 'Next', 'Close'],
+    ],
+    ['/#/projects', ['Keys', 'About', 'Plain resume', ...dock, PROJECTS[0]!.title]],
     [
       '/#/contact',
-      ['About', 'Plain resume', ...dock, 'GitHub: github.com', 'LinkedIn: linkedin.com', 'Close'],
+      [
+        'Keys',
+        'About',
+        'Plain resume',
+        ...dock,
+        'GitHub: github.com',
+        'LinkedIn: linkedin.com',
+        'Close',
+      ],
     ],
   ] as const) {
     // A fresh page each time: a change of address alone would keep the last focus.

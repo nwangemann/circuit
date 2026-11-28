@@ -3,6 +3,7 @@ import { hasMoved, subscribeMoved } from '../state/moved.ts';
 import { projectIndex, stopIndex } from '../state/known.ts';
 import { currentRoute, subscribeRoute } from '../state/route.ts';
 import { ContactCard } from './ContactCard.tsx';
+import { FocusCard } from './FocusCard.tsx';
 import { KeyHelp } from './KeyHelp.tsx';
 import { LapTime } from './LapTime.tsx';
 import { PlaceButton } from './PlaceButton.tsx';
@@ -12,7 +13,8 @@ import { MiniMap } from './TrackMap.tsx';
 
 /**
  * Everything shown only over the scene and only for some routes or moments: the panel for the
- * open place, the place button, the mini-map with the lap time, and the key list. Part of the world's chunk
+ * open place, the place button, the mini-map with the lap time, the project in focus in the paddock, and the
+ * key list. Part of the world's chunk
  * (`World.tsx`), which loads after the resume has painted.
  */
 export default function Overlay() {
@@ -28,6 +30,8 @@ export default function Overlay() {
           <LapTime />
         </div>
       )}
+      {/* While driving in the paddock, the project whose slice the car is in. */}
+      {route.space === 'home' && <FocusCard />}
       <KeyHelp />
       {route.space === 'career' &&
         (route.stop ? (

@@ -33,7 +33,12 @@ export type KeyAction =
   /** Back to driving. */
   | { kind: 'home' }
   /** Show or hide the key list. */
-  | { kind: 'help' };
+  | { kind: 'help' }
+  /**
+   * Open a link of what is on screen (a project's repository or live page, a contact link):
+   * the first or the second. One deliberate key; nothing opens a link by itself.
+   */
+  | { kind: 'link'; index: 0 | 1 };
 
 const DRIVE: KeyAction = { kind: 'drive' };
 const NEXT: KeyAction = { kind: 'step', dir: 1 };
@@ -43,6 +48,8 @@ const RESET: KeyAction = { kind: 'reset' };
 const UP: KeyAction = { kind: 'up' };
 const GO_HOME: KeyAction = { kind: 'home' };
 const HELP: KeyAction = { kind: 'help' };
+const FIRST_LINK: KeyAction = { kind: 'link', index: 0 };
+const SECOND_LINK: KeyAction = { kind: 'link', index: 1 };
 
 const SPACE_KEYS: Readonly<Record<string, KeyAction>> = {
   Digit1: { kind: 'space', space: 'home' },
@@ -102,6 +109,10 @@ export function actionForKey(
       return driving ? null : GO_HOME;
     case 'Slash':
       return shift ? HELP : null;
+    case 'KeyO':
+      return FIRST_LINK;
+    case 'KeyL':
+      return SECOND_LINK;
     default:
       return SPACE_KEYS[code] ?? null;
   }

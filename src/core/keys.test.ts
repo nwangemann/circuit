@@ -23,6 +23,8 @@ describe('actionForKey', () => {
     ['Numpad3', 'space', 'space'],
     ['Escape', null, 'up'],
     ['KeyH', null, 'home'],
+    ['KeyO', 'link', 'link'],
+    ['KeyL', 'link', 'link'],
     ['KeyQ', null, null],
     ['Tab', null, null],
   ];
@@ -104,6 +106,12 @@ describe('actionForKey', () => {
     for (const code of Object.keys(KEY_MAP)) {
       expect(kind(actionForKey(code, 'driving', 'page')), code).toBe('drive');
     }
+  });
+
+  it('opens the first link with O and the second with L, in both modes', () => {
+    expect(actionForKey('KeyO', 'driving', 'page')).toEqual({ kind: 'link', index: 0 });
+    expect(actionForKey('KeyL', 'visiting', 'control')).toEqual({ kind: 'link', index: 1 });
+    expect(actionForKey('KeyO', 'visiting', 'text')).toBeNull();
   });
 
   it('returns shared objects, so a key press allocates nothing', () => {

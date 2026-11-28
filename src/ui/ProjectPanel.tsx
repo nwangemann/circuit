@@ -1,5 +1,6 @@
 import { PROJECTS } from '../content/projects.ts';
 import { formatRoute, type Route } from '../core/route.ts';
+import { KeyCap } from './KeyCap.tsx';
 import { Panel } from './Panel.tsx';
 import { Screenshots } from './Screenshots.tsx';
 
@@ -27,12 +28,24 @@ export function ProjectPanel({ route, index }: { route: Route; index: number }) 
         </ul>
       )}
       <p className="panel-links">
-        <a href={project.url} target="_blank" rel="noopener noreferrer">
-          Repository
+        <a
+          href={project.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-link-key="0"
+          aria-keyshortcuts="O"
+        >
+          Repository <KeyCap>O</KeyCap>
         </a>
         {project.homepage && (
-          <a href={project.homepage} target="_blank" rel="noopener noreferrer">
-            Live page
+          <a
+            href={project.homepage}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-link-key="1"
+            aria-keyshortcuts="L"
+          >
+            Live page <KeyCap>L</KeyCap>
           </a>
         )}
       </p>

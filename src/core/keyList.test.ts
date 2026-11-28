@@ -10,6 +10,8 @@ const CODE: Record<string, string> = {
   D: 'KeyD',
   R: 'KeyR',
   H: 'KeyH',
+  O: 'KeyO',
+  L: 'KeyL',
   '↑': 'ArrowUp',
   '↓': 'ArrowDown',
   '←': 'ArrowLeft',

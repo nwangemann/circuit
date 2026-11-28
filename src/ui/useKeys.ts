@@ -1,7 +1,9 @@
 import { useEffect } from 'react';
 import { actionForKey, type KeyAction } from '../core/keys.ts';
 import { HOME, parentRoute, stepRoute } from '../core/route.ts';
+import { PROJECTS } from '../content/projects.ts';
 import { requestReset } from '../state/commands.ts';
+import { currentFocus } from '../state/focus.ts';
 import { helpOpen, setHelpOpen } from '../state/help.ts';
 import { markInput } from '../state/input.ts';
 import { KNOWN, entryRoute } from '../state/known.ts';
@@ -29,10 +31,20 @@ function act(action: KeyAction): boolean {
       requestReset();
       return true;
     case 'open': {
-      const place = currentZoneRoute();
+      // The place whose box the car is in; or, in the paddock, the project in focus.
+      const focused = PROJECTS[currentFocus()];
+      const place =
+        currentZoneRoute() ??
+        (focused ? ({ space: 'projects', project: focused.name } as const) : null);
       if (place) go(place);
       // With no place to open, Space and Enter stay the browser's.
       return place !== null;
+    }
+    case 'link': {
+      // The link on screen that carries this key: in a panel, or on the focus card.
+      const link = document.querySelector<HTMLAnchorElement>(`a[data-link-key="${action.index}"]`);
+      link?.click();
+      return link !== null;
     }
     case 'help':
       setHelpOpen(!helpOpen());

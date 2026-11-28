@@ -7,11 +7,13 @@ import { routeForBox } from '../core/layout.ts';
 import { HOME } from '../core/route.ts';
 import { createSession, resetSession, stepSession, type Session } from '../core/session.ts';
 import { poseForRender } from '../core/sim.ts';
+import { stepSector } from '../core/sectors.ts';
 import { DUST, dustSource } from '../core/smoke.ts';
 import { createContact } from '../core/car.ts';
 import { PALETTE } from '../core/palette.ts';
 import { createStick, type Stick } from '../core/steering.ts';
 import { carPose } from '../state/carPose.ts';
+import { currentFocus, setFocus } from '../state/focus.ts';
 import { setResetHandler } from '../state/commands.ts';
 import { KNOWN, entryFor } from '../state/known.ts';
 import { lap } from '../state/lap.ts';
@@ -102,6 +104,10 @@ export function Driver({ stick = NO_STICK }: { stick?: Stick }) {
       const opens = routeForBox(session.zone, KNOWN);
       setZone(session.zone, opens && entryFor(opens));
     }
+    // In the paddock the project whose slice the car is in is in focus; a bay with no project
+    // focuses nothing. On a visit the panel has the place.
+    const slice = route.space === 'home' ? stepSector(currentFocus(), carPose.x, carPose.z) : -1;
+    setFocus(KNOWN.projects[slice] ? slice : -1);
     // Dust from the rear wheels while driving on grass.
     dustSource(dust, carPose, route.space === 'home' && session.sim.surface === 'grass');
     car.current?.position.set(carPose.x, 0, carPose.z);

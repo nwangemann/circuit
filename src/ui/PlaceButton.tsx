@@ -4,6 +4,7 @@ import { CAREER } from '../content/resume.ts';
 import { openLabel, type RouteNames } from '../core/describe.ts';
 import { go } from '../state/route.ts';
 import { currentZoneRoute, subscribeZone } from '../state/zone.ts';
+import { KeyCap } from './KeyCap.tsx';
 
 const NAMES: RouteNames = { stops: CAREER, projects: PROJECTS };
 
@@ -24,8 +25,8 @@ export function PlaceButton() {
   const route = useSyncExternalStore(subscribeZone, currentZoneRoute);
   if (!route) return null;
   return (
-    <button type="button" className="place-button" onClick={openZone}>
-      {openLabel(route, NAMES)}
+    <button type="button" className="place-button" aria-keyshortcuts="Enter" onClick={openZone}>
+      {openLabel(route, NAMES)} <KeyCap>Enter</KeyCap>
     </button>
   );
 }

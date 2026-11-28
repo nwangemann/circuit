@@ -3,6 +3,7 @@ import { HOME, stepRoute, type Route } from '../core/route.ts';
 import { lastInputWasKeyboard } from '../state/input.ts';
 import { KNOWN } from '../state/known.ts';
 import { go } from '../state/route.ts';
+import { KeyCap } from './KeyCap.tsx';
 
 /** After Close from the keyboard, focus goes back to the dock's link for the current space. */
 function close() {
@@ -19,7 +20,8 @@ function close() {
  * bottom sheet otherwise, laid out in `index.css` from the same numbers the camera uses
  * (`PANEL` in `core/layout.ts`), so the camera keeps its subject in the part left free. A small
  * line above the heading, the heading, a body that scrolls, and Previous, Next and Close.
- * Opened from the keyboard, focus moves to its heading.
+ * Opened from the keyboard, focus moves to its heading. Its buttons show their keys, and a line
+ * says how to drive away, so nothing here needs the mouse.
  */
 export function Panel({
   route,
@@ -65,6 +67,10 @@ export function Panel({
       <div ref={body} className="panel-body">
         {children}
       </div>
+      {/* How to leave with the driving keys; not shown on a touch-only screen. */}
+      <p className="panel-keys" aria-hidden="true">
+        <KeyCap>W</KeyCap> hold to drive away <KeyCap>Esc</KeyCap> up a level
+      </p>
       {compact ? (
         // After the body in the page, so Tab reaches the links first; drawn in the top corner.
         <button type="button" className="panel-close corner" onClick={close}>
@@ -74,11 +80,11 @@ export function Panel({
         <footer className="panel-footer">
           {hasItems && (
             <>
-              <button type="button" onClick={() => go(previous)}>
-                Previous
+              <button type="button" aria-keyshortcuts="ArrowLeft" onClick={() => go(previous)}>
+                Previous <KeyCap>←</KeyCap>
               </button>
-              <button type="button" onClick={() => go(next)}>
-                Next
+              <button type="button" aria-keyshortcuts="ArrowRight" onClick={() => go(next)}>
+                Next <KeyCap>→</KeyCap>
               </button>
             </>
           )}

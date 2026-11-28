@@ -14,7 +14,7 @@ export const KEY_LIST: readonly { heading: string; rows: readonly KeyRow[] }[] =
       { keys: ['W', '↑'], does: 'Accelerate' },
       { keys: ['S', '↓'], does: 'Brake, then reverse' },
       { keys: ['A', 'D', '←', '→'], does: 'Steer' },
-      { keys: ['Enter', 'Space'], does: 'Open the place the car is parked at' },
+      { keys: ['Enter', 'Space'], does: 'Open the place, or the project in focus' },
       { keys: ['R'], does: 'Back to the garage' },
     ],
   },
@@ -31,6 +31,7 @@ export const KEY_LIST: readonly { heading: string; rows: readonly KeyRow[] }[] =
     heading: 'Anywhere',
     rows: [
       { keys: ['1', '2', '3', '4'], does: 'Home, Career, Projects, Contact' },
+      { keys: ['O', 'L'], does: 'Open the first or second link shown' },
       { keys: ['?'], does: 'Show or hide this list' },
     ],
   },

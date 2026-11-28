@@ -45,6 +45,8 @@
 
 ### Finding the way
 
+- In the paddock the project whose slice the car is in comes into focus by itself: its bay stays lit and a small see-through card names it, while driving goes on. `Enter` opens its panel.
+- Everything a driver may do is on the keys, and the keys are shown on the controls: `O` and `L` open a project's or the contact card's links, the dock shows `1` to `4`, Previous and Next show the arrows, each panel says how to drive away, and a Keys button opens the list.
 - A lap chart in the career panels: the circuit's outline with a marker for each stop, each a link, lit up to the open stop.
 - A mini-map while driving: the circuit, the car as a dot, and the three places as links.
 - Boards round the lap: seven numbered lap boards, one per career stop in order, lit up to the stop last opened and each a way to open its stop; and skill boards on the outside of the straights.

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import {
   Color,
   CylinderGeometry,
@@ -15,6 +15,7 @@ import { BAY_BOARD, BAY_BOARD_AT, PLINTH, bayBoxes, bayStrips } from '../core/ba
 import { BAY_COUNT, bayPlacement } from '../core/layout.ts';
 import { PALETTE } from '../core/palette.ts';
 import type { Route } from '../core/route.ts';
+import { currentFocus, subscribeFocus } from '../state/focus.ts';
 import { opensEach } from './clickable.ts';
 import { Diorama } from './dioramas/Diorama.tsx';
 import { boxFrom, mergeParts, type Part } from './mergeParts.ts';
@@ -59,6 +60,8 @@ const spot = new Vector3();
 const unit = new Vector3(1, 1, 1);
 const matrix = new Matrix4();
 const LIT = new Color('#ffffff');
+/** While one project is in focus, the other bays' lights step back to this. */
+const DIM = new Color('#8c8c8c');
 /** An empty bay's lights are nearly off. */
 const DARK = new Color('#1a1d2b');
 
@@ -77,7 +80,8 @@ function placeBays(mesh: InstancedMesh): void {
  * plinth for its project's model, a ring of light, and the project's title on a board over the
  * front. The shells are one instanced mesh, the lights another, and the six boards one mesh
  * sharing one label atlas: three draw calls, plus each project's small model on its plinth
- * (`dioramas/`). A click on a bay opens its project.
+ * (`dioramas/`). While the car is on the pad, the bay whose slice it is in is in focus and the
+ * others' lights step back. A click on a bay opens its project.
  */
 export function Paddock() {
   const shells = useRef<InstancedMesh>(null);
@@ -149,9 +153,18 @@ export function Paddock() {
     const mesh = lights.current;
     if (!mesh) return;
     placeBays(mesh);
-    BAYS.forEach((_, i) => mesh.setColorAt(i, ROUTES[i] ? LIT : DARK));
-    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
   }, []);
+  // The bay in focus keeps its lights at full; the rest step back. With none in focus all are full.
+  const focus = useSyncExternalStore(subscribeFocus, currentFocus);
+  useLayoutEffect(() => {
+    const mesh = lights.current;
+    if (!mesh) return;
+    BAYS.forEach((_, i) => {
+      const lit = focus < 0 || focus === i ? LIT : DIM;
+      mesh.setColorAt(i, ROUTES[i] ? lit : DARK);
+    });
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+  }, [focus]);
 
   return (
     <>
