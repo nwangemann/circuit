@@ -57,6 +57,7 @@
 
 ### Panels
 
+- "About" beside "Plain resume": a dialog for other engineers with the stack, how the scene is made, what the page does not do, and the measured sizes.
 - A project's panel shows up to three screenshots from the project's own README, as a strip that scrolls sideways. They are files of this site, copied from trail with the content, and load only while that panel is open.
 - The career starts at the current role. Career opens on it (lap 1 of 7), Next goes back in time, and the lap chart, the lap boards, the garage's screens, the status line and the career list follow. The plain resume and the printed page list the career newest first. The content itself keeps its order.
 - Contact reworked: two link buttons side by side, each with a mark, the service and its address, both in view the moment the card opens at any window size, with nothing to scroll. Focus goes to the first link.

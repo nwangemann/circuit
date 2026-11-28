@@ -82,12 +82,12 @@ test('Tab reaches every control, in a sensible order, and each shows its focus',
   const dock = ['Home', 'Career', 'Projects', 'Contact'];
   const laps = VISIT.map((s, i) => `Lap ${i + 1}: ${s.role}, ${s.organisation}`.slice(0, 40));
   for (const [path, expected] of [
-    ['/', ['Plain resume', ...dock]],
-    ['/#/career/hovrtek', ['Plain resume', ...dock, ...laps, 'Previous', 'Next', 'Close']],
-    ['/#/projects', ['Plain resume', ...dock, PROJECTS[0]!.title]],
+    ['/', ['About', 'Plain resume', ...dock]],
+    ['/#/career/hovrtek', ['About', 'Plain resume', ...dock, ...laps, 'Previous', 'Next', 'Close']],
+    ['/#/projects', ['About', 'Plain resume', ...dock, PROJECTS[0]!.title]],
     [
       '/#/contact',
-      ['Plain resume', ...dock, 'GitHub: github.com', 'LinkedIn: linkedin.com', 'Close'],
+      ['About', 'Plain resume', ...dock, 'GitHub: github.com', 'LinkedIn: linkedin.com', 'Close'],
     ],
   ] as const) {
     // A fresh page each time: a change of address alone would keep the last focus.
@@ -200,6 +200,25 @@ test('the compact title, the mini-map and the key list meet AA contrast while dr
   await page.keyboard.press('Shift+Slash');
   await expect(page.getByRole('dialog', { name: 'Keys' })).toBeVisible();
   expect(await contrastFailures(page)).toEqual([]);
+});
+
+test('the About dialog meets AA contrast and holds focus', async ({ page }) => {
+  await ready(page, '/');
+  await page.waitForTimeout(1000);
+  await page.getByRole('button', { name: 'About' }).click();
+  const dialog = page.getByRole('dialog', { name: 'About this site' });
+  await expect(dialog).toBeVisible();
+  expect(await contrastFailures(page)).toEqual([]);
+  // Tab never reaches the page behind the dialog.
+  for (let i = 0; i < 4; i++) {
+    await page.keyboard.press('Tab');
+    const where = await dialog.evaluate((d) =>
+      d.contains(document.activeElement) || document.activeElement === document.body
+        ? 'dialog'
+        : (document.activeElement?.textContent ?? 'elsewhere'),
+    );
+    expect(where).toBe('dialog');
+  }
 });
 
 test('the page has one main heading, named landmarks and a labelled scene', async ({ page }) => {

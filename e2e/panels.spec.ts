@@ -160,3 +160,29 @@ test('the mini-map shows once driving, with the car and links to the three place
   await map.getByRole('link', { name: 'Contact' }).click();
   await expect(page).toHaveURL(/#\/contact$/);
 });
+
+test('About opens a dialog that holds the keyboard, and Escape closes it without moving', async ({
+  page,
+}) => {
+  await page.goto('/#/career/hovrtek');
+  await expect(page.locator('p[role=status]')).toHaveText(/stop 5 of 7$/);
+  await expect(page.locator('.resume-layer')).toHaveCount(0);
+  const about = page.getByRole('button', { name: 'About' });
+  await about.click();
+  const dialog = page.getByRole('dialog', { name: 'About this site' });
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText('three.js');
+  await expect(dialog).toContainText('no trackers');
+  await expect(dialog).toContainText('no physics engine');
+  // The scene's keys are off while the dialog is open: no step, no section, no driving away.
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('2');
+  await page.keyboard.down('KeyW');
+  await page.waitForTimeout(600);
+  await page.keyboard.up('KeyW');
+  await expect(page).toHaveURL(/#\/career\/hovrtek$/);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(page).toHaveURL(/#\/career\/hovrtek$/);
+  await expect(about).toBeFocused();
+});

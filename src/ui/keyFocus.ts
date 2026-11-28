@@ -27,6 +27,8 @@ function scrollerOf(el: Element | null): 'scroller' | 'scroller-x' | null {
  */
 export function keyFocus(target: EventTarget | null): KeyFocus {
   if (!(target instanceof HTMLElement)) return 'page';
+  // An open modal dialog (About) holds the keyboard: none of the site's keys act behind it.
+  if (target.closest('dialog[open]') || document.querySelector('dialog[open]')) return 'text';
   if (isTextField(target)) return 'text';
   if (target === document.body || target === document.documentElement) return 'page';
   if (target instanceof HTMLCanvasElement) return 'page';

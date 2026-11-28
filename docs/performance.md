@@ -57,7 +57,7 @@ The adaptive resolution stayed at the device's full pixel ratio throughout.
 | What                                        | Gzipped | Ceiling | Budget |
 | ------------------------------------------- | ------- | ------- | ------ |
 | JavaScript before the resume is interactive | 74 KB   | 76 KB   | 80 KB  |
-| All JavaScript, with the scene              | 302 KB  | 306 KB  | 320 KB |
+| All JavaScript, with the scene              | 303 KB  | 306 KB  | 320 KB |
 
 three.js is the largest part, then React and React Three Fiber; `npm run size:check` prints each share. The resume is in `index.html` itself. Nothing else is downloaded: no models, textures or fonts.
 

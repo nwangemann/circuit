@@ -13,6 +13,9 @@ export default defineConfig({
   reporter: process.env.CI ? 'github' : 'list',
   // The scene is drawn by a software renderer here, and the tests run in parallel: the first
   // frame can take several seconds, so assertions wait longer than the 5 s default.
+  // A test gets a minute (three for those marked slow): this machine is often busy with other
+  // work, and a page that draws on the CPU slows down with it.
+  timeout: 60_000,
   expect: { timeout: 15_000 },
   use: { baseURL: 'http://localhost:4179' },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],

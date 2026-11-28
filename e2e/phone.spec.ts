@@ -49,7 +49,9 @@ test('the first view: the title card, the corner link and the dock stay apart an
   await page.waitForTimeout(2000);
   const card = page.getByRole('region', { name: 'About' });
   const plain = page.getByRole('link', { name: 'Plain resume' });
-  await expectApart({ plain, card, dock });
+  const about = page.getByRole('button', { name: 'About' });
+  await expectApart({ about, plain, card, dock });
+  await expectThumbSized(about);
   for (const part of [card, dock, plain]) {
     const b = await box(part);
     expect(b.x).toBeGreaterThanOrEqual(0);
