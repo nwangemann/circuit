@@ -21,6 +21,10 @@
 - One keymap for every key, matched by the key's position on the keyboard: the same table drives, steps, opens, resets and navigates, and leaves text fields, scrolling panels and focused controls their own keys.
 - A click or tap on the garage, a bay or the tower opens its place; a drag that starts on one does not.
 
+### Proof
+
+- `npm run perf` measures load, frame work and draw calls at every place, during moves and during a lap driven with the keys; the numbers are in `docs/performance.md` and all are inside the budgets.
+
 ### The page
 
 - The plain resume is built into the page: it shows before any script runs and with JavaScript off. The scene loads over it and the two cross-fade when the scene has drawn its first frames.

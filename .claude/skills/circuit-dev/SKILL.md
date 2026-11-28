@@ -15,6 +15,7 @@ Node 24+ must be on PATH. If `node` is not found, add your Node install's `bin` 
 - `npm run check`: types, lint, formatting, unit tests, docs and the size check. Required before finishing.
 - `npm run size:check`: builds and fails when the gzipped JavaScript passes the ceilings at the top of `scripts/size-check.mjs`; prints each package's share. Raise a ceiling only on purpose, in the change that needs it, and update `docs/standards.md` with it.
 - `npm run test:e2e`: builds, serves on port 4179 and runs the Playwright tests.
+- `npm run perf`: load and frame measurements on the GPU (`e2e/perf`, about 2.5 minutes); update `docs/performance.md` with what it prints.
 - `npx prettier --write <files>`: fixes formatting failures.
 - `npm run content:diff`: compares `src/content` with `../trail/src/content`. No output means they match. By hand, before a release.
 - `GITHUB_TOKEN=$(gh auth token) npm run pinned`: refreshes `src/content/pinned.json`. Only when asked.

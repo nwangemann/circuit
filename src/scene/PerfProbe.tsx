@@ -1,5 +1,5 @@
 import { useFrame } from '@react-three/fiber';
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { FrameStats } from '../core/frame-stats.ts';
 import { zoneAt } from '../core/layout.ts';
 import { formatRoute } from '../core/route.ts';
@@ -35,6 +35,14 @@ export interface PerfReport {
  * The report object is reused, so copy what you keep.
  */
 export function PerfProbe({ onReport }: { onReport: (report: Readonly<PerfReport>) => void }) {
+  // For the performance measurements, which drive a lap from inside the page: the live pose.
+  useEffect(() => {
+    const page = window as unknown as { circuitCar?: typeof carPose };
+    page.circuitCar = carPose;
+    return () => {
+      delete page.circuitCar;
+    };
+  }, []);
   const stats = useRef(new FrameStats());
   const sinceReport = useRef(0);
   const report = useRef<PerfReport>({
