@@ -1,6 +1,6 @@
 # Architecture
 
-The circuit, the car and its handling, the chase camera, the trackside and the title block are built: the site opens with the car parked in the garage, nose out, and the visitor can drive anywhere. The places (garage, paddock bays, tower) are still grey boxes, and opening one changes the address, the dock and the status line parks the car there and moves the camera to the place's station; the panels do not exist yet. This page describes the structure the code follows and lists the modules that exist now. A module is added here in the same change that adds it.
+The circuit, the car and its handling, the camera, the trackside, the title block and navigation are built: the site opens on the car parked in the garage, the visitor can drive anywhere, and every place opens by parking, by a control or by its link, with the car parked there and the camera at its station. The places (garage, paddock bays, tower) are still grey boxes and the panels that show their content do not exist yet. This page describes the structure the code follows and lists the modules that exist now. A module is added here in the same change that adds it.
 
 ## Layers
 
@@ -29,7 +29,9 @@ There are two modes, and the address decides which (ADR 4). Driving is built. Of
 
 1. A control (dock link, key, click in the scene, browser Back, or parking as above) changes the address, for example to `#/career/hovrtek`.
 2. The route store parses it with `parseRoute`, rewrites it to its canonical spelling if needed, and notifies its subscribers.
-3. The car is put in that place's box (it glides if near, and is placed if far), the camera moves to the route's station, the panel for the route shows, and the status line announces the place.
+3. The session (`core/session.ts`, run by the `Driver`) puts the car in that place's box: it glides if near, and is placed if far, on the first frame or under reduced motion. It holds the car there and takes no steering.
+4. The camera director moves to the route's station (`stationFor`), swinging round the car from the chase position, or gliding from the previous station. The status line announces the place. The panel for the route will show here once it is built.
+5. Close, `Esc`, `H`, the dock's Home, or a quarter of a second of throttle or brake returns to `#/`. The car keeps the pose it was parked in, the box it sits in stays shut until the car has been out of it, and the camera swings back to the chase position.
 
 A link, a key press, a click and parking all change the same address, so they always end in the same place.
 
