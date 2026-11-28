@@ -1,6 +1,6 @@
 # Architecture
 
-The circuit, the car and its handling, the camera, the trackside, the title block and navigation are built: the site opens on the car parked in the garage, the visitor can drive anywhere, and every place opens by parking, by a control or by its link, with the car parked there and the camera at its station. The places (garage, paddock bays, tower) are still grey boxes and the panels that show their content do not exist yet. This page describes the structure the code follows and lists the modules that exist now. A module is added here in the same change that adds it.
+The circuit, the car and its handling, the camera, the trackside, the title block and navigation are built: the site opens on the car parked in the garage, the visitor can drive anywhere, and every place opens by parking, by a control or by its link, with the car parked there and the camera at its station. The garage is built and a panel shows each place's content; the paddock bays and the tower are still grey boxes. This page describes the structure the code follows and lists the modules that exist now. A module is added here in the same change that adds it.
 
 ## Layers
 
@@ -30,7 +30,7 @@ There are two modes, and the address decides which (ADR 4). Driving is built. Of
 1. A control (dock link, key, click in the scene, browser Back, or parking as above) changes the address, for example to `#/career/hovrtek`.
 2. The route store parses it with `parseRoute`, rewrites it to its canonical spelling if needed, and notifies its subscribers.
 3. The session (`core/session.ts`, run by the `Driver`) puts the car in that place's box: it glides if near, and is placed if far, on the first frame or under reduced motion. It holds the car there and takes no steering.
-4. The camera director moves to the route's station (`stationFor`), swinging round the car from the chase position, or gliding from the previous station. The status line announces the place. The panel for the route shows its content (career so far; projects and contact follow).
+4. The camera director moves to the route's station (`stationFor`), swinging round the car from the chase position, or gliding from the previous station. The status line announces the place. The panel for the route shows its content.
 5. Close, `Esc`, `H`, the dock's Home, or a quarter of a second of throttle or brake returns to `#/`. The car keeps the pose it was parked in, the box it sits in stays shut until the car has been out of it, and the camera swings back to the chase position.
 
 A link, a key press, a click and parking all change the same address, so they always end in the same place.
@@ -136,6 +136,8 @@ A link, a key press, a click and parking all change the same address, so they al
 - `Overlay.tsx`: everything shown only over the scene (the panel for the open place, the place button), as its own lazy chunk, so the code that paints the resume stays small.
 - `Panel.tsx`: the panel over the scene: an `aside` with a small line, a heading, a scrolling body and Previous, Next and Close. A side panel on a wide window and a bottom sheet otherwise, laid out in `index.css` from the numbers the camera uses (`PANEL`), so the camera keeps its subject in the free part; the dock moves to the middle of the free part beside a side panel. Opened from the keyboard, focus moves to its heading; Close from the keyboard returns focus to the dock.
 - `StopPanel.tsx`: a career stop ("Lap n of 7", role, organisation, dates, summary, growth, highlights, milestones, skills), and the career overview as seven links.
+- `ProjectPanel.tsx`: a project ("Bay n of 6", title, description, tags, and "Repository" and "Live page" links that open in a new tab), and the projects overview as six links.
+- `ContactCard.tsx`: the name, the title and the links from `PROFILE.links`.
 - `PlaceButton.tsx`: shows while the car is in a place's armed box on the home route and names the place ("Open Career"). A click or tap opens it (`Enter` and `Space` from the page do the same, through `useKeys`). Part of the overlay.
 - `Dock.tsx`: four links to the spaces, always on screen; the current one is marked.
 - `useKeys.ts`: every keyboard control except the held driving keys. It looks each press up in the keymap (`core/keys.ts`) and changes the route, opens the place the car is at, or asks for the car to be put back in the garage. A held key's repeats are ignored.
@@ -162,5 +164,5 @@ A link, a key press, a click and parking all change the same address, so they al
   - `e2e/keys.spec.ts`: the keyboard controls (number keys, arrows, Escape, holding the brake to drive away, letters matched by position, Enter left to a focused link), the dock, and the links between the scene and the plain resume.
   - `e2e/lifecycle.spec.ts`: losing and restoring the WebGL context (the plain resume stands in meanwhile), and a hidden page drawing no frames.
   - `e2e/tour.spec.ts`: every route (home, both overviews, all seven stops, all six projects, contact). It waits for the status line to name the place, checks that the car is parked in the route's box, and fails on a console error, a failed request or a canvas of one flat colour.
-  - `e2e/panels.spec.ts`: a stop's panel and its Previous, Next and Close; the career overview's links; focus moving to the heading and back to the dock for a keyboard user.
+  - `e2e/panels.spec.ts`: a stop's panel and its Previous, Next and Close; the career overview's links; focus moving to the heading and back to the dock for a keyboard user; every project's repository and live-page links; the projects overview; the contact card's two links and no others.
   - `e2e/click.spec.ts`: a click on a bay opens a project, and a drag that starts on one does not.

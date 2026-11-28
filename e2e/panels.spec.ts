@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { CAREER } from '../src/content/resume.ts';
+import { PROJECTS } from '../src/content/projects.ts';
+import { CAREER, PROFILE } from '../src/content/resume.ts';
 
 test('a career stop shows its panel, and Next and Previous step through the laps', async ({
   page,
@@ -62,4 +63,55 @@ test('opened from the keyboard, focus moves to the panel heading and Close retur
   await expect(
     page.getByRole('navigation', { name: 'Sections' }).getByRole('link', { name: 'Home' }),
   ).toBeFocused();
+});
+
+test('every project panel links to its repository and live page, in a new tab', async ({
+  page,
+}) => {
+  for (const project of PROJECTS) {
+    await page.goto(`/#/projects/${project.name}`);
+    const panel = page.getByRole('complementary', { name: 'Project' });
+    await expect(panel.getByRole('heading', { name: project.title })).toBeVisible();
+    await expect(panel).toContainText(project.description);
+    const repo = panel.getByRole('link', { name: 'Repository' });
+    await expect(repo).toHaveAttribute('href', project.url);
+    await expect(repo).toHaveAttribute('target', '_blank');
+    await expect(repo).toHaveAttribute('rel', 'noopener noreferrer');
+    const live = panel.getByRole('link', { name: 'Live page' });
+    if (project.homepage) {
+      await expect(live).toHaveAttribute('href', project.homepage);
+      await expect(live).toHaveAttribute('rel', 'noopener noreferrer');
+    } else {
+      await expect(live).toHaveCount(0);
+    }
+  }
+});
+
+test('the projects overview lists the six projects as links to their bays', async ({ page }) => {
+  await page.goto('/#/projects');
+  const links = page
+    .getByRole('complementary', { name: 'Projects' })
+    .getByRole('listitem')
+    .getByRole('link');
+  await expect(links).toHaveCount(PROJECTS.length);
+  for (const [i, project] of PROJECTS.entries()) {
+    await expect(links.nth(i)).toHaveAttribute('href', `#/projects/${project.name}`);
+    await expect(links.nth(i)).toContainText(project.title);
+  }
+});
+
+test('the contact card has the name, the title and the two links, and nothing else to reach', async ({
+  page,
+}) => {
+  await page.goto('/#/contact');
+  const panel = page.getByRole('complementary', { name: 'Contact' });
+  await expect(panel.getByRole('heading', { name: PROFILE.name })).toBeVisible();
+  await expect(panel).toContainText(PROFILE.title);
+  const links = panel.getByRole('listitem').getByRole('link');
+  await expect(links).toHaveCount(PROFILE.links.length);
+  for (const [i, link] of PROFILE.links.entries()) {
+    await expect(links.nth(i)).toHaveAttribute('href', link.href);
+    await expect(links.nth(i)).toHaveText(link.text);
+  }
+  await expect(panel.locator('a[href^="mailto:"], a[href^="tel:"]')).toHaveCount(0);
 });

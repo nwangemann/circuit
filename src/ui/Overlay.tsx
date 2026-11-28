@@ -1,7 +1,9 @@
 import { useSyncExternalStore } from 'react';
-import { stopIndex } from '../state/known.ts';
+import { projectIndex, stopIndex } from '../state/known.ts';
 import { currentRoute, subscribeRoute } from '../state/route.ts';
+import { ContactCard } from './ContactCard.tsx';
 import { PlaceButton } from './PlaceButton.tsx';
+import { ProjectList, ProjectPanel } from './ProjectPanel.tsx';
 import { CareerPanel, StopPanel } from './StopPanel.tsx';
 
 /**
@@ -20,6 +22,13 @@ export default function Overlay() {
         ) : (
           <CareerPanel route={route} />
         ))}
+      {route.space === 'projects' &&
+        (route.project ? (
+          <ProjectPanel key={route.project} route={route} index={projectIndex(route.project)} />
+        ) : (
+          <ProjectList route={route} />
+        ))}
+      {route.space === 'contact' && <ContactCard route={route} />}
     </>
   );
 }
