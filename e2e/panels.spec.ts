@@ -1,6 +1,9 @@
 import { expect, test } from '@playwright/test';
 import { PROJECTS } from '../src/content/projects.ts';
-import { CAREER, PROFILE } from '../src/content/resume.ts';
+import { CAREER as OLDEST_FIRST, PROFILE } from '../src/content/resume.ts';
+
+// The career is visited from the current role back in time: lap 1 is the current role.
+const CAREER = OLDEST_FIRST.toReversed();
 
 test('a career stop shows its panel, and Next and Previous step through the laps', async ({
   page,
@@ -44,12 +47,13 @@ test('opened from the keyboard, focus moves to the panel heading and Close retur
 }) => {
   await page.goto('/');
   await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible();
+  // Career opens at the current role, with focus on its heading.
   await page.keyboard.press('2');
-  await page.keyboard.press('ArrowRight');
   const heading = page
     .getByRole('complementary', { name: 'Career stop' })
     .getByRole('heading', { name: CAREER[0]!.role });
   await expect(heading).toBeFocused();
+  await expect(page).toHaveURL(new RegExp(`#/career/${CAREER[0]!.id}$`));
   // The side arrows still step from inside the panel.
   await page.keyboard.press('ArrowRight');
   await expect(page).toHaveURL(new RegExp(`#/career/${CAREER[1]!.id}$`));
@@ -144,11 +148,13 @@ test('the mini-map shows once driving, with the car and links to the three place
   await page.keyboard.down('ArrowUp');
   await expect(map).toBeVisible();
   await page.keyboard.up('ArrowUp');
-  for (const name of ['Career', 'Projects', 'Contact']) {
-    await expect(map.getByRole('link', { name })).toHaveAttribute(
-      'href',
-      `#/${name.toLowerCase()}`,
-    );
+  // Career opens at the current role; the other two at their overviews.
+  for (const [name, href] of [
+    ['Career', `#/career/${CAREER[0]!.id}`],
+    ['Projects', '#/projects'],
+    ['Contact', '#/contact'],
+  ] as const) {
+    await expect(map.getByRole('link', { name })).toHaveAttribute('href', href);
   }
   await expect(map.locator('.track-map-car')).toHaveAttribute('transform', /^translate\(/);
   await map.getByRole('link', { name: 'Contact' }).click();

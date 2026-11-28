@@ -1,4 +1,9 @@
 import { expect, test } from '@playwright/test';
+import { CAREER } from '../src/content/resume.ts';
+
+// The career is visited from the current role back in time: Career opens at the current role.
+const VISIT = CAREER.toReversed();
+const stopAt = (i: number) => new RegExp(`#/career/${VISIT[i]!.id}$`);
 
 test('the keys move through the sections and back home', async ({ page }) => {
   await page.goto('/?perf');
@@ -7,9 +12,10 @@ test('the keys move through the sections and back home', async ({ page }) => {
   await expect(status).toHaveText(/^Home/);
 
   const steps: [string, RegExp, RegExp][] = [
-    ['2', /#\/career$/, /^Career: all 7 stops/],
-    ['ArrowRight', /#\/career\/origins$/, /stop 1 of 7$/],
-    ['ArrowRight', /#\/career\/promineo$/, /stop 2 of 7$/],
+    ['2', stopAt(0), /stop 1 of 7$/],
+    ['ArrowRight', stopAt(1), /stop 2 of 7$/],
+    ['ArrowRight', stopAt(2), /stop 3 of 7$/],
+    ['ArrowLeft', stopAt(1), /stop 2 of 7$/],
     ['Escape', /#\/career$/, /^Career: all 7 stops/],
     ['Escape', /#\/$/, /^Home/],
   ];
@@ -23,7 +29,7 @@ test('the keys move through the sections and back home', async ({ page }) => {
   // The scene must be drawing first: a key pressed before it listens is lost.
   await expect(page.locator('output.perf')).toHaveAttribute('data-frames', /[1-9]/);
   await page.keyboard.press('2');
-  await expect(page).toHaveURL(/#\/career$/);
+  await expect(page).toHaveURL(stopAt(0));
   await page.keyboard.down('KeyS');
   await expect(page).toHaveURL(/#\/$/, { timeout: 10_000 });
   await page.keyboard.up('KeyS');
@@ -36,8 +42,9 @@ test('keys are matched by position, and a focused control keeps Enter and Space'
   await page.goto('/?perf#/career');
   await expect(page.locator('output.perf')).toHaveAttribute('data-frames', /[1-9]/);
   // D steps on a visit (it steers only while driving).
+  // From the overview, onward opens the current role.
   await page.keyboard.press('KeyD');
-  await expect(page).toHaveURL(/#\/career\/origins$/);
+  await expect(page).toHaveURL(stopAt(0));
   await page.keyboard.press('KeyA');
   await page.keyboard.press('KeyH');
   await expect(page).toHaveURL(/#\/$/);

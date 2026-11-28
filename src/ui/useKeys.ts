@@ -1,10 +1,10 @@
 import { useEffect } from 'react';
 import { actionForKey, type KeyAction } from '../core/keys.ts';
-import { HOME, parentRoute, spaceRoute, stepRoute } from '../core/route.ts';
+import { HOME, parentRoute, stepRoute } from '../core/route.ts';
 import { requestReset } from '../state/commands.ts';
 import { helpOpen, setHelpOpen } from '../state/help.ts';
 import { markInput } from '../state/input.ts';
-import { KNOWN } from '../state/known.ts';
+import { KNOWN, entryRoute } from '../state/known.ts';
 import { currentRoute, go } from '../state/route.ts';
 import { currentZoneRoute } from '../state/zone.ts';
 import { keyFocus } from './keyFocus.ts';
@@ -17,7 +17,7 @@ function act(action: KeyAction): boolean {
       go(stepRoute(route, action.dir, KNOWN));
       return true;
     case 'space':
-      go(spaceRoute(action.space));
+      go(entryRoute(action.space));
       return true;
     case 'up':
       go(parentRoute(route));

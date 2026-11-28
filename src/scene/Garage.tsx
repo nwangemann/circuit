@@ -37,6 +37,7 @@ import { GARAGE, SIGN } from '../core/layout.ts';
 import { PALETTE } from '../core/palette.ts';
 import type { Route } from '../core/route.ts';
 import { lapChart, screensFor, type ScreenSource } from '../core/screens.ts';
+import { VISIT_ORDER, entryRoute } from '../state/known.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
 import { currentRoute, subscribeRoute } from '../state/route.ts';
 import { opens } from './clickable.ts';
@@ -46,13 +47,16 @@ import { monogramTexture } from './monogramTexture.ts';
 import { NAME_CUBE_COUNT, paintNameCubes, placeNameCubes, sweepNameCubes } from './nameCubes.ts';
 import { createScreenAtlas } from './screenTexture.ts';
 
-const CAREER_ROUTE: Route = { space: 'career', stop: null };
+/** A click on the garage opens Career where Career opens: at the current role. */
+const CAREER_ROUTE: Route = entryRoute('career');
 
 /** Everything the screens may show, from the content. */
 const SOURCE: ScreenSource = {
   title: PROFILE.title,
-  stops: CAREER.map((s) => ({
+  // In the order of the visit: the current role first.
+  stops: VISIT_ORDER.map((s) => ({
     id: s.id,
+    role: s.role,
     organisation: s.organisation,
     start: s.start,
     range: formatRange(s),

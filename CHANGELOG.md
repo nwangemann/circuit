@@ -56,6 +56,7 @@
 
 ### Panels
 
+- The career starts at the current role. Career opens on it (lap 1 of 7), Next goes back in time, and the lap chart, the lap boards, the garage's screens, the status line and the career list follow. The plain resume and the printed page list the career newest first. The content itself keeps its order.
 - Contact reworked: two link buttons side by side, each with a mark, the service and its address, both in view the moment the card opens at any window size, with nothing to scroll. Focus goes to the first link.
 - The career can be read over the scene: each stop has a panel (a side panel on a wide window, a bottom sheet on a phone) with its lap number, role, dates, summary, highlights, milestones and skills, and Previous, Next and Close; the career overview lists all seven. The panels and the place button load as their own chunk after the page has painted.
 - Project panels with the description, tags and links to the repository and the live page, a list of the six projects at the overview, and the contact card with the GitHub and LinkedIn links.

@@ -1,4 +1,8 @@
 import { expect, test } from '@playwright/test';
+import { CAREER } from '../src/content/resume.ts';
+
+/** Parking in the garage opens Career at the current role. */
+const CURRENT = `#/career/${CAREER.at(-1)!.id}`;
 
 // `?perf` writes the car's place onto the overlay twice a second. The simulation caps a frame at
 // 0.1 s, so a slow software renderer simulates less than the wall clock: the checks wait for
@@ -67,7 +71,7 @@ test('driving away from a place and parking again do not add history', async ({ 
   await page.keyboard.up('ArrowDown');
   // The overlay reports twice a second, so from here the car is nudged toward the box's middle
   // (x 102) in short taps until it has stopped there and the place has opened.
-  for (let i = 0; i < 80 && !page.url().endsWith('#/career'); i++) {
+  for (let i = 0; i < 80 && !page.url().endsWith(CURRENT); i++) {
     const x = await read();
     const key = x < 100.8 ? 'ArrowDown' : x > 103.2 ? 'ArrowUp' : null;
     if (key) {
@@ -77,7 +81,7 @@ test('driving away from a place and parking again do not add history', async ({ 
     }
     await page.waitForTimeout(700);
   }
-  await expect(page).toHaveURL(/#\/career$/, { timeout: 5_000 });
+  await expect(page).toHaveURL(new RegExp(`${CURRENT}$`), { timeout: 5_000 });
 
   // Holding the throttle drives away, back to the home route.
   await page.keyboard.down('ArrowUp');

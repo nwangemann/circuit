@@ -13,7 +13,7 @@ import { PALETTE } from '../core/palette.ts';
 import { createStick, type Stick } from '../core/steering.ts';
 import { carPose } from '../state/carPose.ts';
 import { setResetHandler } from '../state/commands.ts';
-import { KNOWN } from '../state/known.ts';
+import { KNOWN, entryFor } from '../state/known.ts';
 import { lap } from '../state/lap.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
 import { markMoved } from '../state/moved.ts';
@@ -98,13 +98,17 @@ export function Driver({ stick = NO_STICK }: { stick?: Stick }) {
       const { nearest, state } = session.sim;
       stepLap(lap, nearest.along, nearest.distance, state.speed, Math.min(dt, MAX_FRAME));
     } else if (lap.running) cancelLap(lap);
-    if (session.zone !== currentZone()) setZone(session.zone, routeForBox(session.zone, KNOWN));
+    if (session.zone !== currentZone()) {
+      const opens = routeForBox(session.zone, KNOWN);
+      setZone(session.zone, opens && entryFor(opens));
+    }
     // Dust from the rear wheels while driving on grass.
     dustSource(dust, carPose, route.space === 'home' && session.sim.surface === 'grass');
     car.current?.position.set(carPose.x, 0, carPose.z);
     car.current?.rotation.set(0, carPose.heading, 0);
     // Both stores notify React outside its render; neither is React state set from the frame.
-    if (event.kind === 'open' && event.route) go(event.route, REPLACE);
+    // Parking in the garage opens Career where Career opens: at the current role.
+    if (event.kind === 'open' && event.route) go(entryFor(event.route), REPLACE);
     else if (event.kind === 'leave') go(HOME, REPLACE);
   }, DRIVER_PRIORITY);
 

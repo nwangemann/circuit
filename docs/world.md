@@ -17,6 +17,17 @@ The links are the same as in the sibling project trail, and so is the content. O
 
 Nothing in the scene copies a real series, team, circuit, car or sponsor. The car is a generic open-wheel racer. Where a real circuit would carry sponsor names, this one carries the visitor's own: the monogram made from the initials of `PROFILE.name`, the name itself, and skill names from `SKILLS` on the trackside boards.
 
+## Most recent first
+
+One rule decides every default: **whatever is shown or focused first is the most recent, most relevant experience.** The career is read from the current role back in time.
+
+- **Career opens at the current role.** The dock, the `2` key, the mini-map, a click on the garage and parking in it all open the current role's panel. The list of all seven is one level up (`Esc`).
+- **Lap 1 is the current role.** Next goes back in time, to lap 7, the first stop of the career. The status line counts the same way ("stop 1 of 7").
+- **The lap chart and the lap boards** follow: the first marker and the first board after the start line are the current role.
+- **The garage's screens:** away from Career the centre screen shows the title with the current role's organisation and dates; the career screen's first tick is the current role's year.
+- **The plain resume and the printed page** list the career newest first.
+- The content itself (`src/content`) stays oldest first, the same as in trail; only the order of the visit is turned round (`VISIT_ORDER` and `entryRoute` in `src/state/known.ts`).
+
 ## Map
 
 One unit is one metre. +Y is up. A heading is an angle in radians: 0 faces +Z and it grows toward +X, so forward is `(sin h, cos h)` and it is also the `rotation.y` of a model built facing +Z. Seen from above, with −Z at the top:
@@ -90,7 +101,7 @@ Arcade handling, written as pure maths in `core/car.ts` and stepped 120 times a 
 | Click or tap a building, a bay, the tower, a lap board | Opens it                                                       | Opens it                                          |
 | Browser Back                                           | The previous place                                             | The previous place                                |
 
-Career stops at both ends. Projects wrap round.
+Career stops at both ends (lap 1, the current role, and lap 7, the oldest). Projects wrap round. `2` and the dock's Career open the current role.
 
 ## Camera
 

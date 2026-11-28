@@ -7,7 +7,7 @@ An interactive 3D resume for the browser. A small cartoon race circuit at blue h
 ## What is in it
 
 - **Home:** the car parked in the garage, nose out, under the name. The first touch of the throttle drives it out onto the circuit, and it can be driven anywhere.
-- **Career:** the garage. Seven stops shown as laps 1 to 7, with a lap chart, a panel for each stop, start lamps that light up to the open stop, and seven numbered boards round the lap.
+- **Career:** the garage. Seven stops shown as laps 1 to 7, starting at the current role and going back in time, with a lap chart, a panel for each stop, start lamps that light up to the open stop, and seven numbered boards round the lap.
 - **Projects:** the six repositories pinned on GitHub, one per paddock bay, each with a small moving model and a panel with its links.
 - **Contact:** the control tower, with links to GitHub and LinkedIn.
 

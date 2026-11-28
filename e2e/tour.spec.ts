@@ -16,7 +16,8 @@ const ROUTES: Route[] = [
   { space: 'contact' },
 ];
 
-const NAMES = { stops: CAREER, projects: PROJECTS };
+// Stops are counted in the order of the visit: the current role is stop 1.
+const NAMES = { stops: CAREER.toReversed(), projects: PROJECTS };
 
 /**
  * Share of the canvas taken by its most common colour, from a screenshot decoded by the browser

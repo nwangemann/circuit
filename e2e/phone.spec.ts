@@ -107,8 +107,9 @@ test('a swipe on the scene steps to the next stop', async ({ page }) => {
   await page.goto('/#/career/hovrtek');
   const canvas = page.locator('canvas');
   await expect(canvas).toBeVisible();
-  await expect(page.getByRole('status')).toHaveText(/stop 3 of 7$/);
-  // A finger drawn from right to left across the scene above the sheet: the next stop.
+  await expect(page.getByRole('status')).toHaveText(/stop 5 of 7$/);
+  // A finger drawn from right to left across the scene above the sheet: the next stop, which
+  // is the one before it in time.
   const swipe = `(() => {
     const el = document.querySelector('canvas');
     const fire = (type, x) => el.dispatchEvent(new PointerEvent(type, {
@@ -119,7 +120,7 @@ test('a swipe on the scene steps to the next stop', async ({ page }) => {
     fire('pointerup', 80);
   })()`;
   await page.evaluate(swipe);
-  await expect(page).toHaveURL(/#\/career\/busyhuman$/);
+  await expect(page).toHaveURL(/#\/career\/promineo$/);
 });
 
 /** A touch pointer event on the scene, as a script for the page. */

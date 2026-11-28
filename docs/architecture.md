@@ -108,7 +108,7 @@ A link, a key press, a click and parking all change the same address, so they al
 - `commands.ts`: requests from the interface to the scene that are not routes: `requestReset` (the `R` key), which the `Driver` handles while it is mounted.
 - `help.ts`: whether the key list is showing.
 - `input.ts`: whether the latest input was the keyboard, so panels move focus only for keyboard users.
-- `known.ts`: the stops and projects that exist (`KNOWN`), with `stopIndex` and `projectIndex`.
+- `known.ts`: the stops and projects that exist (`KNOWN`), with the career in the order of the visit: `VISIT_ORDER` is the current role first, then back in time (the content stays oldest first), `stopIndex` is a stop's place in that order (its lap, less one), `entryRoute(space)` is where a section opens (Career at the current role) and `entryFor(route)` the same for a route. `projectIndex` is a project's bay.
 - `motion.ts`: the reduced-motion setting.
 - `visibility.ts`: whether the page is hidden, whether the WebGL context is lost, and whether the scene has drawn its first frames (when the resume gives way to it).
 - `moved.ts`: whether the visitor has driven yet. False until the first throttle, brake or steering input or the first visit to a place, which the `Driver` reports with `markMoved` (it notifies once), then true for the rest of the visit. The first view and the full title block last until then.

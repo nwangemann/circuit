@@ -4,10 +4,14 @@ import { CAREER, PROFILE, SKILLS, formatRange } from '../content/resume.ts';
 import { HOME, type Route } from './route.ts';
 import { SKILLS_SHOWN, lapChart, screensFor, type ScreenSource } from './screens.ts';
 
+/** The stops as the scene gives them to the screens: the current role first. */
+const VISIT = CAREER.toReversed();
+
 const source: ScreenSource = {
   title: PROFILE.title,
-  stops: CAREER.map((s) => ({
+  stops: VISIT.map((s) => ({
     id: s.id,
+    role: s.role,
     organisation: s.organisation,
     start: s.start,
     range: formatRange(s),
@@ -20,10 +24,15 @@ const source: ScreenSource = {
 describe('screensFor', () => {
   it('shows the title on the centre screen at home, with every lamp and marker lit', () => {
     const s = screensFor(HOME, source);
-    expect(s.centre).toEqual([PROFILE.title]);
+    // The title, and the current role's organisation and dates under it.
+    expect(s.centre).toEqual([
+      PROFILE.title,
+      `${VISIT[0]!.organisation} · ${formatRange(VISIT[0]!)}`,
+    ]);
+    expect(VISIT[0]!.end).toBeNull();
     expect(s.lamps).toBe(7);
     expect(s.laps.lit.every(Boolean)).toBe(true);
-    expect(s.career.ticks.map((t) => t.year)).toEqual(CAREER.map((c) => c.start.slice(0, 4)));
+    expect(s.career.ticks.map((t) => t.year)).toEqual(VISIT.map((c) => c.start.slice(0, 4)));
     expect(s.projects.titles.map((t) => t.text)).toEqual(PROJECTS.map((p) => p.title));
     expect(s.projects.titles.every((t) => t.lit)).toBe(true);
   });
@@ -35,7 +44,7 @@ describe('screensFor', () => {
   });
 
   it('names the lap, the organisation and the years at a stop, and lights up to it', () => {
-    CAREER.forEach((stop, i) => {
+    VISIT.forEach((stop, i) => {
       const s = screensFor({ space: 'career', stop: stop.id }, source);
       expect(s.centre).toEqual([`Lap ${i + 1} of 7`, stop.organisation, formatRange(stop)]);
       expect(s.lamps).toBe(i + 1);
@@ -67,9 +76,10 @@ describe('screensFor', () => {
       'Projects',
       ...source.skills,
       ...PROJECTS.map((p) => p.title),
-      ...CAREER.flatMap((c, i) => [
+      ...VISIT.flatMap((c, i) => [
         c.organisation,
         formatRange(c),
+        `${c.organisation} · ${formatRange(c)}`,
         c.start.slice(0, 4),
         `Lap ${i + 1} of 7`,
       ]),
