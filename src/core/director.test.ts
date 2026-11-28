@@ -5,6 +5,7 @@ import { DIRECTOR, createDirector, indoors, stepDirector, type Director } from '
 import {
   GARAGE,
   NO_INSET,
+  arrivalStation,
   PLACE_BOXES,
   START_POSE,
   dockInset,
@@ -212,6 +213,50 @@ describe('the camera director', () => {
     run(d, { x: 85, z: -3, heading: 0, speed: 0 }, null, 0.2, undefined, 0.46);
     expect(d.position[1]).toBeCloseTo(CHASE.up * CHASE.portraitUp);
     expect(d.position[2]).toBeCloseTo(-3 - CHASE.back * CHASE.portraitBack);
+  });
+
+  it('arrives from high over the apron and comes down to the first view in about two seconds', () => {
+    for (const [w, h] of [
+      [1280, 720],
+      [375, 812],
+    ] as const) {
+      const ctx = { aspect: w / h, projectIndex: -1, inset: NO_INSET, dock: dockInset(h) };
+      const vista = station(HOME, w, h);
+      const from = arrivalStation(ctx);
+      const d = createDirector();
+      const car = garageCar();
+      stepDirector(d, car, vista, w / h, DT, false, CAR.maxSpeed, from);
+      // The first frame is still up at the arrival pose, at a station (not the chase camera).
+      expect(d.blend).toBe(1);
+      expect(d.position[1]).toBeGreaterThan(20);
+      let lowest = Infinity;
+      let last = d.position[1];
+      for (let i = 0; i < 2.2 * 60; i++) {
+        stepDirector(d, car, vista, w / h, DT, false, CAR.maxSpeed, from);
+        // It only ever comes down (the rig's small arc aside).
+        expect(d.position[1]).toBeLessThan(last + 0.05);
+        last = d.position[1];
+        lowest = Math.min(lowest, last);
+      }
+      // Two seconds on it is within a metre of the first view, and it settles there.
+      expect(Math.hypot(...d.position.map((v, i) => v - vista.position[i]!))).toBeLessThan(1);
+      run(d, car, vista, 2, undefined, w / h);
+      near(d.position, vista.position, 1);
+      near(d.target, vista.target, 1);
+    }
+  });
+
+  it('does not arrive under reduced motion, or after the first frame', () => {
+    const vista = station(HOME);
+    const from = arrivalStation({ aspect: WIDE, projectIndex: -1, inset: NO_INSET, dock: 0.1 });
+    const still = createDirector();
+    stepDirector(still, garageCar(), vista, WIDE, DT, true, CAR.maxSpeed, from);
+    near(still.position, vista.position);
+    // Given later, `from` is ignored: the camera is already somewhere.
+    const d = createDirector();
+    stepDirector(d, garageCar(), vista, WIDE, DT, false, CAR.maxSpeed);
+    stepDirector(d, garageCar(), vista, WIDE, DT, false, CAR.maxSpeed, from);
+    near(d.position, vista.position);
   });
 
   it('reuses its arrays', () => {

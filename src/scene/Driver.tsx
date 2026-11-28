@@ -7,6 +7,9 @@ import { routeForBox } from '../core/layout.ts';
 import { HOME } from '../core/route.ts';
 import { createSession, resetSession, stepSession, type Session } from '../core/session.ts';
 import { poseForRender } from '../core/sim.ts';
+import { DUST, dustSource } from '../core/smoke.ts';
+import { createContact } from '../core/car.ts';
+import { PALETTE } from '../core/palette.ts';
 import { createStick, type Stick } from '../core/steering.ts';
 import { carPose } from '../state/carPose.ts';
 import { setResetHandler } from '../state/commands.ts';
@@ -67,6 +70,8 @@ export function Driver({ stick = NO_STICK }: { stick?: Stick }) {
   const input = useMemo(() => createCarInput(), []);
   const ctx = useMemo(() => makeContext(), []);
   const car = useRef<Group>(null);
+  // Where this frame's dust starts: a record in the shape the smoke takes a contact in.
+  const dust = useMemo(() => createContact(), []);
 
   useEffect(() => {
     // `R` (through the keymap, on the home route only) puts the car back in the garage.
@@ -94,6 +99,8 @@ export function Driver({ stick = NO_STICK }: { stick?: Stick }) {
       stepLap(lap, nearest.along, nearest.distance, state.speed, Math.min(dt, MAX_FRAME));
     } else if (lap.running) cancelLap(lap);
     if (session.zone !== currentZone()) setZone(session.zone, routeForBox(session.zone, KNOWN));
+    // Dust from the rear wheels while driving on grass.
+    dustSource(dust, carPose, route.space === 'home' && session.sim.surface === 'grass');
     car.current?.position.set(carPose.x, 0, carPose.z);
     car.current?.rotation.set(0, carPose.heading, 0);
     // Both stores notify React outside its render; neither is React state set from the frame.
@@ -107,6 +114,7 @@ export function Driver({ stick = NO_STICK }: { stick?: Stick }) {
         <Car />
       </group>
       <ContactSmoke contact={session.sim.contact} />
+      <ContactSmoke contact={dust} params={DUST} colour={PALETTE.dust} />
     </>
   );
 }

@@ -2,7 +2,15 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { useMemo, useSyncExternalStore } from 'react';
 import { CAR } from '../core/car.ts';
 import { createDirector, stepDirector } from '../core/director.ts';
-import { NO_INSET, dockInset, panelInset, stationFor } from '../core/layout.ts';
+import {
+  NO_INSET,
+  arrivalStation,
+  dockInset,
+  panelInset,
+  stationFor,
+  type Station,
+  type StationContext,
+} from '../core/layout.ts';
 import { carPose } from '../state/carPose.ts';
 import { projectIndex } from '../state/known.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
@@ -15,8 +23,8 @@ const CAMERA_PRIORITY = -1;
 /**
  * The one camera (`core/director.ts`). While driving it is the chase camera, kept indoors while
  * the car is in the garage. At a place it rests at the route's station, and until the visitor
- * first drives it rests at the first view of the garage; between station and chase it swings
- * round the car. The station is worked out when the route, the window's shape or the first
+ * first drives it rests at the first view of the garage, which it arrives at from high over the
+ * apron when the site opens; between station and chase it swings round the car. The station is worked out when the route, the window's shape or the first
  * input changes it, never per frame, because the director starts a new move when the station
  * object changes. Nothing else moves the camera. Renders nothing.
  */
@@ -25,22 +33,34 @@ export function CameraDirector() {
   const moved = useSyncExternalStore(subscribeMoved, hasMoved);
   const width = useThree((s) => s.size.width);
   const height = useThree((s) => Math.max(s.size.height, 1));
-  const station = useMemo(() => {
+  const { station, arrival } = useMemo((): { station: Station | null; arrival: Station | null } => {
     const home = route.space === 'home';
     // Driving: no station. Home before the first input is the first view.
-    if (home && moved) return null;
-    return stationFor(route, {
+    if (home && moved) return { station: null, arrival: null };
+    const ctx: StationContext = {
       aspect: width / height,
       projectIndex: route.space === 'projects' ? projectIndex(route.project) : -1,
       inset: home ? NO_INSET : panelInset(width, height),
       dock: dockInset(height),
-    });
+    };
+    // On home the camera arrives from high over the apron; the director uses this on its first
+    // step only. A place opened from a link starts at its station.
+    return { station: stationFor(route, ctx), arrival: home ? arrivalStation(ctx) : null };
   }, [route, moved, width, height]);
   const director = useMemo(() => createDirector(), []);
 
   useFrame(({ camera, size }, dt) => {
     const aspect = size.width / Math.max(size.height, 1);
-    stepDirector(director, carPose, station, aspect, dt, prefersReducedMotion(), CAR.maxSpeed);
+    stepDirector(
+      director,
+      carPose,
+      station,
+      aspect,
+      dt,
+      prefersReducedMotion(),
+      CAR.maxSpeed,
+      arrival,
+    );
     const { position, target } = director;
     camera.position.set(position[0], position[1], position[2]);
     camera.lookAt(target[0], target[1], target[2]);

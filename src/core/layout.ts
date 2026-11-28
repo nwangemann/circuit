@@ -595,3 +595,25 @@ export function stationFor(route: Route, ctx: StationContext): Station {
     ctx.aspect,
   );
 }
+
+/**
+ * The arrival: where the camera starts when the site opens on home, before it comes down to the
+ * first view. `back` metres from the name wall, out over the apron and the track, and `up`
+ * metres high, looking at the middle of the garage's floor.
+ */
+export const ARRIVAL = { back: 34, up: 24 } as const;
+
+/** The pose the camera starts from on arrival; it then travels to `stationFor(HOME, ctx)`. */
+export function arrivalStation(ctx: StationContext): Station {
+  const vista = stationFor({ space: 'home' }, ctx);
+  const focus: Vec3 = [GARAGE.x, 1, GARAGE.z];
+  return {
+    position: [
+      Math.min(vista.position[0], NAME_WALL.x - ARRIVAL.back),
+      ARRIVAL.up,
+      vista.position[2],
+    ],
+    target: focus,
+    focus,
+  };
+}

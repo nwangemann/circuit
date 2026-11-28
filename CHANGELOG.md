@@ -38,6 +38,8 @@
 
 ### Extras
 
+- Motion details: dust from the rear wheels on grass, two flags waving on the start gantry, and the tower's ring of light pulsing slowly. All still under reduced motion.
+- An arrival: the camera starts high over the garage and comes down to the first view in about two seconds.
 - A lap timer: cross the start line and the lap is timed; drive it round and the best of the visit is kept and shown under the mini-map.
 
 ### Finding the way

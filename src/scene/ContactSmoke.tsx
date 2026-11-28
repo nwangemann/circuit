@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { BufferAttribute, BufferGeometry, Color, type ShaderMaterial } from 'three';
 import type { Contact } from '../core/car.ts';
 import { PALETTE } from '../core/palette.ts';
-import { createSmoke, stepSmoke, type Smoke } from '../core/smoke.ts';
+import { SMOKE, createSmoke, stepSmoke, type Smoke, type SmokeParams } from '../core/smoke.ts';
 import { carPose } from '../state/carPose.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
 
@@ -44,10 +44,10 @@ void main() {
 }
 `;
 
-function smokeMaterial() {
+function smokeMaterial(colour: string) {
   return {
     uniforms: {
-      uColour: { value: new Color(PALETTE.garageWall) },
+      uColour: { value: new Color(colour) },
       uViewHeight: { value: 1 },
       uPixelRatio: { value: 1 },
     },
@@ -78,17 +78,26 @@ function uploadSmoke(geometry: BufferGeometry): void {
 /**
  * Pale smoke where the car touches a wall (`core/smoke.ts`): a burst for a hit, a thin trail
  * while it scrapes. One `Points`, one draw call. `contact` is the simulation's own record,
- * read each frame; under reduced motion a hit shows one still puff.
+ * read each frame; under reduced motion a hit shows one still puff. With other `params` and
+ * `colour` the same particles are the dust from the wheels on grass, fed by `dustSource`.
  */
-export function ContactSmoke({ contact }: { contact: Readonly<Contact> }) {
-  const smoke = useMemo(() => createSmoke(), []);
+export function ContactSmoke({
+  contact,
+  params = SMOKE,
+  colour = PALETTE.garageWall,
+}: {
+  contact: Readonly<Contact>;
+  params?: Readonly<SmokeParams>;
+  colour?: string;
+}) {
+  const smoke = useMemo(() => createSmoke(params), [params]);
   const geometry = useMemo(() => smokeGeometry(smoke), [smoke]);
-  const look = useMemo(() => smokeMaterial(), []);
+  const look = useMemo(() => smokeMaterial(colour), [colour]);
   const shader = useRef<ShaderMaterial>(null);
   useEffect(() => () => geometry.dispose(), [geometry]);
 
   useFrame(({ gl, size }, delta) => {
-    stepSmoke(smoke, contact, carPose, Math.min(delta, 0.1), prefersReducedMotion());
+    stepSmoke(smoke, contact, carPose, Math.min(delta, 0.1), prefersReducedMotion(), params);
     uploadSmoke(geometry);
     const uniforms = shader.current?.uniforms;
     if (uniforms) {

@@ -15,6 +15,7 @@ import {
   routeForBox,
   zoneAt,
   zoneIndexAt,
+  ARRIVAL,
   DOCK,
   FASCIA,
   FLOODLIGHT,
@@ -23,6 +24,7 @@ import {
   PANEL,
   STATION_FOV_DEG,
   TOWER,
+  arrivalStation,
   dockInset,
   fitDistance,
   panelInset,
@@ -543,6 +545,37 @@ describe('camera stations', () => {
       expect(inFree(s, c.aspect, [START_POSE.x, 0.6, START_POSE.z], c.dock)).toBe(true);
       expect(s.position[0]).toBeLessThan(GARAGE.x - GARAGE.deep / 2);
       expect(s.position[2]).toBe(GARAGE.z);
+    }
+  });
+
+  it('starts the arrival high over the apron, inside the boundary, with the garage in view', () => {
+    for (const [w, h] of [
+      [375, 812],
+      [1280, 720],
+      [812, 375],
+      [3440, 1440],
+    ] as const) {
+      const c = ctxFor(w, h);
+      const s = arrivalStation(c);
+      const vista = stationFor(HOME, c);
+      expect(s.position[1]).toBe(ARRIVAL.up);
+      expect(s.position[0]).toBeGreaterThan(BOUNDS.minX);
+      expect(s.position[0]).toBeLessThan(vista.position[0]);
+      // Square on to the garage, as the first view is, so the way down is a straight descent.
+      expect(s.position[2]).toBe(vista.position[2]);
+      // The car and the middle of the opening are in the picture; on a wide window so are the
+      // two front corners of the garage's floor (an upright phone is too narrow for 18 m).
+      const points: Vec3[] = [
+        [START_POSE.x, 0.5, START_POSE.z],
+        [GARAGE.x - GARAGE.deep / 2, 0, GARAGE.z],
+      ];
+      if (c.aspect >= 1) {
+        points.push(
+          [GARAGE.x - GARAGE.deep / 2, 0, GARAGE.z - GARAGE.wide / 2],
+          [GARAGE.x - GARAGE.deep / 2, 0, GARAGE.z + GARAGE.wide / 2],
+        );
+      }
+      for (const p of points) expect(inFree(s, c.aspect, p), `${w} × ${h} ${p}`).toBe(true);
     }
   });
 

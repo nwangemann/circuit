@@ -67,6 +67,8 @@ test('the first view: the title card, the corner link and the dock stay apart an
 test('a stop, a project and contact open as sheets with their buttons clear of the dock', async ({
   page,
 }) => {
+  // Five pages in turn, each drawn on the CPU.
+  test.slow();
   for (const [path, name] of [
     ['/#/career/extra-space-lead', 'Career stop'],
     [`/#/projects/${PROJECTS[0]!.name}`, 'Project'],

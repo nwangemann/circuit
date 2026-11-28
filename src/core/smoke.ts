@@ -222,3 +222,51 @@ export function stepSmoke(
     s.scrapeTime -= p.scrapeEvery;
   }
 }
+
+/**
+ * Dust from the rear wheels on grass: the same particles as the smoke with gentler numbers.
+ * There is no hit, only a trail while the car is on grass faster than `scrapeAbove`.
+ */
+export const DUST: Readonly<SmokeParams> = {
+  count: 48,
+  hitAbove: Infinity,
+  hitMax: 0,
+  scrapeAbove: 4,
+  scrapeEvery: 1 / 24,
+  height: 0.25,
+  jitter: 0.5,
+  minRise: 0.4,
+  maxRise: 0.9,
+  carry: 0.1,
+  sideways: 0.8,
+  minLife: 0.4,
+  maxLife: 0.7,
+  startSize: 0.35,
+  endSize: 1.1,
+  opacity: 0.45,
+  puffSize: 0,
+  puffLife: 0,
+};
+
+/** How far behind the car's centre its rear axle is, metres: where the dust starts. */
+export const DUST_BEHIND = 1.3;
+
+/** The car as the dust needs it. */
+export interface DustCar extends SmokeCar {
+  x: number;
+  z: number;
+}
+
+/**
+ * Fills `out` with this frame's source of dust, in the shape the smoke takes a contact in: at
+ * the rear axle while the car is on grass, with its speed as the "scrape". Off the grass there
+ * is none. Returns `out`; allocates nothing.
+ */
+export function dustSource(out: Contact, car: Readonly<DustCar>, onGrass: boolean): Contact {
+  out.touching = onGrass;
+  out.x = car.x - Math.sin(car.heading) * DUST_BEHIND;
+  out.z = car.z - Math.cos(car.heading) * DUST_BEHIND;
+  out.impact = 0;
+  out.scrape = onGrass ? Math.abs(car.speed) : 0;
+  return out;
+}

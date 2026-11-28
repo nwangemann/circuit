@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { createContact, type Contact } from './car.ts';
-import { SMOKE, createSmoke, liveSmoke, stepSmoke } from './smoke.ts';
+import {
+  DUST,
+  DUST_BEHIND,
+  SMOKE,
+  createSmoke,
+  dustSource,
+  liveSmoke,
+  stepSmoke,
+} from './smoke.ts';
 
 const CAR = { heading: 0.4, speed: 20 };
 const DT = 1 / 60;
@@ -126,5 +134,56 @@ describe('stepSmoke', () => {
   it('gives the same smoke for the same seed, and other smoke for another', () => {
     expect(smokeFrom(3)).toEqual(smokeFrom(3));
     expect(smokeFrom(3)).not.toEqual(smokeFrom(4));
+  });
+});
+
+describe('dust', () => {
+  const car = { x: 10, z: 20, heading: Math.PI / 2, speed: 12 };
+
+  it('starts at the rear axle while the car is on grass, and nowhere off it', () => {
+    const source = createContact();
+    expect(dustSource(source, car, true)).toBe(source);
+    expect(source.touching).toBe(true);
+    // Heading π/2 faces +X: the rear axle is behind, toward −X.
+    expect(source.x).toBeCloseTo(car.x - DUST_BEHIND);
+    expect(source.z).toBeCloseTo(car.z);
+    expect(source.scrape).toBe(12);
+    expect(source.impact).toBe(0);
+    dustSource(source, car, false);
+    expect(source.touching).toBe(false);
+    expect(source.scrape).toBe(0);
+  });
+
+  const run = (speed: number, onGrass: boolean) => {
+    const dust = createSmoke(DUST, 3);
+    const source = createContact();
+    const moving = { ...car, speed };
+    for (let i = 0; i < 30; i++) {
+      stepSmoke(dust, dustSource(source, moving, onGrass), moving, DT, false, DUST);
+    }
+    return liveSmoke(dust);
+  };
+
+  it('trails behind a car driving on grass, and not one crawling or on tarmac', () => {
+    // Half a second at 24 a second, less those already gone.
+    expect(run(12, true)).toBeGreaterThanOrEqual(9);
+    expect(run(-6, true)).toBeGreaterThanOrEqual(9);
+    expect(run(2, true)).toBe(0);
+    expect(run(20, false)).toBe(0);
+  });
+
+  it('shows nothing under reduced motion', () => {
+    const dust = createSmoke(DUST, 3);
+    const source = createContact();
+    for (let i = 0; i < 30; i++) {
+      stepSmoke(dust, dustSource(source, car, true), car, DT, true, DUST);
+    }
+    expect(liveSmoke(dust)).toBe(0);
+  });
+
+  it('is smaller, lower and fainter than the contact smoke', () => {
+    expect(DUST.endSize).toBeLessThan(SMOKE.endSize);
+    expect(DUST.maxRise).toBeLessThan(SMOKE.minRise);
+    expect(DUST.opacity).toBeLessThan(SMOKE.opacity);
   });
 });

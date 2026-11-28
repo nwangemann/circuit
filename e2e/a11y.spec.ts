@@ -32,6 +32,8 @@ function focused(page: Page) {
 }
 
 test('every route is reachable with the keys alone, without driving', async ({ page }) => {
+  // Several pages or many moves, each drawn on the CPU.
+  test.slow();
   await ready(page, '/');
   const status = page.getByRole('status');
   const press = async (key: string, address: RegExp) => {
@@ -69,6 +71,8 @@ test('every route is reachable with the keys alone, without driving', async ({ p
 test('Tab reaches every control, in a sensible order, and each shows its focus', async ({
   page,
 }) => {
+  // Several pages or many moves, each drawn on the CPU.
+  test.slow();
   const dock = ['Home', 'Career', 'Projects', 'Contact'];
   const laps = CAREER.map((s, i) => `Lap ${i + 1}: ${s.role}, ${s.organisation}`.slice(0, 40));
   for (const [path, expected] of [
@@ -147,6 +151,8 @@ test('without reduced motion the camera travels', async ({ page }) => {
 });
 
 test('text over the scene meets AA contrast in every kind of view', async ({ page }) => {
+  // Several pages or many moves, each drawn on the CPU.
+  test.slow();
   for (const path of [
     '/',
     '/#/career',
@@ -165,6 +171,8 @@ test('text over the scene meets AA contrast in every kind of view', async ({ pag
 test('the compact title, the mini-map and the key list meet AA contrast while driving', async ({
   page,
 }) => {
+  // Several pages or many moves, each drawn on the CPU.
+  test.slow();
   await ready(page, '/');
   await page.keyboard.down('ArrowUp');
   await expect(page.getByRole('navigation', { name: 'Map' })).toBeVisible();

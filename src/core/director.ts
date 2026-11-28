@@ -98,7 +98,8 @@ function chaseIndoors(chase: Readonly<Chase>, car: Readonly<ChaseSubject>, out: 
  * visitor drives off. Between chase and station the camera swings round the car: its bearing,
  * distance and height from the car are blended, not its position, so it never passes through
  * the car when the two views stand on opposite sides of it. The first step and reduced motion
- * cut. Writes `d.position` and `d.target`; allocates nothing.
+ * cut, unless the first step is given `from`: then the camera starts there and travels to the
+ * station (the arrival). Writes `d.position` and `d.target`; allocates nothing.
  */
 export function stepDirector(
   d: Director,
@@ -108,7 +109,12 @@ export function stepDirector(
   dt: number,
   reduced: boolean,
   maxSpeed: number,
+  from: Station | null = null,
 ): void {
+  // The arrival: on the very first step the camera may start from another pose (`from`) and
+  // travel to its station on the rig's springs. Reduced motion starts at the station.
+  const arriving = !d.started && !reduced && station !== null && from !== null;
+  if (arriving) snapRig(d.rig, from);
   const cut = reduced || !d.started;
   stepChase(d.chase, car, aspect, dt, reduced, maxSpeed);
   chaseIndoors(d.chase, car, chasePosition);
@@ -116,8 +122,9 @@ export function stepDirector(
   if (station) {
     // A visit that begins from driving starts at its station: the springs must not fly in from
     // the last place visited. Between stations they glide.
-    if (d.blend < DIRECTOR.drivingBelow && station !== d.rig.goal) snapRig(d.rig, station);
-    else stepRig(d.rig, station, dt, cut);
+    if (!arriving && d.blend < DIRECTOR.drivingBelow && station !== d.rig.goal) {
+      snapRig(d.rig, station);
+    } else stepRig(d.rig, station, dt, cut && !arriving);
   }
   // Both poses as a bearing and a distance from the car, and a height.
   const rp = d.rig.position;

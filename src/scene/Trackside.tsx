@@ -8,14 +8,17 @@ import {
   Color,
   ConeGeometry,
   CylinderGeometry,
+  DoubleSide,
   Euler,
   Quaternion,
   Vector3,
   type InstancedMesh,
   Matrix4,
+  PlaneGeometry,
   SphereGeometry,
 } from 'three';
 import { GANTRY, GRANDSTAND } from '../core/layout.ts';
+import { flagWave } from '../core/motion.ts';
 import { PALETTE } from '../core/palette.ts';
 import { MASTS, TYRE_WALL, mastSpots, treeSpots, tyreWall, type Spot } from '../core/scatter.ts';
 import { seededRandom } from '../core/sky.ts';
@@ -68,6 +71,10 @@ const GANTRY_PARTS = {
   lampR: 0.18,
   lampXs: [-5, -2.5, 0, 2.5, 5],
   monogram: 1,
+  /** A flag on a staff on top of each post: the staff's height, the flag's length and drop. */
+  staff: 1.5,
+  flag: [1.5, 0.9] as readonly [number, number],
+  flagSegments: 8,
 } as const;
 
 function gantryFrame() {
@@ -76,7 +83,17 @@ function gantryFrame() {
     box(g.post, [g.span, g.post[1] / 2, 0], PALETTE.carDark),
     box(g.post, [-g.span, g.post[1] / 2, 0], PALETTE.carDark),
     box(g.beam, [0, g.beamY, 0], PALETTE.carDark),
+    box([0.08, g.staff, 0.08], [g.span, g.post[1] + g.staff / 2, 0], PALETTE.carDark),
+    box([0.08, g.staff, 0.08], [-g.span, g.post[1] + g.staff / 2, 0], PALETTE.carDark),
   ]);
+}
+
+/** A flag: a strip along +X from its staff, in segments so a wave can run along it. */
+function flagGeometry() {
+  const g = GANTRY_PARTS;
+  const geometry = new PlaneGeometry(g.flag[0], g.flag[1], g.flagSegments, 1);
+  geometry.translate(g.flag[0] / 2, 0, 0);
+  return geometry;
 }
 
 function gantryLamps() {
@@ -92,12 +109,25 @@ function gantryLamps() {
 
 /**
  * The start gantry over the start line (`GANTRY`): two posts and a beam, five lamps along the
- * top, and the monogram on the face the cars drive toward.
+ * top, the monogram on the face the cars drive toward, and a flag waving on a staff on each
+ * post (still under reduced motion).
  */
 function Gantry() {
+  const g = GANTRY_PARTS;
   const frame = useMemo(() => gantryFrame(), []);
   const lamps = useMemo(() => gantryLamps(), []);
-  const g = GANTRY_PARTS;
+  // One flag shape for both staffs, waved in place each frame.
+  const flag = useMemo(() => flagGeometry(), []);
+  useEffect(() => () => flag.dispose(), [flag]);
+  useFrame(({ clock }) => {
+    const still = prefersReducedMotion();
+    const position = flag.getAttribute('position');
+    for (let i = 0; i < position.count; i++) {
+      position.setZ(i, flagWave(position.getX(i) / g.flag[0], clock.elapsedTime, still));
+    }
+    position.needsUpdate = true;
+  });
+  const flagY = g.post[1] + g.staff - g.flag[1] / 2;
   return (
     <group position={[GANTRY.x, 0, GANTRY.z]} rotation={[0, GANTRY.heading, 0]}>
       <mesh geometry={frame}>
@@ -105,6 +135,13 @@ function Gantry() {
       </mesh>
       <mesh geometry={lamps}>
         <meshBasicMaterial vertexColors />
+      </mesh>
+      {/* The flags fly outward from their staffs, face-on to the cars coming up the straight. */}
+      <mesh geometry={flag} position={[g.span, flagY, 0]}>
+        <meshBasicMaterial color={PALETTE.liveryAccent} side={DoubleSide} />
+      </mesh>
+      <mesh geometry={flag} position={[-g.span, flagY, 0]} rotation={[0, Math.PI, 0]}>
+        <meshBasicMaterial color={PALETTE.livery} side={DoubleSide} />
       </mesh>
       <mesh position={[0, g.beamY, -g.beam[2] / 2 - 0.01]} rotation={[0, Math.PI, 0]}>
         <planeGeometry args={[g.monogram, g.monogram]} />

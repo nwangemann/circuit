@@ -18,6 +18,8 @@ export const PALETTE = {
   grass: '#1f5d4a',
   grassLit: '#2f8a66',
   grassDark: '#143d33',
+  /** Dust thrown up from the grass. */
+  dust: '#8fae8a',
   tarmac: '#262a38',
   floor: '#3a4054',
   kerbRed: '#ff4d5e',

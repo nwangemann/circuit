@@ -7,8 +7,11 @@ import {
   CylinderGeometry,
   DoubleSide,
   type Group,
+  type MeshBasicMaterial,
+  Color,
 } from 'three';
 import { TOWER } from '../core/layout.ts';
+import { ringPulse } from '../core/motion.ts';
 import { PALETTE } from '../core/palette.ts';
 import type { Route } from '../core/route.ts';
 import { TOWER_PARTS as T, TOWER_ROOF_Y, aerialLit } from '../core/tower.ts';
@@ -19,6 +22,7 @@ import { mergeParts } from './mergeParts.ts';
 import { signAtlas } from './signTexture.ts';
 
 const CONTACT: Route = { space: 'contact' };
+const RING = new Color(PALETTE.accent);
 
 /** Everything solid: base, shaft, cabin, roof, aerial, and the board with its posts. */
 function towerGeometry() {
@@ -65,12 +69,13 @@ function towerGeometry() {
 
 /**
  * The control tower (docs/world.md, "The control tower"): a slim shaft with a glazed cabin, a
- * ring of light under the cabin, an aerial whose lamp blinks every two seconds (steady under
+ * ring of light under the cabin that pulses slowly, an aerial whose lamp blinks every two seconds (steady under
  * reduced motion), and "Contact" on a board at its foot, facing the parked car. A click on it
  * opens Contact.
  */
 export function Tower() {
   const lamp = useRef<Group>(null);
+  const ring = useRef<MeshBasicMaterial>(null);
   const solid = useMemo(() => towerGeometry(), []);
   const glow = useMemo(() => glowTexture(), []);
   const board = useMemo(
@@ -105,7 +110,10 @@ export function Tower() {
     [solid, glow, board],
   );
   useFrame(({ clock }) => {
-    if (lamp.current) lamp.current.visible = aerialLit(clock.elapsedTime, prefersReducedMotion());
+    const still = prefersReducedMotion();
+    if (lamp.current) lamp.current.visible = aerialLit(clock.elapsedTime, still);
+    // The ring of light breathes slowly.
+    ring.current?.color.copy(RING).multiplyScalar(ringPulse(clock.elapsedTime, still));
   });
 
   const b = T.board;
@@ -127,7 +135,7 @@ export function Tower() {
       </mesh>
       <mesh position={[0, T.ring.y, 0]} rotation={[Math.PI / 2, 0, 0]}>
         <torusGeometry args={[T.ring.radius, T.ring.tube, 6, 32]} />
-        <meshBasicMaterial color={PALETTE.accent} />
+        <meshBasicMaterial ref={ring} color={PALETTE.accent} />
       </mesh>
       <group ref={lamp} position={[0, TOWER_ROOF_Y + T.aerial.height, 0]}>
         <mesh>

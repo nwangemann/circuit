@@ -51,7 +51,7 @@ The picture is schematic; trust `core/track.ts` and `core/layout.ts`.
 
 There are two modes, and the address decides which.
 
-**Driving (`#/`).** The visitor steers the car. It can go anywhere inside the boundary: grass is slower than tarmac and nothing damages the car. A glancing touch on a building or the tyre wall slides the car along it and costs almost no speed; the squarer the hit, the more speed it takes, and driving straight in stops the car. Pale smoke at the point of contact shows it: a thin trail while scraping, a burst for a hit.
+**Driving (`#/`).** The visitor steers the car. It can go anywhere inside the boundary: grass is slower than tarmac and nothing damages the car. A glancing touch on a building or the tyre wall slides the car along it and costs almost no speed; the squarer the hit, the more speed it takes, and driving straight in stops the car. Pale smoke at the point of contact shows it: a thin trail while scraping, a burst for a hit. On grass the rear wheels throw up a little dust.
 
 **Visiting (any other link).** The car is parked at that place, the camera moves in close, and a panel shows the content. The car takes no steering.
 
@@ -94,6 +94,7 @@ Career stops at both ends. Projects wrap round.
 
 ## Camera
 
+- **The arrival:** when the site opens on home, the camera starts high over the apron, looking down at the garage, and comes down to the first view in about two seconds. A link to a place opens at that place instead, and reduced motion starts at the first view.
 - **The first view:** until the visitor first steers or accelerates, the camera rests at the garage's opening, looking in at the car and the name wall.
 - **Driving:** a chase camera behind and above the car (`core/chase.ts`). It follows the car's heading a little lazily, so a turn swings the view rather than snapping it, and it drops back as the car gains speed. On a portrait phone it sits higher and further back. While the car is inside the garage the camera stays inside too, within the walls and under the roof.
 - **Visiting:** a fixed **station** for the route (`stationFor` in `layout.ts`), which frames a subject of a set width and height in the part of the window the panel leaves free, so a phone and a wide monitor see the same things. Stepping from one stop or project to the next glides.
@@ -132,7 +133,7 @@ Everything is built in code from simple shapes. No model, texture or font files.
 - **The garage (Career, and the first view):** a wide, open-fronted pit garage that the car starts in and can drive back into. Outside it is pale; inside it is dark, so that its lights read as light. On the back wall the visitor's name stands in two lines of lit cubes, with a wide screen under it and two smaller screens either side. The screens show real content only: the title (or, at a career stop, the lap number, the organisation and the years), the career as seven ticks with their years, the circuit's outline with seven lap markers, the skills, and the six project titles. Strips of light run along the foot of the walls, under the four roof beams and round the opening, each with a soft halo, and one warm lamp lights the room from the middle. To the sides, clear of the centre lane the car drives along, stand two tool cabinets, stacked tyres, a spare front wing on a stand, and a table over which the outline of the circuit turns slowly as a loop of light. Above the opening is a row of seven round lamps, lit up to the current stop like start lights, and the monogram is at both ends of the fascia and on the floor. Its parts are in `core/garage.ts`.
 - **The paddock (Projects):** six identical open bays in an arc, dark inside like the garage, each with the project's title on a board over the front and, on a plinth ringed with light, the same small model the project has in trail (a sun with planets for solar, element tiles for elemental, and so on; a lit crate for a repository with no model). Identical bays, lighting and camera distance, so no project is favoured.
 - **The control tower (Contact):** a slim tower with a glazed cabin, a ring of light under the cabin and an aerial whose red lamp blinks every two seconds (steady under reduced motion); "Contact" on a board at its foot, facing the parked car.
-- **Around the lap:** red and white kerbs on the inside of corners, a start line and gantry with the monogram, a grandstand with a crowd of coloured dots, floodlight masts, low trees, a tyre wall at the boundary, boards carrying skill names, and seven numbered lap boards spaced evenly round the circuit, one per career stop in order: driving a lap passes the whole career.
+- **Around the lap:** red and white kerbs on the inside of corners, a start line and gantry with the monogram and two flags, a grandstand with a crowd of coloured dots, floodlight masts, low trees, a tyre wall at the boundary, boards carrying skill names, and seven numbered lap boards spaced evenly round the circuit, one per career stop in order: driving a lap passes the whole career.
 
 ## Look
 
