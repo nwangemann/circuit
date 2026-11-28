@@ -12,7 +12,7 @@ export const PROFILE: Profile = {
     'Senior Software Engineer and technical leader with 6+ years of experience building and scaling high-traffic e-commerce platforms. Development Lead for a team of 8 engineers, primary architect for a Next.js marketplace, and enterprise AI Guild Lead.',
   facts: [
     { value: '6+', label: 'years building for the web' },
-    { value: '8', label: 'engineers led' },
+    { value: 'Dev Lead', label: 'for a team of developers' },
     { value: 'Consistent growth', label: 'in technical and team leadership' },
   ],
   links: [
