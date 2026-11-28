@@ -33,8 +33,12 @@ export {
   // JSX elements used in src/scene
   BoxGeometry,
   DirectionalLight,
+  Fog,
+  Group,
   HemisphereLight,
   Mesh,
   MeshLambertMaterial,
   PlaneGeometry,
+  Points,
+  SphereGeometry,
 } from 'three';

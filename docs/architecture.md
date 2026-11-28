@@ -62,12 +62,13 @@ A link, a key press, a click and parking all change the same address, so they al
 - `chase.ts`: the chase camera. `CHASE` holds its numbers; `stepChase` moves it one frame after the car: its own yaw follows the car's heading the short way round, a little lazily (so reversing does not swing it), and it stands behind along that yaw, further back with speed and higher and further back on a portrait window, looking a little ahead of the car. The first frame and every frame under reduced motion place it outright. A test projects the name sign's corners from the grid and checks the whole sign is in view on a phone and on a wide screen.
 - `rig.ts`: camera travel between stations: springs that follow the current station, a cut on the first frame and under reduced motion, and an upward arc over long moves. Not used yet.
 - `gesture.ts`: turns wheel deltas and swipe distances into at most one step per gesture. After a step it stays locked until the input has been quiet for 350 ms, so a trackpad flick's inertia cannot step twice.
+- `sky.ts`: the blue-hour sky as data: the gradient stops from the teal horizon up to deep blue (`SKY_STOPS`), the soft glow low toward −Z behind the name sign (`GLOW`), a seeded field of 400 stars (`createStarfield`), and the haze in the low-sky colour from 120 m to 420 m (`FOG`).
 - `monogram.ts`: `initials(name)`, the letters of the monogram on the car, the garage and the favicon.
 - `pinned.ts`: the GraphQL query for pinned repositories and `parsePinned`, which validates the answer.
 - `damp.ts`: frame-rate independent smoothing and a critically damped spring.
 - `quality.ts`: the adaptive resolution governor. `frame-stats.ts`: rolling frame-time statistics for the performance overlay.
 
-`route.ts`, `describe.ts`, `gesture.ts`, `rig.ts`, `damp.ts`, `quality.ts` and `frame-stats.ts` come from trail with their tests; the last three are also shared with solar and elemental.
+`route.ts`, `describe.ts`, `gesture.ts`, `rig.ts`, `sky.ts` (with this world's data), `damp.ts`, `quality.ts` and `frame-stats.ts` come from trail with their tests; the last three are also shared with solar and elemental.
 
 Still to come: places, parking and camera stations in the layout, and the chase camera's motion.
 
@@ -81,10 +82,11 @@ Still to come: places, parking and camera stations in the layout, and the chase 
 
 ## Scene modules
 
-- `Scene.tsx`: the canvas, the renderer's colour settings (sRGB, no tone mapping), and the watch on the WebGL context. It stops the frame loop while the page is hidden or the context is lost. For now it draws the ground, the grey boxes and the driven car, seen from the chase camera, with the touch stick beside the canvas.
+- `Scene.tsx`: the canvas, the renderer's colour settings (sRGB, no tone mapping), and the watch on the WebGL context. It stops the frame loop while the page is hidden or the context is lost. For now it draws the sky and its haze, the ground, the grey boxes and the driven car, seen from the chase camera, with the touch stick beside the canvas.
 - `Driver.tsx`: owns the car's simulation. Each frame, before the camera, it reads the keys (or the touch stick) through `driveIntent`, advances the fixed-step simulation, writes `carPose` from the interpolated pose, and moves the car, a box 1.9 × 0.8 × 3.6 for now. `R` puts the car back on the grid.
 - `ChaseCamera.tsx`: moves the camera each frame by `stepChase`, after the `Driver` and before the frame is drawn.
 - `Joystick.tsx`: the touch stick, copied from elemental. Shown only for a coarse pointer and only while driving: a fixed pad in the bottom-left corner on a wider touch screen, and on a phone a stick that appears where the thumb lands on the scene once the touch has moved past a tap. It writes into one `Stick` object that `App` creates and the `Driver` reads; a second finger, release, a hidden page or leaving the home route recentres it.
+- `Sky.tsx`: the sky from `core/sky.ts`, copied from trail: a gradient shader on a sphere that moves with the camera (so it shows no parallax), with the glow and a little noise against banding, and the stars as points that brighten with height and twinkle slowly (still under reduced motion). It ignores fog and tone mapping, so its colours are the palette's own.
 - `Ground.tsx`: the grass, the tarmac ribbon and the paved shapes, in flat colours. The flat layers are a centimetre or two apart, so each is also pulled toward the camera in depth (`polygonOffset`) to keep them from flickering when seen from far off.
 - `Greybox.tsx`: stand-ins until the real models arrive: one grey box per solid thing at its collider's size and its real height, and a thin slab where the name sign will be.
 - `QualityGovernor.tsx`: lowers the pixel ratio when frames run slow (`?quality=off` pins it).

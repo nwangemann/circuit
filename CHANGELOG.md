@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### The look
+
+- The blue-hour sky: a teal horizon fading to deep blue, a soft glow behind the name sign, 400 slowly twinkling stars, and a light haze from 120 m that sets the far side of the circuit back. Copied from trail with this world's colours.
+
 ### Foundation
 
 - Project scaffold: Vite, React, strict TypeScript, oxlint, Prettier, Vitest, Playwright, commit hooks and docs.

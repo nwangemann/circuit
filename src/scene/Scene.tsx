@@ -3,6 +3,7 @@ import { NoToneMapping, SRGBColorSpace } from 'three';
 import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
 import { CHASE } from '../core/chase.ts';
 import { PALETTE } from '../core/palette.ts';
+import { FOG } from '../core/sky.ts';
 import type { Stick } from '../core/steering.ts';
 import { sceneVisibility, setContextLost, subscribeVisibility } from '../state/visibility.ts';
 import { ChaseCamera } from './ChaseCamera.tsx';
@@ -12,6 +13,7 @@ import { Ground } from './Ground.tsx';
 import { Joystick } from './Joystick.tsx';
 import { PerfProbe, type PerfReport } from './PerfProbe.tsx';
 import { QualityGovernor } from './QualityGovernor.tsx';
+import { Sky } from './Sky.tsx';
 
 /**
  * Colour (docs/world.md, "Look"). Output is sRGB, with no tone mapping: a surface in plain light
@@ -31,8 +33,8 @@ const SHOW_PERF = new URLSearchParams(window.location.search).has('perf');
 const CAMERA = { fov: CHASE.fovDeg, near: 0.1, far: 700, position: [0, 30, 60] } as const;
 
 /**
- * The 3D scene. For now it is the circuit in grey boxes, and a box for the car that the visitor
- * drives, seen from the chase camera. It is a
+ * The 3D scene. For now it is the circuit in grey boxes under the blue-hour sky, and a box for the
+ * car that the visitor drives, seen from the chase camera. It is a
  * picture of content that the DOM interface also holds, so it is one image to assistive
  * technology. Loaded as its own chunk (ADR 3).
  *
@@ -55,6 +57,8 @@ export default function Scene({ stick }: { stick: Stick }) {
         aria-label="A 3D view of a small race circuit at blue hour. The sections, panels and links on this page hold everything it shows."
       >
         <color attach="background" args={[PALETTE.skyMid]} />
+        <fog attach="fog" args={[PALETTE[FOG.colour], FOG.near, FOG.far]} />
+        <Sky />
         <hemisphereLight args={[PALETTE.skyLight, PALETTE.grass, 1.6]} />
         <directionalLight color={PALETTE.signWarm} intensity={1.4} position={[30, 60, 40]} />
         <Ground />
