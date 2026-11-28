@@ -19,6 +19,7 @@
 - Camera stations: a resting view for every place and for the first view of the garage, each framed for the window's shape and for the panel beside or below it, and tested at sixteen window sizes.
 - The camera director: the site opens on a first view of the garage, the camera swings round the car to the chase position on the first input, rests at each place's station while it is open, glides between stops and projects, and stays inside the garage while the car is in it. Reduced motion cuts.
 - One keymap for every key, matched by the key's position on the keyboard: the same table drives, steps, opens, resets and navigates, and leaves text fields, scrolling panels and focused controls their own keys.
+- A click or tap on the garage, a bay or the tower opens its place; a drag that starts on one does not.
 
 ### Foundation
 
