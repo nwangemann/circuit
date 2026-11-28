@@ -77,7 +77,6 @@ export default function Scene({ stick }: { stick: Stick }) {
         {SHOW_PERF && <PerfProbe onReport={onPerf.report} />}
       </Canvas>
       <Joystick stick={stick} />
-      {/* Here, in the scene's chunk, until the overlay chunk exists: it needs the layout. */}
       <PlaceButton />
       {SHOW_PERF && <output ref={onPerf.output} className="perf" aria-live="off" />}
     </>

@@ -2,19 +2,21 @@ import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import type { Group } from 'three';
 import { createCarInput, driveIntent } from '../core/input.ts';
+import { routeForBox } from '../core/layout.ts';
 import { HOME } from '../core/route.ts';
 import { createSession, resetSession, stepSession, type Session } from '../core/session.ts';
 import { poseForRender } from '../core/sim.ts';
 import { createStick, type Stick } from '../core/steering.ts';
 import { carPose } from '../state/carPose.ts';
+import { setResetHandler } from '../state/commands.ts';
 import { KNOWN } from '../state/known.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
 import { markMoved } from '../state/moved.ts';
 import { currentRoute, go } from '../state/route.ts';
-import { setZone } from '../state/zone.ts';
+import { currentZone, setZone } from '../state/zone.ts';
 import { Car } from './Car.tsx';
 import { ContactSmoke } from './ContactSmoke.tsx';
-import { isTextEntry, useKeyboardInput } from './useKeyboardInput.ts';
+import { useKeyboardInput } from './useKeyboardInput.ts';
 
 /** Runs before the chase camera, which reads the pose this writes. */
 export const DRIVER_PRIORITY = -2;
@@ -62,16 +64,13 @@ export function Driver({ stick = NO_STICK }: { stick?: Stick }) {
   const car = useRef<Group>(null);
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.code !== 'KeyR' || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
-      if (isTextEntry(e.target)) return;
-      // On a visit the valet holds the car in its box.
+    // `R` (through the keymap, on the home route only) puts the car back in the garage.
+    setResetHandler(() => {
       if (currentRoute().space !== 'home') return;
       resetSession(session);
       writePose(session, 0);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    });
+    return () => setResetHandler(null);
   }, [session]);
 
   useFrame((_, dt) => {
@@ -83,7 +82,7 @@ export function Driver({ stick = NO_STICK }: { stick?: Stick }) {
     setReduced(ctx, prefersReducedMotion());
     const event = stepSession(session, route, input, dt, ctx);
     writePose(session, input.throttle);
-    setZone(session.zone);
+    if (session.zone !== currentZone()) setZone(session.zone, routeForBox(session.zone, KNOWN));
     car.current?.position.set(carPose.x, 0, carPose.z);
     car.current?.rotation.set(0, carPose.heading, 0);
     // Both stores notify React outside its render; neither is React state set from the frame.

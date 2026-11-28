@@ -1,62 +1,57 @@
 import { useEffect } from 'react';
-import { HOME, parentRoute, spaceRoute, stepRoute, type Route, type Space } from '../core/route.ts';
+import { actionForKey, type KeyAction } from '../core/keys.ts';
+import { HOME, parentRoute, spaceRoute, stepRoute } from '../core/route.ts';
+import { requestReset } from '../state/commands.ts';
 import { KNOWN } from '../state/known.ts';
 import { currentRoute, go } from '../state/route.ts';
+import { currentZoneRoute } from '../state/zone.ts';
+import { keyFocus } from './keyFocus.ts';
 
-const NUMBER_KEYS: Record<string, Space> = { 1: 'home', 2: 'career', 3: 'projects', 4: 'contact' };
-
-/** A field that takes typing, where every key belongs to the field. */
-function isTextField(el: Element | null): boolean {
-  if (!(el instanceof HTMLElement)) return false;
-  if (el.isContentEditable) return true;
-  if (el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement) return true;
-  if (!(el instanceof HTMLInputElement)) return false;
-  return !['button', 'checkbox', 'radio', 'range', 'submit', 'reset'].includes(el.type);
-}
-
-/** Whether `el` sits inside something that scrolls, where the arrow keys scroll it. */
-function inScroller(el: Element | null): boolean {
-  for (let node = el; node && node !== document.body; node = node.parentElement) {
-    const { overflowX, overflowY } = getComputedStyle(node);
-    const scrollsY = /auto|scroll/.test(overflowY) && node.scrollHeight > node.clientHeight;
-    const scrollsX = /auto|scroll/.test(overflowX) && node.scrollWidth > node.clientWidth;
-    if (scrollsY || scrollsX) return true;
-  }
-  return false;
-}
-
-/** The route a key press asks for, or `null` when the key is not a control. */
-function routeForKey(event: KeyboardEvent, route: Route): Route | null {
-  const space = NUMBER_KEYS[event.key];
-  if (space) return spaceRoute(space);
-  const arrow = event.key === 'ArrowRight' || event.key === 'ArrowLeft';
-  if (arrow && inScroller(event.target as Element | null)) return null;
-  switch (event.key.toLowerCase()) {
-    case 'arrowright':
-    case 'd':
-      return stepRoute(route, 1, KNOWN);
-    case 'arrowleft':
-    case 'a':
-      return stepRoute(route, -1, KNOWN);
-    case 'escape':
-      return parentRoute(route);
-    case 'h':
-      return HOME;
+/** Does what the keymap asked. Returns whether the key was used. */
+function act(action: KeyAction): boolean {
+  const route = currentRoute();
+  switch (action.kind) {
+    case 'step':
+      go(stepRoute(route, action.dir, KNOWN));
+      return true;
+    case 'space':
+      go(spaceRoute(action.space));
+      return true;
+    case 'up':
+      go(parentRoute(route));
+      return true;
+    case 'home':
+      go(HOME);
+      return true;
+    case 'reset':
+      requestReset();
+      return true;
+    case 'open': {
+      const place = currentZoneRoute();
+      if (place) go(place);
+      // With no place to open, Space and Enter stay the browser's.
+      return place !== null;
+    }
     default:
-      return null;
+      // Driving keys are held, not pressed: `useKeyboardInput` tracks them.
+      return false;
   }
 }
 
 function onKeyDown(event: KeyboardEvent) {
   if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
-  if (isTextField(event.target as Element | null)) return;
-  const next = routeForKey(event, currentRoute());
-  if (!next) return;
-  event.preventDefault();
-  go(next);
+  const mode = currentRoute().space === 'home' ? 'driving' : 'visiting';
+  const action = actionForKey(event.code, mode, keyFocus(event.target), event.shiftKey);
+  // A held key repeats: only driving keys mean anything held, and they are not handled here.
+  if (!action || event.repeat) return;
+  if (act(action)) event.preventDefault();
 }
 
-/** The keyboard controls from the Controls table in docs/world.md. Every key changes the route. */
+/**
+ * The keyboard controls from the Controls table in docs/world.md, apart from the held driving
+ * keys: every key is looked up in the one keymap (`core/keys.ts`) and changes the route, opens
+ * the place the car is at, or asks for the car to be put back in the garage.
+ */
 export function useKeys(): void {
   useEffect(() => {
     window.addEventListener('keydown', onKeyDown);

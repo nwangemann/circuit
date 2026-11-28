@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test('the keys move through the sections and back home', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?perf');
   const status = page.getByRole('status');
   await expect(status).toHaveText(/^Home/);
 
@@ -17,6 +17,33 @@ test('the keys move through the sections and back home', async ({ page }) => {
     await expect(page).toHaveURL(address);
     await expect(status).toHaveText(said);
   }
+
+  // From a place, holding the brake (or the throttle) drives away: back to the home route.
+  // The scene must be drawing first: a key pressed before it listens is lost.
+  await expect(page.locator('output.perf')).toHaveAttribute('data-frames', /[1-9]/);
+  await page.keyboard.press('2');
+  await expect(page).toHaveURL(/#\/career$/);
+  await page.keyboard.down('KeyS');
+  await expect(page).toHaveURL(/#\/$/, { timeout: 10_000 });
+  await page.keyboard.up('KeyS');
+  await expect(status).toHaveText(/^Home/);
+});
+
+test('keys are matched by position, and a focused control keeps Enter and Space', async ({
+  page,
+}) => {
+  await page.goto('/?perf#/career');
+  await expect(page.locator('output.perf')).toHaveAttribute('data-frames', /[1-9]/);
+  // D steps on a visit (it steers only while driving).
+  await page.keyboard.press('KeyD');
+  await expect(page).toHaveURL(/#\/career\/origins$/);
+  await page.keyboard.press('KeyA');
+  await page.keyboard.press('KeyH');
+  await expect(page).toHaveURL(/#\/$/);
+  // Enter on a focused dock link follows the link; it is not taken as "open the place".
+  await page.getByRole('link', { name: 'Contact' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/#\/contact$/);
 });
 
 test('the dock marks the current section and is reachable with Tab', async ({ page }) => {
