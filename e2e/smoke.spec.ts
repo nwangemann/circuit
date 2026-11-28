@@ -17,6 +17,8 @@ test('the scene starts without errors', async ({ page }) => {
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/');
   await expect(page.locator('canvas')).toBeVisible();
+  // The resume has faded out and left the page: one heading remains, the scene's.
+  await expect(page.locator('.resume-layer')).toHaveCount(0);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Nathan Wangemann/);
   expect(errors).toEqual([]);
 });

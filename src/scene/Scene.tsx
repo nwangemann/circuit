@@ -5,7 +5,12 @@ import { CHASE } from '../core/chase.ts';
 import { PALETTE } from '../core/palette.ts';
 import { FOG } from '../core/sky.ts';
 import type { Stick } from '../core/steering.ts';
-import { sceneVisibility, setContextLost, subscribeVisibility } from '../state/visibility.ts';
+import {
+  sceneVisibility,
+  setContextLost,
+  setSceneDrawn,
+  subscribeVisibility,
+} from '../state/visibility.ts';
 import { Boards } from './Boards.tsx';
 import { CameraDirector } from './CameraDirector.tsx';
 import { Driver } from './Driver.tsx';
@@ -29,6 +34,11 @@ import { Tower } from './Tower.tsx';
  * dark colours this night scene is made of.
  */
 const RENDERER = { toneMapping: NoToneMapping, outputColorSpace: SRGBColorSpace } as const;
+
+/** Tells the page the scene is on screen, two frames after the renderer is ready. */
+function announceFirstFrames() {
+  requestAnimationFrame(() => requestAnimationFrame(setSceneDrawn));
+}
 
 /** `?perf` shows draw calls and frame times over the scene. */
 const SHOW_PERF = new URLSearchParams(window.location.search).has('perf');
@@ -60,6 +70,7 @@ export default function Scene({ stick }: { stick: Stick }) {
         frameloop={pageHidden || contextLost ? 'never' : 'always'}
         camera={CAMERA}
         gl={RENDERER}
+        onCreated={announceFirstFrames}
         role="img"
         aria-label="A 3D view of a small race circuit at blue hour. The sections, panels and links on this page hold everything it shows."
       >

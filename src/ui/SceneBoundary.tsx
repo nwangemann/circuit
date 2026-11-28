@@ -1,16 +1,15 @@
-import { Component, useSyncExternalStore, type ReactNode } from 'react';
-import { sceneVisibility, subscribeVisibility } from '../state/visibility.ts';
+import { Component, type ReactNode } from 'react';
 
 /**
  * Catches a scene that cannot start (no WebGL, a context lost at start-up, a chunk that failed
- * to load) and shows `fallback` in its place, so the page still gives the whole resume.
- * Without it React would unmount the page.
+ * to load), renders nothing in its place and tells the page (`onFail`), which keeps the plain
+ * resume up. Without it React would unmount the page.
  *
- * A context lost later, while the scene runs, is not an error: the scene stays mounted but
- * hidden, so its canvas can hear the context come back, and `fallback` shows meanwhile.
+ * A context lost later, while the scene runs, is not an error: the page hides the scene and
+ * shows the resume until the context comes back (`App.tsx`).
  */
 export class SceneBoundary extends Component<
-  { children: ReactNode; fallback: ReactNode },
+  { children: ReactNode; onFail: () => void },
   { failed: boolean }
 > {
   override state = { failed: false };
@@ -19,24 +18,11 @@ export class SceneBoundary extends Component<
     return { failed: true };
   }
 
-  override render() {
-    if (this.state.failed) return this.props.fallback;
-    return (
-      <WhileContextLost fallback={this.props.fallback}>{this.props.children}</WhileContextLost>
-    );
+  override componentDidCatch(): void {
+    this.props.onFail();
   }
-}
 
-/** Hides `children` and shows `fallback` while the WebGL context is lost. */
-function WhileContextLost({ children, fallback }: { children: ReactNode; fallback: ReactNode }) {
-  const { contextLost } = useSyncExternalStore(subscribeVisibility, sceneVisibility);
-  return (
-    <>
-      {/* The same element either way, so hiding never remounts the scene. */}
-      <div className="scene-layer" hidden={contextLost}>
-        {children}
-      </div>
-      {contextLost && fallback}
-    </>
-  );
+  override render() {
+    return this.state.failed ? null : this.props.children;
+  }
 }

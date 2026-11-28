@@ -11,7 +11,7 @@ Each layer imports only from the layers above it in this list. The one exception
 - `src/state`: small external stores read with `useSyncExternalStore`, and one plain mutable object for the car's pose, which per-frame code reads without React.
 - `src/scene`: React Three Fiber components, loaded as their own chunk. They read positions from `core/layout.ts` and `core/track.ts` and content from `src/content`; they hold no resume text and no layout numbers of their own.
 - `src/ui`: the DOM interface: the plain resume, and the controls and panels over the scene.
-- `src/App.tsx`: chooses between the plain resume and the scene with its interface.
+- `src/App.tsx`: the page. Its first render is the plain resume, which is built into `index.html`; then it loads the scene and its interface over it.
 - `scripts`: Node scripts run by hand, by the build or in CI, such as the pinned-projects refresh.
 
 ## How a move works
@@ -35,11 +35,20 @@ There are two modes, and the address decides which (ADR 4). Driving is built. Of
 
 A link, a key press, a click and parking all change the same address, so they always end in the same place.
 
+## How the page loads
+
+1. `index.html` arrives with the whole plain resume already inside `#root`: `scripts/prerender.ts` rendered it there at build time (ADR 7). It shows before any script runs, and without scripts.
+2. `src/main.tsx` takes that markup over (`hydrateRoot`). The first render in the browser is the same resume, so nothing is drawn twice.
+3. Unless the address has `?plain`, the page then loads two more chunks at once: the interface over the scene (`ui/World.tsx`: dock, title block, panels, map, keys) and the scene (`scene/Scene.tsx`: three.js and React Three Fiber).
+4. Two frames after the renderer is ready the scene says it has drawn (`setSceneDrawn` in `state/visibility.ts`). The resume fades out over 0.4 s and leaves the page; the scene and its interface fade in. No spinner. With reduced motion it cuts.
+5. A link to a place opens with the car already parked there and the camera at its station: the first frame places both.
+
 ## When the scene cannot draw
 
-- **No WebGL, or a failure at start-up:** `SceneBoundary` catches it and shows the plain resume instead, with no link back to the 3D view.
+- **No WebGL, or a failure at start-up:** `SceneBoundary` catches it and tells the page, which keeps the plain resume up, with no link back to the 3D view.
 - **The context is lost later** (a GPU reset, too many contexts): the scene stays mounted but hidden, its frame loop stops, and the plain resume shows. When the browser restores the context, the scene comes back.
 - **The page is hidden** (another tab, a minimised window): the frame loop stops, and nothing is drawn until the page shows again.
+- **Printing:** the resume is put back on the page for the print, in black on white, and the scene is left out.
 
 ## Content modules
 
@@ -99,7 +108,7 @@ A link, a key press, a click and parking all change the same address, so they al
 - `input.ts`: whether the latest input was the keyboard, so panels move focus only for keyboard users.
 - `known.ts`: the stops and projects that exist (`KNOWN`), with `stopIndex` and `projectIndex`.
 - `motion.ts`: the reduced-motion setting.
-- `visibility.ts`: whether the page is hidden, and whether the WebGL context is lost.
+- `visibility.ts`: whether the page is hidden, whether the WebGL context is lost, and whether the scene has drawn its first frames (when the resume gives way to it).
 - `moved.ts`: whether the visitor has driven yet. False until the first throttle, brake or steering input or the first visit to a place, which the `Driver` reports with `markMoved` (it notifies once), then true for the rest of the visit. The first view and the full title block last until then.
 - `carPose.ts`: the car as drawn this frame (`x`, `z`, `heading`, `speed`, `steer`, `throttle`). One plain mutable object that the `Driver` writes every frame and other per-frame code reads; not React state, with no subscribers.
 
@@ -136,12 +145,13 @@ A link, a key press, a click and parking all change the same address, so they al
 
 ## Interface modules
 
-- `App.tsx`: `?plain` shows the plain resume; otherwise the scene, loaded lazily, with the title block, the dock, the status line and the "Plain resume" link over it. It creates the touch stick's `Stick` object and hands it to the scene.
-- `Resume.tsx`: the plain resume, at `?plain` and wherever the scene cannot draw.
-- `SceneBoundary.tsx`: swaps the scene for the plain resume (see "When the scene cannot draw").
+- `App.tsx`: the page (see "How the page loads"). It shows the plain resume first, starts the scene unless `?plain` is set, cross-fades to it once it has drawn, and brings the resume back when the scene cannot draw or the page is printed.
+- `World.tsx`: the scene with the interface over it, as one lazy chunk: the visually hidden heading, the title block, the "Plain resume" link, the dock, the overlay and the status line. It runs the key and gesture hooks and creates the touch stick's `Stick` object for the scene.
+- `Resume.tsx`: the plain resume: the page's first render, `?plain`, wherever the scene cannot draw, and what prints. It offers "Print or save as PDF" once the script has run.
+- `SceneBoundary.tsx`: catches a scene that cannot start and tells the page, which keeps the resume up.
 - `TitleBlock.tsx`: on the home route. In the first view the name and the title are in the scene, so the block is a card with the summary, the headline facts from `PROFILE` and the hint, clear of the car and the name wall: bottom left on a wide window (facts and hint only on a short one), across the foot of an upright phone under the garage. After the first move (`moved.ts`) it shrinks to the name and title in the top left corner. It takes no pointer input, and the page's heading stays the visually hidden `h1` in `App`.
 - `Hint.tsx`: the one line in the title block that says what to do first, worded for keys or for touch.
-- `Overlay.tsx`: everything shown only over the scene (the panel for the open place, the place button, the key list), as its own lazy chunk, so the code that paints the resume stays small.
+- `Overlay.tsx`: what shows over the scene only for some routes or moments: the panel for the open place, the place button, the mini-map and the key list.
 - `Panel.tsx`: the panel over the scene: an `aside` with a small line, a heading, a scrolling body and Previous, Next and Close. A side panel on a wide window and a bottom sheet otherwise, laid out in `index.css` from the numbers the camera uses (`PANEL`), so the camera keeps its subject in the free part; the dock moves to the middle of the free part beside a side panel. Opened from the keyboard, focus moves to its heading; Close from the keyboard returns focus to the dock.
 - `StopPanel.tsx`: a career stop ("Lap n of 7", role, organisation, dates, summary, growth, highlights, milestones, skills), and the career overview as seven links.
 - `ProjectPanel.tsx`: a project ("Bay n of 6", title, description, tags, and "Repository" and "Live page" links that open in a new tab), and the projects overview as six links.
@@ -158,6 +168,7 @@ A link, a key press, a click and parking all change the same address, so they al
 ## Scripts
 
 - `scripts/fetch-pinned.ts`: `npm run pinned`. Fetches the pinned repositories and writes `src/content/pinned.json`.
+- `scripts/prerender.ts`: a build plugin that renders the app's first render (`src/prerender.tsx`) to markup and puts it inside `#root` in `index.html` (ADR 7).
 - `scripts/three-catalogue.ts`: a build plugin that points React Three Fiber's `three` import at `src/scene/threeCatalogue.ts`.
 - `scripts/size-check.mjs`: `npm run size:check`, copied from solar. Builds the app, fails when the gzipped JavaScript passes its ceilings (`docs/standards.md`), and prints the size of each package.
 - `scripts/docs-check.mjs`: `npm run docs:check`. Fails when a package is installed but not listed in `docs/dependencies.md`, or the reverse.
@@ -171,6 +182,8 @@ A link, a key press, a click and parking all change the same address, so they al
 - Browser tests (`npm run test:e2e`) build the app, serve it with `vite preview` and run in headless Chromium:
   - `e2e/smoke.spec.ts`: the plain resume and its sections load, the scene starts without errors, and a link in another spelling is rewritten to its canonical form.
   - `e2e/drive.spec.ts`: the car starts in the garage, the keys drive it and `R` returns it; reversing back into the garage and stopping opens Career, the throttle drives away, and one press of Back then leaves the site.
+  - `e2e/nojs.spec.ts`: with JavaScript off the built page is the whole resume, styled; with it on, the page takes the markup over with no hydration warning.
+  - `e2e/print.spec.ts`: the resume prints in black on white with link addresses and no navigation, and printing from the scene prints the resume.
   - `e2e/keys.spec.ts`: the keyboard controls (number keys, arrows, Escape, holding the brake to drive away, letters matched by position, Enter left to a focused link), the dock, and the links between the scene and the plain resume.
   - `e2e/lifecycle.spec.ts`: losing and restoring the WebGL context (the plain resume stands in meanwhile), and a hidden page drawing no frames.
   - `e2e/tour.spec.ts`: every route (home, both overviews, all seven stops, all six projects, contact). It waits for the status line to name the place, checks that the car is parked in the route's box, and fails on a console error, a failed request or a canvas of one flat colour.

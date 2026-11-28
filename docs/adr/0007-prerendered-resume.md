@@ -1,0 +1,25 @@
+# 7. The resume is built into the page
+
+- Status: accepted
+- Date: 2026-11-28
+
+## Context
+
+The plain resume is the part of the site that must always work: for a reader without JavaScript, for a search engine, for a slow connection, and for a device that cannot draw the scene. Rendering it in the browser meant none of those got anything until the script had loaded and run, and a reader without JavaScript got a one-line apology.
+
+## Decision
+
+- At build time a Vite plugin (`scripts/prerender.ts`) renders the app's first render to static markup with `react-dom/server` and places it inside `#root` in `index.html`. That first render is the plain resume and nothing else.
+- In the browser, `src/main.tsx` takes that markup over with `hydrateRoot`. The first render in the browser is the same tree, so nothing is drawn twice and nothing flickers. The dev server sends an empty `#root` and renders into it as before.
+- After that first render the page starts the scene (`src/App.tsx`): the scene's interface and the scene itself load as two further chunks, at once. When the scene has drawn its first frames, the resume fades out and is removed; the scene and its interface fade in. No spinner.
+- The resume returns whenever the scene cannot draw: no WebGL, a chunk that failed to load, or a lost graphics context. With `?plain` the scene never loads.
+- The plugin loads the page's TypeScript modules through a short-lived Vite server in middleware mode. That is Vite's own way to render on a server and needs no new dependency.
+- Anything read during the first render must exist without a browser. Modules the first render imports (`App.tsx`, `Resume.tsx`, `state/visibility.ts`, the content) touch `window` and `document` only inside functions or behind a check.
+
+## Consequences
+
+- With JavaScript off the built page is the whole resume, styled, with working links. A test opens it that way.
+- The resume is on screen as soon as the HTML and the stylesheet arrive. The script needed before the resume becomes interactive no longer includes the dock or the panels.
+- The way back to the 3D view ("3D view" in the resume's navigation) appears only once the script has run and only with `?plain`, because without a script there is no scene to go back to.
+- A change that makes the first render differ between the build and the browser shows up as a hydration warning; a test fails on one.
+- The `<noscript>` message is gone: the page no longer needs it.

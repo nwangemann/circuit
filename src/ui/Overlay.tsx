@@ -10,9 +10,9 @@ import { CareerPanel, StopPanel } from './StopPanel.tsx';
 import { MiniMap } from './TrackMap.tsx';
 
 /**
- * Everything shown only over the scene: the panel for the open place, the place button, the mini-map and the key list. It
- * is its own chunk, loaded after the page has painted, so the code that paints the resume stays
- * small.
+ * Everything shown only over the scene and only for some routes or moments: the panel for the
+ * open place, the place button, the mini-map and the key list. Part of the world's chunk
+ * (`World.tsx`), which loads after the resume has painted.
  */
 export default function Overlay() {
   const route = useSyncExternalStore(subscribeRoute, currentRoute);

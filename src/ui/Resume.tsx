@@ -8,8 +8,16 @@ import { CAREER, PROFILE, SKILLS, formatRange } from '../content/resume.ts';
  * (`#/career` ↔ `id="career"`).
  *
  * `sceneLink` offers the way back to the 3D view; it is off when the scene could not run.
+ * `printButton` offers "Print or save as PDF"; it is off until the page's script runs, since
+ * it needs one. Printing gives the resume in black on white (`@media print` in `index.css`).
  */
-export function Resume({ sceneLink = true }: { sceneLink?: boolean }) {
+export function Resume({
+  sceneLink = true,
+  printButton = false,
+}: {
+  sceneLink?: boolean;
+  printButton?: boolean;
+}) {
   // Latest first: the usual order for a written resume. The scene walks oldest to latest.
   const stops = CAREER.toReversed();
   return (
@@ -19,6 +27,11 @@ export function Resume({ sceneLink = true }: { sceneLink?: boolean }) {
         <a href="#projects">Projects</a>
         <a href="#skills">Skills</a>
         <a href="#contact">Contact</a>
+        {printButton && (
+          <button type="button" className="print-button" onClick={() => window.print()}>
+            Print or save as PDF
+          </button>
+        )}
         {sceneLink && (
           <a className="scene-link" href="./">
             3D view

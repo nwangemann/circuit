@@ -122,12 +122,6 @@ a {
   color: var(--text-muted);
 }
 
-.noscript {
-  max-width: 34rem;
-  margin: 6rem auto 0;
-  padding: 0 1rem;
-}
-
 .resume-nav {
   display: flex;
   flex-wrap: wrap;
@@ -143,6 +137,47 @@ a {
 
 .resume-nav .scene-link {
   margin-left: auto;
+}
+
+/* "Print or save as PDF", in the plain resume's navigation. */
+.print-button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/*
+ * The resume is the page until the scene has drawn; then it fades out and the scene and its
+ * interface fade in over it.
+ */
+.resume-layer.leaving {
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.world:not(.ready) {
+  visibility: hidden;
+}
+
+.world {
+  opacity: 0;
+}
+
+.world.ready {
+  opacity: 1;
+  transition: opacity 0.4s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .resume-layer.leaving,
+  .world.ready {
+    transition: none;
+  }
 }
 
 /* The 3D scene fills the window; the interface sits over it. */
@@ -164,6 +199,8 @@ a {
   border: 1px solid var(--panel-edge);
   border-radius: 0.75rem;
   background: color-mix(in srgb, var(--panel) 88%, transparent);
+  /* Over the bottom sheet, which comes later in the page. */
+  z-index: 1;
 }
 
 .dock a,
@@ -801,5 +838,81 @@ a {
   /* In a bottom sheet the chart is a small figure, so the text stays in view. */
   .lap-chart:not(.large) {
     max-width: 8rem;
+  }
+}
+
+/* Printing is the downloadable resume: black on white, no scene or controls. */
+@media print {
+  :root {
+    color-scheme: light;
+    background: #fff;
+    color: #000;
+    font-size: 11pt;
+  }
+
+  .world,
+  .resume-nav {
+    display: none !important;
+  }
+
+  .resume-layer {
+    opacity: 1 !important;
+  }
+
+  .resume {
+    max-width: none;
+    padding: 0;
+  }
+
+  .resume h1 {
+    font-size: 20pt;
+  }
+
+  .resume h2 {
+    margin-top: 1.25rem;
+    border-bottom-color: #000;
+    color: #000;
+    break-after: avoid;
+  }
+
+  .resume h3 {
+    break-after: avoid;
+  }
+
+  .resume .title,
+  .resume .meta,
+  .resume .skills dd {
+    color: #333;
+  }
+
+  .resume .facts strong {
+    color: #000;
+  }
+
+  .resume .stops > li,
+  .resume .projects > li,
+  .resume .skills div {
+    break-inside: avoid;
+  }
+
+  .resume a {
+    color: #000;
+    text-decoration: none;
+  }
+
+  /* The address after each link, unless the link's own text is already the address. */
+  .resume .links a::after {
+    content: ' (' attr(href) ')';
+    font-size: 0.9em;
+    color: #333;
+  }
+
+  .resume .links a {
+    display: block;
+    margin: 0;
+  }
+
+  @page {
+    margin: 16mm;
   }
 }

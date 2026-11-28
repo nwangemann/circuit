@@ -1,10 +1,11 @@
 import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
+import { prerender } from './scripts/prerender.ts';
 import { threeCatalogue } from './scripts/three-catalogue.ts';
 
 export default defineConfig({
-  plugins: [react(), threeCatalogue()],
+  plugins: [react(), threeCatalogue(), prerender()],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },

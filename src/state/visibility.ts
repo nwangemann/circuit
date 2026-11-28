@@ -7,15 +7,23 @@
 export interface SceneVisibility {
   pageHidden: boolean;
   contextLost: boolean;
+  /** The scene has drawn at least one frame: the resume can give way to it. */
+  drawn: boolean;
 }
 
-let state: SceneVisibility = { pageHidden: false, contextLost: false };
+let state: SceneVisibility = { pageHidden: false, contextLost: false, drawn: false };
 let started = false;
 const listeners = new Set<() => void>();
 
 function set(next: Partial<SceneVisibility>) {
   const merged = { ...state, ...next };
-  if (merged.pageHidden === state.pageHidden && merged.contextLost === state.contextLost) return;
+  if (
+    merged.pageHidden === state.pageHidden &&
+    merged.contextLost === state.contextLost &&
+    merged.drawn === state.drawn
+  ) {
+    return;
+  }
   state = merged;
   for (const l of listeners) l();
 }
@@ -35,6 +43,13 @@ export function sceneVisibility(): SceneVisibility {
 
 export function setContextLost(lost: boolean): void {
   set({ contextLost: lost });
+}
+
+/** Called once, when the scene's first frames are on screen. */
+export function setSceneDrawn(): void {
+  // A mark for the load measurements (`npm run perf`).
+  if (!state.drawn) performance.mark('circuit:scene-drawn');
+  set({ drawn: true });
 }
 
 export function subscribeVisibility(onChange: () => void): () => void {

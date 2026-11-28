@@ -21,6 +21,12 @@
 - One keymap for every key, matched by the key's position on the keyboard: the same table drives, steps, opens, resets and navigates, and leaves text fields, scrolling panels and focused controls their own keys.
 - A click or tap on the garage, a bay or the tower opens its place; a drag that starts on one does not.
 
+### The page
+
+- The plain resume is built into the page: it shows before any script runs and with JavaScript off. The scene loads over it and the two cross-fade when the scene has drawn its first frames.
+- The resume prints in black on white, with link addresses, from the plain page or from the scene ("Print or save as PDF").
+- Tab reaches the dock before the open panel.
+
 ### Finding the way
 
 - A lap chart in the career panels: the circuit's outline with a marker for each stop, each a link, lit up to the open stop.

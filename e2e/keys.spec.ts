@@ -56,7 +56,9 @@ test('the dock marks the current section and is reachable with Tab', async ({ pa
     'page',
   );
 
-  // Tab until a dock link has focus; it must be within the first few stops.
+  // Once the resume has left the page, Tab until a dock link has focus; it must be within the
+  // first few stops.
+  await expect(page.locator('.resume-layer')).toHaveCount(0);
   const focused = dock.locator('a:focus');
   for (let i = 0; i < 6 && (await focused.count()) === 0; i++) {
     await page.keyboard.press('Tab');
