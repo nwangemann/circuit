@@ -67,3 +67,6 @@ For screenshots at exact sizes use Playwright's own browser: `ARGS="<out dir> <t
 - The scene is a lazy chunk: DOM code that needs the canvas wrapper (`#scene`) must render inside `Scene.tsx`, beside the `Canvas`, not in `App`, or it runs before the wrapper exists.
 - `npx playwright test` builds and serves the production bundle itself unless a preview is already listening on 4179 (`reuseExistingServer`), so separate runs each test a fresh build.
 - Never run `vitest --root /`: it crawls the whole disk. Put a probe test under `src/` for the moment, or log from an existing test.
+- To look at something the chase camera never frames (a place from above, the car from the side), swap `<ChaseCamera />` in `Scene.tsx` for a throwaway component that sets the camera in a `useFrame` at priority −1 (reading `carPose` to follow the car), shoot with Playwright, then restore `Scene.tsx` and delete the component before committing. `git status` afterwards should show neither.
+- A child's `useFrame` subscribes before its parent's at the same priority. When a child must run after its parent's frame work (the `Car` after the `Driver`), give it a priority between the two (the `Car` uses −1.5).
+- `vitest run` hides `console.log` from passing tests unless you add `--silent=false --reporter=verbose`.
