@@ -248,8 +248,10 @@ a {
   top: calc(0.5rem + env(safe-area-inset-top));
   right: calc(0.5rem + env(safe-area-inset-right));
   font-size: 0.875rem;
-  color: var(--text-muted);
-  background: color-mix(in srgb, var(--panel) 70%, transparent);
+  color: var(--text);
+  /* Nearly solid: it sits over the garage's light strips in the first view. */
+  background: color-mix(in srgb, var(--panel) 90%, transparent);
+  border: 1px solid var(--panel-edge);
 }
 
 /* `?perf`: top left, clear of the dock and the plain resume link. */
@@ -782,15 +784,6 @@ a {
   font-size: 13px;
   font-weight: 700;
   text-anchor: middle;
-}
-
-.track-map a:focus-visible {
-  outline: none;
-}
-
-.track-map a:focus-visible .track-map-hit {
-  stroke: var(--accent);
-  stroke-width: 3;
 }
 
 .track-map a:hover .track-map-lap,

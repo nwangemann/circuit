@@ -23,6 +23,7 @@
 
 ### Proof
 
+- Browser tests for a page without WebGL, for keyboard-only use of every route, focus order and focus rings, reduced motion, text contrast over the scene, and a phone with touch. The contrast test found the "Plain resume" link too faint over the garage's lights; it is now nearly solid.
 - `npm run perf` measures load, frame work and draw calls at every place, during moves and during a lap driven with the keys; the numbers are in `docs/performance.md` and all are inside the budgets.
 
 ### The page
