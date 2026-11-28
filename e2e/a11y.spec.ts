@@ -79,7 +79,10 @@ test('Tab reaches every control, in a sensible order, and each shows its focus',
     ['/', ['Plain resume', ...dock]],
     ['/#/career/hovrtek', ['Plain resume', ...dock, ...laps, 'Previous', 'Next', 'Close']],
     ['/#/projects', ['Plain resume', ...dock, PROJECTS[0]!.title]],
-    ['/#/contact', ['Plain resume', ...dock, 'github.com', 'linkedin.com', 'Close']],
+    [
+      '/#/contact',
+      ['Plain resume', ...dock, 'GitHub: github.com', 'LinkedIn: linkedin.com', 'Close'],
+    ],
   ] as const) {
     // A fresh page each time: a change of address alone would keep the last focus.
     await page.goto('about:blank');

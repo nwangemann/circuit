@@ -587,24 +587,103 @@ a {
   font-weight: 600;
 }
 
-.panel-body .panel-contact {
-  margin: 0.75rem 0 0;
+/* Contact: two link buttons side by side, compact, with nothing to scroll. */
+.panel-body .contact-title {
+  margin: 0 0 0.6rem;
+}
+
+.panel-body .contact-links {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.panel-contact li {
-  display: flex;
-  flex-direction: column;
-  margin-bottom: 0.6rem;
+.contact-links li {
+  margin: 0;
+  min-width: 0;
 }
 
-.panel-contact a {
-  display: inline-flex;
+.contact-links a {
+  display: flex;
   align-items: center;
+  gap: 0.55rem;
+  min-height: 56px;
+  height: 100%;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--panel-edge);
+  border-radius: 0.6rem;
+  background: color-mix(in srgb, var(--panel-edge) 45%, transparent);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.contact-links a:hover {
+  border-color: var(--accent);
+  background: var(--panel-edge);
+}
+
+.contact-mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 0.5rem;
+  background: var(--accent);
+  color: var(--panel);
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+.contact-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.contact-label {
+  font-weight: 700;
+}
+
+.contact-address {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  overflow-wrap: break-word;
+}
+
+/* A small phone: the sheet is short, so the title line gives its room to the links. */
+@media (max-height: 40rem) and (max-width: 40rem) {
+  .panel-body .contact-title {
+    display: none;
+  }
+}
+
+/* A compact panel has no row of buttons: Close sits in its top corner. */
+.panel-close.corner {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.75rem;
   min-height: 44px;
-  color: var(--accent);
-  font-weight: 600;
+  padding: 0 0.9rem;
+  border: 1px solid var(--panel-edge);
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--panel-edge) 45%, transparent);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.panel-close.corner:hover {
+  background: var(--panel-edge);
+}
+
+.panel.compact .panel-header {
+  /* Clear of Close in the corner. */
+  padding-right: 6rem;
 }
 
 .panel-links {
@@ -664,6 +743,10 @@ a {
   .panel-header {
     /* Clear of the plain resume link in the corner. */
     padding-top: 4.25rem;
+  }
+
+  .panel-close.corner {
+    top: 4.1rem;
   }
 }
 

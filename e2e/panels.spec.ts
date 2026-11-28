@@ -111,7 +111,8 @@ test('the contact card has the name, the title and the two links, and nothing el
   await expect(links).toHaveCount(PROFILE.links.length);
   for (const [i, link] of PROFILE.links.entries()) {
     await expect(links.nth(i)).toHaveAttribute('href', link.href);
-    await expect(links.nth(i)).toHaveText(link.text);
+    // The link shows its service and its address (its name says both: `contact.spec.ts`).
+    await expect(links.nth(i)).toContainText(link.text);
   }
   await expect(panel.locator('a[href^="mailto:"], a[href^="tel:"]')).toHaveCount(0);
 });

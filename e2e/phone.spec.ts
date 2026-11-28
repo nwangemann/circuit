@@ -84,9 +84,10 @@ test('a stop, a project and contact open as sheets with their buttons clear of t
     // The sheet runs under the dock by design; its heading, text and buttons do not.
     await expectApart({
       plain: page.getByRole('link', { name: 'Plain resume' }),
-      header: panel.locator('.panel-header'),
+      heading: panel.locator('.panel-header h2'),
       body: panel.locator('.panel-body'),
-      buttons: panel.locator('.panel-footer'),
+      // Contact has no row of buttons: its Close sits in the sheet's top corner.
+      buttons: panel.locator('.panel-footer, .panel-close.corner'),
       dock: page.getByRole('navigation', { name: 'Sections' }),
     });
     const b = await box(panel);
@@ -94,7 +95,7 @@ test('a stop, a project and contact open as sheets with their buttons clear of t
     // About 45 % of the window, as the camera assumes (`PANEL.sheetFraction`).
     expect(b.height / 812).toBeGreaterThan(0.43);
     expect(b.height / 812).toBeLessThan(0.47);
-    await expectThumbSized(panel.locator('.panel-footer button'));
+    await expectThumbSized(panel.locator('.panel-footer button, .panel-close.corner'));
     // Links in the text. The lap chart's markers are small; Previous and Next do the same job.
     await expectThumbSized(panel.locator('.panel-body a:not(svg a)'));
     expect(await contrastFailures(page), path).toEqual([]);

@@ -26,6 +26,7 @@ export function Panel({
   label,
   eyebrow,
   heading,
+  compact = false,
   children,
 }: {
   /** The route this panel shows; Previous and Next step from it. */
@@ -34,41 +35,58 @@ export function Panel({
   label: string;
   eyebrow: string;
   heading: string;
+  /**
+   * A panel with little to show (Contact): no row of buttons at the foot, Close in the top
+   * corner, and focus goes to the first link in the body, not the heading.
+   */
+  compact?: boolean;
   children: ReactNode;
 }) {
   const title = useRef<HTMLHeadingElement>(null);
+  const body = useRef<HTMLDivElement>(null);
   // The overlay mounts a fresh panel for each route (by key), so this runs once per place.
   useEffect(() => {
-    if (lastInputWasKeyboard()) title.current?.focus();
-  }, []);
+    if (!lastInputWasKeyboard()) return;
+    const first = compact ? body.current?.querySelector<HTMLElement>('a[href]') : null;
+    (first ?? title.current)?.focus();
+  }, [compact]);
 
   const next = stepRoute(route, 1, KNOWN);
   const previous = stepRoute(route, -1, KNOWN);
   const hasItems = route.space === 'career' || route.space === 'projects';
   return (
-    <aside className="panel" aria-label={label}>
+    <aside className={compact ? 'panel compact' : 'panel'} aria-label={label}>
       <header className="panel-header">
         <p className="panel-eyebrow">{eyebrow}</p>
         <h2 ref={title} tabIndex={-1}>
           {heading}
         </h2>
       </header>
-      <div className="panel-body">{children}</div>
-      <footer className="panel-footer">
-        {hasItems && (
-          <>
-            <button type="button" onClick={() => go(previous)}>
-              Previous
-            </button>
-            <button type="button" onClick={() => go(next)}>
-              Next
-            </button>
-          </>
-        )}
-        <button type="button" className="panel-close" onClick={close}>
+      <div ref={body} className="panel-body">
+        {children}
+      </div>
+      {compact ? (
+        // After the body in the page, so Tab reaches the links first; drawn in the top corner.
+        <button type="button" className="panel-close corner" onClick={close}>
           Close
         </button>
-      </footer>
+      ) : (
+        <footer className="panel-footer">
+          {hasItems && (
+            <>
+              <button type="button" onClick={() => go(previous)}>
+                Previous
+              </button>
+              <button type="button" onClick={() => go(next)}>
+                Next
+              </button>
+            </>
+          )}
+          <button type="button" className="panel-close" onClick={close}>
+            Close
+          </button>
+        </footer>
+      )}
     </aside>
   );
 }
