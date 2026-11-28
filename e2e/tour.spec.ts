@@ -2,7 +2,9 @@ import { expect, test } from '@playwright/test';
 import { PROJECTS } from '../src/content/projects.ts';
 import { CAREER } from '../src/content/resume.ts';
 import { describeRoute } from '../src/core/describe.ts';
+import { boxFor, zoneAt } from '../src/core/layout.ts';
 import { formatRoute, type Route } from '../src/core/route.ts';
+import { KNOWN } from '../src/state/known.ts';
 
 /** Every place in the world: home, both overviews, each stop, each project, contact. */
 const ROUTES: Route[] = [
@@ -54,8 +56,19 @@ for (const route of ROUTES) {
       if (r.status() >= 400) problems.push(`${r.status()}: ${r.url()}`);
     });
 
-    await page.goto(`/${link}`);
-    await expect(page.getByRole('status')).toHaveText(describeRoute(route, NAMES));
+    await page.goto(`/?perf${link}`);
+    await expect(page.locator('p[role=status]')).toHaveText(describeRoute(route, NAMES));
+
+    // The car is parked in the route's box (on home, where it starts: in the garage).
+    const box =
+      route.space === 'home'
+        ? boxFor({ space: 'career', stop: null }, KNOWN)
+        : boxFor(route, KNOWN);
+    const zone = zoneAt(box.x, box.z, KNOWN);
+    await expect(page.locator('output.perf')).toHaveAttribute(
+      'data-zone',
+      zone ? formatRoute(zone) : '',
+    );
 
     // Judge the scene alone: hide the interface drawn over it, and let the camera settle.
     await page.addStyleTag({ content: '.dock, .plain-link, .perf { visibility: hidden; }' });
