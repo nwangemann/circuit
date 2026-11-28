@@ -114,7 +114,7 @@ Career stops at both ends. Projects wrap round.
 DOM elements, so they are sharp, selectable and readable by a screen reader:
 
 - **Dock:** four links, bottom centre; the current space has `aria-current="page"`.
-- **Title block (home):** name, title, summary and the facts from `PROFILE`. It is in full until the car first moves, then shrinks to the name and title in a corner.
+- **Title block (home):** in the first view, a card with the summary, the facts from `PROFILE` and a one-line hint ("Drive out with the arrow keys, or pick a section below"; on touch, "Drag to drive out…"), placed clear of the car and of the name wall, which carries the name and the title. Once the car first moves it shrinks to the name and title in a corner.
 - **Place button:** shows while the car is in a box: "Open Career".
 - **Panel:** an `<aside>` styled as a pit-wall display. A career stop shows "Lap n of 7", role, organisation, dates, the growth sentence, highlights, milestones and skills, and a **lap chart**: the outline of the circuit with seven markers, the reached ones lit; each marker is a link to its stop. A project shows title, description, tags, and "Repository" and "Live page" links. Previous, Next and Close buttons.
 - **Contact card:** name, title and the links from `PROFILE.links`.
