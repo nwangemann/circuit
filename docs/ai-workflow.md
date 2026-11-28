@@ -4,6 +4,8 @@ circuit is written by an AI coding agent (Claude Code), steered by a person.
 
 - [The world document](world.md) is the design: the map, each object, the controls and the look. Scene work follows it, and it changes in the same commit as the scene.
 - The roadmap is a list of session-sized steps kept as working notes outside the repository. Each step names its files and what "done" means. Every size, position and colour is decided before the step that draws it.
+- [`AGENTS.md`](../AGENTS.md) holds the rules every change follows, and [`CLAUDE.md`](../CLAUDE.md) the routine for a session. A [project skill](../.claude/skills/circuit-dev/SKILL.md) records how to run, check and preview the project, and the tool behaviour that has caught the agent out before.
+- Decisions that shape the code are written down as [ADRs](adr/) before the code that depends on them.
 - Proven files are copied from the sibling projects with their tests, then adapted, instead of being rewritten.
 - The pre-commit hook runs `npm run check`, so a commit that fails the checks does not land.
 

@@ -1,0 +1,27 @@
+# Standards
+
+- Strict TypeScript with `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes`.
+- Components PascalCase, modules camelCase, named exports.
+- `src/core` stays free of React, three and DOM imports and is unit-tested. `src/content` holds all resume text.
+- One source of truth each: content in `src/content`, the track in `src/core/track.ts`, positions and camera stations in `src/core/layout.ts`, the car's handling in `src/core/car.ts`, links in `src/core/route.ts`, colours in `src/core/palette.ts`.
+- Per-frame code mutates refs and reused objects; it allocates nothing and never sets React state.
+- Tone: all visible text is plain, professional and neutral. The theme is visual.
+- Branding: nothing from the real sport. No series, team, circuit or sponsor names or marks; the visitor's own name, monogram and skills take their place.
+- Accessibility: everything the scene offers is reachable by keyboard and by screen reader through the DOM (dock, panels, plain resume), without driving. Visible focus ring, WCAG AA text contrast, and `prefers-reduced-motion` replaces camera travel with a cut.
+- Conventional Commits. `npm run check` must pass before every commit (pre-commit hook) and in CI.
+- Every data source is recorded in `docs/data-sources.md`; every dependency in `docs/dependencies.md` (`npm run docs:check` enforces this).
+
+## Budgets
+
+These are targets until a script enforces them. Nothing is measured yet: the scene is not built.
+
+| What                                                        | Budget                                         |
+| ----------------------------------------------------------- | ---------------------------------------------- |
+| JavaScript needed to paint the plain resume (gzipped)       | 80 kB                                          |
+| All JavaScript, including the lazily loaded scene (gzipped) | 320 kB                                         |
+| Models, textures and fonts downloaded at start-up           | none                                           |
+| Plain resume painted, fast connection                       | 1 s                                            |
+| Scene's first frame, fast connection                        | 2 s                                            |
+| Frame work, 95th percentile, any view, recent laptop        | 8 ms (60 fps needs 16.7 ms)                    |
+| Frame rate on a mid-range phone                             | 30 fps or better, by lowering resolution first |
+| Draw calls in any view                                      | 150 or fewer                                   |

@@ -17,7 +17,8 @@
     "docs:check": "node scripts/docs-check.mjs",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm test && npm run docs:check",
     "prepare": "husky || true",
-    "pinned": "node scripts/fetch-pinned.ts"
+    "pinned": "node scripts/fetch-pinned.ts",
+    "content:diff": "diff -ru ../trail/src/content src/content"
   },
   "dependencies": {
     "@react-three/fiber": "^9.8.2",

@@ -1,0 +1,27 @@
+# 5. The car: our own arcade model at a fixed step
+
+- Status: accepted
+- Date: 2026-11-27
+
+## Context
+
+The car has to be fun in the first five seconds for someone who did not come to play a game: quick, forgiving, impossible to break. It runs on flat ground inside a rectangle, with a handful of box-shaped obstacles. It must behave the same on a 30 Hz phone and a 144 Hz monitor, and be testable without a browser.
+
+## Options
+
+- **A physics engine** (rigid bodies, a vehicle controller). Realistic weight and collisions, but hundreds of kilobytes, often a WebAssembly download at start-up, and a car that can spin, roll or get stuck: realism this page does not want.
+- **Our own arcade model.** A point with a heading and a speed, a turning circle that widens with speed, and circle-against-box collisions.
+
+## Decision
+
+- The car's motion is pure TypeScript in `src/core/car.ts`, with no dependency (ADR 3).
+- State is position, heading, speed and steering angle. Each step: the steering eases toward the input; the throttle accelerates, brakes or reverses; grass lowers the top speed gradually; the car turns on a circle whose radius grows with speed; then it is pushed out of any obstacle or boundary it overlaps and loses most of its speed.
+- No damage, no spin, no way to get stuck. `R` puts the car back on the grid.
+- The simulation advances in fixed steps of 1/120 s whatever the frame rate (`src/core/sim.ts`), with at most twelve steps in one frame, and the picture is interpolated between the last two steps.
+- A test driver (`src/core/driver.ts`) steers along the centre line at full throttle. A unit test requires it to finish a lap in 22 to 25 seconds without straying more than 3.5 m from the centre line.
+
+## Consequences
+
+- The same inputs give the same motion at any frame rate, and the whole model is unit-tested in Node.
+- Handling is tuned by a few numbers in one object (`CAR`). The drivability test fails if a change to those numbers or to the track makes the circuit undrivable flat out; the fix is then to the numbers, not the test.
+- Collisions only know circles and boxes on flat ground. A hill, a banked corner or a second car would need more than this model.
