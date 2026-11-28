@@ -15,4 +15,5 @@
 - Driving keys and the touch stick as data (`src/core/input.ts`, `src/core/steering.ts`), copied from elemental: held keys, or the stick, become the car's throttle and steering.
 - The circuit in grey boxes: the tarmac and paved ground, one box per solid thing, and the start gantry square across the start line.
 - Driving: the car (a box for now) is driven with W, A, S, D or the arrows, followed by a chase camera that keeps the whole name sign in view from the grid on a phone. `R` returns to the grid, which now faces straight down the main straight.
+- A touch stick for phones and tablets, shown only while driving; the perf overlay carries the car's position and speed for a browser test that drives it.
 - Agent instructions, the project skill, six decision records, and the architecture and standards pages. `npm run content:diff` compares the content with trail's.

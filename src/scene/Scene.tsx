@@ -3,11 +3,13 @@ import { NoToneMapping, SRGBColorSpace } from 'three';
 import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
 import { CHASE } from '../core/chase.ts';
 import { PALETTE } from '../core/palette.ts';
+import type { Stick } from '../core/steering.ts';
 import { sceneVisibility, setContextLost, subscribeVisibility } from '../state/visibility.ts';
 import { ChaseCamera } from './ChaseCamera.tsx';
 import { Driver } from './Driver.tsx';
 import { Greybox } from './Greybox.tsx';
 import { Ground } from './Ground.tsx';
+import { Joystick } from './Joystick.tsx';
 import { PerfProbe, type PerfReport } from './PerfProbe.tsx';
 import { QualityGovernor } from './QualityGovernor.tsx';
 
@@ -37,12 +39,13 @@ const CAMERA = { fov: CHASE.fovDeg, near: 0.1, far: 700, position: [0, 30, 60] }
  * The frame loop stops while the page is hidden or the WebGL context is lost, so a background
  * tab costs nothing.
  */
-export default function Scene() {
+export default function Scene({ stick }: { stick: Stick }) {
   const onPerf = usePerfOverlay();
   const { pageHidden, contextLost } = useSyncExternalStore(subscribeVisibility, sceneVisibility);
   return (
     <>
       <Canvas
+        id="scene"
         className="scene"
         dpr={[1, 2]}
         frameloop={pageHidden || contextLost ? 'never' : 'always'}
@@ -56,12 +59,13 @@ export default function Scene() {
         <directionalLight color={PALETTE.signWarm} intensity={1.4} position={[30, 60, 40]} />
         <Ground />
         <Greybox />
-        <Driver />
+        <Driver stick={stick} />
         <ChaseCamera />
         <ContextWatch />
         <QualityGovernor />
         {SHOW_PERF && <PerfProbe onReport={onPerf.report} />}
       </Canvas>
+      <Joystick stick={stick} />
       {SHOW_PERF && <output ref={onPerf.output} className="perf" aria-live="off" />}
     </>
   );

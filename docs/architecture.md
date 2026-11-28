@@ -56,7 +56,7 @@ A link, a key press, a click and parking all change the same address, so they al
 - `sim.ts`: the fixed step. `advance` runs `stepCar` in steps of 1/120 s for a frame of any length (at most twelve), and `sim.contact` holds what the car touched during the latest frame, and `poseForRender` gives the pose between the last two steps, so the same inputs give the same drive at any frame rate.
 - `driver.ts`: a driver that follows the centre line by aiming at a point on it a little way ahead (`followTrack`, `steerToward`). Its test laps the circuit flat out from the grid in 22 to 25 seconds without straying 3.5 m from the centre line or touching grass: the proof that the track and the handling fit each other.
 - `input.ts`: the driving keys as data. `KEY_MAP` maps W, A, S, D and the arrow keys (by physical key) to forward, back, left and right; `applyKey` and `clearInput` keep the set of held keys; `driveIntent` turns them, or the touch stick when no key is held, into the car's `CarInput`. Opposite keys cancel, and any held key beats the stick.
-- `steering.ts`: the touch stick. `stickFromOffset` turns a thumb's offset into a deflection with a dead zone (`STICK`), `clampKnob` keeps the drawn knob inside its ring, and the floating-stick functions centre the stick where the thumb lands once it has moved past a tap. Not used yet.
+- `steering.ts`: the touch stick. `stickFromOffset` turns a thumb's offset into a deflection with a dead zone (`STICK`), `clampKnob` keeps the drawn knob inside its ring, and the floating-stick functions centre the stick where the thumb lands once it has moved past a tap.
 - `layout.ts`: where things stand. So far: the boundary (`BOUNDS`), the paved shapes beside the track (`PAVED`), `surfaceAt(x, z)` (tarmac or grass), the named positions (`GARAGE`, `TOWER`, `GRANDSTAND`, `SIGN`, and `GANTRY`, which stands square across the track at the start line with a post 6.5 m either side), the solid things by name (`SOLIDS`) and in one list (`COLLIDERS`: the garage, six bays, the tower, the grandstand and the gantry posts), the grid pose, and the `Station` type, a resting view of the camera. Places and the stations themselves come later.
 - `ribbon.ts`: flat ground meshes as plain arrays: `ribbon`, a closed band either side of the centre line, and `pavedMesh`, the paved rectangles and circles. Every triangle faces up, which the tests check.
 - `chase.ts`: the chase camera. `CHASE` holds its numbers; `stepChase` moves it one frame after the car: its own yaw follows the car's heading the short way round, a little lazily (so reversing does not swing it), and it stands behind along that yaw, further back with speed and higher and further back on a portrait window, looking a little ahead of the car. The first frame and every frame under reduced motion place it outright. A test projects the name sign's corners from the grid and checks the whole sign is in view on a phone and on a wide screen.
@@ -81,9 +81,10 @@ Still to come: places, parking and camera stations in the layout, and the chase 
 
 ## Scene modules
 
-- `Scene.tsx`: the canvas, the renderer's colour settings (sRGB, no tone mapping), and the watch on the WebGL context. It stops the frame loop while the page is hidden or the context is lost. For now it draws the ground, the grey boxes and the driven car, seen from the chase camera.
+- `Scene.tsx`: the canvas, the renderer's colour settings (sRGB, no tone mapping), and the watch on the WebGL context. It stops the frame loop while the page is hidden or the context is lost. For now it draws the ground, the grey boxes and the driven car, seen from the chase camera, with the touch stick beside the canvas.
 - `Driver.tsx`: owns the car's simulation. Each frame, before the camera, it reads the keys (or the touch stick) through `driveIntent`, advances the fixed-step simulation, writes `carPose` from the interpolated pose, and moves the car, a box 1.9 × 0.8 × 3.6 for now. `R` puts the car back on the grid.
 - `ChaseCamera.tsx`: moves the camera each frame by `stepChase`, after the `Driver` and before the frame is drawn.
+- `Joystick.tsx`: the touch stick, copied from elemental. Shown only for a coarse pointer and only while driving: a fixed pad in the bottom-left corner on a wider touch screen, and on a phone a stick that appears where the thumb lands on the scene once the touch has moved past a tap. It writes into one `Stick` object that `App` creates and the `Driver` reads; a second finger, release, a hidden page or leaving the home route recentres it.
 - `Ground.tsx`: the grass, the tarmac ribbon and the paved shapes, in flat colours. The flat layers are a centimetre or two apart, so each is also pulled toward the camera in depth (`polygonOffset`) to keep them from flickering when seen from far off.
 - `Greybox.tsx`: stand-ins until the real models arrive: one grey box per solid thing at its collider's size and its real height, and a thin slab where the name sign will be.
 - `QualityGovernor.tsx`: lowers the pixel ratio when frames run slow (`?quality=off` pins it).
@@ -94,7 +95,7 @@ Still to come: places, parking and camera stations in the layout, and the chase 
 
 ## Interface modules
 
-- `App.tsx`: `?plain` shows the plain resume; otherwise the scene, loaded lazily, with the dock, the status line and the "Plain resume" link over it.
+- `App.tsx`: `?plain` shows the plain resume; otherwise the scene, loaded lazily, with the dock, the status line and the "Plain resume" link over it. It creates the touch stick's `Stick` object and hands it to the scene.
 - `Resume.tsx`: the plain resume, at `?plain` and wherever the scene cannot draw.
 - `SceneBoundary.tsx`: swaps the scene for the plain resume (see "When the scene cannot draw").
 - `Dock.tsx`: four links to the spaces, always on screen; the current one is marked.

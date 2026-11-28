@@ -215,3 +215,45 @@ a {
     padding: 0 0.6rem;
   }
 }
+
+/* Touch stick, bottom left (floating on phones); only with a coarse pointer and while driving (scene/Joystick.tsx). */
+.joystick {
+  position: fixed;
+  left: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--text) 25%, transparent);
+  background: color-mix(in srgb, var(--panel) 35%, transparent);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background 150ms linear;
+}
+
+.joystick[data-active='true'] {
+  background: color-mix(in srgb, var(--panel) 55%, transparent);
+}
+
+/* Phones: the stick floats where the thumb lands; JS positions it and shows it on a drag. */
+.joystick-floating {
+  left: 0;
+  top: 0;
+  bottom: auto;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.joystick-floating[data-active='true'] {
+  visibility: visible;
+}
+
+.joystick-knob {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--text) 75%, transparent);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 40%);
+  pointer-events: none;
+}

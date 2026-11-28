@@ -1,5 +1,6 @@
-import { Suspense, lazy } from 'react';
+import { Suspense, lazy, useMemo } from 'react';
 import { PROFILE } from './content/resume.ts';
+import { createStick } from './core/steering.ts';
 import { Dock } from './ui/Dock.tsx';
 import { Resume } from './ui/Resume.tsx';
 import { SceneBoundary } from './ui/SceneBoundary.tsx';
@@ -13,17 +14,22 @@ const Scene = lazy(() => import('./scene/Scene.tsx'));
 /** `?plain` shows the plain resume in place of the scene. */
 const PLAIN = new URLSearchParams(window.location.search).has('plain');
 
-/** The scene with the interface over it: dock, keys, wheel and swipe, and the status line. */
+/**
+ * The scene with the interface over it: dock, keys, wheel and swipe, the touch stick and the
+ * status line. The stick's deflection is one object, shared by the on-screen stick that writes it
+ * and the `Driver` that reads it.
+ */
 function World() {
   useKeys();
   useGestures();
+  const stick = useMemo(() => createStick(), []);
   return (
     <>
       <h1 className="visually-hidden">
         {PROFILE.name}, {PROFILE.title}
       </h1>
       <Suspense>
-        <Scene />
+        <Scene stick={stick} />
       </Suspense>
       <a className="plain-link" href="?plain">
         Plain resume
