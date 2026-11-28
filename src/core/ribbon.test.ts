@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PAVED, type PavedShape } from './layout.ts';
-import { CIRCLE_SEGMENTS, band, faceUp, pavedMesh, ribbon } from './ribbon.ts';
+import { CIRCLE_SEGMENTS, band, faceUp, pavedMesh, ribbon, boxOutlines } from './ribbon.ts';
 import { TRACK, TRACK_HALF_WIDTH, nearestOnTrack } from './track.ts';
 
 const allUp = (m: ReturnType<typeof ribbon>) => {
@@ -75,6 +75,34 @@ describe('pavedMesh', () => {
       const dx = pad.positions[v * 3]! - PAVED.pad.x;
       const dz = pad.positions[v * 3 + 2]! - PAVED.pad.z;
       expect(Math.hypot(dx, dz)).toBeCloseTo(PAVED.pad.r, 4);
+    }
+  });
+});
+
+describe('boxOutlines', () => {
+  const boxes = [
+    { x: 0, z: 0, heading: 0 },
+    { x: 10, z: -4, heading: 0.7 },
+  ];
+  const m = boxOutlines(boxes, 1.5, 2.2, 0.15, 0.03);
+
+  it('makes four strips per box, facing up', () => {
+    expect(m.indices.length).toBe(boxes.length * 4 * 6);
+    expect(allUp(m)).toBe(true);
+  });
+
+  it('keeps every corner on the edge band of its box, turned by its heading', () => {
+    for (let v = 0; v < m.positions.length / 3; v++) {
+      const s = boxes[Math.floor(v / 16)]!;
+      const dx = m.positions[v * 3]! - s.x;
+      const dz = m.positions[v * 3 + 2]! - s.z;
+      const along = Math.sin(s.heading) * dx + Math.cos(s.heading) * dz;
+      const across = Math.cos(s.heading) * dx - Math.sin(s.heading) * dz;
+      expect(Math.abs(along)).toBeLessThanOrEqual(2.2 + 1e-5);
+      expect(Math.abs(across)).toBeLessThanOrEqual(1.5 + 1e-5);
+      // On the line band: within 0.15 of one of the four edges.
+      const fromEdge = Math.min(2.2 - Math.abs(along), 1.5 - Math.abs(across));
+      expect(fromEdge).toBeLessThanOrEqual(0.15 + 1e-5);
     }
   });
 });

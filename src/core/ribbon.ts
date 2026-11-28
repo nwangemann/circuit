@@ -89,3 +89,58 @@ export function faceUp(m: FlatMesh, triangle: number): number {
   // y of (u × v)
   return uz * vx - ux * vz;
 }
+
+/** A box to outline: its centre and the heading its long sides follow. */
+export interface Placed {
+  x: number;
+  z: number;
+  heading: number;
+}
+
+/**
+ * Painted outlines of rectangles `2 × halfAcross` wide and `2 × halfAlong` long, along each
+ * box's heading, with lines `line` wide inside the edge, at height `y`: four strips per box, all
+ * in one mesh. Heading 0 faces +Z and grows toward +X.
+ */
+export function boxOutlines(
+  boxes: readonly Placed[],
+  halfAcross: number,
+  halfAlong: number,
+  line: number,
+  y: number,
+): FlatMesh {
+  const positions = new Float32Array(boxes.length * 4 * 4 * 3);
+  const indices = new Uint32Array(boxes.length * 4 * 6);
+  // Each strip as [minAcross, maxAcross, minAlong, maxAlong] in the square's own frame.
+  const w = halfAcross;
+  const l = halfAlong;
+  const strips = [
+    [-w, w, l - line, l],
+    [-w, w, -l, -l + line],
+    [-w, -w + line, -l + line, l - line],
+    [w - line, w, -l + line, l - line],
+  ] as const;
+  let v = 0;
+  let k = 0;
+  for (const s of boxes) {
+    // Along is the heading, (sin h, cos h); across is the left of it, (cos h, −sin h).
+    const ax = Math.sin(s.heading);
+    const az = Math.cos(s.heading);
+    const cx = Math.cos(s.heading);
+    const cz = -Math.sin(s.heading);
+    for (const [a0, a1, l0, l1] of strips) {
+      const corner = (across: number, along: number) => {
+        positions.set([s.x + cx * across + ax * along, y, s.z + cz * across + az * along], v * 3);
+        v++;
+      };
+      const first = v;
+      corner(a0, l0);
+      corner(a1, l0);
+      corner(a1, l1);
+      corner(a0, l1);
+      indices.set([first, first + 2, first + 1, first, first + 3, first + 2], k);
+      k += 6;
+    }
+  }
+  return { positions, indices };
+}

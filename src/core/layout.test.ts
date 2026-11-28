@@ -8,6 +8,8 @@ import {
   GRID_POSE,
   PADDOCK,
   PAVED,
+  PLACE_BOXES,
+  ZONE_RADIUS,
   bayAngle,
   onPaved,
   surfaceAt,
@@ -119,6 +121,55 @@ describe('the colliders', () => {
     expect(Math.cos(bayAngle(0))).toBeLessThan(0);
     expect(Math.sin(bayAngle(0))).toBeGreaterThan(0);
     expect(Math.sin(bayAngle(5))).toBeLessThan(0);
+  });
+});
+
+describe('the place boxes', () => {
+  it('are where the specs put them: garage, paddock, six bays, tower', () => {
+    expect(PLACE_BOXES.map((b) => b.place)).toEqual([
+      'career',
+      'projects',
+      ...Array<string>(BAY_COUNT).fill('bay'),
+      'contact',
+    ]);
+    expect(PLACE_BOXES[0]).toMatchObject({ x: 90, z: -3, heading: Math.PI / 2 });
+    expect(PLACE_BOXES[1]).toMatchObject({ x: 18, z: -28, heading: -Math.PI / 2 });
+    expect(PLACE_BOXES.at(-1)).toMatchObject({ x: -63, z: 12, heading: -Math.PI / 2 });
+  });
+
+  it('put each bay box 13.5 m out from the middle, facing away from it', () => {
+    for (let i = 0; i < BAY_COUNT; i++) {
+      const b = PLACE_BOXES[2 + i]!;
+      expect(b.bay).toBe(i);
+      const dx = b.x - PADDOCK.x;
+      const dz = b.z - PADDOCK.z;
+      expect(Math.hypot(dx, dz)).toBeCloseTo(13.5, 5);
+      // Heading 0 faces +Z and grows toward +X, so facing is (sin h, cos h).
+      expect(Math.sin(b.heading) * dx + Math.cos(b.heading) * dz).toBeCloseTo(13.5, 5);
+    }
+  });
+
+  it('keep the bay boxes at least 5.5 m apart', () => {
+    for (let i = 2; i < 2 + BAY_COUNT - 1; i++) {
+      const a = PLACE_BOXES[i]!;
+      const b = PLACE_BOXES[i + 1]!;
+      expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeGreaterThanOrEqual(5.5);
+    }
+  });
+
+  it('are wholly on tarmac and clear of every solid thing', () => {
+    for (const b of PLACE_BOXES) {
+      for (const [dx, dz] of [
+        [0, 0],
+        [ZONE_RADIUS, ZONE_RADIUS],
+        [ZONE_RADIUS, -ZONE_RADIUS],
+        [-ZONE_RADIUS, ZONE_RADIUS],
+        [-ZONE_RADIUS, -ZONE_RADIUS],
+      ] as const) {
+        expect(surfaceAt(b.x + dx, b.z + dz), `${b.place} ${b.bay ?? ''}`).toBe('tarmac');
+      }
+      expect(overlaps(b.x, b.z, CAR.radius)).toBe(false);
+    }
   });
 });
 

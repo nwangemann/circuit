@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { KERB, KERB_OFFSET, curvatureAt, kerbPieces, kerbRuns, kerbSideAt } from './kerbs.ts';
-import { COLLIDERS } from './layout.ts';
+import { COLLIDERS, onPaved } from './layout.ts';
 import { nearestOnTrack, poseAt, trackLength, TRACK_HALF_WIDTH } from './track.ts';
 
 const pieces = kerbPieces();
@@ -114,6 +114,10 @@ describe('the kerb blocks', () => {
         }
       }
     }
+  });
+
+  it('leave the mouth of every link road clear', () => {
+    for (const p of pieces) expect(onPaved(p.x, p.z), `${p.x}, ${p.z}`).toBe(false);
   });
 
   it('are the same every time', () => {

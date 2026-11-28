@@ -141,3 +141,40 @@ export const WORLD: World = { colliders: COLLIDERS, bounds: BOUNDS };
 
 /** Where the car starts, and where `R` puts it back: on the grid, facing along the lap. */
 export const GRID_POSE = GRID;
+
+/** The car is in a place's box when its centre is within this of the box's centre, metres. */
+export const ZONE_RADIUS = 2.8;
+
+/** How far from the middle of the paddock each bay's box is, in front of the bay. */
+const BAY_BOX_DISTANCE = 13.5;
+
+/** Where a car parks to open a place, and which way it faces there. */
+export interface PlaceBox {
+  place: 'career' | 'projects' | 'bay' | 'contact';
+  /** The bay's number, 0 to 5, for a bay's box. */
+  bay?: number;
+  x: number;
+  z: number;
+  heading: number;
+}
+
+/**
+ * Every place's painted box: in front of the garage facing into it, in the middle of the
+ * paddock, in front of each of the six bays facing away from the middle, and in front of the
+ * tower facing it. Step 3.1's `boxFor(route)` reads its positions from here.
+ */
+export const PLACE_BOXES: readonly PlaceBox[] = [
+  { place: 'career', x: GARAGE.x - 14, z: GARAGE.z, heading: Math.PI / 2 },
+  { place: 'projects', x: PADDOCK.x, z: PADDOCK.z, heading: -Math.PI / 2 },
+  ...Array.from({ length: BAY_COUNT }, (_, i): PlaceBox => {
+    const a = bayAngle(i);
+    return {
+      place: 'bay',
+      bay: i,
+      x: PADDOCK.x + BAY_BOX_DISTANCE * Math.cos(a),
+      z: PADDOCK.z + BAY_BOX_DISTANCE * Math.sin(a),
+      heading: Math.atan2(Math.cos(a), Math.sin(a)),
+    };
+  }),
+  { place: 'contact', x: TOWER.x + 9, z: TOWER.z, heading: -Math.PI / 2 },
+];

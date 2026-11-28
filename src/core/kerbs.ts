@@ -1,3 +1,4 @@
+import { onPaved } from './layout.ts';
 import { poseAt, trackLength, TRACK_HALF_WIDTH, type TrackPose } from './track.ts';
 
 /**
@@ -102,7 +103,8 @@ export function kerbRuns(): Run[] {
 /**
  * Every kerb block round the lap. Along each run the blocks are spaced by their length measured
  * on the kerb's own line, which is shorter than the centre line on the inside of a corner, so
- * they sit end to end without overlapping. Runs too short for `KERB.minPieces` are dropped.
+ * they sit end to end without overlapping. Runs too short for `KERB.minPieces` are dropped,
+ * and so are blocks on paved ground, where a link road meets the track.
  */
 export function kerbPieces(): KerbPiece[] {
   const pieces: KerbPiece[] = [];
@@ -131,6 +133,8 @@ export function kerbPieces(): KerbPiece[] {
     for (let i = 0; i < count; i++) {
       const [x0, z0] = ends[i * 2]!;
       const [x1, z1] = ends[i * 2 + 1]!;
+      // Where a paved link joins the track, the kerb gives way to it.
+      if (onPaved((x0 + x1) / 2, (z0 + z1) / 2)) continue;
       pieces.push({
         x: (x0 + x1) / 2,
         z: (z0 + z1) / 2,
