@@ -77,10 +77,23 @@ export interface PinnedRepo {
 export type DioramaKind =
   'raindrop' | 'elemental' | 'solar' | 'stellar' | 'bubble-box' | 'fore' | 'generic';
 
+/** A screenshot of a project, shown on its panel. The file is in `public/` (ADR 6). */
+export interface Screenshot {
+  /** Path under the site's root, with no leading slash: `screenshots/<repository>/<name>.jpg`. */
+  src: string;
+  /** What the picture shows, from the caption or alt text in the project's own README. */
+  alt: string;
+  /** The file's size in pixels, so the page keeps its place before it loads. */
+  width: number;
+  height: number;
+}
+
 export interface Project extends PinnedRepo {
   /** Display name: the repository name unless overridden. */
   title: string;
   diorama: DioramaKind;
   /** Up to four tags for the card. */
   tags: readonly string[];
+  /** Up to three screenshots from the project's README, in its order; none if it has none. */
+  screenshots: readonly Screenshot[];
 }

@@ -1,8 +1,12 @@
 import { PROJECTS } from '../content/projects.ts';
 import { formatRoute, type Route } from '../core/route.ts';
 import { Panel } from './Panel.tsx';
+import { Screenshots } from './Screenshots.tsx';
 
-/** One project: what it is, its tags, and the links to its repository and live page. */
+/**
+ * One project: what it is, the screenshots from its README where it has any, its tags, and the
+ * links to its repository and live page.
+ */
 export function ProjectPanel({ route, index }: { route: Route; index: number }) {
   const project = PROJECTS[index];
   if (!project) return null;
@@ -14,6 +18,7 @@ export function ProjectPanel({ route, index }: { route: Route; index: number }) 
       heading={project.title}
     >
       <p>{project.description}</p>
+      <Screenshots title={project.title} shots={project.screenshots} />
       {project.tags.length > 0 && (
         <ul className="panel-tags" aria-label="Tags">
           {project.tags.map((tag) => (

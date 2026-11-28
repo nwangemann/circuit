@@ -8,7 +8,7 @@ An interactive 3D resume for the browser. A small cartoon race circuit at blue h
 
 - **Home:** the car parked in the garage, nose out, under the name. The first touch of the throttle drives it out onto the circuit, and it can be driven anywhere.
 - **Career:** the garage. Seven stops shown as laps 1 to 7, starting at the current role and going back in time, with a lap chart, a panel for each stop, start lamps that light up to the open stop, and seven numbered boards round the lap.
-- **Projects:** the six repositories pinned on GitHub, one per paddock bay, each with a small moving model and a panel with its links.
+- **Projects:** the six repositories pinned on GitHub, one per paddock bay, each with a small moving model and a panel with its screenshots and links.
 - **Contact:** the control tower, with links to GitHub and LinkedIn.
 
 | Driving                                                                                                                                 | A career stop                                                                                            |
@@ -30,7 +30,7 @@ An interactive 3D resume for the browser. A small cartoon race circuit at blue h
 
 ## How it is made
 
-- **Everything in the scene is built in code** from boxes, cylinders and cones, with text drawn onto canvases. No models, textures or fonts are downloaded, and the page makes no requests after it loads. There are no trackers.
+- **Everything in the scene is built in code** from boxes, cylinders and cones, with text drawn onto canvases. No models, textures or fonts are downloaded, and the page makes no requests to other services. The one thing it loads later is a project's own screenshots, from this site, when that project's panel is open. There are no trackers.
 - **The car's handling is a small arcade model written here**, pure TypeScript stepped 120 times a second, so it drives the same on every screen. A test driver laps the circuit flat out to prove the track and the handling fit each other. No physics engine.
 - **The resume is in the HTML.** It is rendered into the page at build time, so it shows before any script runs and the page is the whole resume with JavaScript off. The scene loads over it and they cross-fade.
 - **The address is the source of truth.** Controls change the route; the car is parked at the route's place and one camera follows: a chase camera while driving, a fixed station at each place, framed for any screen shape and kept clear of the panel.

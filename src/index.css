@@ -843,6 +843,55 @@ html.scene-loading .scene-loader {
   }
 }
 
+/* A project's screenshots: one row that scrolls sideways inside the panel. */
+.shots ul,
+.panel-body .shots ul {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0.25rem 0 0;
+  padding: 0.2rem 0.2rem 0.5rem;
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+}
+
+.shots li {
+  flex: none;
+  scroll-snap-align: start;
+}
+
+.shots a {
+  display: block;
+  border-radius: 0.4rem;
+}
+
+/* The height is fixed and the width follows from the picture's own size, set in the markup. */
+.shots img {
+  display: block;
+  width: auto;
+  height: 8rem;
+  border: 1px solid var(--panel-edge);
+  border-radius: 0.4rem;
+  background: var(--panel-edge);
+}
+
+/* A side panel has the room for taller pictures. */
+@media (min-width: 720px) and (min-aspect-ratio: 1/1) {
+  .shots img {
+    height: 13rem;
+  }
+}
+
+.shots h3 {
+  margin: 0.25rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
 /* The key list: a small dialog in the middle of the window. */
 .key-help {
   position: fixed;

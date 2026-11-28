@@ -20,7 +20,7 @@
     "check": "npm run typecheck && npm run lint && npm run format:check && npm test && npm run docs:check && npm run size:check",
     "prepare": "husky || true",
     "pinned": "node scripts/fetch-pinned.ts",
-    "content:diff": "diff -ru ../trail/src/content src/content"
+    "content:diff": "diff -ru ../trail/src/content src/content && diff -r ../trail/public/screenshots public/screenshots"
   },
   "dependencies": {
     "@react-three/fiber": "^9.8.2",

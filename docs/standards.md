@@ -25,3 +25,4 @@
 | Frame work, 95th percentile, any view, recent laptop        | 8 ms (60 fps needs 16.7 ms)                    |
 | Frame rate on a mid-range phone                             | 30 fps or better, by lowering resolution first |
 | Draw calls in any view                                      | 150 or fewer                                   |
+| Project screenshots loaded before a project's panel is open | none                                           |
