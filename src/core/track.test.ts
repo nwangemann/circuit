@@ -210,8 +210,8 @@ describe('the grid', () => {
   it('is 8 m before the start line on the main straight, facing −Z', () => {
     expect(GRID.x).toBeCloseTo(70, 0);
     expect(GRID.z).toBeCloseTo(z(0) + 8, 0);
-    // The straight is still easing out of the last corner here, so the tangent is about 5° off −Z.
-    expect(turn(GRID.heading, Math.PI)).toBeLessThan(0.12);
+    // Square to the straight, although the tangent here is still about 5° off −Z.
+    expect(GRID.heading).toBe(Math.PI);
     // Forward is (sin h, cos h): toward the start line.
     expect(Math.cos(GRID.heading)).toBeLessThan(-0.99);
   });

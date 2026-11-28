@@ -12,4 +12,7 @@
 - The track as pure maths (`src/core/track.ts`): the centre line, distances along the lap, the nearest point on it, the grid position and an SVG outline.
 - Wall contact slides: a glancing touch turns the car along the wall and costs almost no speed, a square hit takes most of it. The simulation reports each contact so the scene can show it.
 - The car's motion as pure maths: the arcade model (`src/core/car.ts`), its fixed 120 Hz step with interpolation (`src/core/sim.ts`), the ground and the solid things (`src/core/layout.ts`), and a test driver that proves the circuit can be lapped flat out (`src/core/driver.ts`).
+- Driving keys and the touch stick as data (`src/core/input.ts`, `src/core/steering.ts`), copied from elemental: held keys, or the stick, become the car's throttle and steering.
+- The circuit in grey boxes: the tarmac and paved ground, one box per solid thing, and the start gantry square across the start line.
+- Driving: the car (a box for now) is driven with W, A, S, D or the arrows, followed by a chase camera that keeps the whole name sign in view from the grid on a phone. `R` returns to the grid, which now faces straight down the main straight.
 - Agent instructions, the project skill, six decision records, and the architecture and standards pages. `npm run content:diff` compares the content with trail's.

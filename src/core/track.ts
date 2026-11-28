@@ -239,10 +239,19 @@ export function nearestOnTrack<T extends TrackNearest>(x: number, z: number, out
   return out;
 }
 
-/** Where the car starts: 8 m before the start line, facing along the lap (toward −Z). */
-export const GRID: Readonly<TrackPose> = Object.freeze(
-  poseAt(-GRID_BACK, { x: 0, z: 0, heading: 0 }),
-);
+const gridSpot = poseAt(-GRID_BACK, { x: 0, z: 0, heading: 0 });
+
+/**
+ * Where the car starts: 8 m before the start line, facing straight down the main straight
+ * (heading π, toward −Z and the name sign). The track's own tangent there is about 5° off that,
+ * because the straight is still easing out of the last corner; square, the chase camera frames
+ * the whole sign on a phone and the car runs true down the straight.
+ */
+export const GRID: Readonly<TrackPose> = Object.freeze({
+  x: gridSpot.x,
+  z: gridSpot.z,
+  heading: Math.PI,
+});
 
 let outline: string | null = null;
 
