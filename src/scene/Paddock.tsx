@@ -1,0 +1,175 @@
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import {
+  BoxGeometry,
+  Color,
+  CylinderGeometry,
+  Euler,
+  type InstancedMesh,
+  Matrix4,
+  PlaneGeometry,
+  Quaternion,
+  TorusGeometry,
+  Vector3,
+} from 'three';
+import { PROJECTS } from '../content/projects.ts';
+import { BAY_BOARD, BAY_BOARD_AT, PLINTH, bayBoxes, bayStrips } from '../core/bay.ts';
+import type { BoxPart } from '../core/garage.ts';
+import { BAY_COUNT, bayPlacement } from '../core/layout.ts';
+import { PALETTE } from '../core/palette.ts';
+import type { Route } from '../core/route.ts';
+import { opensEach } from './clickable.ts';
+import { mergeParts, type Part } from './mergeParts.ts';
+import { signAtlas } from './signTexture.ts';
+
+const BAYS = Array.from({ length: BAY_COUNT }, (_, i) => bayPlacement(i));
+
+/** The project each bay opens; a bay with no project opens nothing. */
+const ROUTES: readonly (Route | undefined)[] = BAYS.map((_, i) => {
+  const project = PROJECTS[i];
+  return project ? { space: 'projects', project: project.name } : undefined;
+});
+
+const toPart = (b: BoxPart): Part => ({
+  geometry: new BoxGeometry(...b.size),
+  colour: PALETTE[b.colour],
+  at: b.at,
+});
+
+/** One bay's shell and plinth, in the bay's own frame. */
+function shellGeometry() {
+  return mergeParts([
+    ...bayBoxes().map(toPart),
+    {
+      geometry: new CylinderGeometry(PLINTH.radius, PLINTH.radius, PLINTH.height, 20),
+      colour: PALETTE.floor,
+      at: [0, PLINTH.height / 2, 0],
+    },
+  ]);
+}
+
+/** One bay's lights: the strips and the ring round the plinth's top edge. */
+function lightGeometry() {
+  return mergeParts([
+    ...bayStrips().map(toPart),
+    {
+      geometry: new TorusGeometry(PLINTH.ring, PLINTH.tube, 6, 32),
+      colour: PALETTE.accent,
+      at: [0, PLINTH.height, 0],
+      rotation: [Math.PI / 2, 0, 0],
+    },
+  ]);
+}
+
+const turn = new Quaternion();
+const angles = new Euler();
+const spot = new Vector3();
+const unit = new Vector3(1, 1, 1);
+const matrix = new Matrix4();
+const LIT = new Color('#ffffff');
+/** An empty bay's lights are nearly off. */
+const DARK = new Color('#1a1d2b');
+
+/** Stands one instance per bay. */
+function placeBays(mesh: InstancedMesh): void {
+  BAYS.forEach((bay, i) => {
+    turn.setFromEuler(angles.set(0, bay.rotationY, 0));
+    mesh.setMatrixAt(i, matrix.compose(spot.set(...bay.position), turn, unit));
+  });
+  mesh.instanceMatrix.needsUpdate = true;
+  mesh.computeBoundingSphere();
+}
+
+/**
+ * The paddock (docs/world.md, "The paddock"): six identical open bays in an arc, each with a
+ * plinth for its project's model, a ring of light, and the project's title on a board over the
+ * front. The shells are one instanced mesh, the lights another, and the six boards one mesh
+ * sharing one label atlas: three draw calls. A click on a bay opens its project.
+ */
+export function Paddock() {
+  const shells = useRef<InstancedMesh>(null);
+  const lights = useRef<InstancedMesh>(null);
+  const shell = useMemo(() => shellGeometry(), []);
+  const light = useMemo(() => lightGeometry(), []);
+  const atlas = useMemo(
+    () =>
+      signAtlas(
+        BAYS.map((_, i) => ({
+          text: PROJECTS[i]?.title ?? '',
+          width: BAY_BOARD.cell.width,
+          height: BAY_BOARD.cell.height,
+          colour: PALETTE.text,
+          background: PALETTE.carDark,
+        })),
+        2048,
+      ),
+    [],
+  );
+  const boards = useMemo(
+    () =>
+      mergeParts(
+        BAYS.map((bay, i): Part => {
+          const geometry = new PlaneGeometry(
+            BAY_BOARD.width - 2 * BAY_BOARD.textInset,
+            BAY_BOARD.height - 2 * BAY_BOARD.textInset,
+          );
+          const cell = atlas.uvs[i]!;
+          const uv = geometry.getAttribute('uv');
+          for (let k = 0; k < uv.count; k++) {
+            uv.setXY(
+              k,
+              cell.u0 + uv.getX(k) * (cell.u1 - cell.u0),
+              cell.v0 + uv.getY(k) * (cell.v1 - cell.v0),
+            );
+          }
+          // The board's face, a hair in front of its backing, turned and stood with its bay.
+          const [bx, by, bz] = BAY_BOARD_AT;
+          const front = bz + BAY_BOARD.depth / 2 + 0.01;
+          const sin = Math.sin(bay.rotationY);
+          const cos = Math.cos(bay.rotationY);
+          return {
+            geometry,
+            colour: '#ffffff',
+            at: [
+              bay.position[0] + bx * cos + front * sin,
+              by,
+              bay.position[2] - bx * sin + front * cos,
+            ],
+            rotation: [0, bay.rotationY, 0],
+          };
+        }),
+      ),
+    [atlas],
+  );
+  useEffect(
+    () => () => {
+      shell.dispose();
+      light.dispose();
+      boards.dispose();
+      atlas.texture.dispose();
+    },
+    [shell, light, boards, atlas],
+  );
+
+  useLayoutEffect(() => {
+    if (shells.current) placeBays(shells.current);
+    const mesh = lights.current;
+    if (!mesh) return;
+    placeBays(mesh);
+    BAYS.forEach((_, i) => mesh.setColorAt(i, ROUTES[i] ? LIT : DARK));
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+  }, []);
+
+  return (
+    <>
+      <instancedMesh ref={shells} args={[shell, undefined, BAY_COUNT]} {...opensEach(ROUTES)}>
+        <meshLambertMaterial vertexColors flatShading />
+      </instancedMesh>
+      <instancedMesh ref={lights} args={[light, undefined, BAY_COUNT]}>
+        <meshBasicMaterial vertexColors />
+      </instancedMesh>
+      <mesh geometry={boards}>
+        <meshBasicMaterial map={atlas.texture} />
+      </mesh>
+    </>
+  );
+}

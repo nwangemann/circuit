@@ -32,3 +32,25 @@ export function opens(to: Route | undefined) {
     onPointerOut,
   };
 }
+
+/**
+ * The same for an instanced mesh whose instances open different places: `routes[i]` is where
+ * instance `i` goes, and an instance with no route does nothing.
+ */
+export function opensEach(routes: readonly (Route | undefined)[]) {
+  return {
+    onClick: (e: ThreeEvent<MouseEvent>) => {
+      const to = e.instanceId === undefined ? undefined : routes[e.instanceId];
+      if (!to) return;
+      e.stopPropagation();
+      if (e.delta > CLICK_SLOP_PX) return;
+      go(to);
+    },
+    onPointerMove: (e: ThreeEvent<PointerEvent>) => {
+      const to = e.instanceId === undefined ? undefined : routes[e.instanceId];
+      if (to) e.stopPropagation();
+      document.body.style.cursor = to ? 'pointer' : '';
+    },
+    onPointerOut,
+  };
+}
