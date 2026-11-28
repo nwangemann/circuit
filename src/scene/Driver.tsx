@@ -1,12 +1,17 @@
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import type { Group } from 'three';
-import { START_POSE, WORLD, surfaceAt } from '../core/layout.ts';
 import { createCarInput, driveIntent } from '../core/input.ts';
-import { advance, createSim, placeSim, poseForRender, type Sim } from '../core/sim.ts';
+import { HOME } from '../core/route.ts';
+import { createSession, resetSession, stepSession, type Session } from '../core/session.ts';
+import { poseForRender } from '../core/sim.ts';
 import { createStick, type Stick } from '../core/steering.ts';
 import { carPose } from '../state/carPose.ts';
+import { KNOWN } from '../state/known.ts';
+import { prefersReducedMotion } from '../state/motion.ts';
 import { markMoved } from '../state/moved.ts';
+import { currentRoute, go } from '../state/route.ts';
+import { setZone } from '../state/zone.ts';
 import { Car } from './Car.tsx';
 import { ContactSmoke } from './ContactSmoke.tsx';
 import { isTextEntry, useKeyboardInput } from './useKeyboardInput.ts';
@@ -16,50 +21,72 @@ export const DRIVER_PRIORITY = -2;
 
 const NO_STICK: Stick = createStick();
 
-function writePose(sim: Sim, throttle: number): void {
+/** A move the car makes replaces the address instead of adding to history (ADR 4). */
+const REPLACE = { replace: true } as const;
+
+function writePose(session: Session, throttle: number): void {
+  const { sim } = session;
   poseForRender(sim, carPose);
   carPose.speed = sim.state.speed;
   carPose.steer = sim.state.steer;
   carPose.throttle = throttle;
 }
 
-function makeSim(): Sim {
-  const sim = createSim(WORLD, surfaceAt, START_POSE);
-  writePose(sim, 0);
-  return sim;
+function makeSession(): Session {
+  const session = createSession();
+  writePose(session, 0);
+  return session;
+}
+
+/** The session's context, one object reused every frame. */
+function makeContext() {
+  return { known: KNOWN, reduced: false };
+}
+
+function setReduced(ctx: { reduced: boolean }, reduced: boolean): void {
+  ctx.reduced = reduced;
 }
 
 /**
- * Owns the car's simulation. Each frame it reads the keys (or the touch stick), advances the
- * fixed-step simulation, writes `carPose`, and places the car's model (`Car`) at the pose. Its
- * contacts feed the smoke (`ContactSmoke`). The car starts in the garage, and `R` puts it back
- * there.
+ * Runs the car's session (`core/session.ts`). Each frame it reads the keys (or the touch stick),
+ * steps the session for the current route, writes `carPose` and the armed zone, places the car's
+ * model (`Car`) at the pose, and forwards the session's events to the route: parking in a box
+ * opens its place, and holding the throttle on a visit returns to driving. Its contacts feed the
+ * smoke (`ContactSmoke`). The car starts in the garage, and `R` puts it back there while driving.
  */
 export function Driver({ stick = NO_STICK }: { stick?: Stick }) {
   const keys = useKeyboardInput();
-  const sim = useMemo(() => makeSim(), []);
+  const session = useMemo(() => makeSession(), []);
   const input = useMemo(() => createCarInput(), []);
+  const ctx = useMemo(() => makeContext(), []);
   const car = useRef<Group>(null);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.code !== 'KeyR' || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
       if (isTextEntry(e.target)) return;
-      placeSim(sim, START_POSE);
-      writePose(sim, 0);
+      // On a visit the valet holds the car in its box.
+      if (currentRoute().space !== 'home') return;
+      resetSession(session);
+      writePose(session, 0);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [sim]);
+  }, [session]);
 
   useFrame((_, dt) => {
     driveIntent(keys, stick, input);
     // The first throttle or brake shrinks the title block; notifies once, then returns at once.
     if (input.throttle !== 0) markMoved();
-    advance(sim, input, dt);
-    writePose(sim, input.throttle);
+    setReduced(ctx, prefersReducedMotion());
+    const event = stepSession(session, currentRoute(), input, dt, ctx);
+    writePose(session, input.throttle);
+    setZone(session.zone);
     car.current?.position.set(carPose.x, 0, carPose.z);
     car.current?.rotation.set(0, carPose.heading, 0);
+    // Both stores notify React outside its render; neither is React state set from the frame.
+    if (event.kind === 'open' && event.route) go(event.route, REPLACE);
+    else if (event.kind === 'leave') go(HOME, REPLACE);
   }, DRIVER_PRIORITY);
 
   return (
@@ -67,7 +94,7 @@ export function Driver({ stick = NO_STICK }: { stick?: Stick }) {
       <group ref={car}>
         <Car />
       </group>
-      <ContactSmoke contact={sim.contact} />
+      <ContactSmoke contact={session.sim.contact} />
     </>
   );
 }

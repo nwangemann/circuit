@@ -42,3 +42,15 @@ export function describeRoute(route: Route, names: RouteNames): string {
     }
   }
 }
+
+/**
+ * What the place button says for the place a box opens: "Open Career", or "Open " and the
+ * project's title for a bay.
+ */
+export function openLabel(route: Route, names: RouteNames): string {
+  if (route.space === 'projects' && route.project) {
+    const project = names.projects.find((p) => p.name === route.project);
+    if (project) return `Open ${project.title}`;
+  }
+  return `Open ${SPACE_LABELS[route.space]}`;
+}

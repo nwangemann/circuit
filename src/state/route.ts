@@ -42,12 +42,18 @@ export function currentRoute(): Route {
   return route;
 }
 
-/** Moves to `next` and points the address at it, as a new history entry. */
-export function go(next: Route): void {
+/**
+ * Moves to `next` and points the address at it. A move from a control (dock, keys, a click) is a
+ * new history entry. A move the car makes (parking to open, driving away) passes `replace`, so
+ * a few minutes of driving do not pile entries up behind Back (ADR 4).
+ */
+export function go(next: Route, options?: { replace?: boolean }): void {
   start();
   if (sameRoute(next, route)) return;
   route = next;
-  window.history.pushState(window.history.state, '', formatRoute(next));
+  const link = formatRoute(next);
+  if (options?.replace) window.history.replaceState(window.history.state, '', link);
+  else window.history.pushState(window.history.state, '', link);
   for (const l of listeners) l();
 }
 

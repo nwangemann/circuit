@@ -17,11 +17,13 @@ A visitor may have a minute. They must reach any section at once, always know ho
 
 - The address says which place is open. `#/` is driving; `#/career`, `#/career/<stop>`, `#/projects`, `#/projects/<repository>` and `#/contact` are places (`core/route.ts`). The links are the same as trail's.
 - Every control changes `location.hash`; the car, the camera, the panels and the status line follow it. Hash links, so the site works on static hosting with no server rules.
-- **Driving.** Only the simulation moves the car, and only the chase camera moves the view. The car's position is not in the address: a reload starts on the grid.
+- **Driving.** Only the simulation moves the car, and only the chase camera moves the view. The car's position is not in the address: a reload starts with the car parked in the garage.
 - **Opening a place by driving.** Each place has a painted box. While the car is in it, a button names the place; pressing it, or stopping in the box for half a second, opens it. A box that has just been left does not open again until the car has gone out and come back.
 - **Opening a place without driving.** The dock, the number keys, a click on the building and any link open it directly. The car is put in that place's box: it glides if it is near and is placed there if it is far. There is no autopilot.
 - **Visiting.** The car takes no steering. The camera rests at a station defined for the route (`stationFor` in `core/layout.ts`), which frames its subject in the part of the window the panel leaves free.
 - **Leaving.** Close, Escape (up one level, ending at driving), Home, or holding the throttle or brake for a quarter of a second.
+- **History.** A move made with a control (the dock, a key, a link, a click, the place button) adds a history entry. A move the car makes itself (stopping in a box to open it, driving away from a place) replaces the current entry, so a few minutes of driving do not leave dozens of entries behind Back (amended 2026-11-28).
+- `Enter` and `Space` open the place whose box the car is in only while focus is on the page or the canvas, never over a focused link or button.
 - A dock with the four spaces is always on screen.
 - With `prefers-reduced-motion`, the view cuts between places instead of travelling, and the chase camera follows without lag.
 

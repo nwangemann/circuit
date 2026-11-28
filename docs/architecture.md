@@ -1,6 +1,6 @@
 # Architecture
 
-The circuit, the car and its handling, the chase camera, the trackside and the title block are built: the site opens with the car parked in the garage, nose out, and the visitor can drive anywhere. The places (garage, paddock bays, tower) are still grey boxes, and opening one changes the address, the dock and the status line but not yet the car, the camera or a panel. This page describes the structure the code follows and lists the modules that exist now. A module is added here in the same change that adds it.
+The circuit, the car and its handling, the chase camera, the trackside and the title block are built: the site opens with the car parked in the garage, nose out, and the visitor can drive anywhere. The places (garage, paddock bays, tower) are still grey boxes, and opening one changes the address, the dock and the status line and parks the car there; the camera and the panels do not follow yet. This page describes the structure the code follows and lists the modules that exist now. A module is added here in the same change that adds it.
 
 ## Layers
 
@@ -16,14 +16,14 @@ Each layer imports only from the layers above it in this list. The one exception
 
 ## How a move works
 
-There are two modes, and the address decides which (ADR 4). Driving is built. Visiting is not yet: today only the address, the dock and the status line follow a move to a place, and the car can still be driven there.
+There are two modes, and the address decides which (ADR 4). Driving is built. Of visiting, the car's part is built (it is held in the place's box until the visitor drives away); the camera station and the panel are not.
 
 **Driving (`#/`).**
 
 1. Keys or the touch stick set a throttle and a steering value, each from −1 to 1.
 2. Each frame, the simulation advances in fixed steps of 1/120 s (`core/sim.ts`, `core/car.ts`) and writes the car's pose, interpolated between the last two steps.
 3. The chase camera follows that pose. Nothing else moves the car or the view.
-4. When the car stops in a place's painted box, or the visitor presses the button that names the place, the address changes to that place.
+4. When the car stops in a place's painted box, or the visitor presses the button that names the place (or `Enter` or `Space` with focus on the page), the address changes to that place. A move the car makes replaces the current history entry; a move from a control adds one.
 
 **Visiting (any other address).**
 
@@ -49,7 +49,7 @@ A link, a key press, a click and parking all change the same address, so they al
 ## Core modules
 
 - `route.ts`: the `Route` type and the link scheme. `parseRoute` and `formatRoute` convert between a route and a `location.hash`; `spaceRoute`, `parentRoute` and `stepRoute` are what the dock, Escape and the arrow keys do.
-- `describe.ts`: `describeRoute`, the sentence the status line announces ("Career: Software Engineer at Extra Space Storage, stop 6 of 7"), and `SPACE_LABELS`, the dock's names for the spaces.
+- `describe.ts`: `describeRoute`, the sentence the status line announces ("Career: Software Engineer at Extra Space Storage, stop 6 of 7"), `SPACE_LABELS`, the dock's names for the spaces, and `openLabel`, what the place button says ("Open Career", or "Open " and a project's title).
 - `track.ts`: the circuit's centre line: fifteen control points (`TRACK_POINTS`) smoothed with a closed Catmull-Rom curve and sampled 600 times at load (`TRACK`), starting at the start line. `trackLength`; `poseAt(distance)`, the point and heading that far round the lap; `nearestOnTrack(x, z)`, how far a point is from the centre line and how far round the lap; `GRID`, where the car starts, square to the straight (heading π) although the tangent there is about 5° off; and `trackOutline()`, the loop as an SVG path. Its tests hold the lap length, the tightest corner, the extent, and that the track never comes near itself.
 - `palette.ts`: every colour, with `contrast` to test text against WCAG AA.
 - `car.ts`: the car's motion (ADR 5). `CAR` holds the handling numbers; `stepCar` advances a `CarState` by one step: the wheel follows the input, the throttle accelerates, brakes or reverses, the surface limits the speed, the car turns on a circle that widens with speed, moves, and is pushed out of any `Collider` or the boundary it touches. A touch at a shallow angle slides the car along the surface with little loss; a head-on one stops it. It can report each touch as a `Contact` (where, how hard the hit, how fast the scrape) for the scene to show. Allocation-free.
@@ -75,13 +75,14 @@ A link, a key press, a click and parking all change the same address, so they al
 
 `route.ts`, `describe.ts`, `gesture.ts`, `rig.ts`, `sky.ts` (with this world's data), `damp.ts`, `quality.ts` and `frame-stats.ts` come from trail with their tests; the last three are also shared with solar and elemental.
 
-- `session.ts`: the car's session, one pure machine for driving, parking and the valet. `stepSession(session, route, input, dt, ctx)` drives the car on the home route and opens a place (`open`) once the car has stood still in its armed box for half a second; a box the car is sitting in when a visit ends is disarmed until the car has been out of it, and so is the garage at the start. On any other route it holds the car in that route's box: placed outright on the first frame, under reduced motion or from more than 40 m, otherwise glided on springs; a car that drove in keeps its heading, one sent by a link faces out. A quarter of a second of throttle or brake on a visit sends `leave`. At most one event a frame, and steady frames allocate nothing. `resetSession` is the return to the garage. The scene does not use it yet.
+- `session.ts`: the car's session, one pure machine for driving, parking and the valet. `stepSession(session, route, input, dt, ctx)` drives the car on the home route and opens a place (`open`) once the car has stood still in its armed box for half a second; a box the car is sitting in when a visit ends is disarmed until the car has been out of it, and so is the garage at the start. On any other route it holds the car in that route's box: placed outright on the first frame, under reduced motion or from more than 40 m, otherwise glided on springs; a car that drove in keeps its heading, one sent by a link faces out. A quarter of a second of throttle or brake on a visit sends `leave`. At most one event a frame, and steady frames allocate nothing. `resetSession` is the return to the garage. The `Driver` runs it.
 
 Still to come: camera stations.
 
 ## State modules
 
-- `route.ts`: mirrors the address. `currentRoute`, `subscribeRoute` and `go`, which sets the hash and so adds a history entry.
+- `route.ts`: mirrors the address. `currentRoute`, `subscribeRoute` and `go`, which sets the hash: as a new history entry for a move from a control, or in place of the current one (`replace`) for a move the car makes.
+- `zone.ts`: the armed box the car is in while driving (an index into `PLACE_BOXES`, or −1). The `Driver` writes it every frame; it notifies only on a change. The place button reads it.
 - `known.ts`: the stops and projects that exist (`KNOWN`), with `stopIndex` and `projectIndex`.
 - `motion.ts`: the reduced-motion setting.
 - `visibility.ts`: whether the page is hidden, and whether the WebGL context is lost.
@@ -90,8 +91,8 @@ Still to come: camera stations.
 
 ## Scene modules
 
-- `Scene.tsx`: the canvas, the renderer's colour settings (sRGB, no tone mapping), and the watch on the WebGL context. It stops the frame loop while the page is hidden or the context is lost. It draws the sky and its haze, the lights, the ground and its paint, the kerbs, the name sign, the trackside, grey boxes for the places and the driven car, seen from the chase camera, with the touch stick beside the canvas.
-- `Driver.tsx`: owns the car's simulation. Each frame, before the camera, it reads the keys (or the touch stick) through `driveIntent`, marks the first throttle or brake input in `moved.ts`, advances the fixed-step simulation, writes `carPose` from the interpolated pose, places the car's model there, and passes the simulation's contact to the smoke. The car starts in the garage, and `R` puts it back there.
+- `Scene.tsx`: the canvas, the renderer's colour settings (sRGB, no tone mapping), and the watch on the WebGL context. It stops the frame loop while the page is hidden or the context is lost. It draws the sky and its haze, the lights, the ground and its paint, the kerbs, the name sign, the trackside, grey boxes for the places and the driven car, seen from the chase camera, with the touch stick and the place button beside the canvas.
+- `Driver.tsx`: runs the car's session (`core/session.ts`). Each frame, before the camera, it reads the keys (or the touch stick) through `driveIntent`, marks the first throttle or brake input in `moved.ts`, steps the session for the current route, writes `carPose` and the armed zone (`state/zone.ts`), places the car's model, and passes the simulation's contact to the smoke. When the session says a place has opened, or that the visitor is driving away, it changes the route in place of the current history entry. The car starts in the garage, and `R` puts it back there while driving.
 - `Car.tsx`: the car's model, about 3.6 × 1.9: tub, cone nose with the monogram, side pods, engine cover, helmet, visor and halo, front and rear wings, gearbox and brake light, four wheels with hubs, and a soft blob shadow. The body is a group that leans; the wheels are outside it so they stay on the ground. Each frame (after the `Driver`, before the camera) it steps `core/carLook.ts` from `carPose` and copies the result onto its parts. Its fixed parts are merged with vertex colours (`mergeParts.ts`): the body is one mesh plus the monogram and the brake light, and each wheel (tyre, hub and bar) is one, so the car costs 8 draw calls.
 - `mergeParts.ts`: bakes each part's place and colour into its vertices and joins the parts into one geometry with three's `mergeGeometries` (from the `three` package's own utilities), so a model of many fixed parts costs one draw call.
 - `glowTexture.ts`: a soft round glow on a small canvas, white in the middle and clear at the edge; the name sign's halos and the masts' halos tint it.
@@ -118,6 +119,7 @@ Still to come: camera stations.
 - `Resume.tsx`: the plain resume, at `?plain` and wherever the scene cannot draw.
 - `SceneBoundary.tsx`: swaps the scene for the plain resume (see "When the scene cannot draw").
 - `TitleBlock.tsx`: on the home route, the name, title, summary and headline facts from `PROFILE`, on a dark backdrop that fades out at its edges: top left on a wide or short window, centred between the name sign and the car on an upright phone. After the first move (`moved.ts`) it shrinks to the name and title in the top left corner. It takes no pointer input, and the page's heading stays the visually hidden `h1` in `App`.
+- `PlaceButton.tsx`: shows while the car is in a place's armed box on the home route and names the place ("Open Career"). A click or tap opens it, and so do `Enter` and `Space` while focus is on the page or the canvas (never over a focused link or button). Rendered beside the canvas, in the scene's chunk.
 - `Dock.tsx`: four links to the spaces, always on screen; the current one is marked.
 - `useKeys.ts`: the keyboard controls so far: `1`–`4`, the arrows or `A` / `D` to step, `Esc` and `H`. On the home route the arrows and `A` / `D` change nothing here, and `useKeyboardInput` takes them to steer.
 - `useGestures.ts`: wheel, trackpad and swipe stepping. It counts only input that lands on the 3D view.
@@ -138,6 +140,7 @@ Still to come: camera stations.
 - `scripts/three-catalogue.test.ts` checks that every three.js class the scene uses is in the list the production build keeps.
 - Browser tests (`npm run test:e2e`) build the app, serve it with `vite preview` and run in headless Chromium:
   - `e2e/smoke.spec.ts`: the plain resume and its sections load, the scene starts without errors, and a link in another spelling is rewritten to its canonical form.
+  - `e2e/drive.spec.ts`: the car starts in the garage, the keys drive it and `R` returns it; reversing back into the garage and stopping opens Career, the throttle drives away, and one press of Back then leaves the site.
   - `e2e/keys.spec.ts`: the keyboard controls, the dock, and the links between the scene and the plain resume.
   - `e2e/lifecycle.spec.ts`: losing and restoring the WebGL context (the plain resume stands in meanwhile), and a hidden page drawing no frames.
   - `e2e/tour.spec.ts`: every route (home, both overviews, all seven stops, all six projects, contact). It waits for the status line to name the place, and fails on a console error, a failed request or a canvas of one flat colour.

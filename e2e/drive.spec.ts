@@ -40,3 +40,41 @@ test('the car starts in the garage, the keys drive it, and R puts it back', asyn
   await expect.poll(() => read('speed'), { timeout: 5_000 }).toBe(0);
   expect(errors).toEqual([]);
 });
+
+test('driving away from a place and parking again do not add history', async ({ page }) => {
+  // One entry before the site, so one press of Back must leave it.
+  await page.goto('about:blank');
+  await page.goto('/?perf&quality=off#/');
+  const perf = page.locator('output.perf');
+  await expect(perf).toHaveAttribute('data-z', /\d/);
+  const read = async () => Number(await perf.getAttribute('data-x'));
+
+  // The car starts in the career box with its zone disarmed: sitting there opens nothing.
+  await expect(page.getByRole('button', { name: 'Open Career' })).toHaveCount(0);
+  await expect(page).toHaveURL(/#\/$/);
+
+  // Out of the garage and back in again, in reverse: the box is armed now, and stopping opens it.
+  await page.keyboard.down('ArrowUp');
+  await expect.poll(() => read(), { timeout: 10_000 }).toBeLessThan(96);
+  await page.keyboard.up('ArrowUp');
+  // The overlay reports twice a second, so the car is nudged toward the box's middle (x 102) in
+  // short taps until it has stopped there and the place has opened.
+  for (let i = 0; i < 40 && !page.url().endsWith('#/career'); i++) {
+    const x = await read();
+    const key = x < 100.8 ? 'ArrowDown' : x > 103.2 ? 'ArrowUp' : null;
+    if (key) {
+      await page.keyboard.down(key);
+      await page.waitForTimeout(x < 97 ? 500 : 180);
+      await page.keyboard.up(key);
+    }
+    await page.waitForTimeout(700);
+  }
+  await expect(page).toHaveURL(/#\/career$/, { timeout: 5_000 });
+
+  // Holding the throttle drives away, back to the home route.
+  await page.keyboard.down('ArrowUp');
+  await expect(page).toHaveURL(/#\/$/, { timeout: 10_000 });
+  await page.keyboard.up('ArrowUp');
+  await page.goBack();
+  await expect(page).toHaveURL('about:blank');
+});

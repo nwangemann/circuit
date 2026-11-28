@@ -5,6 +5,7 @@ import { CHASE } from '../core/chase.ts';
 import { PALETTE } from '../core/palette.ts';
 import { FOG } from '../core/sky.ts';
 import type { Stick } from '../core/steering.ts';
+import { PlaceButton } from '../ui/PlaceButton.tsx';
 import { sceneVisibility, setContextLost, subscribeVisibility } from '../state/visibility.ts';
 import { ChaseCamera } from './ChaseCamera.tsx';
 import { Driver } from './Driver.tsx';
@@ -76,6 +77,8 @@ export default function Scene({ stick }: { stick: Stick }) {
         {SHOW_PERF && <PerfProbe onReport={onPerf.report} />}
       </Canvas>
       <Joystick stick={stick} />
+      {/* Here, in the scene's chunk, until the overlay chunk exists: it needs the layout. */}
+      <PlaceButton />
       {SHOW_PERF && <output ref={onPerf.output} className="perf" aria-live="off" />}
     </>
   );

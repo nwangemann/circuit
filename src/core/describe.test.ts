@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SPACE_LABELS, describeRoute, type RouteNames } from './describe.ts';
+import { SPACE_LABELS, describeRoute, openLabel, type RouteNames } from './describe.ts';
 import { SPACES, spaceRoute } from './route.ts';
 
 const names: RouteNames = {
@@ -50,5 +50,18 @@ describe('describeRoute', () => {
     for (const space of SPACES) {
       expect(describeRoute(spaceRoute(space), names).startsWith(SPACE_LABELS[space])).toBe(true);
     }
+  });
+});
+
+describe('openLabel', () => {
+  it('names a space by its dock label', () => {
+    expect(openLabel({ space: 'career', stop: null }, names)).toBe('Open Career');
+    expect(openLabel({ space: 'projects', project: null }, names)).toBe('Open Projects');
+    expect(openLabel({ space: 'contact' }, names)).toBe('Open Contact');
+  });
+
+  it('names a bay by its project title', () => {
+    expect(openLabel({ space: 'projects', project: 'fore' }, names)).toBe('Open Fore');
+    expect(openLabel({ space: 'projects', project: 'gone' }, names)).toBe('Open Projects');
   });
 });

@@ -14,7 +14,8 @@
 - The garage is open: the car drives in through its front onto a paved floor, and its parking box is inside. Every place's box now faces out, away from its building.
 - The layout knows which box each link parks in and which place a parked car is at; the `?perf` overlay reports it.
 - The car now starts parked in the garage, nose out, and `R` returns it there. The grid slot stays on the straight.
-- The session: one tested machine for parking to open a place, holding the car in a place's box while it is open (gliding between nearby places), and driving away with the throttle. Not yet wired to the scene.
+- The session: one tested machine for parking to open a place, holding the car in a place's box while it is open (gliding between nearby places), and driving away with the throttle.
+- Parking works in the browser: stopping in a place's box opens it, a button names the place while the car is in its box ("Open Career"; `Enter` and `Space` do the same from the page), and holding the throttle on a visit drives away. The car's own moves replace the address instead of adding history, so Back still leaves in one press.
 
 ### Foundation
 
