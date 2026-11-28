@@ -2,7 +2,8 @@ import { expect, test } from '@playwright/test';
 
 test('the keys move through the sections and back home', async ({ page }) => {
   await page.goto('/?perf');
-  const status = page.getByRole('status');
+  // The perf overlay's <output> is a status too: take the status line itself.
+  const status = page.locator('p[role=status]');
   await expect(status).toHaveText(/^Home/);
 
   const steps: [string, RegExp, RegExp][] = [
