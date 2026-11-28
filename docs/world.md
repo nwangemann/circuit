@@ -4,14 +4,14 @@ This is the design of the scene: what is where, what each thing means, how a vis
 
 ## The idea
 
-Blue hour at a small race circuit. A small, friendly open-wheel race car sits on the grid; ahead of it, on a hill beyond the first corner, the visitor's name stands in giant lit letters. The visitor drives wherever they like. The resume is laid out as places to drive to:
+Blue hour at a small race circuit. The site opens inside the garage: a small, friendly open-wheel race car stands in it, nose out, under the visitor's name in light, between screens that show the career, the projects and the skills. The first touch of the throttle drives it out onto the apron and the track, and the visitor drives wherever they like. On a hill beyond the first corner the name stands again in giant lit letters, a landmark from most of the lap. The resume is laid out as places to drive to:
 
-| Space    | Place                                   | What it holds                         | Link                                    |
-| -------- | --------------------------------------- | ------------------------------------- | --------------------------------------- |
-| Home     | The grid, the circuit and the name sign | Name, title, summary, headline facts  | `#/`                                    |
-| Career   | The garage beside the main straight     | Seven stops, shown as laps 1 to 7     | `#/career`, `#/career/<stop id>`        |
-| Projects | The paddock: six bays in an arc         | The six repositories pinned on GitHub | `#/projects`, `#/projects/<repository>` |
-| Contact  | The control tower inside the far sweep  | GitHub and LinkedIn links             | `#/contact`                             |
+| Space    | Place                                     | What it holds                         | Link                                    |
+| -------- | ----------------------------------------- | ------------------------------------- | --------------------------------------- |
+| Home     | The garage's first view, then the circuit | Name, title, summary, headline facts  | `#/`                                    |
+| Career   | The garage beside the main straight       | Seven stops, shown as laps 1 to 7     | `#/career`, `#/career/<stop id>`        |
+| Projects | The paddock: six bays in an arc           | The six repositories pinned on GitHub | `#/projects`, `#/projects/<repository>` |
+| Contact  | The control tower inside the far sweep    | GitHub and LinkedIn links             | `#/contact`                             |
 
 The links are the same as in the sibling project trail, and so is the content. Only the picture differs.
 
@@ -34,8 +34,8 @@ One unit is one metre. +Y is up. A heading is an angle in radians: 0 faces +Z an
    │                                                    main  │  ▭   │ career │
    │ (−96, 10)  ◉ tower                         grand-  straight     └────────┘
    │            (−72, 12)                       stand  ║  │ ═ start line z = 30
-   ╰────╮                                              ║  │ ▲ the car starts here,
-        │ (−80, 44)   ╭──╮ (−14, 40)                      │   facing the sign (−Z)
+   ╰────╮                                              ║  │ ▲ the grid slot; the car
+        │ (−80, 44)   ╭──╮ (−14, 40)                      │   starts in the garage
         ╰─────────────╯  ╰───╮ (10, 50)                ╭──╯ (70, 40)
            (−46, 56)         ╰────────╮ (34, 78)  ╭────╯
                                       ╰───────────╯ (60, 74)
@@ -128,7 +128,7 @@ Everything is built in code from simple shapes. No model, texture or font files.
 
 - **The car:** a short, wide open-wheel racer with oversized tyres, a pointed nose, front and rear wings, side pods, and a large round helmet in the cockpit. The front wheels turn with the steering, all four spin, the body leans a little in corners, and a red light at the back brightens under braking. It wears the monogram on its nose. Colours are the livery colours of the palette.
 - **The name sign:** `PROFILE.name` in two lines of block letters about 6 m tall, each letter a 5 × 7 grid of lit cubes (`core/glyphs.ts`), standing on posts along the crest of a hill. A band of brighter light sweeps across it every few seconds. It is what the car faces on arrival, and it can be seen from most of the circuit.
-- **The garage (Career):** a wide, open-fronted pit garage that the car drives into, with a lit interior: a large screen on the back wall, tool cabinets, stacked tyres, a spare front wing on a stand. The screen shows the current lap number and the stop's organisation and years. Above the opening is a row of seven round lamps, lit up to the current stop like start lights; all seven at the overview. The monogram is on the fascia.
+- **The garage (Career, and the first view):** a wide, open-fronted pit garage that the car starts in and can drive back into. Outside it is pale; inside it is dark, so that its lights read as light. On the back wall the visitor's name stands in two lines of lit cubes, with a wide screen under it and two smaller screens either side. The screens show real content only: the title (or, at a career stop, the lap number, the organisation and the years), the career as seven ticks with their years, the circuit's outline with seven lap markers, the skills, and the six project titles. Strips of light run along the foot of the walls, under the four roof beams and round the opening, each with a soft halo, and one warm lamp lights the room from the middle. To the sides, clear of the centre lane the car drives along, stand two tool cabinets, stacked tyres, a spare front wing on a stand, and a table over which the outline of the circuit turns slowly as a loop of light. Above the opening is a row of seven round lamps, lit up to the current stop like start lights, and the monogram is at both ends of the fascia and on the floor. Its parts are in `core/garage.ts`.
 - **The paddock (Projects):** six identical open bays in an arc, each with a name board and, on a plinth inside, the same small model the project has in trail (a sun with planets for solar, element tiles for elemental, and so on; a lit crate for a repository with no model). Identical bays, lighting and camera distance, so no project is favoured.
 - **The control tower (Contact):** a slim tower with a glazed cabin, a ring of light under the cabin and an aerial with a slow blinking lamp; "Contact" on a board at its foot.
 - **Around the lap:** red and white kerbs on the inside of corners, a start line and gantry with the monogram, a grandstand with a crowd of coloured dots, floodlight masts, low trees, a tyre wall at the boundary, boards carrying skill names, and seven numbered lap boards spaced evenly round the circuit, one per career stop in order: driving a lap passes the whole career.
@@ -137,7 +137,7 @@ Everything is built in code from simple shapes. No model, texture or font files.
 
 - **Sky:** deep blue above, fading to teal at the horizon, brightest behind the name sign; stars overhead (`core/sky.ts`).
 - **Ground:** dark green grass, near-black tarmac with a pale centre line on the straight, white edge lines, bright kerbs.
-- **Light:** a cool hemisphere light and one soft directional "floodlight" from above the grandstand. No shadow maps: a soft dark disc under the car is enough.
+- **Light:** a cool hemisphere light and one soft directional "floodlight" from above the grandstand, and one warm lamp inside the garage. No shadow maps: a soft dark disc under the car is enough.
 - **Glow:** the sign, lamps, screens and floodlights are unlit emissive colours with soft additive halos. No post-processing pass.
 - **Colour:** sRGB output and no tone mapping, so every surface shows the colour the palette gives it. All colours are in `core/palette.ts`.
 - **Fog:** a little haze in the horizon colour from 120 m, so the far side of the circuit sits back.

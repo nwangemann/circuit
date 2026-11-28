@@ -9,6 +9,7 @@ import { PlaceButton } from '../ui/PlaceButton.tsx';
 import { sceneVisibility, setContextLost, subscribeVisibility } from '../state/visibility.ts';
 import { CameraDirector } from './CameraDirector.tsx';
 import { Driver } from './Driver.tsx';
+import { Garage } from './Garage.tsx';
 import { NameSign } from './NameSign.tsx';
 import { Trackside } from './Trackside.tsx';
 import { Greybox } from './Greybox.tsx';
@@ -67,6 +68,7 @@ export default function Scene({ stick }: { stick: Stick }) {
         <Lights />
         <Ground />
         <Kerbs />
+        <Garage />
         <Greybox />
         <NameSign />
         <Trackside />

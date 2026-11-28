@@ -21,6 +21,10 @@
 - One keymap for every key, matched by the key's position on the keyboard: the same table drives, steps, opens, resets and navigates, and leaves text fields, scrolling panels and focused controls their own keys.
 - A click or tap on the garage, a bay or the tower opens its place; a drag that starts on one does not.
 
+### The garage
+
+- The garage designed as the first view, and laid out in flat colours: a dark room with the name on the back wall, five screens, light strips, roof beams, start lamps on the fascia and props to the sides. Its parts are numbers in `src/core/garage.ts`.
+
 ### Foundation
 
 - A test that fails if the source, the docs or the page name anything from the real sport.

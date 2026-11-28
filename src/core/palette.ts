@@ -33,6 +33,7 @@ export const PALETTE = {
 
   /** Buildings, lamps and the name sign. */
   garageWall: '#c9d2e8',
+  garageInner: '#1b2242',
   glass: '#8fe9ff',
   lampOn: '#ffe08a',
   lampOff: '#3a3f55',

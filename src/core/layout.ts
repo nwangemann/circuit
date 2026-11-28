@@ -476,6 +476,13 @@ export const FASCIA = {
 const GARAGE_SUBJECT: Vec3 = [GARAGE.x, 3, GARAGE.z];
 
 /**
+ * The first view: how near the camera may stand to the name wall (2.5 m outside the opening, so
+ * the whole car is in the picture above the dock), and the share of an upright phone's window
+ * left under the garage for the title block.
+ */
+export const VISTA = { min: 17.5, narrowBottom: 0.34 } as const;
+
+/**
  * Where the camera rests for a route. Every station frames a fixed size of the world, so a
  * portrait phone stands further back and sees the same things as a wide monitor. The camera
  * director eases between stations; this function is the only place they are defined. Home is
@@ -579,9 +586,10 @@ export function stationFor(route: Route, ctx: StationContext): Station {
       height: 5.6,
       toward: [-1, 0],
       eye: 1.6,
-      min: 15.2,
-      max: 24,
-      inset: { right: 0, bottom: ctx.dock },
+      min: VISTA.min,
+      max: 26,
+      // On a phone the garage takes the upper part of the window; the title block has the rest.
+      inset: { right: 0, bottom: narrow ? Math.max(ctx.dock, VISTA.narrowBottom) : ctx.dock },
     },
     ctx.aspect,
   );

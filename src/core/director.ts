@@ -170,7 +170,7 @@ export function stepDirector(
   d.sweep += wrap(a1 - a0 - d.sweep);
   const a = a0 + d.sweep * s;
   // The distance closes early, so a far station's swing is no wider than it need be.
-  const r = lerp(r0, r1, s * s);
+  const r = lerp(r0, r1, s * s * s);
   const x = car.x + Math.sin(a) * r;
   const z = car.z + Math.cos(a) * r;
   position[0] = x;
