@@ -61,3 +61,9 @@ For screenshots at exact sizes use Playwright's own browser: `ARGS="<out dir> <t
 - Heading sign: 0 faces +Z and grows toward +X, so the car's right at heading 0 is −X and steering right makes the heading smaller. Check the sign with a test before trusting it.
 - `src/content/types.ts` keeps trail's comments about its own world on purpose: the content is compared with trail's by `content:diff`.
 - Agent shells here are zsh: `$var` holding several words is one argument. Write `${=var}` to split it.
+- `useFrame` with a positive priority takes over drawing from React Three Fiber (nothing renders unless you call `gl.render`). Order per-frame work with negative priorities: the `Driver` runs at −2, the chase camera at −1.
+- Flat ground layers a centimetre or two apart z-fight when seen from far off. Keep the heights from the specs, and add `polygonOffset` to the higher layers' materials (`Ground.tsx` does).
+- To read live per-frame state in the dev server from a script or the preview, import the module in the page: `await import('/src/state/carPose.ts')` gives the same instance the scene writes. With the production build, use the `?perf` overlay's `data-*` attributes instead.
+- The scene is a lazy chunk: DOM code that needs the canvas wrapper (`#scene`) must render inside `Scene.tsx`, beside the `Canvas`, not in `App`, or it runs before the wrapper exists.
+- `npx playwright test` builds and serves the production bundle itself unless a preview is already listening on 4179 (`reuseExistingServer`), so separate runs each test a fresh build.
+- Never run `vitest --root /`: it crawls the whole disk. Put a probe test under `src/` for the moment, or log from an existing test.
