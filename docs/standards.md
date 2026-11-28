@@ -13,7 +13,7 @@
 
 ## Budgets
 
-These are targets until a script enforces them. Nothing is measured yet: the scene is not built.
+These are targets until a script enforces them. With the placeholder scene the page measures 76 kB to paint the resume and 262 kB in all.
 
 | What                                                        | Budget                                         |
 | ----------------------------------------------------------- | ---------------------------------------------- |

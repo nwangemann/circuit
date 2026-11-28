@@ -2,7 +2,7 @@
 
 An interactive 3D resume. A small cartoon race circuit at blue hour that the visitor drives round in a generic open-wheel car: the career is a garage beside the main straight, six pinned projects are bays in the paddock, and contact details are at the control tower.
 
-> Status: scaffold. The page shows the name and title only. The resume content, the tooling, the design and the decisions behind it are in place; the scene is not built yet.
+> Status: early development. The shell works: the plain resume (`?plain`), a link for every place (try `#/career/hovrtek`), the dock and the keys (`1`–`4`, arrows, `Esc`), and the fallback to the plain resume when WebGL is missing or lost. The 3D view is a placeholder, grass and one box; the circuit and the car are next.
 
 ## What it will be
 

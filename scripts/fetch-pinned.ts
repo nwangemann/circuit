@@ -22,7 +22,7 @@ const response = await fetch('https://api.github.com/graphql', {
   headers: {
     authorization: `Bearer ${token}`,
     'content-type': 'application/json',
-    'user-agent': 'trail-pinned-refresh',
+    'user-agent': 'circuit-pinned-refresh',
   },
   body: JSON.stringify({ query: PINNED_QUERY, variables: { login: LOGIN } }),
 });

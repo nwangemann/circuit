@@ -1,6 +1,6 @@
 # Architecture
 
-The project is at its scaffold: the content, the tooling and the decisions are in place, and the scene is not built yet. This page describes the structure the code follows and lists the modules that exist now. A module is added here in the same change that adds it.
+The project is at its shell: the plain resume, the links, the dock and the keys work, and the scene is a placeholder (grass and one box) until the circuit and the car are built. This page describes the structure the code follows and lists the modules that exist now. A module is added here in the same change that adds it.
 
 ## Layers
 
@@ -16,7 +16,7 @@ Each layer imports only from the layers above it in this list. The one exception
 
 ## How a move works
 
-There are two modes, and the address decides which (ADR 4).
+There are two modes, and the address decides which (ADR 4). Today only the address, the dock and the status line follow a move; the car, the cameras and the panels described here are not built yet.
 
 **Driving (`#/`).**
 
@@ -35,7 +35,7 @@ A link, a key press, a click and parking all change the same address, so they al
 
 ## When the scene cannot draw
 
-- **No WebGL, or a failure at start-up:** the plain resume is shown instead.
+- **No WebGL, or a failure at start-up:** `SceneBoundary` catches it and shows the plain resume instead, with no link back to the 3D view.
 - **The context is lost later** (a GPU reset, too many contexts): the scene stays mounted but hidden, its frame loop stops, and the plain resume shows. When the browser restores the context, the scene comes back.
 - **The page is hidden** (another tab, a minimised window): the frame loop stops, and nothing is drawn until the page shows again.
 
@@ -48,22 +48,60 @@ A link, a key press, a click and parking all change the same address, so they al
 
 ## Core modules
 
+- `route.ts`: the `Route` type and the link scheme. `parseRoute` and `formatRoute` convert between a route and a `location.hash`; `spaceRoute`, `parentRoute` and `stepRoute` are what the dock, Escape and the arrow keys do.
+- `describe.ts`: `describeRoute`, the sentence the status line announces ("Career: Software Engineer at Extra Space Storage, stop 6 of 7"), and `SPACE_LABELS`, the dock's names for the spaces.
+- `palette.ts`: every colour, with `contrast` to test text against WCAG AA.
+- `layout.ts`: for now only the `Station` type, a resting view of the camera. Positions and the stations themselves come with the circuit.
+- `chase.ts`: `CHASE`, the chase camera's numbers. Only the field of view is used so far.
+- `rig.ts`: camera travel between stations: springs that follow the current station, a cut on the first frame and under reduced motion, and an upward arc over long moves. Not used yet.
+- `gesture.ts`: turns wheel deltas and swipe distances into at most one step per gesture. After a step it stays locked until the input has been quiet for 350 ms, so a trackpad flick's inertia cannot step twice.
 - `monogram.ts`: `initials(name)`, the letters of the monogram on the car, the garage and the favicon.
 - `pinned.ts`: the GraphQL query for pinned repositories and `parsePinned`, which validates the answer.
+- `damp.ts`: frame-rate independent smoothing and a critically damped spring.
+- `quality.ts`: the adaptive resolution governor. `frame-stats.ts`: rolling frame-time statistics for the performance overlay.
 
-Still to come, in the order they are built: the link scheme (`route.ts`), the track (`track.ts`), the car and its fixed-step simulation (`car.ts`, `sim.ts`), the layout and camera stations (`layout.ts`), the chase camera (`chase.ts`) and the palette (`palette.ts`).
+`route.ts`, `describe.ts`, `gesture.ts`, `rig.ts`, `damp.ts`, `quality.ts` and `frame-stats.ts` come from trail with their tests; the last three are also shared with solar and elemental.
 
-## State, scene and interface modules
+Still to come, in the order they are built: the track (`track.ts`), the car and its fixed-step simulation (`car.ts`, `sim.ts`), and the rest of the layout.
 
-None yet. `src/App.tsx` shows the name and title from `PROFILE`.
+## State modules
+
+- `route.ts`: mirrors the address. `currentRoute`, `subscribeRoute` and `go`, which sets the hash and so adds a history entry.
+- `known.ts`: the stops and projects that exist (`KNOWN`), with `stopIndex` and `projectIndex`.
+- `motion.ts`: the reduced-motion setting.
+- `visibility.ts`: whether the page is hidden, and whether the WebGL context is lost.
+
+## Scene modules
+
+- `Scene.tsx`: the canvas, the renderer's colour settings (sRGB, no tone mapping), and the watch on the WebGL context. It stops the frame loop while the page is hidden or the context is lost. For now it draws a ground plane and one box from a fixed camera.
+- `QualityGovernor.tsx`: lowers the pixel ratio when frames run slow (`?quality=off` pins it).
+- `PerfProbe.tsx`: feeds the `?perf` overlay: draw calls, triangles, mean and p95 frame time, pixel ratio, and a frame count in `data-frames`.
+- `clickable.ts`: `opens(route)`, the props that make an object open a place: the click (unless the press moved more than 6 px) and the pointer cursor. Not used yet.
+- `threeCatalogue.ts`: the three.js classes the scene uses, registered with React Three Fiber one by one so the rest of three.js is left out of the build.
+
+## Interface modules
+
+- `App.tsx`: `?plain` shows the plain resume; otherwise the scene, loaded lazily, with the dock, the status line and the "Plain resume" link over it.
+- `Resume.tsx`: the plain resume, at `?plain` and wherever the scene cannot draw.
+- `SceneBoundary.tsx`: swaps the scene for the plain resume (see "When the scene cannot draw").
+- `Dock.tsx`: four links to the spaces, always on screen; the current one is marked.
+- `useKeys.ts`: the keyboard controls so far: `1`–`4`, the arrows or `A` / `D` to step, `Esc` and `H`. The movement keys will drive on the home route once there is a car.
+- `useGestures.ts`: wheel, trackpad and swipe stepping. It counts only input that lands on the 3D view.
+- `StatusLine.tsx`: a visually hidden line that announces each move to a screen reader.
 
 ## Scripts
 
 - `scripts/fetch-pinned.ts`: `npm run pinned`. Fetches the pinned repositories and writes `src/content/pinned.json`.
+- `scripts/three-catalogue.ts`: a build plugin that points React Three Fiber's `three` import at `src/scene/threeCatalogue.ts`.
 - `scripts/docs-check.mjs`: `npm run docs:check`. Fails when a package is installed but not listed in `docs/dependencies.md`, or the reverse.
 
 ## Testing
 
 - Unit tests (`*.test.ts` next to the code) cover `src/core` and `src/content`. The content tests check the data itself: ids are link-safe and unique, stops are in date order, no stop steps backward, and no email address, phone number, or traffic or revenue figure is present.
 - `scripts/favicon.test.ts` checks that the favicon shows the monogram's letters.
-- Browser tests (`npm run test:e2e`) build the app, serve it with `vite preview` and run in headless Chromium. `e2e/smoke.spec.ts`: the page loads and shows the name as a heading.
+- `scripts/three-catalogue.test.ts` checks that every three.js class the scene uses is in the list the production build keeps.
+- Browser tests (`npm run test:e2e`) build the app, serve it with `vite preview` and run in headless Chromium:
+  - `e2e/smoke.spec.ts`: the plain resume and its sections load, the scene starts without errors, and a link in another spelling is rewritten to its canonical form.
+  - `e2e/keys.spec.ts`: the keyboard controls, the dock, and the links between the scene and the plain resume.
+  - `e2e/lifecycle.spec.ts`: losing and restoring the WebGL context (the plain resume stands in meanwhile), and a hidden page drawing no frames.
+  - `e2e/tour.spec.ts`: every route (home, both overviews, all seven stops, all six projects, contact). It waits for the status line to name the place, and fails on a console error, a failed request or a canvas of one flat colour.
