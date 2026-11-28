@@ -42,6 +42,8 @@ test('the car starts in the garage, the keys drive it, and R puts it back', asyn
 });
 
 test('driving away from a place and parking again do not add history', async ({ page }) => {
+  // Driving by feedback on a software renderer is slow: three times the usual time limit.
+  test.slow();
   // One entry before the site, so one press of Back must leave it.
   await page.goto('about:blank');
   await page.goto('/?perf&quality=off#/');
@@ -57,8 +59,12 @@ test('driving away from a place and parking again do not add history', async ({ 
   await page.keyboard.down('ArrowUp');
   await expect.poll(() => read(), { timeout: 10_000 }).toBeLessThan(96);
   await page.keyboard.up('ArrowUp');
-  // The overlay reports twice a second, so the car is nudged toward the box's middle (x 102) in
-  // short taps until it has stopped there and the place has opened.
+  // Brake and reverse in one hold until the car is back at the opening (x 97).
+  await page.keyboard.down('ArrowDown');
+  await expect.poll(() => read(), { timeout: 30_000 }).toBeGreaterThan(96.5);
+  await page.keyboard.up('ArrowDown');
+  // The overlay reports twice a second, so from here the car is nudged toward the box's middle
+  // (x 102) in short taps until it has stopped there and the place has opened.
   for (let i = 0; i < 40 && !page.url().endsWith('#/career'); i++) {
     const x = await read();
     const key = x < 100.8 ? 'ArrowDown' : x > 103.2 ? 'ArrowUp' : null;
