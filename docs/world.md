@@ -43,7 +43,7 @@ One unit is one metre. +Y is up. A heading is an angle in radians: 0 faces +Z an
 
 The picture is schematic; trust `core/track.ts` and `core/layout.ts`.
 
-- **The track** is a closed loop through fifteen control points (`TRACK_POINTS`), smoothed with a Catmull-Rom curve and sampled 40 times per span. It is 11 m wide and about 569 m round; the tightest corner has a 13.5 m radius at the centre line. It is driven in the order of the points: down the main straight toward the sign, left at the top, round the far sweep, and back through the infield.
+- **The track** is a closed loop through fifteen control points (`TRACK_POINTS`), smoothed with a Catmull-Rom curve and sampled 40 times per span. It is 11 m wide and about 569 m round. The two tightest corners have a radius of 13.5 m at the centre line, measured over the few metres either side of the apex; at the apex itself the curve pinches to about 10 m for a moment. It is driven in the order of the points: down the main straight toward the sign, left at the top, round the far sweep, and back through the infield.
 - **Paved ground** is the track plus the garage apron, the link road, the paddock pad, and the tower's pad and link (`PAVED` in `layout.ts`). Everything else inside the boundary is grass.
 - **The boundary** is a rectangle, x from −125 to 125 and z from −108 to 100, lined with a tyre wall. The name sign and its hill are outside it: something to look at, not to reach.
 

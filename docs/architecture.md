@@ -50,6 +50,7 @@ A link, a key press, a click and parking all change the same address, so they al
 
 - `route.ts`: the `Route` type and the link scheme. `parseRoute` and `formatRoute` convert between a route and a `location.hash`; `spaceRoute`, `parentRoute` and `stepRoute` are what the dock, Escape and the arrow keys do.
 - `describe.ts`: `describeRoute`, the sentence the status line announces ("Career: Software Engineer at Extra Space Storage, stop 6 of 7"), and `SPACE_LABELS`, the dock's names for the spaces.
+- `track.ts`: the circuit's centre line: fifteen control points (`TRACK_POINTS`) smoothed with a closed Catmull-Rom curve and sampled 600 times at load (`TRACK`), starting at the start line. `trackLength`; `poseAt(distance)`, the point and heading that far round the lap; `nearestOnTrack(x, z)`, how far a point is from the centre line and how far round the lap; `GRID`, where the car starts; and `trackOutline()`, the loop as an SVG path. Its tests hold the lap length, the tightest corner, the extent, and that the track never comes near itself.
 - `palette.ts`: every colour, with `contrast` to test text against WCAG AA.
 - `layout.ts`: for now only the `Station` type, a resting view of the camera. Positions and the stations themselves come with the circuit.
 - `chase.ts`: `CHASE`, the chase camera's numbers. Only the field of view is used so far.
@@ -62,7 +63,7 @@ A link, a key press, a click and parking all change the same address, so they al
 
 `route.ts`, `describe.ts`, `gesture.ts`, `rig.ts`, `damp.ts`, `quality.ts` and `frame-stats.ts` come from trail with their tests; the last three are also shared with solar and elemental.
 
-Still to come, in the order they are built: the track (`track.ts`), the car and its fixed-step simulation (`car.ts`, `sim.ts`), and the rest of the layout.
+Still to come, in the order they are built: the car and its fixed-step simulation (`car.ts`, `sim.ts`), and the rest of the layout.
 
 ## State modules
 
