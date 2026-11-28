@@ -1,0 +1,33 @@
+:root {
+  color-scheme: dark;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  line-height: 1.5;
+  color: #f2f5ff;
+  background: #0e1226;
+}
+
+body {
+  margin: 0;
+}
+
+.shell,
+.noscript {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 2rem 1.25rem;
+}
+
+h1 {
+  margin: 0;
+  font-size: 2rem;
+  line-height: 1.2;
+}
+
+a {
+  color: #19d3c5;
+}

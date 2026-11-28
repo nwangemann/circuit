@@ -1,0 +1,152 @@
+# The world
+
+This is the design of the scene: what is where, what each thing means, how a visitor moves, and how it looks. Positions, the track and camera stations are defined in `src/core/layout.ts` and `src/core/track.ts`; this page explains them. When the two disagree, the code is right and this page is out of date.
+
+## The idea
+
+Blue hour at a small race circuit. A small, friendly open-wheel race car sits on the grid; ahead of it, on a hill beyond the first corner, the visitor's name stands in giant lit letters. The visitor drives wherever they like. The resume is laid out as places to drive to:
+
+| Space    | Place                                   | What it holds                         | Link                                    |
+| -------- | --------------------------------------- | ------------------------------------- | --------------------------------------- |
+| Home     | The grid, the circuit and the name sign | Name, title, summary, headline facts  | `#/`                                    |
+| Career   | The garage beside the main straight     | Seven stops, shown as laps 1 to 7     | `#/career`, `#/career/<stop id>`        |
+| Projects | The paddock: six bays in an arc         | The six repositories pinned on GitHub | `#/projects`, `#/projects/<repository>` |
+| Contact  | The control tower inside the far sweep  | GitHub and LinkedIn links             | `#/contact`                             |
+
+The links are the same as in the sibling project trail, and so is the content. Only the picture differs.
+
+Nothing in the scene copies a real series, team, circuit, car or sponsor. The car is a generic open-wheel racer. Where a real circuit would carry sponsor names, this one carries the visitor's own: the monogram made from the initials of `PROFILE.name`, the name itself, and skill names from `SKILLS` on the trackside boards.
+
+## Map
+
+One unit is one metre. +Y is up. A heading is an angle in radians: 0 faces +Z and it grows toward +X, so forward is `(sin h, cos h)` and it is also the `rotation.y` of a model built facing +Z. Seen from above, with −Z at the top:
+
+```text
+                         ▓▓▓  N A T H A N  ▓▓▓        the name sign, on a hill
+                         ▓▓ W A N G E M A N N ▓▓       (66, −128), faces +Z
+   ─────────────────────────── boundary z = −108 ───────────────────────────
+                    ╭──────────── top straight ───────────╮
+              ╭─────╯ (10, −92)                 (50, −86) ╰──╮
+        ╭─────╯ (−28, −74)                                    │ (70, −58)
+        │ (−48, −42)        ⬡ ⬡ ⬡                             │
+   ╭────╯               ⬡  paddock  ══ link road ═════════════╡      ┌────────┐
+   │ (−80, −22)         ⬡ ⬡ (18, −28)                         │ apron│ garage │
+   │                                                    main  │  ▭   │ career │
+   │ (−96, 10)  ◉ tower                         grand-  straight     └────────┘
+   │            (−72, 12)                       stand  ║  │ ═ start line z = 30
+   ╰────╮                                              ║  │ ▲ the car starts here,
+        │ (−80, 44)   ╭──╮ (−14, 40)                      │   facing the sign (−Z)
+        ╰─────────────╯  ╰───╮ (10, 50)                ╭──╯ (70, 40)
+           (−46, 56)         ╰────────╮ (34, 78)  ╭────╯
+                                      ╰───────────╯ (60, 74)
+```
+
+The picture is schematic; trust `core/track.ts` and `core/layout.ts`.
+
+- **The track** is a closed loop through fifteen control points (`TRACK_POINTS`), smoothed with a Catmull-Rom curve and sampled 40 times per span. It is 11 m wide and about 569 m round; the tightest corner has a 13.5 m radius at the centre line. It is driven in the order of the points: down the main straight toward the sign, left at the top, round the far sweep, and back through the infield.
+- **Paved ground** is the track plus the garage apron, the link road, the paddock pad, and the tower's pad and link (`PAVED` in `layout.ts`). Everything else inside the boundary is grass.
+- **The boundary** is a rectangle, x from −125 to 125 and z from −108 to 100, lined with a tyre wall. The name sign and its hill are outside it: something to look at, not to reach.
+
+## Moving
+
+There are two modes, and the address decides which.
+
+**Driving (`#/`).** The visitor steers the car. It can go anywhere inside the boundary: grass is slower than tarmac and nothing damages the car. Buildings and the tyre wall stop it gently.
+
+**Visiting (any other link).** The car is parked at that place, the camera moves in close, and a panel shows the content. The car takes no steering.
+
+Getting from one to the other:
+
+- **Drive up and park.** Each place has a painted box on the ground. While the car is in a box, a button names the place ("Open Career"). Pressing it, or slowing to a stop in the box for half a second, opens the place.
+- **Or skip the driving.** The dock, the number keys, the mini-map and any link open a place directly. The car is put in that place's box: it glides if it is near, and is simply placed there if it is far.
+- **Leaving.** Close, Escape, Home, or just accelerating away. The car is where it was parked, and driving resumes.
+- A box that has just been left does not open again until the car has gone out of it and come back.
+
+The address is the single source of truth for which place is open (`core/route.ts`). Every control changes the route; the car, the camera and the panels follow it. The car's position while driving is not in the address: a reload starts on the grid.
+
+### The car
+
+Arcade handling, written as pure maths in `core/car.ts` and stepped 120 times a second whatever the frame rate, so it behaves the same on every screen.
+
+- Top speed 26 m/s on tarmac, 11 m/s on grass, 7 m/s in reverse.
+- It turns in a circle whose radius grows with speed (4.5 m when crawling, about 20 m flat out), so it is nimble in the paddock and has to be placed with a little care through the tightest corners. A lap takes about 23 seconds flat out.
+- There is no damage, no spinning out and no way to get stuck: `R` puts the car back on the grid.
+
+### Controls
+
+| Input                                     | Driving                                                        | Visiting                                          |
+| ----------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------- |
+| `W` / `↑`                                 | Accelerate                                                     | Held for a quarter of a second: drive away (home) |
+| `S` / `↓`                                 | Brake, then reverse                                            | The same: reverse out                             |
+| `A` `D` / `←` `→`                         | Steer                                                          | Previous / next stop or project                   |
+| `Enter` or `Space`                        | Open the place whose box the car is in                         | —                                                 |
+| `R`                                       | Back to the grid                                               | —                                                 |
+| Dock, `1` `2` `3` `4`                     | Home, Career, Projects, Contact                                | The same                                          |
+| `Esc`                                     | —                                                              | Up one level: item → its space → driving          |
+| `H`                                       | —                                                              | Home (driving)                                    |
+| `?`                                       | The key list                                                   | The key list                                      |
+| Touch: a thumb stick                      | Left and right steer; up accelerates, down brakes and reverses | Swipe left or right for next or previous          |
+| Scroll wheel, trackpad                    | —                                                              | Next / previous, one step per gesture             |
+| Click or tap a building, a bay, the tower | Opens it                                                       | Opens it                                          |
+| Browser Back                              | The previous place                                             | The previous place                                |
+
+Career stops at both ends. Projects wrap round.
+
+## Camera
+
+- **Driving:** a chase camera behind and above the car (`core/chase.ts`). It follows the car's heading a little lazily, so a turn swings the view rather than snapping it, and it drops back as the car gains speed. On a portrait phone it sits higher and further back.
+- **Visiting:** a fixed **station** for the route (`stationFor` in `layout.ts`), which frames a subject of a set width and height in the part of the window the panel leaves free, so a phone and a wide monitor see the same things.
+- **Between the two** the view blends over about a second. With `prefers-reduced-motion` it cuts, the chase camera follows stiffly with no lag, and idle motion is stilled.
+
+| Route             | Stands                         | Subject                                         |
+| ----------------- | ------------------------------ | ----------------------------------------------- |
+| Home              | Behind the car (chase)         | The car, the straight ahead and the name sign   |
+| Career overview   | Across the apron, raised       | The whole garage front with the car before it   |
+| A career stop     | Low, behind and beside the car | The garage screen and the start lights above it |
+| Projects overview | Above the pad's east side      | All six bays                                    |
+| A project         | Behind the car at that bay     | That bay and its model                          |
+| Contact           | East of the tower, low         | The tower, to its top                           |
+
+## Interface over the scene
+
+DOM elements, so they are sharp, selectable and readable by a screen reader:
+
+- **Dock:** four links, bottom centre; the current space has `aria-current="page"`.
+- **Title block (home):** name, title, summary and the facts from `PROFILE`. It is in full until the car first moves, then shrinks to the name and title in a corner.
+- **Place button:** shows while the car is in a box: "Open Career".
+- **Panel:** an `<aside>` styled as a pit-wall display. A career stop shows "Lap n of 7", role, organisation, dates, the growth sentence, highlights, milestones and skills, and a **lap chart**: the outline of the circuit with seven markers, the reached ones lit; each marker is a link to its stop. A project shows title, description, tags, and "Repository" and "Live page" links. Previous, Next and Close buttons.
+- **Contact card:** name, title and the links from `PROFILE.links`.
+- **Mini-map:** the circuit outline with the car as a dot and the four places as links.
+- **Plain resume link:** always available (`?plain`).
+- **Status line:** a visually hidden `aria-live="polite"` line that says where the visitor is after each move.
+
+## The objects
+
+Everything is built in code from simple shapes. No model, texture or font files. Chunky, rounded, toy-like proportions; flat shading; bright colour on dark ground.
+
+- **The car:** a short, wide open-wheel racer with oversized tyres, a pointed nose, front and rear wings, side pods, and a large round helmet in the cockpit. The front wheels turn with the steering, all four spin, the body leans a little in corners, and a red light at the back brightens under braking. It wears the monogram on its nose. Colours are the livery colours of the palette.
+- **The name sign:** `PROFILE.name` in two lines of block letters about 6 m tall, each letter a 5 × 7 grid of lit cubes (`core/glyphs.ts`), standing on posts along the crest of a hill. A band of brighter light sweeps across it every few seconds. It is what the car faces on arrival, and it can be seen from most of the circuit.
+- **The garage (Career):** a wide, open-fronted pit garage with a lit interior: a large screen on the back wall, tool cabinets, stacked tyres, a spare front wing on a stand. The screen shows the current lap number and the stop's organisation and years. Above the opening is a row of seven round lamps, lit up to the current stop like start lights; all seven at the overview. The monogram is on the fascia.
+- **The paddock (Projects):** six identical open bays in an arc, each with a name board and, on a plinth inside, the same small model the project has in trail (a sun with planets for solar, element tiles for elemental, and so on; a lit crate for a repository with no model). Identical bays, lighting and camera distance, so no project is favoured.
+- **The control tower (Contact):** a slim tower with a glazed cabin, a ring of light under the cabin and an aerial with a slow blinking lamp; "Contact" on a board at its foot.
+- **Around the lap:** red and white kerbs on the inside of corners, a start line and gantry with the monogram, a grandstand with a crowd of coloured dots, floodlight masts, low trees, a tyre wall at the boundary, boards carrying skill names, and seven numbered lap boards spaced evenly round the circuit, one per career stop in order: driving a lap passes the whole career.
+
+## Look
+
+- **Sky:** deep blue above, fading to teal at the horizon, brightest behind the name sign; stars overhead (`core/sky.ts`).
+- **Ground:** dark green grass, near-black tarmac with a pale centre line on the straight, white edge lines, bright kerbs.
+- **Light:** a cool hemisphere light and one soft directional "floodlight" from above the grandstand. No shadow maps: a soft dark disc under the car is enough.
+- **Glow:** the sign, lamps, screens and floodlights are unlit emissive colours with soft additive halos. No post-processing pass.
+- **Colour:** sRGB output and no tone mapping, so every surface shows the colour the palette gives it. All colours are in `core/palette.ts`.
+- **Fog:** a little haze in the horizon colour from 120 m, so the far side of the circuit sits back.
+
+## Quality
+
+- Resolution adapts to frame rate (`core/quality.ts`).
+- The simulation runs at a fixed 120 steps a second and the picture is interpolated between steps, so motion is smooth at any refresh rate.
+- If WebGL cannot start, or the context is lost and does not come back, the plain resume is shown instead.
+- The frame loop stops while the tab is hidden.
+
+## Tone
+
+The theme is in the visuals. All text is plain and professional: the labels are "Career", "Projects" and "Contact", and a career stop is "Lap 3 of 7", nothing more colourful. No racing slang, no jokes in copy, no real brands, and no alcohol or tobacco marks of the kind real racing carries.

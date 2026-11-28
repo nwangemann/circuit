@@ -1,0 +1,12 @@
+# How circuit is built with an AI agent
+
+circuit is written by an AI coding agent (Claude Code), steered by a person.
+
+- [The world document](world.md) is the design: the map, each object, the controls and the look. Scene work follows it, and it changes in the same commit as the scene.
+- The roadmap is a list of session-sized steps kept as working notes outside the repository. Each step names its files and what "done" means. Every size, position and colour is decided before the step that draws it.
+- Proven files are copied from the sibling projects with their tests, then adapted, instead of being rewritten.
+- The pre-commit hook runs `npm run check`, so a commit that fails the checks does not land.
+
+The work is split by difficulty. A more capable model made the decisions first: the design, the numbers, and the order of the steps. Smaller models then build step by step against those fixed points, which keeps each step short and checkable. The steps that everything else rests on (the track, the car's motion, the camera) go back to the more capable model.
+
+The agent checks its own work with unit tests, the Playwright smoke test and its own browser preview. What only a person can judge, such as how the car feels to drive, is listed separately and done last.

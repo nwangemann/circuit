@@ -1,0 +1,85 @@
+[
+  {
+    "name": "raindrop",
+    "description": "iOS app: tap any point on the globe and follow a raindrop to the sea, river by river. Swift 6, SwiftUI, MapKit.",
+    "url": "https://github.com/nwangemann/raindrop",
+    "homepage": "https://nwangemann.github.io/raindrop/",
+    "language": "Swift",
+    "topics": []
+  },
+  {
+    "name": "elemental",
+    "description": "A walkable 3D periodic table for the browser",
+    "url": "https://github.com/nwangemann/elemental",
+    "homepage": null,
+    "language": "TypeScript",
+    "topics": []
+  },
+  {
+    "name": "solar",
+    "description": "A walkable solar system for the browser: real gravity, real positions, real NASA data",
+    "url": "https://github.com/nwangemann/solar",
+    "homepage": "https://nwangemann.github.io/solar/",
+    "language": "TypeScript",
+    "topics": [
+      "astronomy",
+      "react",
+      "react-three-fiber",
+      "solar-system",
+      "threejs",
+      "typescript",
+      "vite",
+      "webgl"
+    ]
+  },
+  {
+    "name": "stellar",
+    "description": "Point a phone at the night sky to identify stars, constellations and planets. Expo, React Native and Skia.",
+    "url": "https://github.com/nwangemann/stellar",
+    "homepage": null,
+    "language": "TypeScript",
+    "topics": [
+      "astronomy",
+      "augmented-reality",
+      "expo",
+      "ios",
+      "react-native",
+      "skia",
+      "typescript"
+    ]
+  },
+  {
+    "name": "bubble-box",
+    "description": "A calm physics toy for iPhone: bubbles grown under a finger and sent into a 3D box. Expo, React Native and Skia.",
+    "url": "https://github.com/nwangemann/bubble-box",
+    "homepage": "https://nwangemann.github.io/bubble-box/",
+    "language": "TypeScript",
+    "topics": [
+      "expo",
+      "ios",
+      "physics",
+      "react-native",
+      "reanimated",
+      "shaders",
+      "skia",
+      "typescript"
+    ]
+  },
+  {
+    "name": "fore",
+    "description": "A golf-themed weather dashboard built with Expo, web first. Free, keyless data from Open-Meteo and the US National Weather Service.",
+    "url": "https://github.com/nwangemann/fore",
+    "homepage": "https://nwangemann.github.io/fore/",
+    "language": "TypeScript",
+    "topics": [
+      "accessibility",
+      "expo",
+      "expo-router",
+      "open-meteo",
+      "playwright",
+      "react",
+      "react-native-web",
+      "tanstack-query"
+    ]
+  }
+]
