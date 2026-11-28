@@ -39,8 +39,8 @@ A link, a key press, a click and parking all change the same address, so they al
 
 1. `index.html` arrives with the whole plain resume already inside `#root`: `scripts/prerender.ts` rendered it there at build time (ADR 7). It shows before any script runs, and without scripts.
 2. `src/main.tsx` takes that markup over (`hydrateRoot`). The first render in the browser is the same resume, so nothing is drawn twice.
-3. Unless the address has `?plain`, the page then loads two more chunks at once: the interface over the scene (`ui/World.tsx`: dock, title block, panels, map, keys) and the scene (`scene/Scene.tsx`: three.js and React Three Fiber).
-4. Two frames after the renderer is ready the scene says it has drawn (`setSceneDrawn` in `state/visibility.ts`). The resume fades out over 0.4 s and leaves the page; the scene and its interface fade in. No spinner. With reduced motion it cuts.
+3. If the scene is going to load (not `?plain`, and WebGL is there), a row of seven lamps at the top of the page has been lighting in turn since the first paint: a few lines of script in `index.html` switch it on before anything is drawn (`ui/SceneLoader.tsx`, ADR 7). Unless the address has `?plain`, the page loads two more chunks at once: the interface over the scene (`ui/World.tsx`: dock, title block, panels, map, keys) and the scene (`scene/Scene.tsx`: three.js and React Three Fiber).
+4. Two frames after the renderer is ready the scene says it has drawn (`setSceneDrawn` in `state/visibility.ts`). All seven lamps light, and the row and the resume fade out over 0.4 s and leave the page; the scene and its interface fade in. With reduced motion it cuts.
 5. On home the camera arrives: it starts high over the apron, looking down at the garage, and comes down to the first view in about two seconds (it starts at the first view under reduced motion). A link to a place opens with the car already parked there and the camera at its station: the first frame places both.
 
 ## When the scene cannot draw
@@ -151,6 +151,7 @@ A link, a key press, a click and parking all change the same address, so they al
 - `App.tsx`: the page (see "How the page loads"). It shows the plain resume first, starts the scene unless `?plain` is set, cross-fades to it once it has drawn, and brings the resume back when the scene cannot draw or the page is printed.
 - `World.tsx`: the scene with the interface over it, as one lazy chunk: the visually hidden heading, the title block, the "Plain resume" link, the dock, the overlay and the status line. It runs the key and gesture hooks and creates the touch stick's `Stick` object for the scene.
 - `Resume.tsx`: the plain resume: the page's first render, `?plain`, wherever the scene cannot draw, and what prints. It offers "Print or save as PDF" once the script has run.
+- `SceneLoader.tsx`: the sign that the scene is loading: seven lamps lighting in turn and "Loading the 3D scene", a polite status, shown only while the scene is really on its way.
 - `SceneBoundary.tsx`: catches a scene that cannot start and tells the page, which keeps the resume up.
 - `TitleBlock.tsx`: on the home route. In the first view the name and the title are in the scene, so the block is a card with the summary, the headline facts from `PROFILE` and the hint, clear of the car and the name wall: bottom left on a wide window (facts and hint only on a short one), across the foot of an upright phone under the garage. After the first move (`moved.ts`) it shrinks to the name and title in the top left corner. It takes no pointer input, and the page's heading stays the visually hidden `h1` in `App`.
 - `Hint.tsx`: the one line in the title block that says what to do first, worded for keys or for touch.
@@ -188,6 +189,7 @@ A link, a key press, a click and parking all change the same address, so they al
   - `e2e/smoke.spec.ts`: the plain resume and its sections load, the scene starts without errors, and a link in another spelling is rewritten to its canonical form.
   - `e2e/drive.spec.ts`: the car starts in the garage, the keys drive it and `R` returns it; reversing back into the garage and stopping opens Career, the throttle drives away, and one press of Back then leaves the site.
   - `e2e/nojs.spec.ts`: with JavaScript off the built page is the whole resume, styled; with it on, the page takes the markup over with no hydration warning.
+  - `e2e/loader.spec.ts`: the loading sign shows before the scene and is gone once it has drawn; it takes no room and covers none of the resume; it holds still under reduced motion; it never shows on the plain page, without WebGL or without JavaScript; it goes if the scene fails to load.
   - `e2e/print.spec.ts`: the resume prints in black on white with link addresses and no navigation, and printing from the scene prints the resume.
   - `e2e/keys.spec.ts`: the keyboard controls (number keys, arrows, Escape, holding the brake to drive away, letters matched by position, Enter left to a focused link), the dock, and the links between the scene and the plain resume.
   - `e2e/lifecycle.spec.ts`: losing and restoring the WebGL context (the plain resume stands in meanwhile), and a hidden page drawing no frames.

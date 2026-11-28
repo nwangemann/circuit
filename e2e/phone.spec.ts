@@ -107,7 +107,7 @@ test('a swipe on the scene steps to the next stop', async ({ page }) => {
   await page.goto('/#/career/hovrtek');
   const canvas = page.locator('canvas');
   await expect(canvas).toBeVisible();
-  await expect(page.getByRole('status')).toHaveText(/stop 5 of 7$/);
+  await expect(page.locator('p[role=status]')).toHaveText(/stop 5 of 7$/);
   // A finger drawn from right to left across the scene above the sheet: the next stop, which
   // is the one before it in time.
   const swipe = `(() => {

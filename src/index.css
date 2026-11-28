@@ -7,6 +7,7 @@
   --text-muted: #a9b2d6;
   --accent: #19d3c5;
   --livery-accent: #ff4fa3;
+  --lamp-on: #ffe08a;
   font-family: system-ui, sans-serif;
   line-height: 1.5;
   background: var(--panel);
@@ -149,6 +150,98 @@ a {
   font: inherit;
   text-decoration: underline;
   cursor: pointer;
+}
+
+/*
+ * The sign that the scene is loading: seven lamps lighting in turn, in the empty band above the
+ * resume's navigation. Shown only when the script in index.html has set `scene-loading`.
+ */
+.scene-loader {
+  display: none;
+  position: fixed;
+  top: 0.7rem;
+  left: 50%;
+  z-index: 3;
+  transform: translateX(-50%);
+  align-items: center;
+  gap: 0.65rem;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+html.scene-loading .scene-loader {
+  display: flex;
+}
+
+.scene-loader-lamps {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.scene-loader-lamps i {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--panel-edge);
+  /* Forward, each lamp comes on in its turn and holds; back, each goes out in its turn. */
+  animation: scene-loader-lamp 2.8s ease-in-out infinite alternate both;
+}
+
+.scene-loader-lamps i:nth-child(2) {
+  animation-delay: 0.28s;
+}
+.scene-loader-lamps i:nth-child(3) {
+  animation-delay: 0.56s;
+}
+.scene-loader-lamps i:nth-child(4) {
+  animation-delay: 0.84s;
+}
+.scene-loader-lamps i:nth-child(5) {
+  animation-delay: 1.12s;
+}
+.scene-loader-lamps i:nth-child(6) {
+  animation-delay: 1.4s;
+}
+.scene-loader-lamps i:nth-child(7) {
+  animation-delay: 1.68s;
+}
+
+@keyframes scene-loader-lamp {
+  0% {
+    background: var(--panel-edge);
+    box-shadow: none;
+  }
+  8%,
+  100% {
+    background: var(--lamp-on);
+    box-shadow: 0 0 0.5rem color-mix(in srgb, var(--lamp-on) 70%, transparent);
+  }
+}
+
+/* The scene has drawn: every lamp lit, and the row fades out with the resume. */
+.scene-loader.done {
+  opacity: 0;
+  transition: opacity 0.4s ease 0.15s;
+}
+
+.scene-loader.done .scene-loader-lamps i {
+  animation: none;
+  background: var(--lamp-on);
+  box-shadow: 0 0 0.5rem color-mix(in srgb, var(--lamp-on) 70%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-loader-lamps i {
+    animation: none;
+    background: color-mix(in srgb, var(--lamp-on) 55%, var(--panel-edge));
+  }
+
+  .scene-loader.done {
+    transition: none;
+  }
 }
 
 /*
@@ -952,6 +1045,10 @@ a {
 
 /* Printing is the downloadable resume: black on white, no scene or controls. */
 @media print {
+  .scene-loader {
+    display: none !important;
+  }
+
   :root {
     color-scheme: light;
     background: #fff;
@@ -960,6 +1057,7 @@ a {
   }
 
   .world,
+  .scene-loader,
   .resume-nav {
     display: none !important;
   }

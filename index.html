@@ -9,6 +9,21 @@
       name="description"
       content="The resume of Nathan Wangemann, Senior Software Engineer, as a small race circuit to drive round: career timeline, pinned projects and contact details."
     />
+    <script>
+      // Before the first paint: if the 3D scene is going to load (not the plain page, and WebGL
+      // is there), let the page show that it is coming (.scene-loader in src/index.css). With
+      // no script this never runs, and the page stays the plain resume with nothing pending.
+      (function () {
+        try {
+          if (new URLSearchParams(location.search).has('plain')) return;
+          var gl = document.createElement('canvas').getContext('webgl2');
+          if (!gl) return;
+          var lose = gl.getExtension('WEBGL_lose_context');
+          if (lose) lose.loseContext();
+          document.documentElement.classList.add('scene-loading');
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

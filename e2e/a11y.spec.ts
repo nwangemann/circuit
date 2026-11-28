@@ -17,7 +17,7 @@ async function ready(page: Page, path: string) {
   await expect(page.locator('canvas')).toBeVisible();
   // The resume has left the page: what is tested from here is the scene's own interface.
   await expect(page.locator('.resume-layer')).toHaveCount(0);
-  await expect(page.getByRole('status')).not.toHaveText('');
+  await expect(page.locator('p[role=status]')).not.toHaveText('');
 }
 
 /** What has focus, in words, and whether a focus ring shows on it. */
@@ -38,7 +38,7 @@ test('every route is reachable with the keys alone, without driving', async ({ p
   // Several pages or many moves, each drawn on the CPU.
   test.slow();
   await ready(page, '/');
-  const status = page.getByRole('status');
+  const status = page.locator('p[role=status]');
   const press = async (key: string, address: RegExp) => {
     await page.keyboard.press(key);
     await expect(page).toHaveURL(address);
@@ -208,6 +208,6 @@ test('the page has one main heading, named landmarks and a labelled scene', asyn
   await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible();
   await expect(page.getByRole('complementary', { name: 'Career stop' })).toBeVisible();
   await expect(page.getByRole('img', { name: /3D view of a small race circuit/ })).toBeVisible();
-  await expect(page.getByRole('status')).toHaveText(/^Career: /);
+  await expect(page.locator('p[role=status]')).toHaveText(/^Career: /);
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 });

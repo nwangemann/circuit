@@ -32,6 +32,7 @@
 
 ### The page
 
+- A loading sign while the scene loads: seven small lamps at the top of the page light one after another, so the change to the 3D view is expected. It shows only when the scene is really coming, and holds still under reduced motion.
 - The plain resume is built into the page: it shows before any script runs and with JavaScript off. The scene loads over it and the two cross-fade when the scene has drawn its first frames.
 - The resume prints in black on white, with link addresses, from the plain page or from the scene ("Print or save as PDF").
 - Tab reaches the dock before the open panel.

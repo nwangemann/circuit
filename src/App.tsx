@@ -4,6 +4,7 @@ import { prefersReducedMotion } from './state/motion.ts';
 import { sceneVisibility, subscribeVisibility } from './state/visibility.ts';
 import { Resume } from './ui/Resume.tsx';
 import { SceneBoundary } from './ui/SceneBoundary.tsx';
+import { SceneLoader } from './ui/SceneLoader.tsx';
 
 const IN_BROWSER = typeof window !== 'undefined';
 /** `?plain` shows the plain resume in place of the scene. */
@@ -72,7 +73,7 @@ function usePrinting(): boolean {
  * the scene loads over it, and when the scene has drawn its first frame the resume fades out
  * and leaves the page. It comes back whenever the scene cannot draw: no WebGL, a failed load,
  * or a lost graphics context, and while the page is being printed. With `?plain` the scene
- * never loads.
+ * never loads. While the scene loads, a small row of lamps says so (`SceneLoader`).
  */
 export function App() {
   const started = useStarted();
@@ -88,8 +89,16 @@ export function App() {
   const resume = !scene || contextLost || !gone || printing;
   // Fading out under the scene: still drawn for a moment, but no longer there to focus or read.
   const leaving = scene && drawn && !contextLost && !printing;
+  // The loading sign is in the first render (and so in the built page), and stays until the
+  // resume has gone. The page shows it only while the scene is really on its way: the class the
+  // script in `index.html` set comes off as soon as the scene will not load or has arrived.
+  const loader = !started || (scene && !gone);
+  useEffect(() => {
+    if (started && !loader) document.documentElement.classList.remove('scene-loading');
+  }, [started, loader]);
   return (
     <>
+      {loader && <SceneLoader done={drawn} />}
       {resume && (
         <div className={leaving ? 'resume-layer leaving' : 'resume-layer'} inert={leaving}>
           {/* The way back to the scene is offered only where there is a scene to go back to. */}
