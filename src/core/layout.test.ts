@@ -4,6 +4,7 @@ import {
   BAY_COUNT,
   BOUNDS,
   COLLIDERS,
+  GANTRY,
   GRID_POSE,
   PADDOCK,
   PAVED,
@@ -118,5 +119,25 @@ describe('the colliders', () => {
     expect(Math.cos(bayAngle(0))).toBeLessThan(0);
     expect(Math.sin(bayAngle(0))).toBeGreaterThan(0);
     expect(Math.sin(bayAngle(5))).toBeLessThan(0);
+  });
+});
+
+describe('the gantry', () => {
+  it('stands on the start line, its posts square to the track and clear of the tarmac', () => {
+    expect(GANTRY.x).toBe(TRACK.xz[0]);
+    expect(GANTRY.z).toBe(TRACK.xz[1]);
+    const [a, b] = GANTRY.posts;
+    const midX = (a.x + b.x) / 2;
+    const midZ = (a.z + b.z) / 2;
+    expect(midX).toBeCloseTo(GANTRY.x, 6);
+    expect(midZ).toBeCloseTo(GANTRY.z, 6);
+    expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeCloseTo(13, 6);
+    // Square to the track: the line between the posts is at right angles to the heading.
+    const along = (b.x - a.x) * Math.sin(GANTRY.heading) + (b.z - a.z) * Math.cos(GANTRY.heading);
+    expect(along).toBeCloseTo(0, 6);
+    const out = nearest();
+    for (const p of GANTRY.posts) {
+      expect(nearestOnTrack(p.x, p.z, out).distance).toBeGreaterThan(TRACK_HALF_WIDTH + 0.5);
+    }
   });
 });

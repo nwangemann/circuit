@@ -1,5 +1,5 @@
 import type { Collider, Surface, World } from './car.ts';
-import { GRID, TRACK_HALF_WIDTH, nearestOnTrack, type TrackNearest } from './track.ts';
+import { GRID, TRACK, TRACK_HALF_WIDTH, nearestOnTrack, type TrackNearest } from './track.ts';
 
 /**
  * Where everything stands, and where the camera stands to look at it. One unit is one metre and
@@ -71,19 +71,69 @@ const bayCollider = (i: number): Collider => ({
   r: 3.2,
 });
 
+/** The garage's middle. Its opening faces −X, onto the apron. */
+export const GARAGE = { x: 104, z: -3 } as const;
+
+/** The control tower, on its pad inside the far loop. */
+export const TOWER = { x: -72, z: 12 } as const;
+
+/** The grandstand's middle, on the infield side of the main straight. */
+export const GRANDSTAND = { x: 54, z: 27 } as const;
+
+/**
+ * The name sign: cubes spelling the visitor's name on a hill past the north boundary, facing +Z.
+ * `cube` and `pitch` are metres; `letterGap` and `lineGap` are in pitches.
+ */
+export const SIGN = {
+  x: 66,
+  baseY: 12.5,
+  z: -128,
+  cube: 0.8,
+  pitch: 0.9,
+  letterGap: 1,
+  lineGap: 2,
+} as const;
+
+/** How far either side of the centre line the gantry's posts stand. */
+const GANTRY_HALF_SPAN = 6.5;
+
+const startX = TRACK.xz[0]!;
+const startZ = TRACK.xz[1]!;
+const startHeading = TRACK.heading[0]!;
+// The car's left at heading h is (cos h, −sin h).
+const leftX = Math.cos(startHeading);
+const leftZ = -Math.sin(startHeading);
+
+/**
+ * The start gantry, across the track at the start line (sample 0 of `TRACK`), square to the
+ * track there. The main straight bows a little, so this is not quite x = 70.
+ */
+export const GANTRY = {
+  x: startX,
+  z: startZ,
+  heading: startHeading,
+  posts: [
+    { x: startX + leftX * GANTRY_HALF_SPAN, z: startZ + leftZ * GANTRY_HALF_SPAN },
+    { x: startX - leftX * GANTRY_HALF_SPAN, z: startZ - leftZ * GANTRY_HALF_SPAN },
+  ],
+} as const;
+
+/** The solid things, by what they are. `COLLIDERS` is all of them in one list. */
+export const SOLIDS = {
+  garage: { kind: 'box', x: GARAGE.x, z: GARAGE.z, halfX: 7, halfZ: 9 },
+  bays: Array.from({ length: BAY_COUNT }, (_, i) => bayCollider(i)),
+  tower: { kind: 'circle', x: TOWER.x, z: TOWER.z, r: 3.5 },
+  grandstand: { kind: 'box', x: GRANDSTAND.x, z: GRANDSTAND.z, halfX: 4, halfZ: 20 },
+  gantryPosts: GANTRY.posts.map((p): Collider => ({ kind: 'circle', x: p.x, z: p.z, r: 0.5 })),
+} as const satisfies Record<string, Collider | readonly Collider[]>;
+
 /** Everything solid the car can touch, apart from the boundary. */
 export const COLLIDERS: readonly Collider[] = [
-  // The garage.
-  { kind: 'box', x: 104, z: -3, halfX: 7, halfZ: 9 },
-  // The six paddock bays.
-  ...Array.from({ length: BAY_COUNT }, (_, i) => bayCollider(i)),
-  // The control tower.
-  { kind: 'circle', x: -72, z: 12, r: 3.5 },
-  // The grandstand.
-  { kind: 'box', x: 54, z: 27, halfX: 4, halfZ: 20 },
-  // The two posts of the start gantry.
-  { kind: 'circle', x: 63.5, z: 30, r: 0.5 },
-  { kind: 'circle', x: 76.5, z: 30, r: 0.5 },
+  SOLIDS.garage,
+  ...SOLIDS.bays,
+  SOLIDS.tower,
+  SOLIDS.grandstand,
+  ...SOLIDS.gantryPosts,
 ];
 
 /** What the car's motion needs to know about the world. */

@@ -4,6 +4,8 @@ import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
 import { CHASE } from '../core/chase.ts';
 import { PALETTE } from '../core/palette.ts';
 import { sceneVisibility, setContextLost, subscribeVisibility } from '../state/visibility.ts';
+import { Greybox } from './Greybox.tsx';
+import { Ground } from './Ground.tsx';
 import { PerfProbe, type PerfReport } from './PerfProbe.tsx';
 import { QualityGovernor } from './QualityGovernor.tsx';
 
@@ -19,17 +21,14 @@ const RENDERER = { toneMapping: NoToneMapping, outputColorSpace: SRGBColorSpace 
 const SHOW_PERF = new URLSearchParams(window.location.search).has('perf');
 
 /**
- * The camera before there is a car to follow: fixed, looking at the origin (React Three Fiber
- * aims a camera that is given no rotation at the origin).
+ * The camera before there is a car to follow: fixed, high above the middle and looking down, so
+ * the circuit reads like the map in docs/world.md (−Z at the top). React Three Fiber aims a
+ * camera that is given no rotation at the origin; the 1 m offset in z keeps "up" defined.
  */
-const CAMERA = { fov: CHASE.fovDeg, near: 0.1, far: 700, position: [0, 30, 60] } as const;
-
-const GROUND_SIZE = 600;
-/** A placeholder to look at until the circuit is drawn. */
-const BOX_SIZE = 20;
+const CAMERA = { fov: CHASE.fovDeg, near: 0.1, far: 700, position: [0, 220, 1] } as const;
 
 /**
- * The 3D scene. For now it is a shell: grass and one box, seen from a fixed camera. It is a
+ * The 3D scene. For now it is the circuit in grey boxes, seen from a fixed camera above. It is a
  * picture of content that the DOM interface also holds, so it is one image to assistive
  * technology. Loaded as its own chunk (ADR 3).
  *
@@ -53,14 +52,8 @@ export default function Scene() {
         <color attach="background" args={[PALETTE.skyMid]} />
         <hemisphereLight args={[PALETTE.skyLight, PALETTE.grass, 1.6]} />
         <directionalLight color={PALETTE.signWarm} intensity={1.4} position={[30, 60, 40]} />
-        <mesh rotation={[-Math.PI / 2, 0, 0]}>
-          <planeGeometry args={[GROUND_SIZE, GROUND_SIZE]} />
-          <meshLambertMaterial color={PALETTE.grass} />
-        </mesh>
-        <mesh position={[0, BOX_SIZE / 2, 0]}>
-          <boxGeometry args={[BOX_SIZE, BOX_SIZE, BOX_SIZE]} />
-          <meshLambertMaterial color={PALETTE.garageWall} flatShading />
-        </mesh>
+        <Ground />
+        <Greybox />
         <ContextWatch />
         <QualityGovernor />
         {SHOW_PERF && <PerfProbe onReport={onPerf.report} />}
