@@ -79,3 +79,20 @@ test('the plain resume links back to the 3D view and within itself', async ({ pa
   await nav.getByRole('link', { name: '3D view' }).click();
   await expect(page.locator('canvas')).toBeVisible();
 });
+
+test('? shows the key list, and Escape hides it without leaving the place', async ({ page }) => {
+  await page.goto('/#/career');
+  await expect(page.getByRole('complementary', { name: 'Career' })).toBeVisible();
+  const list = page.getByRole('dialog', { name: 'Keys' });
+  await expect(list).toHaveCount(0);
+  await page.keyboard.press('Shift+Slash');
+  await expect(list).toBeVisible();
+  await expect(list.getByRole('heading', { name: 'Keys' })).toBeFocused();
+  await expect(list).toContainText('Back to the garage');
+  await page.keyboard.press('Escape');
+  await expect(list).toHaveCount(0);
+  await expect(page).toHaveURL(/#\/career$/);
+  await page.keyboard.press('Shift+Slash');
+  await list.getByRole('button', { name: 'Close' }).click();
+  await expect(list).toHaveCount(0);
+});

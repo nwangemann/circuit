@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { actionForKey, type KeyAction } from '../core/keys.ts';
 import { HOME, parentRoute, spaceRoute, stepRoute } from '../core/route.ts';
 import { requestReset } from '../state/commands.ts';
+import { helpOpen, setHelpOpen } from '../state/help.ts';
 import { markInput } from '../state/input.ts';
 import { KNOWN } from '../state/known.ts';
 import { currentRoute, go } from '../state/route.ts';
@@ -33,6 +34,9 @@ function act(action: KeyAction): boolean {
       // With no place to open, Space and Enter stay the browser's.
       return place !== null;
     }
+    case 'help':
+      setHelpOpen(!helpOpen());
+      return true;
     default:
       // Driving keys are held, not pressed: `useKeyboardInput` tracks them.
       return false;
@@ -46,6 +50,12 @@ function onPointerDown() {
 function onKeyDown(event: KeyboardEvent) {
   markInput('keyboard');
   if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+  // While the key list is showing, Escape closes it and does nothing else.
+  if (helpOpen() && event.code === 'Escape') {
+    setHelpOpen(false);
+    event.preventDefault();
+    return;
+  }
   const mode = currentRoute().space === 'home' ? 'driving' : 'visiting';
   const action = actionForKey(event.code, mode, keyFocus(event.target), event.shiftKey);
   // A held key repeats: only driving keys mean anything held, and they are not handled here.

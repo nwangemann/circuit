@@ -25,6 +25,7 @@
 
 - The career can be read over the scene: each stop has a panel (a side panel on a wide window, a bottom sheet on a phone) with its lap number, role, dates, summary, highlights, milestones and skills, and Previous, Next and Close; the career overview lists all seven. The panels and the place button load as their own chunk after the page has painted.
 - Project panels with the description, tags and links to the repository and the live page, a list of the six projects at the overview, and the contact card with the GitHub and LinkedIn links.
+- `?` shows a list of the keys.
 
 ### The garage
 

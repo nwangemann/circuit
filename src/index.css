@@ -626,3 +626,81 @@ a {
     padding-top: 4.25rem;
   }
 }
+
+/* The key list: a small dialog in the middle of the window. */
+.key-help {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  width: min(26rem, calc(100% - 1.5rem));
+  max-height: calc(100dvh - 1.5rem);
+  overflow-y: auto;
+  transform: translate(-50%, -50%);
+  padding: 1rem 1.25rem 1.1rem;
+  border: 1px solid var(--panel-edge);
+  border-radius: 0.75rem;
+  background: var(--panel);
+}
+
+.key-help h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.2rem;
+}
+
+.key-help h3 {
+  margin: 0.75rem 0 0.3rem;
+  color: var(--accent);
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.key-help dl {
+  margin: 0;
+}
+
+.key-help dl > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.2rem 0;
+  font-size: 0.9rem;
+}
+
+.key-help dt {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.key-help dd {
+  margin: 0;
+  color: var(--text-muted);
+  text-align: right;
+}
+
+.key-help kbd {
+  min-width: 1.6rem;
+  padding: 0.05rem 0.4rem;
+  border: 1px solid var(--panel-edge);
+  border-radius: 0.3rem;
+  background: color-mix(in srgb, var(--panel-edge) 45%, transparent);
+  font: inherit;
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.key-help button {
+  display: block;
+  min-height: 44px;
+  margin: 0.9rem 0 0 auto;
+  padding: 0 1rem;
+  border: 1px solid var(--panel-edge);
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--panel-edge) 45%, transparent);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
