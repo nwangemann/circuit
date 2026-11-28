@@ -13,7 +13,7 @@ Measured numbers for the production build, and how to take them again. The budge
 
 ## Results
 
-Taken on 2026-11-28 on an Apple M1 Pro laptop, 1280 × 720 CSS pixels at 2×, with the lap timer, the arrival, the dust and the flags in. Ranges are across three runs: on this machine a view's frame work sits near 1 ms in some runs and near 3 ms in others, which points at the browser's own scheduling and not the scene.
+Taken on 2026-11-28 on an Apple M1 Pro laptop, 1280 × 720 CSS pixels at 2×, with the lap timer, the arrival, the dust, the flags, the loading sign and the project screenshots in. Ranges are across three runs: on this machine a view's frame work sits near 1 ms in some runs and near 3 ms in others, which points at the browser's own scheduling and not the scene.
 
 ### Load
 
@@ -56,8 +56,8 @@ The adaptive resolution stayed at the device's full pixel ratio throughout.
 
 | What                                        | Gzipped | Ceiling | Budget |
 | ------------------------------------------- | ------- | ------- | ------ |
-| JavaScript before the resume is interactive | 73 KB   | 76 KB   | 80 KB  |
-| All JavaScript, with the scene              | 300 KB  | 300 KB  | 320 KB |
+| JavaScript before the resume is interactive | 74 KB   | 76 KB   | 80 KB  |
+| All JavaScript, with the scene              | 302 KB  | 306 KB  | 320 KB |
 
 three.js is the largest part, then React and React Three Fiber; `npm run size:check` prints each share. The resume is in `index.html` itself. Nothing else is downloaded: no models, textures or fonts.
 
