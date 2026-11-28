@@ -5,6 +5,7 @@
 ### The look
 
 - The blue-hour sky: a teal horizon fading to deep blue, a soft glow behind the name sign, 400 slowly twinkling stars, and a light haze from 120 m that sets the far side of the circuit back. Copied from trail with this world's colours.
+- Paint and kerbs: white edge lines round the lap, a chequered start line at the gantry, a white grid slot where the car starts, and red and white kerbs on the inside of every corner tighter than 40 m.
 
 ### Foundation
 

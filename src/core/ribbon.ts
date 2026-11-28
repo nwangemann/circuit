@@ -16,6 +16,20 @@ export interface FlatMesh {
  * vertices per sample: the left edge, then the right edge.
  */
 export function ribbon(track: Readonly<TrackSamples>, halfWidth: number, y: number): FlatMesh {
+  return band(track, halfWidth, -halfWidth, y);
+}
+
+/**
+ * A closed band round the lap between two offsets from the centre line, measured to the left of
+ * the direction of travel (negative is to the right), at height `y`: an edge line, for one.
+ * `left` must be greater than `right`. Two vertices per sample: the left edge, then the right.
+ */
+export function band(
+  track: Readonly<TrackSamples>,
+  left: number,
+  right: number,
+  y: number,
+): FlatMesh {
   const { count, xz, heading } = track;
   const positions = new Float32Array(count * 2 * 3);
   const indices = new Uint32Array(count * 6);
@@ -24,9 +38,9 @@ export function ribbon(track: Readonly<TrackSamples>, halfWidth: number, y: numb
     const z = xz[i * 2 + 1]!;
     const h = heading[i]!;
     // The car's left at heading h is (cos h, −sin h).
-    const lx = Math.cos(h) * halfWidth;
-    const lz = -Math.sin(h) * halfWidth;
-    positions.set([x + lx, y, z + lz, x - lx, y, z - lz], i * 6);
+    const nx = Math.cos(h);
+    const nz = -Math.sin(h);
+    positions.set([x + nx * left, y, z + nz * left, x + nx * right, y, z + nz * right], i * 6);
     const l0 = i * 2;
     const r0 = l0 + 1;
     const l1 = ((i + 1) % count) * 2;

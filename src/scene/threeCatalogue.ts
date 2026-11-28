@@ -35,6 +35,7 @@ export {
   DirectionalLight,
   Fog,
   Group,
+  InstancedMesh,
   HemisphereLight,
   Mesh,
   MeshLambertMaterial,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PAVED, type PavedShape } from './layout.ts';
-import { CIRCLE_SEGMENTS, faceUp, pavedMesh, ribbon } from './ribbon.ts';
+import { CIRCLE_SEGMENTS, band, faceUp, pavedMesh, ribbon } from './ribbon.ts';
 import { TRACK, TRACK_HALF_WIDTH, nearestOnTrack } from './track.ts';
 
 const allUp = (m: ReturnType<typeof ribbon>) => {
@@ -31,6 +31,30 @@ describe('ribbon', () => {
 
   it('faces up everywhere', () => {
     expect(allUp(m)).toBe(true);
+  });
+});
+
+describe('band', () => {
+  it('lies between its two offsets, on the side asked for, facing up', () => {
+    const out = { index: 0, distance: 0, along: 0 };
+    for (const [left, right] of [
+      [5.2, 5.0],
+      [-5.0, -5.2],
+    ] as const) {
+      const m = band(TRACK, left, right, 0.03);
+      expect(allUp(m)).toBe(true);
+      for (let v = 0; v < m.positions.length / 3; v += 5) {
+        const d = nearestOnTrack(m.positions[v * 3]!, m.positions[v * 3 + 2]!, out).distance;
+        const want = v % 2 === 0 ? left : right;
+        expect(d).toBeCloseTo(Math.abs(want), 1);
+      }
+    }
+  });
+
+  it('is the ribbon when the offsets are the two edges', () => {
+    expect(band(TRACK, TRACK_HALF_WIDTH, -TRACK_HALF_WIDTH, 0.02)).toEqual(
+      ribbon(TRACK, TRACK_HALF_WIDTH, 0.02),
+    );
   });
 });
 
