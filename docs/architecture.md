@@ -125,6 +125,7 @@ Still to come: places, parking and camera stations in the layout, and the chase 
 
 - `scripts/fetch-pinned.ts`: `npm run pinned`. Fetches the pinned repositories and writes `src/content/pinned.json`.
 - `scripts/three-catalogue.ts`: a build plugin that points React Three Fiber's `three` import at `src/scene/threeCatalogue.ts`.
+- `scripts/size-check.mjs`: `npm run size:check`, copied from solar. Builds the app, fails when the gzipped JavaScript passes its ceilings (`docs/standards.md`), and prints the size of each package.
 - `scripts/docs-check.mjs`: `npm run docs:check`. Fails when a package is installed but not listed in `docs/dependencies.md`, or the reverse.
 
 ## Testing

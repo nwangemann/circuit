@@ -11,6 +11,7 @@
 
 ### Foundation
 
+- A size check in `npm run check`: the build fails when the gzipped JavaScript passes ceilings set just above today's sizes, and prints each package's share. Copied from solar.
 - Project scaffold: Vite, React, strict TypeScript, oxlint, Prettier, Vitest, Playwright, commit hooks and docs.
 - Resume content as typed data (`src/content`), the same as in the sibling project trail.
 - Pinned repositories fetched by `npm run pinned` into `src/content/pinned.json`.

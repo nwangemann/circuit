@@ -12,7 +12,8 @@ Node 24+ must be on PATH. If `node` is not found, add your Node install's `bin` 
 ## Commands
 
 - `npm run dev`: dev server at http://localhost:5173.
-- `npm run check`: types, lint, formatting, unit tests and docs. Required before finishing.
+- `npm run check`: types, lint, formatting, unit tests, docs and the size check. Required before finishing.
+- `npm run size:check`: builds and fails when the gzipped JavaScript passes the ceilings at the top of `scripts/size-check.mjs`; prints each package's share. Raise a ceiling only on purpose, in the change that needs it, and update `docs/standards.md` with it.
 - `npm run test:e2e`: builds, serves on port 4179 and runs the Playwright tests.
 - `npx prettier --write <files>`: fixes formatting failures.
 - `npm run content:diff`: compares `src/content` with `../trail/src/content`. No output means they match. By hand, before a release.
