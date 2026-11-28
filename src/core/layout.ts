@@ -81,6 +81,12 @@ export const TOWER = { x: -72, z: 12 } as const;
 export const GRANDSTAND = { x: 54, z: 27 } as const;
 
 /**
+ * The floodlight: a directional light shining from here toward the origin, from high above the
+ * grandstand's side of the circuit (docs/world.md, "Look"). Only its direction matters.
+ */
+export const FLOODLIGHT = { from: [30, 60, 40] } as const satisfies { from: Vec3 };
+
+/**
  * The name sign: cubes spelling the visitor's name on a hill past the north boundary, facing +Z.
  * `cube` and `pitch` are metres; `letterGap` and `lineGap` are in pitches.
  */

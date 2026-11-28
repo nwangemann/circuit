@@ -12,6 +12,7 @@ import { Greybox } from './Greybox.tsx';
 import { Ground } from './Ground.tsx';
 import { Joystick } from './Joystick.tsx';
 import { Kerbs } from './Kerbs.tsx';
+import { Lights } from './Lights.tsx';
 import { PerfProbe, type PerfReport } from './PerfProbe.tsx';
 import { QualityGovernor } from './QualityGovernor.tsx';
 import { Sky } from './Sky.tsx';
@@ -60,8 +61,7 @@ export default function Scene({ stick }: { stick: Stick }) {
         <color attach="background" args={[PALETTE.skyMid]} />
         <fog attach="fog" args={[PALETTE[FOG.colour], FOG.near, FOG.far]} />
         <Sky />
-        <hemisphereLight args={[PALETTE.skyLight, PALETTE.grass, 1.6]} />
-        <directionalLight color={PALETTE.signWarm} intensity={1.4} position={[30, 60, 40]} />
+        <Lights />
         <Ground />
         <Kerbs />
         <Greybox />

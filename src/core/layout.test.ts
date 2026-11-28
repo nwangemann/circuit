@@ -4,6 +4,8 @@ import {
   BAY_COUNT,
   BOUNDS,
   COLLIDERS,
+  FLOODLIGHT,
+  GRANDSTAND,
   GANTRY,
   GRID_POSE,
   PADDOCK,
@@ -170,6 +172,17 @@ describe('the place boxes', () => {
       }
       expect(overlaps(b.x, b.z, CAR.radius)).toBe(false);
     }
+  });
+});
+
+describe('the floodlight', () => {
+  it('shines down from high on the grandstand side', () => {
+    const [x, y, z] = FLOODLIGHT.from;
+    // Mostly from above, so tops are lit more than walls.
+    expect(y / Math.hypot(x, y, z)).toBeGreaterThan(0.7);
+    // From the same quarter as the grandstand.
+    expect(Math.sign(x)).toBe(Math.sign(GRANDSTAND.x));
+    expect(Math.sign(z)).toBe(Math.sign(GRANDSTAND.z));
   });
 });
 
