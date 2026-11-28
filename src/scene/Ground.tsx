@@ -33,16 +33,16 @@ const EDGE_LINE = { width: 0.2, inset: 0.3 } as const;
 const START_LINE = { across: 11, along: 0.6, squaresAcross: 22, squaresAlong: 2 } as const;
 
 /**
- * The grid slot: a white bracket round the front of the car on the grid. A bar across, just
- * ahead of the nose, and a short leg back from each end. Metres, in the car's own frame.
- */
-/**
  * The painted box at each place: a white outline 0.15 wide, 3 across and 4.4 long along the
  * parked heading, round a car 1.9 × 3.6. Narrower than the parking zone, so the six bay boxes,
  * 5.8 m apart, stand clear of each other.
  */
 const PLACE_BOX = { halfAcross: 1.5, halfAlong: 2.2, line: 0.15 } as const;
 
+/**
+ * The grid slot: a white bracket round the front of the car on the grid. A bar across, just
+ * ahead of the nose, and a short leg back from each end. Metres, in the car's own frame.
+ */
 const GRID_SLOT = { across: 2.6, line: 0.15, ahead: 2.1, legs: 1 } as const;
 
 function toGeometry(m: FlatMesh): BufferGeometry {

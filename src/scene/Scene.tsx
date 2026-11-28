@@ -37,10 +37,10 @@ const SHOW_PERF = new URLSearchParams(window.location.search).has('perf');
 const CAMERA = { fov: CHASE.fovDeg, near: 0.1, far: 700, position: [0, 30, 60] } as const;
 
 /**
- * The 3D scene. For now it is the circuit in grey boxes under the blue-hour sky, and a box for the
- * car that the visitor drives, seen from the chase camera. It is a
- * picture of content that the DOM interface also holds, so it is one image to assistive
- * technology. Loaded as its own chunk (ADR 3).
+ * The 3D scene: the circuit under the blue-hour sky, the name sign, the trackside and the car
+ * that the visitor drives, seen from the chase camera. The places are grey boxes until their
+ * models are built. It is a picture of content that the DOM interface also holds, so it is one
+ * image to assistive technology. Loaded as its own chunk (ADR 3).
  *
  * The frame loop stops while the page is hidden or the WebGL context is lost, so a background
  * tab costs nothing.

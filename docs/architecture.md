@@ -1,6 +1,6 @@
 # Architecture
 
-The project is at its shell: the plain resume, the links, the dock and the keys work, and the scene is a placeholder (grass and one box) until the circuit and the car are built. This page describes the structure the code follows and lists the modules that exist now. A module is added here in the same change that adds it.
+The circuit, the car and its handling, the chase camera, the trackside and the title block are built: the site opens on the grid and the visitor can drive anywhere. The places (garage, paddock bays, tower) are still grey boxes, and opening one changes the address, the dock and the status line but not yet the car, the camera or a panel. This page describes the structure the code follows and lists the modules that exist now. A module is added here in the same change that adds it.
 
 ## Layers
 
@@ -16,7 +16,7 @@ Each layer imports only from the layers above it in this list. The one exception
 
 ## How a move works
 
-There are two modes, and the address decides which (ADR 4). Today only the address, the dock and the status line follow a move; the car, the cameras and the panels described here are not built yet.
+There are two modes, and the address decides which (ADR 4). Driving is built. Visiting is not yet: today only the address, the dock and the status line follow a move to a place, and the car can still be driven there.
 
 **Driving (`#/`).**
 
@@ -75,7 +75,7 @@ A link, a key press, a click and parking all change the same address, so they al
 
 `route.ts`, `describe.ts`, `gesture.ts`, `rig.ts`, `sky.ts` (with this world's data), `damp.ts`, `quality.ts` and `frame-stats.ts` come from trail with their tests; the last three are also shared with solar and elemental.
 
-Still to come: places, parking and camera stations in the layout, and the chase camera's motion.
+Still to come: places, parking and camera stations in the layout.
 
 ## State modules
 
@@ -88,13 +88,13 @@ Still to come: places, parking and camera stations in the layout, and the chase 
 
 ## Scene modules
 
-- `Scene.tsx`: the canvas, the renderer's colour settings (sRGB, no tone mapping), and the watch on the WebGL context. It stops the frame loop while the page is hidden or the context is lost. For now it draws the sky and its haze, the ground and its paint, the kerbs, the grey boxes and the driven car, seen from the chase camera, with the touch stick beside the canvas.
-- `Driver.tsx`: owns the car's simulation. Each frame, before the camera, it reads the keys (or the touch stick) through `driveIntent`, marks the first throttle or brake input in `moved.ts`, advances the fixed-step simulation, writes `carPose` from the interpolated pose, places the car's model there, and passes the simulation's contact to the smoke.
+- `Scene.tsx`: the canvas, the renderer's colour settings (sRGB, no tone mapping), and the watch on the WebGL context. It stops the frame loop while the page is hidden or the context is lost. It draws the sky and its haze, the lights, the ground and its paint, the kerbs, the name sign, the trackside, grey boxes for the places and the driven car, seen from the chase camera, with the touch stick beside the canvas.
+- `Driver.tsx`: owns the car's simulation. Each frame, before the camera, it reads the keys (or the touch stick) through `driveIntent`, marks the first throttle or brake input in `moved.ts`, advances the fixed-step simulation, writes `carPose` from the interpolated pose, places the car's model there, and passes the simulation's contact to the smoke. `R` puts the car back on the grid.
 - `Car.tsx`: the car's model, about 3.6 × 1.9: tub, cone nose with the monogram, side pods, engine cover, helmet, visor and halo, front and rear wings, gearbox and brake light, four wheels with hubs, and a soft blob shadow. The body is a group that leans; the wheels are outside it so they stay on the ground. Each frame (after the `Driver`, before the camera) it steps `core/carLook.ts` from `carPose` and copies the result onto its parts. Its fixed parts are merged with vertex colours (`mergeParts.ts`): the body is one mesh plus the monogram and the brake light, and each wheel (tyre, hub and bar) is one, so the car costs 8 draw calls.
 - `mergeParts.ts`: bakes each part's place and colour into its vertices and joins the parts into one geometry with three's `mergeGeometries` (from the `three` package's own utilities), so a model of many fixed parts costs one draw call.
 - `glowTexture.ts`: a soft round glow on a small canvas, white in the middle and clear at the edge; the name sign's halos and the masts' halos tint it.
 - `ContactSmoke.tsx`: draws `core/smoke.ts` as one `Points` (one draw call) in the garage wall's pale colour, with a small shader that clamps each puff's size on screen, softens its edge and depth-tests it at its nearest point so a wall does not cut it. The `Driver` passes it the simulation's contact; it steps after the `Driver` and before the camera.
-- `monogramTexture.ts`: the monogram drawn once to a 256 px canvas and shared as one texture. `R` puts the car back on the grid.
+- `monogramTexture.ts`: the monogram drawn once to a 256 px canvas and shared as one texture.
 - `ChaseCamera.tsx`: moves the camera each frame by `stepChase`, after the `Driver` and before the frame is drawn.
 - `Joystick.tsx`: the touch stick, copied from elemental. Shown only for a coarse pointer and only while driving: a fixed pad in the bottom-left corner on a wider touch screen, and on a phone a stick that appears where the thumb lands on the scene once the touch has moved past a tap. It writes into one `Stick` object that `App` creates and the `Driver` reads; a second finger, release, a hidden page or leaving the home route recentres it.
 - `Sky.tsx`: the sky from `core/sky.ts`, copied from trail: a gradient shader on a sphere that moves with the camera (so it shows no parallax), with the glow and a little noise against banding, and the stars as points that brighten with height and twinkle slowly (still under reduced motion). It ignores fog and tone mapping, so its colours are the palette's own.
@@ -117,7 +117,7 @@ Still to come: places, parking and camera stations in the layout, and the chase 
 - `SceneBoundary.tsx`: swaps the scene for the plain resume (see "When the scene cannot draw").
 - `TitleBlock.tsx`: on the home route, the name, title, summary and headline facts from `PROFILE`, on a dark backdrop that fades out at its edges: top left on a wide or short window, centred between the name sign and the car on an upright phone. After the first move (`moved.ts`) it shrinks to the name and title in the top left corner. It takes no pointer input, and the page's heading stays the visually hidden `h1` in `App`.
 - `Dock.tsx`: four links to the spaces, always on screen; the current one is marked.
-- `useKeys.ts`: the keyboard controls so far: `1`–`4`, the arrows or `A` / `D` to step, `Esc` and `H`. The movement keys will drive on the home route once there is a car.
+- `useKeys.ts`: the keyboard controls so far: `1`–`4`, the arrows or `A` / `D` to step, `Esc` and `H`. On the home route the arrows and `A` / `D` change nothing here, and `useKeyboardInput` takes them to steer.
 - `useGestures.ts`: wheel, trackpad and swipe stepping. It counts only input that lands on the 3D view.
 - `StatusLine.tsx`: a visually hidden line that announces each move to a screen reader.
 
@@ -132,6 +132,7 @@ Still to come: places, parking and camera stations in the layout, and the chase 
 
 - Unit tests (`*.test.ts` next to the code) cover `src/core` and `src/content`. The content tests check the data itself: ids are link-safe and unique, stops are in date order, no stop steps backward, and no email address, phone number, or traffic or revenue figure is present.
 - `scripts/favicon.test.ts` checks that the favicon shows the monogram's letters.
+- `scripts/branding.test.ts` scans `src`, `docs`, `public`, the page, the read-me and the changelog for the names of the real sport, and fails on any.
 - `scripts/three-catalogue.test.ts` checks that every three.js class the scene uses is in the list the production build keeps.
 - Browser tests (`npm run test:e2e`) build the app, serve it with `vite preview` and run in headless Chromium:
   - `e2e/smoke.spec.ts`: the plain resume and its sections load, the scene starts without errors, and a link in another spelling is rewritten to its canonical form.
