@@ -1,6 +1,6 @@
 /**
  * The car's motion: an arcade model of our own (ADR 5). A point with a heading and a speed, a
- * turning circle that widens with speed, and a circle that is pushed out of whatever it touches.
+ * turning circle that widens with speed, and a circle that slides along whatever it touches.
  * Pure numbers, so it runs the same in a test as on screen.
  *
  * One unit is one metre and speeds are metres a second. A heading is an angle in radians: 0
@@ -25,7 +25,10 @@ export const CAR = {
   turnRadiusPerSpeed: 0.6,
   /** How fast the wheel follows the input, per second. */
   steerRate: 6,
-  /** The share of its speed the car keeps after touching something solid. */
+  /**
+   * The share of its speed the car keeps in a step spent driving straight into something solid.
+   * A touch at an angle keeps more, and a glancing one nearly all (`deflect`).
+   */
   wallKeep: 0.35,
   /** Simulation steps a second, whatever the frame rate. */
   stepHz: 120,
@@ -60,6 +63,26 @@ export interface World {
   bounds: { minX: number; maxX: number; minZ: number; maxZ: number };
 }
 
+/**
+ * What the car touched in a step, for whatever shows it (smoke, sparks). `stepCar` fills one in
+ * when it is given one.
+ */
+export interface Contact {
+  /** Whether the car's circle met anything solid this step. */
+  touching: boolean;
+  /** The point of the car's circle that touched. */
+  x: number;
+  z: number;
+  /** Metres a second of travel straight into the surface that the touch took up: a hit. */
+  impact: number;
+  /** Metres a second of travel along the surface afterwards: a scrape. */
+  scrape: number;
+}
+
+export function createContact(): Contact {
+  return { touching: false, x: 0, z: 0, impact: 0, scrape: 0 };
+}
+
 /** Wraps an angle to (−π, π]. */
 export function wrapAngle(a: number): number {
   if (a > -Math.PI && a <= Math.PI) return a;
@@ -70,6 +93,27 @@ export function wrapAngle(a: number): number {
 /** Moves `v` toward `target` by at most `step`, without passing it. */
 function approach(v: number, target: number, step: number): number {
   return v < target ? Math.min(target, v + step) : Math.max(target, v - step);
+}
+
+/**
+ * The way out of what the car touched this step: the sum of the directions it was pushed in.
+ * Module state, reset at each step, so a step allocates nothing.
+ */
+let pushX = 0;
+let pushZ = 0;
+
+/** Moves the car to a point clear of something solid and notes which way it was pushed. */
+function moveOut(state: CarState, x: number, z: number): true {
+  const dx = x - state.x;
+  const dz = z - state.z;
+  const length = Math.hypot(dx, dz);
+  if (length > 0) {
+    pushX += dx / length;
+    pushZ += dz / length;
+  }
+  state.x = x;
+  state.z = z;
+  return true;
 }
 
 /** Pushes the car's circle out of one collider. Returns whether it was touching. */
@@ -85,9 +129,7 @@ function pushOut(state: CarState, c: Collider): boolean {
     // Dead centre has no way out of its own: leave toward +X.
     const nx = dist > 1e-9 ? dx / dist : 1;
     const nz = dist > 1e-9 ? dz / dist : 0;
-    state.x = c.x + nx * reach;
-    state.z = c.z + nz * reach;
-    return true;
+    return moveOut(state, c.x + nx * reach, c.z + nz * reach);
   }
 
   const dx = state.x - c.x;
@@ -107,17 +149,17 @@ function pushOut(state: CarState, c: Collider): boolean {
     const distSq = ex * ex + ez * ez;
     if (distSq >= radius * radius) return false;
     const dist = Math.sqrt(distSq);
-    state.x = cornerX + (dist > 1e-9 ? ex / dist : Math.sign(dx)) * radius;
-    state.z = cornerZ + (dist > 1e-9 ? ez / dist : 0) * radius;
-    return true;
+    return moveOut(
+      state,
+      cornerX + (dist > 1e-9 ? ex / dist : Math.sign(dx)) * radius,
+      cornerZ + (dist > 1e-9 ? ez / dist : 0) * radius,
+    );
   }
   // Against a side, or inside: leave by the shortest way.
   if (insideX && (!insideZ || overZ <= overX)) {
-    state.z = c.z + (dz >= 0 ? 1 : -1) * (c.halfZ + radius);
-  } else {
-    state.x = c.x + (dx >= 0 ? 1 : -1) * (c.halfX + radius);
+    return moveOut(state, state.x, c.z + (dz >= 0 ? 1 : -1) * (c.halfZ + radius));
   }
-  return true;
+  return moveOut(state, c.x + (dx >= 0 ? 1 : -1) * (c.halfX + radius), state.z);
 }
 
 /** Keeps the car's circle inside the boundary. Returns whether it was touching. */
@@ -125,15 +167,50 @@ function keepInside(state: CarState, bounds: World['bounds']): boolean {
   const radius = CAR.radius;
   const x = Math.min(bounds.maxX - radius, Math.max(bounds.minX + radius, state.x));
   const z = Math.min(bounds.maxZ - radius, Math.max(bounds.minZ + radius, state.z));
-  const touched = x !== state.x || z !== state.z;
-  state.x = x;
-  state.z = z;
-  return touched;
+  if (x === state.x && z === state.z) return false;
+  return moveOut(state, x, z);
+}
+
+/**
+ * What touching something solid does to the car's motion. Only the part of its travel that
+ * points into the surface counts: `into` is 1 driving straight at it and near 0 brushing along
+ * it. Speed falls with the square of that, so a glancing touch costs almost nothing and a
+ * head-on one leaves `wallKeep`. The heading is turned toward the surface's own direction, the
+ * more the shallower the touch, so the car slides along a wall instead of pressing into it.
+ */
+function deflect(state: CarState, contact: Contact | undefined): void {
+  const length = Math.hypot(pushX, pushZ);
+  if (length < 1e-9) return;
+  const nx = pushX / length;
+  const nz = pushZ / length;
+  if (contact) {
+    contact.touching = true;
+    contact.x = state.x - nx * CAR.radius;
+    contact.z = state.z - nz * CAR.radius;
+    contact.scrape = Math.abs(state.speed);
+  }
+  // The direction of travel: backward along the heading in reverse.
+  const sign = state.speed < 0 ? -1 : 1;
+  const vx = Math.sin(state.heading) * sign;
+  const vz = Math.cos(state.heading) * sign;
+  const dot = vx * nx + vz * nz;
+  if (dot >= 0) return; // Already leaving.
+  const into = Math.min(1, -dot);
+  if (contact) contact.impact = into * Math.abs(state.speed);
+
+  const alongX = vx - dot * nx;
+  const alongZ = vz - dot * nz;
+  if (Math.hypot(alongX, alongZ) > 1e-6) {
+    const turn = wrapAngle(Math.atan2(alongX, alongZ) - Math.atan2(vx, vz));
+    state.heading = wrapAngle(state.heading + turn * (1 - into));
+  }
+  state.speed *= 1 - (1 - CAR.wallKeep) * into * into;
+  if (contact) contact.scrape = Math.abs(state.speed) * Math.sqrt(1 - into * into);
 }
 
 /**
  * Advances the car by `dt` seconds on `surface`, changing `state` in place. It allocates
- * nothing. Call it in fixed steps (`core/sim.ts`): the result depends on the step length.
+ * nothing. Given a `contact`, it records there what the car touched in this step. Call it in fixed steps (`core/sim.ts`): the result depends on the step length.
  */
 export function stepCar(
   state: CarState,
@@ -141,7 +218,13 @@ export function stepCar(
   dt: number,
   surface: Surface,
   world: World,
+  contact?: Contact,
 ): void {
+  if (contact) {
+    contact.touching = false;
+    contact.impact = 0;
+    contact.scrape = 0;
+  }
   // 1. The wheel follows the input.
   state.steer += (input.steer - state.steer) * Math.min(1, CAR.steerRate * dt);
 
@@ -170,12 +253,14 @@ export function stepCar(
   state.x += Math.sin(state.heading) * state.speed * dt;
   state.z += Math.cos(state.heading) * state.speed * dt;
 
-  // 6. Leave anything solid by the shortest way, and lose speed once for the step.
+  // 6. Leave anything solid by the shortest way, then slide along it or stop against it.
+  pushX = 0;
+  pushZ = 0;
   let touched = false;
   const colliders = world.colliders;
   for (let i = 0; i < colliders.length; i++) {
     if (pushOut(state, colliders[i]!)) touched = true;
   }
   if (keepInside(state, world.bounds)) touched = true;
-  if (touched) state.speed *= CAR.wallKeep;
+  if (touched) deflect(state, contact);
 }

@@ -51,7 +51,7 @@ The picture is schematic; trust `core/track.ts` and `core/layout.ts`.
 
 There are two modes, and the address decides which.
 
-**Driving (`#/`).** The visitor steers the car. It can go anywhere inside the boundary: grass is slower than tarmac and nothing damages the car. Buildings and the tyre wall stop it gently.
+**Driving (`#/`).** The visitor steers the car. It can go anywhere inside the boundary: grass is slower than tarmac and nothing damages the car. A glancing touch on a building or the tyre wall slides the car along it and costs almost no speed; the squarer the hit, the more speed it takes, and driving straight in stops the car. Pale smoke at the point of contact shows it: a thin trail while scraping, a burst for a hit.
 
 **Visiting (any other link).** The car is parked at that place, the camera moves in close, and a panel shows the content. The car takes no steering.
 

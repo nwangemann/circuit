@@ -15,7 +15,7 @@ The car has to be fun in the first five seconds for someone who did not come to 
 ## Decision
 
 - The car's motion is pure TypeScript in `src/core/car.ts`, with no dependency (ADR 3).
-- State is position, heading, speed and steering angle. Each step: the steering eases toward the input; the throttle accelerates, brakes or reverses; grass lowers the top speed gradually; the car turns on a circle whose radius grows with speed; then it is pushed out of any obstacle or boundary it overlaps and loses most of its speed.
+- State is position, heading, speed and steering angle. Each step: the steering eases toward the input; the throttle accelerates, brakes or reverses; grass lowers the top speed gradually; the car turns on a circle whose radius grows with speed; then it is pushed out of any obstacle or boundary it overlaps. What that costs depends on the angle: a glancing touch turns the car along the surface and takes almost no speed, a square hit takes most of it.
 - No damage, no spin, no way to get stuck. `R` puts the car back on the grid.
 - The simulation advances in fixed steps of 1/120 s whatever the frame rate (`src/core/sim.ts`), with at most twelve steps in one frame, and the picture is interpolated between the last two steps.
 - A test driver (`src/core/driver.ts`) steers along the centre line at full throttle. A unit test requires it to finish a lap in 22 to 25 seconds without straying more than 3.5 m from the centre line.

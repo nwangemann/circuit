@@ -1,9 +1,11 @@
 import {
   CAR,
+  createContact,
   stepCar,
   wrapAngle,
   type CarInput,
   type CarState,
+  type Contact,
   type Surface,
   type World,
 } from './car.ts';
@@ -25,6 +27,11 @@ export interface Sim {
   accumulator: number;
   world: World;
   surfaceAt: SurfaceAt;
+  /**
+   * What the car touched during the latest `advance`: the hardest hit of its steps, and the
+   * place and scrape of the last step that touched. `touching` is false after a clear frame.
+   */
+  contact: Contact;
 }
 
 export interface Pose {
@@ -49,7 +56,14 @@ function copyState(from: Readonly<CarState>, to: CarState): void {
 
 export function createSim(world: World, surfaceAt: SurfaceAt, start: Readonly<Pose>): Sim {
   const state: CarState = { x: start.x, z: start.z, heading: start.heading, speed: 0, steer: 0 };
-  return { state, previous: { ...state }, accumulator: 0, world, surfaceAt };
+  return {
+    state,
+    previous: { ...state },
+    accumulator: 0,
+    world,
+    surfaceAt,
+    contact: createContact(),
+  };
 }
 
 /** Puts the car at `pose`, at rest, with nothing left over from before. */
@@ -61,7 +75,12 @@ export function placeSim(sim: Sim, pose: Readonly<Pose>): void {
   sim.state.steer = 0;
   copyState(sim.state, sim.previous);
   sim.accumulator = 0;
+  sim.contact.touching = false;
+  sim.contact.impact = 0;
+  sim.contact.scrape = 0;
 }
+
+const stepContact = createContact();
 
 /**
  * Advances the simulation by one frame of `frameDt` seconds: as many whole steps as fit, with
@@ -70,10 +89,28 @@ export function placeSim(sim: Sim, pose: Readonly<Pose>): void {
 export function advance(sim: Sim, input: Readonly<CarInput>, frameDt: number): number {
   sim.accumulator += Math.min(Math.max(frameDt, 0), MAX_FRAME);
   let steps = 0;
+  const contact = sim.contact;
+  contact.touching = false;
+  contact.impact = 0;
+  contact.scrape = 0;
   // The small allowance keeps a frame of exactly n steps from running n − 1 through rounding.
   while (sim.accumulator >= STEP - 1e-9 && steps < MAX_STEPS) {
     copyState(sim.state, sim.previous);
-    stepCar(sim.state, input, STEP, sim.surfaceAt(sim.state.x, sim.state.z), sim.world);
+    stepCar(
+      sim.state,
+      input,
+      STEP,
+      sim.surfaceAt(sim.state.x, sim.state.z),
+      sim.world,
+      stepContact,
+    );
+    if (stepContact.touching) {
+      contact.touching = true;
+      contact.x = stepContact.x;
+      contact.z = stepContact.z;
+      contact.scrape = stepContact.scrape;
+      contact.impact = Math.max(contact.impact, stepContact.impact);
+    }
     sim.accumulator = Math.max(0, sim.accumulator - STEP);
     steps++;
   }

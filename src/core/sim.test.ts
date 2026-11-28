@@ -83,6 +83,31 @@ describe('advance', () => {
   });
 });
 
+describe('contact', () => {
+  const WALL: World = {
+    colliders: [{ kind: 'box', x: 0, z: 10, halfX: 50, halfZ: 1 }],
+    bounds: OPEN.bounds,
+  };
+
+  it('keeps the hardest hit of a frame, even when later steps of the frame barely touch', () => {
+    const sim = createSim(WALL, tarmac, { x: 0, z: 10 - 1 - CAR.radius - 0.1, heading: 0 });
+    sim.state.speed = 20;
+    expect(advance(sim, { throttle: 0, steer: 0 }, 1 / 30)).toBe(4);
+    expect(sim.contact.touching).toBe(true);
+    expect(sim.contact.impact).toBeGreaterThan(19);
+    expect(sim.contact.z).toBeCloseTo(9, 6);
+  });
+
+  it('is clear again after a frame in which nothing was touched', () => {
+    const sim = createSim(WALL, tarmac, { x: 0, z: 10 - 1 - CAR.radius - 0.1, heading: 0 });
+    sim.state.speed = 20;
+    advance(sim, { throttle: 0, steer: 0 }, 1 / 30);
+    for (let i = 0; i < 120; i++) advance(sim, { throttle: -1, steer: 0 }, 1 / 60);
+    expect(sim.state.z).toBeLessThan(5);
+    expect(sim.contact).toMatchObject({ touching: false, impact: 0, scrape: 0 });
+  });
+});
+
 describe('poseForRender', () => {
   it('draws between the last two steps, by how far into the next step the frame is', () => {
     const sim = createSim(OPEN, tarmac, START);
