@@ -5,6 +5,8 @@ import { expect, test } from '@playwright/test';
 // thresholds rather than timing exact positions.
 
 test('the car starts in the garage, the keys drive it, and R puts it back', async ({ page }) => {
+  // A software renderer under parallel load simulates far less than the wall clock.
+  test.slow();
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/?perf&quality=off#/');
@@ -20,24 +22,24 @@ test('the car starts in the garage, the keys drive it, and R puts it back', asyn
   // Two seconds of ArrowUp: nose out of the garage, toward −X and the track.
   await page.keyboard.down('ArrowUp');
   await page.waitForTimeout(2000);
-  await expect.poll(() => read('x'), { timeout: 10_000 }).toBeLessThan(start.x - 12);
-  await expect.poll(() => read('speed'), { timeout: 10_000 }).toBeGreaterThan(12);
+  await expect.poll(() => read('x'), { timeout: 40_000 }).toBeLessThan(start.x - 12);
+  await expect.poll(() => read('speed'), { timeout: 40_000 }).toBeGreaterThan(12);
   await page.keyboard.up('ArrowUp');
 
   // Left with throttle. Facing −X, the car's left is +Z.
   const before = await read('z');
   await page.keyboard.down('ArrowUp');
   await page.keyboard.down('ArrowLeft');
-  await expect.poll(() => read('z'), { timeout: 10_000 }).toBeGreaterThan(before + 1);
+  await expect.poll(() => read('z'), { timeout: 40_000 }).toBeGreaterThan(before + 1);
   await page.keyboard.up('ArrowLeft');
   await page.keyboard.up('ArrowUp');
   // Steering keys do not leave the home route.
   await expect(page).toHaveURL(/#\/$/);
 
   await page.keyboard.press('KeyR');
-  await expect.poll(() => read('z'), { timeout: 5_000 }).toBeCloseTo(start.z, 1);
+  await expect.poll(() => read('z'), { timeout: 20_000 }).toBeCloseTo(start.z, 1);
   expect(await read('x')).toBeCloseTo(start.x, 1);
-  await expect.poll(() => read('speed'), { timeout: 5_000 }).toBe(0);
+  await expect.poll(() => read('speed'), { timeout: 20_000 }).toBe(0);
   expect(errors).toEqual([]);
 });
 

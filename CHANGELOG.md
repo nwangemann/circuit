@@ -25,6 +25,7 @@
 
 - The paddock: six identical open bays in an arc, each with a plinth, a ring of light and the project's title on a board over the front. A click on a bay opens its project.
 - The control tower: a slim shaft with a glazed cabin, a ring of light, a blinking aerial lamp and a "Contact" board at its foot.
+- Each bay shows a small moving model of its project (a sun and planets, element tiles, a box of bubbles, a globe with a river, a constellation, a golf green), copied from trail in this world's colours.
 
 ### Panels
 

@@ -18,6 +18,7 @@ import { BAY_COUNT, bayPlacement } from '../core/layout.ts';
 import { PALETTE } from '../core/palette.ts';
 import type { Route } from '../core/route.ts';
 import { opensEach } from './clickable.ts';
+import { Diorama } from './dioramas/Diorama.tsx';
 import { mergeParts, type Part } from './mergeParts.ts';
 import { signAtlas } from './signTexture.ts';
 
@@ -83,7 +84,8 @@ function placeBays(mesh: InstancedMesh): void {
  * The paddock (docs/world.md, "The paddock"): six identical open bays in an arc, each with a
  * plinth for its project's model, a ring of light, and the project's title on a board over the
  * front. The shells are one instanced mesh, the lights another, and the six boards one mesh
- * sharing one label atlas: three draw calls. A click on a bay opens its project.
+ * sharing one label atlas: three draw calls, plus each project's small model on its plinth
+ * (`dioramas/`). A click on a bay opens its project.
  */
 export function Paddock() {
   const shells = useRef<InstancedMesh>(null);
@@ -170,6 +172,19 @@ export function Paddock() {
       <mesh geometry={boards}>
         <meshBasicMaterial map={atlas.texture} />
       </mesh>
+      {BAYS.map((bay, i) => {
+        const project = PROJECTS[i];
+        if (!project) return null;
+        return (
+          <group
+            key={project.name}
+            position={[bay.position[0], PLINTH.height, bay.position[2]]}
+            rotation={[0, bay.rotationY, 0]}
+          >
+            <Diorama kind={project.diorama} title={project.title} />
+          </group>
+        );
+      })}
     </>
   );
 }

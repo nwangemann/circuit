@@ -22,7 +22,7 @@ export const BAY = {
 export const PLINTH = { radius: 1.1, height: 0.5, ring: 1.15, tube: 0.04 } as const;
 
 /** The models fit a cube this size and stand on the plinth scaled by this. */
-export const MODEL = { cube: 1.2, scale: 1.5 } as const;
+export const MODEL = { cube: 1.2, scale: 2 } as const;
 
 /** The name board on the roof's front edge. `textInset` is the margin round the text plane. */
 export const BAY_BOARD = {
