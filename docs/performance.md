@@ -13,13 +13,13 @@ Measured numbers for the production build, and how to take them again. The budge
 
 ## Results
 
-Taken on 2026-11-28 on an Apple M1 Pro laptop, 1280 × 720 CSS pixels at 2×. Ranges are across two runs.
+Taken on 2026-11-28 on an Apple M1 Pro laptop, 1280 × 720 CSS pixels at 2×, with the lap timer, the arrival, the dust and the flags in. Ranges are across three runs: on this machine a view's frame work sits near 1 ms in some runs and near 3 ms in others, which points at the browser's own scheduling and not the scene.
 
 ### Load
 
 | Connection      | Resume painted | Scene drawn | Budget        |
 | --------------- | -------------- | ----------- | ------------- |
-| Fast (20 Mbps)  | 0.12 s         | 0.63 s      | 1 s and 2 s   |
+| Fast (20 Mbps)  | 0.11 s         | 0.60 s      | 1 s and 2 s   |
 | Slow (1.6 Mbps) | 0.39 s         | 2.27 s      | reported only |
 
 The first load of a fresh browser also starts its GPU process: that run drew the scene at 0.7 to 2.2 s, the two after it at about 0.63 s. On the slow connection the scene's chunk (three.js) is what the two seconds are spent on; the resume is readable throughout.
@@ -28,27 +28,27 @@ The first load of a fresh browser also starts its GPU process: that run drew the
 
 | View                  | Frame work, 95th percentile | Draw calls |
 | --------------------- | --------------------------- | ---------- |
-| Home (the first view) | 3.0 to 4.3 ms               | 35         |
-| Career overview       | 3.0 ms                      | 35         |
-| A career stop (seven) | 3.0 to 3.8 ms               | 35         |
-| Projects overview     | 3.8 to 4.1 ms               | 60         |
-| A project (six)       | 3.2 to 4.3 ms               | 35 to 51   |
-| Contact               | 3.3 ms                      | 33         |
+| Home (the first view) | 1.5 to 4.3 ms               | 36         |
+| Career overview       | 1.4 to 3.0 ms               | 36         |
+| A career stop (seven) | 0.9 to 3.8 ms               | 36         |
+| Projects overview     | 1.2 to 4.1 ms               | 61         |
+| A project (six)       | 1.3 to 4.3 ms               | 36 to 52   |
+| Contact               | 1.7 to 3.3 ms               | 34         |
 
-Budget: 8 ms at the 95th percentile and 150 draw calls, in any view. The median is 0.6 to 1.9 ms.
+Budget: 8 ms at the 95th percentile and 150 draw calls, in any view. The median is 0.5 to 1.9 ms.
 
 ### Frames while moving
 
-| Move                                           | Frame work, 95th percentile | Slowest frame                                | Most draw calls |
-| ---------------------------------------------- | --------------------------- | -------------------------------------------- | --------------- |
-| Arrival (after the first 20 frames)            | 2.8 to 2.9 ms               | 60 ms (the first frame: shaders, geometry)   | 35              |
-| The first view to the last career stop         | 3.0 ms                      | 3.9 ms                                       | 35              |
-| Between stops                                  | 2.9 to 3.2 ms               | 4.5 ms                                       | 35              |
-| To the projects overview                       | 3.6 to 3.8 ms               | 17.9 ms (one frame, as the paddock comes in) | 60              |
-| From bay to bay                                | 3.3 to 3.5 ms               | 4.9 ms                                       | 58              |
-| To contact                                     | 3.0 to 3.1 ms               | 3.8 ms                                       | 45              |
-| Home, swinging to the chase camera             | 3.5 to 3.7 ms               | 11.3 ms                                      | 78              |
-| A whole lap, driven with the keys (about 26 s) | 2.7 to 3.2 ms               | 15 ms                                        | 73              |
+| Move                                                                   | Frame work, 95th percentile | Slowest frame                                | Most draw calls |
+| ---------------------------------------------------------------------- | --------------------------- | -------------------------------------------- | --------------- |
+| Arrival from above (after the first 20 frames)                         | 0.6 to 2.9 ms               | 71 ms (the first frame: shaders, geometry)   | 36              |
+| The first view to the last career stop                                 | 0.9 to 3.0 ms               | 3.9 ms                                       | 36              |
+| Between stops                                                          | 0.7 to 3.2 ms               | 4.5 ms                                       | 36              |
+| To the projects overview                                               | 0.9 to 3.8 ms               | 17.9 ms (one frame, as the paddock comes in) | 61              |
+| From bay to bay                                                        | 0.9 to 3.5 ms               | 4.9 ms                                       | 59              |
+| To contact                                                             | 1.1 to 3.1 ms               | 3.8 ms                                       | 46              |
+| Home, swinging to the chase camera                                     | 1.7 to 3.7 ms               | 11.3 ms                                      | 81              |
+| A whole lap, driven with the keys (about 26 s), timed by the lap timer | 1.2 to 3.2 ms               | 17.2 ms                                      | 79              |
 
 The adaptive resolution stayed at the device's full pixel ratio throughout.
 
@@ -57,7 +57,7 @@ The adaptive resolution stayed at the device's full pixel ratio throughout.
 | What                                        | Gzipped | Ceiling | Budget |
 | ------------------------------------------- | ------- | ------- | ------ |
 | JavaScript before the resume is interactive | 73 KB   | 76 KB   | 80 KB  |
-| All JavaScript, with the scene              | 299 KB  | 300 KB  | 320 KB |
+| All JavaScript, with the scene              | 300 KB  | 300 KB  | 320 KB |
 
 three.js is the largest part, then React and React Three Fiber; `npm run size:check` prints each share. The resume is in `index.html` itself. Nothing else is downloaded: no models, textures or fonts.
 
@@ -66,6 +66,7 @@ three.js is the largest part, then React and React Three Fiber; `npm run size:ch
 - **One draw call per object, or per kind of object.** The garage's shell and props, a bay, the tower, the car's body, the boards: each is a list of simple shapes baked into one geometry with a colour per vertex (`scene/mergeParts.ts`). Things that repeat (tyres, kerbs, trees, masts, the crowd, the six bays, the name's cubes, the start lamps) are instanced.
 - **Text shares textures.** The garage's five screens are one canvas and one mesh; the bays' name boards share one atlas, and so do all the boards round the lap.
 - **Screens redraw rarely.** On a route change, and the skills screen every two seconds; never per frame.
+- **Small motions are cheap.** The dust is a second pool of the smoke's particles (one draw call); the two flags move eighteen vertices; the tower's ring changes one colour.
 - **Glow without a post-processing pass.** Unlit colours and a few additive sheets and sprites.
 - **Shadows without shadow maps.** A dark disc under the car.
 - **A fixed-step simulation** of one car, with one search of the track per step that the zone and map code reuse.
