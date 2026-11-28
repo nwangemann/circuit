@@ -8,6 +8,9 @@ export interface SignLabel {
   height: number;
   colour: string;
   background: string;
+  /** Smaller lines under the text, in `subColour` (default `colour`). */
+  sub?: readonly string[];
+  subColour?: string;
 }
 
 export interface SignAtlas {
@@ -16,7 +19,26 @@ export interface SignAtlas {
   uvs: CellUv[];
 }
 
-const font = (px: number) => `${SIGN_TEXT.weight} ${px}px ${SIGN_TEXT.font}`;
+/** One line of text, centred in a box and fitted to it. */
+function line(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  colour: string,
+  weight: number = SIGN_TEXT.weight,
+): void {
+  ctx.font = `${weight} ${SIGN_TEXT.measureAt}px ${SIGN_TEXT.font}`;
+  const size = fitLabel(ctx.measureText(text).width, width, height);
+  ctx.font = `${weight} ${size}px ${SIGN_TEXT.font}`;
+  ctx.fillStyle = colour;
+  // Centre the ink, not the line box: capitals and digits have no descent.
+  const m = ctx.measureText(text);
+  const shift = (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
+  ctx.fillText(text, x + width / 2, y + height / 2 + shift);
+}
 
 /**
  * Draws labels into one canvas and returns it as a texture with each label's texture
@@ -36,14 +58,15 @@ export function signAtlas(labels: readonly SignLabel[], atlasWidth = 1024): Sign
       const cell = cells[i]!;
       ctx.fillStyle = label.background;
       ctx.fillRect(cell.x, cell.y, cell.width, cell.height);
-      ctx.font = font(SIGN_TEXT.measureAt);
-      const size = fitLabel(ctx.measureText(label.text).width, cell.width, cell.height);
-      ctx.font = font(size);
-      ctx.fillStyle = label.colour;
-      // Centre the ink, not the line box: capitals and digits have no descent.
-      const m = ctx.measureText(label.text);
-      const shift = (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
-      ctx.fillText(label.text, cell.x + cell.width / 2, cell.y + cell.height / 2 + shift);
+      const sub = label.sub ?? [];
+      // With lines under it, the text takes the upper half of the cell and they share the rest.
+      const mainHeight = sub.length > 0 ? cell.height * 0.5 : cell.height;
+      line(ctx, label.text, cell.x, cell.y, cell.width, mainHeight, label.colour);
+      const rowHeight = (cell.height - mainHeight) / Math.max(sub.length, 1);
+      sub.forEach((text, k) => {
+        const y = cell.y + mainHeight + rowHeight * k;
+        line(ctx, text, cell.x, y, cell.width, rowHeight, label.subColour ?? label.colour, 600);
+      });
     });
   }
   const texture = new CanvasTexture(canvas);

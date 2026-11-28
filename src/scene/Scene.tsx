@@ -6,6 +6,7 @@ import { PALETTE } from '../core/palette.ts';
 import { FOG } from '../core/sky.ts';
 import type { Stick } from '../core/steering.ts';
 import { sceneVisibility, setContextLost, subscribeVisibility } from '../state/visibility.ts';
+import { Boards } from './Boards.tsx';
 import { CameraDirector } from './CameraDirector.tsx';
 import { Driver } from './Driver.tsx';
 import { Garage } from './Garage.tsx';
@@ -73,6 +74,7 @@ export default function Scene({ stick }: { stick: Stick }) {
         <Tower />
         <NameSign />
         <Trackside />
+        <Boards />
         <Driver stick={stick} />
         <CameraDirector />
         <ContextWatch />

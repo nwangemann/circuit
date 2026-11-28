@@ -25,6 +25,7 @@
 
 - A lap chart in the career panels: the circuit's outline with a marker for each stop, each a link, lit up to the open stop.
 - A mini-map while driving: the circuit, the car as a dot, and the three places as links.
+- Boards round the lap: seven numbered lap boards, one per career stop in order, lit up to the stop last opened and each a way to open its stop; and skill boards on the outside of the straights.
 
 ### Buildings
 
