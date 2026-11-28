@@ -5,6 +5,7 @@ import { Dock } from './ui/Dock.tsx';
 import { Resume } from './ui/Resume.tsx';
 import { SceneBoundary } from './ui/SceneBoundary.tsx';
 import { StatusLine } from './ui/StatusLine.tsx';
+import { TitleBlock } from './ui/TitleBlock.tsx';
 import { useGestures } from './ui/useGestures.ts';
 import { useKeys } from './ui/useKeys.ts';
 
@@ -15,7 +16,7 @@ const Scene = lazy(() => import('./scene/Scene.tsx'));
 const PLAIN = new URLSearchParams(window.location.search).has('plain');
 
 /**
- * The scene with the interface over it: dock, keys, wheel and swipe, the touch stick and the
+ * The scene with the interface over it: title block, dock, keys, wheel and swipe, the touch stick and the
  * status line. The stick's deflection is one object, shared by the on-screen stick that writes it
  * and the `Driver` that reads it.
  */
@@ -31,6 +32,7 @@ function World() {
       <Suspense>
         <Scene stick={stick} />
       </Suspense>
+      <TitleBlock />
       <a className="plain-link" href="?plain">
         Plain resume
       </a>

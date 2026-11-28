@@ -7,6 +7,7 @@
 - The blue-hour sky: a teal horizon fading to deep blue, a soft glow behind the name sign, 400 slowly twinkling stars, and a light haze from 120 m that sets the far side of the circuit back. Copied from trail with this world's colours.
 - The car: a small, friendly open-wheel racer in teal and pink with a yellow helmet and the monogram on its nose. Its front wheels steer, all four spin, the body leans in corners and pitches under acceleration and braking, and a brake light comes on when braking. Under reduced motion the body holds still.
 - Paint and kerbs: white edge lines round the lap, a chequered start line at the gantry, a white grid slot where the car starts, a painted box at every place where the car parks, and red and white kerbs on the inside of every corner tighter than 40 m (but not across the mouth of a link road).
+- The title block: the name, title, summary and headline facts over the scene when the site opens, placed clear of the car and the name sign at every window size. Once the car first moves it shrinks to the name and title in the corner.
 
 ### Foundation
 

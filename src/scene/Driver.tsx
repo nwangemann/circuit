@@ -6,6 +6,7 @@ import { createCarInput, driveIntent } from '../core/input.ts';
 import { advance, createSim, placeSim, poseForRender, type Sim } from '../core/sim.ts';
 import { createStick, type Stick } from '../core/steering.ts';
 import { carPose } from '../state/carPose.ts';
+import { markMoved } from '../state/moved.ts';
 import { Car } from './Car.tsx';
 import { ContactSmoke } from './ContactSmoke.tsx';
 import { isTextEntry, useKeyboardInput } from './useKeyboardInput.ts';
@@ -52,6 +53,8 @@ export function Driver({ stick = NO_STICK }: { stick?: Stick }) {
 
   useFrame((_, dt) => {
     driveIntent(keys, stick, input);
+    // The first throttle or brake shrinks the title block; notifies once, then returns at once.
+    if (input.throttle !== 0) markMoved();
     advance(sim, input, dt);
     writePose(sim, input.throttle);
     car.current?.position.set(carPose.x, 0, carPose.z);

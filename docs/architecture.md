@@ -83,12 +83,13 @@ Still to come: places, parking and camera stations in the layout, and the chase 
 - `known.ts`: the stops and projects that exist (`KNOWN`), with `stopIndex` and `projectIndex`.
 - `motion.ts`: the reduced-motion setting.
 - `visibility.ts`: whether the page is hidden, and whether the WebGL context is lost.
+- `moved.ts`: whether the visitor has driven yet. False until the first throttle or brake input, which the `Driver` reports with `markMoved` (it notifies once), then true for the rest of the visit.
 - `carPose.ts`: the car as drawn this frame (`x`, `z`, `heading`, `speed`, `steer`, `throttle`). One plain mutable object that the `Driver` writes every frame and other per-frame code reads; not React state, with no subscribers.
 
 ## Scene modules
 
 - `Scene.tsx`: the canvas, the renderer's colour settings (sRGB, no tone mapping), and the watch on the WebGL context. It stops the frame loop while the page is hidden or the context is lost. For now it draws the sky and its haze, the ground and its paint, the kerbs, the grey boxes and the driven car, seen from the chase camera, with the touch stick beside the canvas.
-- `Driver.tsx`: owns the car's simulation. Each frame, before the camera, it reads the keys (or the touch stick) through `driveIntent`, advances the fixed-step simulation, writes `carPose` from the interpolated pose, places the car's model there, and passes the simulation's contact to the smoke.
+- `Driver.tsx`: owns the car's simulation. Each frame, before the camera, it reads the keys (or the touch stick) through `driveIntent`, marks the first throttle or brake input in `moved.ts`, advances the fixed-step simulation, writes `carPose` from the interpolated pose, places the car's model there, and passes the simulation's contact to the smoke.
 - `Car.tsx`: the car's model, about 3.6 × 1.9: tub, cone nose with the monogram, side pods, engine cover, helmet, visor and halo, front and rear wings, gearbox and brake light, four wheels with hubs, and a soft blob shadow. The body is a group that leans; the wheels are outside it so they stay on the ground. Each frame (after the `Driver`, before the camera) it steps `core/carLook.ts` from `carPose` and copies the result onto its parts. Its fixed parts are merged with vertex colours (`mergeParts.ts`): the body is one mesh plus the monogram and the brake light, and each wheel (tyre, hub and bar) is one, so the car costs 8 draw calls.
 - `mergeParts.ts`: bakes each part's place and colour into its vertices and joins the parts into one geometry with three's `mergeGeometries` (from the `three` package's own utilities), so a model of many fixed parts costs one draw call.
 - `glowTexture.ts`: a soft round glow on a small canvas, white in the middle and clear at the edge; the name sign's halos and the masts' halos tint it.
@@ -111,9 +112,10 @@ Still to come: places, parking and camera stations in the layout, and the chase 
 
 ## Interface modules
 
-- `App.tsx`: `?plain` shows the plain resume; otherwise the scene, loaded lazily, with the dock, the status line and the "Plain resume" link over it. It creates the touch stick's `Stick` object and hands it to the scene.
+- `App.tsx`: `?plain` shows the plain resume; otherwise the scene, loaded lazily, with the title block, the dock, the status line and the "Plain resume" link over it. It creates the touch stick's `Stick` object and hands it to the scene.
 - `Resume.tsx`: the plain resume, at `?plain` and wherever the scene cannot draw.
 - `SceneBoundary.tsx`: swaps the scene for the plain resume (see "When the scene cannot draw").
+- `TitleBlock.tsx`: on the home route, the name, title, summary and headline facts from `PROFILE`, on a dark backdrop that fades out at its edges: top left on a wide or short window, centred between the name sign and the car on an upright phone. After the first move (`moved.ts`) it shrinks to the name and title in the top left corner. It takes no pointer input, and the page's heading stays the visually hidden `h1` in `App`.
 - `Dock.tsx`: four links to the spaces, always on screen; the current one is marked.
 - `useKeys.ts`: the keyboard controls so far: `1`–`4`, the arrows or `A` / `D` to step, `Esc` and `H`. The movement keys will drive on the home route once there is a car.
 - `useGestures.ts`: wheel, trackpad and swipe stepping. It counts only input that lands on the 3D view.
