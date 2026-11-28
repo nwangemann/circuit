@@ -172,7 +172,7 @@ export const LAMPS = {
 /** The monogram: on the fascia's outer face at both ends, and flat on the floor before the car. */
 export const MONOGRAMS = {
   fascia: { x: 8, y: FASCIA.y, z: HALF_D + 0.205, size: 0.9 },
-  floor: { x: 0, y: 0.06, z: 5, size: 2.2 },
+  floor: { x: 0, y: 0.06, z: 5.9, size: 1.3 },
 } as const;
 
 /** A strip or edge of light: a thin box in a bright colour. */

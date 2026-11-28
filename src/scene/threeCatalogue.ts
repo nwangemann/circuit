@@ -32,6 +32,7 @@ export {
   WebGLRenderer,
   // JSX elements used in src/scene
   BoxGeometry,
+  BufferGeometry,
   CircleGeometry,
   ConeGeometry,
   CylinderGeometry,
@@ -40,6 +41,8 @@ export {
   Group,
   InstancedMesh,
   HemisphereLight,
+  LineBasicMaterial,
+  LineLoop,
   Mesh,
   MeshBasicMaterial,
   MeshLambertMaterial,

@@ -493,14 +493,15 @@ export function stationFor(route: Route, ctx: StationContext): Station {
 
   if (route.space === 'career') {
     if (!route.stop) {
-      // The whole garage front from out over the apron, raised to look in under the fascia.
+      // The whole garage front from out over the apron.
       return frame(
         {
           centre: GARAGE_SUBJECT,
           width: narrow ? 14 : 22,
           height: 7,
           toward: [-1, 0],
-          eye: 6,
+          // Low enough to see the top of the name under the fascia from this far out.
+          eye: 3,
           min: 26,
           max: 40,
           inset: ctx.inset,

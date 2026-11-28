@@ -25,6 +25,7 @@
 
 - The garage designed as the first view, and laid out in flat colours: a dark room with the name on the back wall, five screens, light strips, roof beams, start lamps on the fascia and props to the sides. Its parts are numbers in `src/core/garage.ts`.
 - The garage is built: a dark room lit by strips, halos and one warm lamp; the name in lit cubes on the back wall; five screens showing the title or the current lap, the career's years, the lap chart, the skills and the projects; and seven start lamps that light up to the open stop.
+- The garage's props and marks: tool cabinets, tyre stacks, a spare wing, the monogram on the fascia and the floor, and the outline of the circuit turning slowly in light over a table.
 
 ### Foundation
 

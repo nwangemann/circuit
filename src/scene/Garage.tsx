@@ -3,8 +3,11 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore } fro
 import {
   AdditiveBlending,
   BoxGeometry,
+  BufferAttribute,
+  BufferGeometry,
   Color,
   CylinderGeometry,
+  type Group,
   type InstancedMesh,
   Matrix4,
   PlaneGeometry,
@@ -16,10 +19,12 @@ import {
   GARAGE_TURN,
   HALO,
   LAMPS,
+  MONOGRAMS,
   ROOM_LIGHT,
   SCREENS,
   SCREEN_ATLAS,
   SCREEN_Z,
+  TABLE,
   TYRES,
   WALL_NAME,
   haloSpots,
@@ -38,6 +43,7 @@ import { currentRoute, subscribeRoute } from '../state/route.ts';
 import { opens } from './clickable.ts';
 import { glowTexture } from './glowTexture.ts';
 import { mergeParts, type Part } from './mergeParts.ts';
+import { monogramTexture } from './monogramTexture.ts';
 import { NAME_CUBE_COUNT, paintNameCubes, placeNameCubes, sweepNameCubes } from './nameCubes.ts';
 import { createScreenAtlas } from './screenTexture.ts';
 
@@ -169,13 +175,64 @@ function StartLamps({ lit, glow }: { lit: number; glow: ReturnType<typeof glowTe
   );
 }
 
+/** The monogram at both ends of the fascia's outer face and flat on the floor, as one mesh. */
+function monogramGeometry() {
+  const { fascia, floor } = MONOGRAMS;
+  return mergeParts([
+    ...[-fascia.x, fascia.x].map((x): Part => ({
+      geometry: new PlaneGeometry(fascia.size, fascia.size),
+      colour: '#ffffff',
+      at: [x, fascia.y, fascia.z],
+    })),
+    {
+      geometry: new PlaneGeometry(floor.size, floor.size),
+      colour: '#ffffff',
+      at: [floor.x, floor.y, floor.z],
+      // Flat on the floor, its top toward the back wall, so it reads from the opening.
+      rotation: [-Math.PI / 2, 0, 0],
+    },
+  ]);
+}
+
+/** The circuit's outline as a flat loop `TABLE.outline.across` metres wide, centred. */
+function outlineGeometry() {
+  const { outline } = lapChart(CAREER.length, TABLE.outline.every);
+  const points = new Float32Array((outline.length / 2) * 3);
+  for (let i = 0; i < outline.length / 2; i++) {
+    points[i * 3] = (outline[i * 2]! - 0.5) * TABLE.outline.across;
+    points[i * 3 + 2] = (outline[i * 2 + 1]! - 0.5) * TABLE.outline.across;
+  }
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new BufferAttribute(points, 3));
+  return geometry;
+}
+
+/** The outline of the circuit in light, turning slowly over the table. */
+function TurningCircuit() {
+  const loop = useRef<Group>(null);
+  const geometry = useMemo(() => outlineGeometry(), []);
+  useEffect(() => () => geometry.dispose(), [geometry]);
+  useFrame(({ clock }) => {
+    if (!loop.current || prefersReducedMotion()) return;
+    loop.current.rotation.y = (clock.elapsedTime / TABLE.outline.period) * Math.PI * 2;
+  });
+  return (
+    <group ref={loop} position={[TABLE.x, TABLE.outline.y, TABLE.z]} rotation={[0.35, 0, 0]}>
+      <lineLoop geometry={geometry}>
+        <lineBasicMaterial color={PALETTE.accent} />
+      </lineLoop>
+    </group>
+  );
+}
+
 /**
  * The garage (docs/world.md, "The garage"): the first view, and Career. Built from the numbers
  * in `core/garage.ts`: the shell, the screens' frames and the props as one merged mesh; the
  * strips of light as another; halos as flat additive sheets; one warm lamp; the name in lit
  * cubes on the back wall; five screens sharing one canvas texture, redrawn when the route
  * changes and when the skills move on; and seven start lamps on the fascia, lit up to the open
- * stop. A click on the shell opens Career.
+ * stop; the monogram on the fascia and the floor; and the circuit's outline turning over the
+ * table. A click on the shell opens Career.
  */
 export function Garage() {
   const route = useSyncExternalStore(subscribeRoute, currentRoute);
@@ -201,6 +258,8 @@ export function Garage() {
     [],
   );
   const screens = useMemo(() => screenGeometry(), []);
+  const monograms = useMemo(() => monogramGeometry(), []);
+  const monogram = useMemo(() => monogramTexture(), []);
   const glow = useMemo(() => glowTexture(), []);
   const atlas = useMemo(() => createScreenAtlas(lapChart(CAREER.length)), []);
   const page = useRef(0);
@@ -210,10 +269,11 @@ export function Garage() {
       strips.dispose();
       halos.dispose();
       screens.dispose();
+      monograms.dispose();
       glow.dispose();
       atlas.texture.dispose();
     },
-    [shell, strips, halos, screens, glow, atlas],
+    [shell, strips, halos, screens, monograms, glow, atlas],
   );
 
   const content = useMemo(() => screensFor(route, SOURCE, 0), [route]);
@@ -256,6 +316,10 @@ export function Garage() {
       <mesh geometry={screens}>
         <meshBasicMaterial map={atlas.texture} />
       </mesh>
+      <mesh geometry={monograms}>
+        <meshBasicMaterial map={monogram} transparent />
+      </mesh>
+      <TurningCircuit />
       <WallName />
       <StartLamps lit={content.lamps} glow={glow} />
     </group>
