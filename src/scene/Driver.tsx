@@ -1,16 +1,13 @@
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
-import type { Mesh } from 'three';
+import type { Group } from 'three';
 import { GRID_POSE, WORLD, surfaceAt } from '../core/layout.ts';
 import { createCarInput, driveIntent } from '../core/input.ts';
-import { PALETTE } from '../core/palette.ts';
 import { advance, createSim, placeSim, poseForRender, type Sim } from '../core/sim.ts';
 import { createStick, type Stick } from '../core/steering.ts';
 import { carPose } from '../state/carPose.ts';
+import { Car } from './Car.tsx';
 import { isTextEntry, useKeyboardInput } from './useKeyboardInput.ts';
-
-/** The car for now: a box the car's size. */
-const BOX = { width: 1.9, height: 0.8, length: 3.6 } as const;
 
 /** Runs before the chase camera, which reads the pose this writes. */
 export const DRIVER_PRIORITY = -2;
@@ -32,14 +29,14 @@ function makeSim(): Sim {
 
 /**
  * Owns the car's simulation. Each frame it reads the keys (or the touch stick), advances the
- * fixed-step simulation, writes `carPose`, and moves the car's box. `R` puts the car back on the
+ * fixed-step simulation, writes `carPose`, and places the car's model (`Car`) at the pose. `R` puts the car back on the
  * grid.
  */
 export function Driver({ stick = NO_STICK }: { stick?: Stick }) {
   const keys = useKeyboardInput();
   const sim = useMemo(() => makeSim(), []);
   const input = useMemo(() => createCarInput(), []);
-  const box = useRef<Mesh>(null);
+  const car = useRef<Group>(null);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -56,16 +53,13 @@ export function Driver({ stick = NO_STICK }: { stick?: Stick }) {
     driveIntent(keys, stick, input);
     advance(sim, input, dt);
     writePose(sim, input.throttle);
-    const mesh = box.current;
-    if (!mesh) return;
-    mesh.position.set(carPose.x, BOX.height / 2, carPose.z);
-    mesh.rotation.set(0, carPose.heading, 0);
+    car.current?.position.set(carPose.x, 0, carPose.z);
+    car.current?.rotation.set(0, carPose.heading, 0);
   }, DRIVER_PRIORITY);
 
   return (
-    <mesh ref={box}>
-      <boxGeometry args={[BOX.width, BOX.height, BOX.length]} />
-      <meshLambertMaterial color={PALETTE.livery} flatShading />
-    </mesh>
+    <group ref={car}>
+      <Car />
+    </group>
   );
 }
