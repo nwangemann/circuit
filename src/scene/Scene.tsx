@@ -8,6 +8,7 @@ import type { Stick } from '../core/steering.ts';
 import { sceneVisibility, setContextLost, subscribeVisibility } from '../state/visibility.ts';
 import { ChaseCamera } from './ChaseCamera.tsx';
 import { Driver } from './Driver.tsx';
+import { NameSign } from './NameSign.tsx';
 import { Greybox } from './Greybox.tsx';
 import { Ground } from './Ground.tsx';
 import { Joystick } from './Joystick.tsx';
@@ -65,6 +66,7 @@ export default function Scene({ stick }: { stick: Stick }) {
         <Ground />
         <Kerbs />
         <Greybox />
+        <NameSign />
         <Driver stick={stick} />
         <ChaseCamera />
         <ContextWatch />

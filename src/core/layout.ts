@@ -100,6 +100,13 @@ export const SIGN = {
   lineGap: 2,
 } as const;
 
+/** The hill under the name sign: a half sphere scaled to these sizes (x, y, z), metres. */
+export const SIGN_HILL = { x: 66, z: -132, size: [60, 12, 22] } as const satisfies {
+  x: number;
+  z: number;
+  size: Vec3;
+};
+
 /** How far either side of the centre line the gantry's posts stand. */
 const GANTRY_HALF_SPAN = 6.5;
 

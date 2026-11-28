@@ -1,10 +1,10 @@
 import type { Collider } from '../core/car.ts';
-import { SIGN, SOLIDS } from '../core/layout.ts';
+import { SOLIDS } from '../core/layout.ts';
 import { PALETTE } from '../core/palette.ts';
 
 /**
  * Stand-ins until the real models arrive: one grey box per solid thing, at the size of its
- * collider (a circle becomes the square round it), and a thin slab where the name sign will be.
+ * collider (a circle becomes the square round it).
  * Heights are the real objects' heights from the specs.
  */
 const HEIGHT = {
@@ -15,13 +15,6 @@ const HEIGHT = {
   // Five tiers, each 0.9 higher than the last.
   grandstand: 4.5,
   gantryPost: 7,
-} as const;
-
-/** The sign's extent: two lines of 7-cube letters with a two-pitch gap, about 48.6 m wide. */
-const SIGN_SIZE = {
-  width: 48.6,
-  height: (7 * 2 + SIGN.lineGap) * SIGN.pitch,
-  depth: SIGN.cube,
 } as const;
 
 function GreyBox({ c, height }: { c: Collider; height: number }) {
@@ -47,10 +40,6 @@ export function Greybox() {
       {SOLIDS.gantryPosts.map((c, i) => (
         <GreyBox key={`post-${i}`} c={c} height={HEIGHT.gantryPost} />
       ))}
-      <mesh position={[SIGN.x, SIGN.baseY + SIGN_SIZE.height / 2, SIGN.z]}>
-        <boxGeometry args={[SIGN_SIZE.width, SIGN_SIZE.height, SIGN_SIZE.depth]} />
-        <meshLambertMaterial color={PALETTE.garageWall} flatShading />
-      </mesh>
     </>
   );
 }
