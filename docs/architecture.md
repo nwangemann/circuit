@@ -87,7 +87,7 @@ Still to come: places, parking and camera stations in the layout, and the chase 
 - `Ground.tsx`: the grass, the tarmac ribbon and the paved shapes, in flat colours. The flat layers are a centimetre or two apart, so each is also pulled toward the camera in depth (`polygonOffset`) to keep them from flickering when seen from far off.
 - `Greybox.tsx`: stand-ins until the real models arrive: one grey box per solid thing at its collider's size and its real height, and a thin slab where the name sign will be.
 - `QualityGovernor.tsx`: lowers the pixel ratio when frames run slow (`?quality=off` pins it).
-- `PerfProbe.tsx`: feeds the `?perf` overlay: draw calls, triangles, mean and p95 frame time, pixel ratio, and a frame count in `data-frames`.
+- `PerfProbe.tsx`: feeds the `?perf` overlay: draw calls, triangles, mean and p95 frame time, pixel ratio, and a frame count in `data-frames`; and, for browser tests, the car's `data-x`, `data-z`, `data-speed` and `data-zone` (the place the car is in; empty until the places exist).
 - `clickable.ts`: `opens(route)`, the props that make an object open a place: the click (unless the press moved more than 6 px) and the pointer cursor. Not used yet.
 - `useKeyboardInput.ts`: keeps one `InputState` up to date from the window's key events, ignores keys typed into a text field or with a modifier, and releases every key when the window loses focus or the page is hidden. The `Driver` uses it.
 - `threeCatalogue.ts`: the three.js classes the scene uses, registered with React Three Fiber one by one so the rest of three.js is left out of the build.

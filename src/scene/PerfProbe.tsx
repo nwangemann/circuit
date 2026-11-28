@@ -1,6 +1,7 @@
 import { useFrame } from '@react-three/fiber';
 import { useRef } from 'react';
 import { FrameStats } from '../core/frame-stats.ts';
+import { carPose } from '../state/carPose.ts';
 
 const REPORT_EVERY = 0.5;
 
@@ -14,10 +15,20 @@ export interface PerfReport {
   p95Ms: number;
   /** The renderer's device pixel ratio (the quality governor may lower it). */
   dpr: number;
+  /** Where the car is and how fast it goes, from `carPose`, for browser tests. */
+  x: number;
+  z: number;
+  speed: number;
+  /**
+   * The place whose box the car is in, as a link path, or empty. Always empty until the places
+   * exist (`zoneAt` in `core/layout.ts`).
+   */
+  zone: string;
 }
 
 /**
- * Reports draw calls, triangles and frame times twice a second, without React state.
+ * Reports draw calls, triangles, frame times and where the car is, twice a second, without React
+ * state.
  * The report object is reused, so copy what you keep.
  */
 export function PerfProbe({ onReport }: { onReport: (report: Readonly<PerfReport>) => void }) {
@@ -30,6 +41,10 @@ export function PerfProbe({ onReport }: { onReport: (report: Readonly<PerfReport
     meanMs: 0,
     p95Ms: 0,
     dpr: 1,
+    x: 0,
+    z: 0,
+    speed: 0,
+    zone: '',
   });
 
   const frames = useRef(0);
@@ -48,6 +63,9 @@ export function PerfProbe({ onReport }: { onReport: (report: Readonly<PerfReport
     r.dpr = gl.getPixelRatio();
     r.meanMs = stats.current.mean();
     r.p95Ms = stats.current.percentile(0.95);
+    r.x = carPose.x;
+    r.z = carPose.z;
+    r.speed = carPose.speed;
     onReport(r);
   });
 
