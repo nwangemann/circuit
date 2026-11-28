@@ -9,6 +9,7 @@ import { sceneVisibility, setContextLost, subscribeVisibility } from '../state/v
 import { ChaseCamera } from './ChaseCamera.tsx';
 import { Driver } from './Driver.tsx';
 import { NameSign } from './NameSign.tsx';
+import { Trackside } from './Trackside.tsx';
 import { Greybox } from './Greybox.tsx';
 import { Ground } from './Ground.tsx';
 import { Joystick } from './Joystick.tsx';
@@ -67,6 +68,7 @@ export default function Scene({ stick }: { stick: Stick }) {
         <Kerbs />
         <Greybox />
         <NameSign />
+        <Trackside />
         <Driver stick={stick} />
         <ChaseCamera />
         <ContextWatch />
