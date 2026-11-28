@@ -12,9 +12,6 @@ const HEIGHT = {
   bay: 4,
   // Base to the top of the cabin's roof.
   tower: 12.4,
-  // Five tiers, each 0.9 higher than the last.
-  grandstand: 4.5,
-  gantryPost: 7,
 } as const;
 
 function GreyBox({ c, height }: { c: Collider; height: number }) {
@@ -36,10 +33,6 @@ export function Greybox() {
         <GreyBox key={`bay-${i}`} c={c} height={HEIGHT.bay} />
       ))}
       <GreyBox c={SOLIDS.tower} height={HEIGHT.tower} />
-      <GreyBox c={SOLIDS.grandstand} height={HEIGHT.grandstand} />
-      {SOLIDS.gantryPosts.map((c, i) => (
-        <GreyBox key={`post-${i}`} c={c} height={HEIGHT.gantryPost} />
-      ))}
     </>
   );
 }
