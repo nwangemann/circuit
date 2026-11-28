@@ -13,7 +13,7 @@ Measured numbers for the production build, and how to take them again. The budge
 
 ## Results
 
-Taken on 2026-11-28 on an Apple M1 Pro laptop, 1280 × 720 CSS pixels at 2×, with the lap timer, the arrival, the dust, the flags, the loading sign and the project screenshots in. Ranges are across three runs: on this machine a view's frame work sits near 1 ms in some runs and near 3 ms in others, which points at the browser's own scheduling and not the scene.
+Taken on 2026-11-28 on an Apple M1 Pro laptop, 1280 × 720 CSS pixels at 2×, with the lap timer, the arrival, the dust, the flags, the loading sign, the project screenshots and the paddock's focus card in. Ranges are across three runs: on this machine a view's frame work sits near 1 ms in some runs and near 3 ms in others, which points at the browser's own scheduling and not the scene.
 
 ### Load
 
@@ -57,7 +57,7 @@ The adaptive resolution stayed at the device's full pixel ratio throughout.
 | What                                        | Gzipped | Ceiling | Budget |
 | ------------------------------------------- | ------- | ------- | ------ |
 | JavaScript before the resume is interactive | 74 KB   | 76 KB   | 80 KB  |
-| All JavaScript, with the scene              | 303 KB  | 306 KB  | 320 KB |
+| All JavaScript, with the scene              | 304 KB  | 306 KB  | 320 KB |
 
 three.js is the largest part, then React and React Three Fiber; `npm run size:check` prints each share. The resume is in `index.html` itself. Nothing else is downloaded: no models, textures or fonts.
 
@@ -70,6 +70,7 @@ The scene itself downloads none. A project's panel loads that project's screensh
 - **One draw call per object, or per kind of object.** The garage's shell and props, a bay, the tower, the car's body, the boards: each is a list of simple shapes baked into one geometry with a colour per vertex (`scene/mergeParts.ts`). Things that repeat (tyres, kerbs, trees, masts, the crowd, the six bays, the name's cubes, the start lamps) are instanced.
 - **Text shares textures.** The garage's five screens are one canvas and one mesh; the bays' name boards share one atlas, and so do all the boards round the lap.
 - **Screens redraw rarely.** On a route change, and the skills screen every two seconds; never per frame.
+- **Proximity focus costs nothing per frame.** The slice the car is in is a few lines of arithmetic in the driver's step; the bays' lights and the card change only when it changes.
 - **Small motions are cheap.** The dust is a second pool of the smoke's particles (one draw call); the two flags move eighteen vertices; the tower's ring changes one colour.
 - **Glow without a post-processing pass.** Unlit colours and a few additive sheets and sprites.
 - **Shadows without shadow maps.** A dark disc under the car.

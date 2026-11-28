@@ -13,7 +13,7 @@
 
 ## Budgets
 
-`npm run size:check` (part of `npm run check`) builds the app and fails when the gzipped JavaScript passes a ceiling set just above today's sizes: 74 KB to paint the resume (ceiling 76) and 303 KB in all (ceiling 306, last raised when the demo extras, the contact rework and the newest-first career arrived). A ceiling is raised on purpose, in the change that needs it, and never past the budget below. The script also prints where the bytes go: today three.js is 131 KB, React Three Fiber 51 KB, React 67 KB and this project's own code 29 KB. The other rows are targets until a script enforces them.
+`npm run size:check` (part of `npm run check`) builds the app and fails when the gzipped JavaScript passes a ceiling set just above today's sizes: 74 KB to paint the resume (ceiling 76) and 304 KB in all (ceiling 306, last raised when the demo extras, the contact rework and the newest-first career arrived). A ceiling is raised on purpose, in the change that needs it, and never past the budget below. The script also prints where the bytes go: today three.js is 131 KB, React Three Fiber 51 KB, React 67 KB and this project's own code 29 KB. The other rows are targets until a script enforces them.
 
 | What                                                        | Budget                                         |
 | ----------------------------------------------------------- | ---------------------------------------------- |
