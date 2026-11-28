@@ -118,7 +118,7 @@ DOM elements, so they are sharp, selectable and readable by a screen reader:
 - **Place button:** shows while the car is in a box: "Open Career".
 - **Panel:** an `<aside>` styled as a pit-wall display. A career stop shows "Lap n of 7", role, organisation, dates, the growth sentence, highlights, milestones and skills, and a **lap chart**: the outline of the circuit with seven markers, the reached ones lit; each marker is a link to its stop. A project shows title, description, tags, and "Repository" and "Live page" links. Previous, Next and Close buttons.
 - **Contact card:** name, title and the links from `PROFILE.links`.
-- **Mini-map:** the circuit outline with the car as a dot and the four places as links.
+- **Mini-map:** once the visitor is driving, the circuit's outline in a corner with the car as a dot and the three places as links.
 - **Plain resume link:** always available (`?plain`).
 - **Status line:** a visually hidden `aria-live="polite"` line that says where the visitor is after each move.
 

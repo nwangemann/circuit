@@ -21,6 +21,11 @@
 - One keymap for every key, matched by the key's position on the keyboard: the same table drives, steps, opens, resets and navigates, and leaves text fields, scrolling panels and focused controls their own keys.
 - A click or tap on the garage, a bay or the tower opens its place; a drag that starts on one does not.
 
+### Finding the way
+
+- A lap chart in the career panels: the circuit's outline with a marker for each stop, each a link, lit up to the open stop.
+- A mini-map while driving: the circuit, the car as a dot, and the three places as links.
+
 ### Buildings
 
 - The paddock: six identical open bays in an arc, each with a plinth, a ring of light and the project's title on a board over the front. A click on a bay opens its project.

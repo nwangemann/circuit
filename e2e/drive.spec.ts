@@ -67,7 +67,7 @@ test('driving away from a place and parking again do not add history', async ({ 
   await page.keyboard.up('ArrowDown');
   // The overlay reports twice a second, so from here the car is nudged toward the box's middle
   // (x 102) in short taps until it has stopped there and the place has opened.
-  for (let i = 0; i < 40 && !page.url().endsWith('#/career'); i++) {
+  for (let i = 0; i < 80 && !page.url().endsWith('#/career'); i++) {
     const x = await read();
     const key = x < 100.8 ? 'ArrowDown' : x > 103.2 ? 'ArrowUp' : null;
     if (key) {

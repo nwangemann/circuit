@@ -115,3 +115,41 @@ test('the contact card has the name, the title and the two links, and nothing el
   }
   await expect(panel.locator('a[href^="mailto:"], a[href^="tel:"]')).toHaveCount(0);
 });
+
+test('the lap chart links every stop by name, and marks the open one', async ({ page }) => {
+  await page.goto('/#/career/hovrtek');
+  const chart = page.getByRole('group', { name: /^Lap chart/ });
+  const links = chart.getByRole('link');
+  await expect(links).toHaveCount(CAREER.length);
+  for (const [i, stop] of CAREER.entries()) {
+    await expect(links.nth(i)).toHaveAttribute('href', `#/career/${stop.id}`);
+    await expect(links.nth(i)).toHaveAccessibleName(
+      `Lap ${i + 1}: ${stop.role}, ${stop.organisation}`,
+    );
+  }
+  const at = CAREER.findIndex((s) => s.id === 'hovrtek');
+  await expect(links.nth(at)).toHaveAttribute('aria-current', 'page');
+  await links.nth(at + 2).click();
+  await expect(page).toHaveURL(new RegExp(`#/career/${CAREER[at + 2]!.id}$`));
+});
+
+test('the mini-map shows once driving, with the car and links to the three places', async ({
+  page,
+}) => {
+  await page.goto('/?perf');
+  await expect(page.locator('output.perf')).toHaveAttribute('data-frames', /[1-9]/);
+  const map = page.getByRole('navigation', { name: 'Map' });
+  await expect(map).toHaveCount(0);
+  await page.keyboard.down('ArrowUp');
+  await expect(map).toBeVisible();
+  await page.keyboard.up('ArrowUp');
+  for (const name of ['Career', 'Projects', 'Contact']) {
+    await expect(map.getByRole('link', { name })).toHaveAttribute(
+      'href',
+      `#/${name.toLowerCase()}`,
+    );
+  }
+  await expect(map.locator('.track-map-car')).toHaveAttribute('transform', /^translate\(/);
+  await map.getByRole('link', { name: 'Contact' }).click();
+  await expect(page).toHaveURL(/#\/contact$/);
+});

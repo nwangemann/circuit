@@ -6,6 +6,7 @@
   --text: #eef2ff;
   --text-muted: #a9b2d6;
   --accent: #19d3c5;
+  --livery-accent: #ff4fa3;
   font-family: system-ui, sans-serif;
   line-height: 1.5;
   background: var(--panel);
@@ -703,4 +704,102 @@ a {
   color: var(--text);
   font: inherit;
   cursor: pointer;
+}
+
+/* The track map: the lap chart in the career panels and the mini-map while driving. */
+.track-map {
+  display: block;
+  overflow: visible;
+}
+
+.track-map-line {
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 5;
+  stroke-linejoin: round;
+}
+
+.track-map-hit {
+  fill: transparent;
+}
+
+.track-map-lap {
+  fill: var(--panel);
+  stroke: var(--text-muted);
+  stroke-width: 2.5;
+}
+
+.track-map-lap.reached,
+.track-map-lap.current {
+  fill: var(--accent);
+  stroke: var(--panel);
+}
+
+.track-map-lap.current {
+  r: 9px;
+  stroke: var(--text);
+}
+
+.track-map-number {
+  fill: var(--text-muted);
+  font-size: 13px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+.track-map a:focus-visible {
+  outline: none;
+}
+
+.track-map a:focus-visible .track-map-hit {
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+
+.track-map a:hover .track-map-lap,
+.track-map a:hover .track-map-place {
+  stroke: var(--text);
+}
+
+.lap-chart {
+  width: 100%;
+  max-width: 13rem;
+  margin: 0.25rem auto 0.75rem;
+}
+
+.lap-chart.large {
+  max-width: 17rem;
+}
+
+.track-map-place {
+  fill: var(--accent);
+  stroke: var(--panel);
+  stroke-width: 2;
+}
+
+.track-map-car {
+  fill: var(--livery-accent);
+  stroke: var(--text);
+  stroke-width: 2;
+}
+
+.mini-map {
+  position: fixed;
+  top: calc(4.25rem + env(safe-area-inset-top));
+  right: calc(0.75rem + env(safe-area-inset-right));
+  width: 8.5rem;
+  padding: 0.4rem;
+  border: 1px solid var(--panel-edge);
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--panel) 80%, transparent);
+}
+
+@media (max-width: 40rem), (max-height: 30rem) {
+  .mini-map {
+    width: 6rem;
+  }
+  /* In a bottom sheet the chart is a small figure, so the text stays in view. */
+  .lap-chart:not(.large) {
+    max-width: 8rem;
+  }
 }

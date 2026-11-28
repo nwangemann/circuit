@@ -1,6 +1,7 @@
 import { CAREER, formatRange } from '../content/resume.ts';
 import { formatRoute, type Route } from '../core/route.ts';
 import { Panel } from './Panel.tsx';
+import { LapChart } from './TrackMap.tsx';
 
 /** One career stop: the lap, the role, where and when, and what was done and learned there. */
 export function StopPanel({ route, index }: { route: Route; index: number }) {
@@ -18,6 +19,7 @@ export function StopPanel({ route, index }: { route: Route; index: number }) {
         <span className="panel-muted"> · {stop.location}</span>
       </p>
       <p className="panel-muted">{formatRange(stop)}</p>
+      <LapChart reached={index} />
       <p>{stop.summary}</p>
       <p className="panel-growth">{stop.growth}</p>
       {stop.highlights.length > 0 && (
@@ -52,6 +54,7 @@ export function StopPanel({ route, index }: { route: Route; index: number }) {
 export function CareerPanel({ route }: { route: Route }) {
   return (
     <Panel route={route} label="Career" eyebrow={`${CAREER.length} laps`} heading="Career">
+      <LapChart reached={-1} large />
       <ol className="panel-list">
         {CAREER.map((stop, i) => (
           <li key={stop.id}>

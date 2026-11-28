@@ -87,6 +87,7 @@ A link, a key press, a click and parking all change the same address, so they al
 - `signs.ts`: labels drawn into one canvas, as maths: `fitLabel` sizes a label's text to its cell, `packCells` lays cells out in rows, `cellUv` gives a cell's texture coordinates.
 - `bay.ts`: one project bay's parts as numbers, in the bay's own frame (open front toward +Z): walls, dark liners, roof, floor, the plinth and its ring, the name board, the strips of light, and the size the project models fit.
 - `tower.ts`: the control tower's parts as numbers, and `aerialLit`, when its lamp is on.
+- `trackMap.ts`: the map of the circuit as numbers: its frame (`MAP_VIEW`, for an SVG `viewBox` in world x and z), `lapMarkers(count)` evenly round the lap, and `placeMarkers()` at the three places' boxes.
 - `project.ts`: `projectPoint`, where a world point lands in a camera's view; the station tests use it.
 
 ## State modules
@@ -144,6 +145,7 @@ A link, a key press, a click and parking all change the same address, so they al
 - `StopPanel.tsx`: a career stop ("Lap n of 7", role, organisation, dates, summary, growth, highlights, milestones, skills), and the career overview as seven links.
 - `ProjectPanel.tsx`: a project ("Bay n of 6", title, description, tags, and "Repository" and "Live page" links that open in a new tab), and the projects overview as six links.
 - `ContactCard.tsx`: the name, the title and the links from `PROFILE.links`.
+- `TrackMap.tsx`: one SVG map, used two ways. `LapChart` is the circuit's outline with a marker per career stop, each a link named "Lap 3: role, organisation", filled up to the open stop; it is in every stop's panel and, larger, at the career overview. `MiniMap` shows while driving: the outline, the three places as links, and the car as a dot moved by its own animation-frame loop from `carPose` (no React state).
 - `KeyHelp.tsx`: the key list, a small dialog that `?` shows and hides (`state/help.ts`); it takes focus while open and gives it back.
 - `PlaceButton.tsx`: shows while the car is in a place's armed box on the home route and names the place ("Open Career"). A click or tap opens it (`Enter` and `Space` from the page do the same, through `useKeys`). Part of the overlay.
 - `Dock.tsx`: four links to the spaces, always on screen; the current one is marked.
@@ -171,5 +173,5 @@ A link, a key press, a click and parking all change the same address, so they al
   - `e2e/keys.spec.ts`: the keyboard controls (number keys, arrows, Escape, holding the brake to drive away, letters matched by position, Enter left to a focused link), the dock, and the links between the scene and the plain resume.
   - `e2e/lifecycle.spec.ts`: losing and restoring the WebGL context (the plain resume stands in meanwhile), and a hidden page drawing no frames.
   - `e2e/tour.spec.ts`: every route (home, both overviews, all seven stops, all six projects, contact). It waits for the status line to name the place, checks that the car is parked in the route's box, and fails on a console error, a failed request or a canvas of one flat colour.
-  - `e2e/panels.spec.ts`: a stop's panel and its Previous, Next and Close; the career overview's links; focus moving to the heading and back to the dock for a keyboard user; every project's repository and live-page links; the projects overview; the contact card's two links and no others.
+  - `e2e/panels.spec.ts`: a stop's panel and its Previous, Next and Close; the career overview's links; focus moving to the heading and back to the dock for a keyboard user; every project's repository and live-page links; the projects overview; the contact card's two links and no others; the lap chart's named links; the mini-map appearing once driving.
   - `e2e/click.spec.ts`: a click on a bay opens a project, and a drag that starts on one does not.

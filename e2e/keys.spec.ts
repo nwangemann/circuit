@@ -42,7 +42,8 @@ test('keys are matched by position, and a focused control keeps Enter and Space'
   await page.keyboard.press('KeyH');
   await expect(page).toHaveURL(/#\/$/);
   // Enter on a focused dock link follows the link; it is not taken as "open the place".
-  await page.getByRole('link', { name: 'Contact' }).focus();
+  const dock = page.getByRole('navigation', { name: 'Sections' });
+  await dock.getByRole('link', { name: 'Contact' }).focus();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/#\/contact$/);
 });
