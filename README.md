@@ -2,11 +2,11 @@
 
 An interactive 3D resume. A small cartoon race circuit at blue hour that the visitor drives round in a generic open-wheel car: the career is a garage beside the main straight, six pinned projects are bays in the paddock, and contact details are at the control tower.
 
-> Status: in development. Driving works: the car starts on the grid facing the name sign and can be driven round the whole circuit with the keys (`W` `A` `S` `D` or the arrows, `R` to return to the grid) or a touch stick, past the grandstand, floodlights and trees. The plain resume (`?plain`), a link for every place (try `#/career/hovrtek`), the dock and the fallback when WebGL is missing or lost also work. The garage, paddock bays and tower are still grey boxes, and opening a place does not yet park the car or show its panel.
+> Status: in development. Driving works: the car starts parked in the garage, nose out, and can be driven out and round the whole circuit with the keys (`W` `A` `S` `D` or the arrows, `R` to return to the garage) or a touch stick, past the grandstand, floodlights and trees. The plain resume (`?plain`), a link for every place (try `#/career/hovrtek`), the dock and the fallback when WebGL is missing or lost also work. The garage, paddock bays and tower are still grey boxes, and opening a place does not yet park the car or show its panel.
 
 ## What it will be
 
-- **Home:** the car on the grid, facing the name in lit letters beyond the first corner. Drive anywhere.
+- **Home:** the car parked in the garage, nose out. Drive out onto the circuit, where the name stands in lit letters beyond the first corner. Drive anywhere.
 - **Career:** the garage, with seven stops shown as laps 1 to 7.
 - **Projects:** the six repositories pinned on GitHub, one per paddock bay.
 - **Contact:** the control tower, with links to GitHub and LinkedIn.

@@ -1,0 +1,324 @@
+import { describe, expect, it } from 'vitest';
+import { wrapAngle, type CarInput } from './car.ts';
+import { steerToward } from './driver.ts';
+import { PLACE_BOXES, START_POSE, boxFor, zoneIndexAt } from './layout.ts';
+import { HOME, formatRoute, type Known, type Route } from './route.ts';
+import {
+  SESSION,
+  createSession,
+  resetSession,
+  stepSession,
+  type Session,
+  type SessionContext,
+} from './session.ts';
+import { placeSim } from './sim.ts';
+import { nearestOnTrack } from './track.ts';
+
+const KNOWN: Known = {
+  stops: ['s1', 's2', 's3', 's4', 's5', 's6'],
+  projects: ['a', 'b', 'c', 'd', 'e', 'f'],
+};
+const CTX: SessionContext = { known: KNOWN, reduced: false };
+const REDUCED: SessionContext = { known: KNOWN, reduced: true };
+
+/** Every route other than home: 15 with six stops and six projects. */
+const ROUTES: readonly Route[] = [
+  { space: 'career', stop: null },
+  ...KNOWN.stops.map((stop): Route => ({ space: 'career', stop })),
+  { space: 'projects', project: null },
+  ...KNOWN.projects.map((project): Route => ({ space: 'projects', project })),
+  { space: 'contact' },
+];
+
+const DT = 1 / 60;
+const IDLE: CarInput = { throttle: 0, steer: 0 };
+const GO: CarInput = { throttle: 1, steer: 0 };
+const PROJECTS: Route = { space: 'projects', project: null };
+const PROJECTS_BOX = PLACE_BOXES[1]!;
+
+interface Run {
+  opened: string[];
+  left: number;
+}
+
+/** Runs `seconds` of frames on one route with one input, and records the events. */
+function run(
+  s: Session,
+  route: Route,
+  input: CarInput,
+  seconds: number,
+  ctx = CTX,
+  log: Run = { opened: [], left: 0 },
+): Run {
+  for (let t = 0; t < seconds - 1e-9; t += DT) {
+    const e = stepSession(s, route, input, DT, ctx);
+    if (e.kind === 'open') log.opened.push(formatRoute(e.route!));
+    if (e.kind === 'leave') log.left++;
+  }
+  return log;
+}
+
+/**
+ * Drives on home toward a point and stops on it: steer toward it, throttle while far, brake to a
+ * stop near it. Gives up after `seconds`. Records events.
+ */
+function driveTo(s: Session, x: number, z: number, seconds = 10, log?: Run): Run {
+  const out = log ?? { opened: [], left: 0 };
+  const input: CarInput = { throttle: 0, steer: 0 };
+  for (let t = 0; t < seconds; t += DT) {
+    const car = s.sim.state;
+    const d = Math.hypot(x - car.x, z - car.z);
+    input.steer = d > 1 ? steerToward(car, x, z) : 0;
+    const stopping = (car.speed * car.speed) / (2 * 30) + 0.5;
+    input.throttle = d > stopping ? 1 : car.speed > 0.6 ? -1 : 0;
+    run(s, HOME, input, DT, CTX, out);
+    if (d < 0.8 && Math.abs(car.speed) < 0.05) break;
+  }
+  return out;
+}
+
+/** A session with the car on the paddock pad, 12 m east of the projects box, facing it. */
+function nearProjects(): Session {
+  const s = createSession();
+  run(s, HOME, IDLE, DT);
+  placeSim(s.sim, { x: PROJECTS_BOX.x + 12, z: PROJECTS_BOX.z, heading: -Math.PI / 2 });
+  return s;
+}
+
+describe('the start', () => {
+  it('is in the garage, at rest, nose out', () => {
+    const s = createSession();
+    expect(s.sim.state).toMatchObject({ x: START_POSE.x, z: START_POSE.z, speed: 0 });
+    expect(s.sim.state.heading).toBeCloseTo(-Math.PI / 2);
+    expect(zoneIndexAt(START_POSE.x, START_POSE.z)).toBe(0);
+  });
+
+  it('does not open Career while the car sits in the garage, but does once it has been out', () => {
+    const s = createSession();
+    expect(run(s, HOME, IDLE, 3).opened).toEqual([]);
+    expect(s.zone).toBe(-1);
+    // Drive out of the box, stop, then back into it in reverse.
+    const log = run(s, HOME, GO, 0.8);
+    expect(zoneIndexAt(s.sim.state.x, s.sim.state.z)).toBe(-1);
+    run(s, HOME, { throttle: -1, steer: 0 }, 0.4, CTX, log);
+    expect(log.opened).toEqual([]);
+    while (s.sim.state.x < START_POSE.x - 1.5)
+      run(s, HOME, { throttle: -1, steer: 0 }, DT, CTX, log);
+    run(s, HOME, { throttle: 1, steer: 0 }, 0.2, CTX, log);
+    run(s, HOME, IDLE, 2, CTX, log);
+    expect(zoneIndexAt(s.sim.state.x, s.sim.state.z)).toBe(0);
+    expect(log.opened).toEqual(['#/career']);
+  });
+
+  it('returns there with R, with Career disarmed again', () => {
+    const s = createSession();
+    run(s, HOME, GO, 2);
+    resetSession(s);
+    expect(s.sim.state).toMatchObject({ x: START_POSE.x, z: START_POSE.z, speed: 0 });
+    expect(run(s, HOME, IDLE, 2).opened).toEqual([]);
+  });
+});
+
+describe('parking', () => {
+  it('opens a box once when the car stops in it', () => {
+    const s = nearProjects();
+    const log = driveTo(s, PROJECTS_BOX.x, PROJECTS_BOX.z);
+    expect(zoneIndexAt(s.sim.state.x, s.sim.state.z)).toBe(1);
+    run(s, HOME, IDLE, 3, CTX, log);
+    expect(log.opened).toEqual(['#/projects']);
+  });
+
+  it('shows the place button while stopped in an armed box, until it opens', () => {
+    const s = nearProjects();
+    run(s, HOME, IDLE, DT);
+    expect(s.zone).toBe(-1);
+    placeSim(s.sim, PROJECTS_BOX);
+    expect(run(s, HOME, IDLE, SESSION.parkDwell - 2 * DT).opened).toEqual([]);
+    expect(s.zone).toBe(1);
+    expect(run(s, HOME, IDLE, 4 * DT).opened).toEqual(['#/projects']);
+    expect(s.zone).toBe(-1);
+  });
+
+  it('does not re-open after Escape while the car sits there', () => {
+    const s = nearProjects();
+    driveTo(s, PROJECTS_BOX.x, PROJECTS_BOX.z);
+    const log = run(s, HOME, IDLE, 1);
+    expect(log.opened).toEqual(['#/projects']);
+    // The Driver follows the event; then Escape takes the route home.
+    run(s, PROJECTS, IDLE, 1);
+    expect(run(s, HOME, IDLE, 5).opened).toEqual([]);
+    expect(s.zone).toBe(-1);
+  });
+
+  it('re-opens after driving out and back in', () => {
+    const s = nearProjects();
+    driveTo(s, PROJECTS_BOX.x, PROJECTS_BOX.z);
+    run(s, HOME, IDLE, 1);
+    run(s, PROJECTS, IDLE, 1);
+    const log = run(s, HOME, IDLE, 1);
+    // Out 10 m to the east, then back.
+    driveTo(s, PROJECTS_BOX.x + 10, PROJECTS_BOX.z, 10, log);
+    expect(log.opened).toEqual([]);
+    driveTo(s, PROJECTS_BOX.x, PROJECTS_BOX.z, 10, log);
+    run(s, HOME, IDLE, 1, CTX, log);
+    expect(log.opened).toEqual(['#/projects']);
+  });
+
+  it('never opens a box the car passes through at speed', () => {
+    const s = createSession();
+    run(s, HOME, IDLE, DT);
+    placeSim(s.sim, { x: PROJECTS_BOX.x + 25, z: PROJECTS_BOX.z, heading: -Math.PI / 2 });
+    // Full throttle west, straight through the box, across the pad.
+    const log = run(s, HOME, GO, 3);
+    expect(s.sim.state.x).toBeLessThan(PROJECTS_BOX.x - 10);
+    expect(log.opened).toEqual([]);
+  });
+
+  it('opens nothing at a bay with no project in it', () => {
+    const s = createSession();
+    const few: SessionContext = { known: { stops: [], projects: ['a'] }, reduced: false };
+    const bay = PLACE_BOXES[3]!;
+    stepSession(s, HOME, IDLE, DT, few);
+    placeSim(s.sim, bay);
+    let opened = 0;
+    for (let t = 0; t < 2; t += DT)
+      if (stepSession(s, HOME, IDLE, DT, few).kind === 'open') opened++;
+    expect(opened).toBe(0);
+    expect(s.zone).toBe(-1);
+  });
+});
+
+describe('the valet', () => {
+  it.each(ROUTES.map((r) => [formatRoute(r), r] as const))(
+    'puts the car in the box for %s, at rest',
+    (_, route) => {
+      for (const ctx of [CTX, REDUCED]) {
+        const s = createSession();
+        run(s, HOME, GO, 1.5, ctx);
+        run(s, route, IDLE, ctx.reduced ? DT : 3, ctx);
+        const box = boxFor(route, KNOWN);
+        const car = s.sim.state;
+        expect(Math.hypot(car.x - box.x, car.z - box.z)).toBeLessThan(0.05);
+        expect(car.speed).toBe(0);
+        // Sent by a link from outside the box, it faces out.
+        expect(Math.abs(wrapAngle(car.heading - box.heading))).toBeLessThan(0.01);
+      }
+    },
+  );
+
+  it('places the car at once on the first frame, and from far off', () => {
+    const s = createSession();
+    const contact: Route = { space: 'contact' };
+    run(s, contact, IDLE, DT);
+    expect(s.sim.state).toMatchObject({ x: PLACE_BOXES[8]!.x, z: PLACE_BOXES[8]!.z });
+    // From the tower to the garage is far: placed, not glided.
+    run(s, { space: 'career', stop: null }, IDLE, DT);
+    expect(s.sim.state).toMatchObject({ x: START_POSE.x, z: START_POSE.z });
+  });
+
+  it('glides when near: from one bay to the next it moves part way in one frame', () => {
+    const s = createSession();
+    run(s, { space: 'projects', project: 'a' }, IDLE, 1);
+    const from = PLACE_BOXES[2]!;
+    const to = PLACE_BOXES[3]!;
+    run(s, { space: 'projects', project: 'b' }, IDLE, DT);
+    const moved = Math.hypot(s.sim.state.x - from.x, s.sim.state.z - from.z);
+    expect(moved).toBeGreaterThan(0);
+    expect(moved).toBeLessThan(Math.hypot(to.x - from.x, to.z - from.z) / 2);
+    run(s, { space: 'projects', project: 'b' }, IDLE, 3);
+    expect(Math.hypot(s.sim.state.x - to.x, s.sim.state.z - to.z)).toBeLessThan(0.05);
+  });
+
+  it('keeps the heading of a car that drove into the box, and only centres it', () => {
+    const s = nearProjects();
+    // Arrive heading west, a little off centre, then the box opens.
+    driveTo(s, PROJECTS_BOX.x + 1, PROJECTS_BOX.z + 0.5);
+    const heading = s.sim.state.heading;
+    run(s, PROJECTS, IDLE, 3);
+    expect(Math.hypot(s.sim.state.x - PROJECTS_BOX.x, s.sim.state.z - PROJECTS_BOX.z)).toBeLessThan(
+      0.05,
+    );
+    expect(s.sim.state.heading).toBeCloseTo(heading, 5);
+  });
+
+  it('leaves the car where it is on returning home, and it drives from there', () => {
+    const s = createSession();
+    run(s, PROJECTS, IDLE, 1);
+    run(s, HOME, IDLE, 1);
+    expect(s.sim.state).toMatchObject({ x: PROJECTS_BOX.x, z: PROJECTS_BOX.z, speed: 0 });
+    run(s, HOME, GO, 1);
+    expect(s.sim.state.speed).toBeGreaterThan(5);
+  });
+});
+
+describe('leaving', () => {
+  it('sends leave once after 0.25 s of throttle, and not for steering alone', () => {
+    const s = createSession();
+    run(s, PROJECTS, IDLE, 1);
+    expect(run(s, PROJECTS, { throttle: 0, steer: 1 }, 1).left).toBe(0);
+    expect(run(s, PROJECTS, GO, SESSION.leaveHold - 2 * DT).left).toBe(0);
+    expect(run(s, PROJECTS, GO, 2).left).toBe(1);
+    // Let go and hold again: one more. The brake counts too.
+    run(s, PROJECTS, IDLE, DT);
+    expect(run(s, PROJECTS, { throttle: -1, steer: 0 }, 1).left).toBe(1);
+  });
+
+  it.each(ROUTES.map((r) => [formatRoute(r), r] as const))(
+    'from %s, the car then drives 10 m without touching anything',
+    (_, route) => {
+      const s = createSession();
+      run(s, route, IDLE, 1);
+      const log = run(s, route, GO, 0.5);
+      expect(log.left).toBe(1);
+      // The Driver follows `leave` with the home route.
+      const start = { x: s.sim.state.x, z: s.sim.state.z };
+      let touched = false;
+      for (let t = 0; t < 5; t += DT) {
+        stepSession(s, HOME, GO, DT, CTX);
+        if (s.sim.contact.touching) touched = true;
+        if (Math.hypot(s.sim.state.x - start.x, s.sim.state.z - start.z) >= 10) break;
+      }
+      expect(Math.hypot(s.sim.state.x - start.x, s.sim.state.z - start.z)).toBeGreaterThanOrEqual(
+        10,
+      );
+      expect(touched).toBe(false);
+      // Driving off does not open the place just left.
+      expect(run(s, HOME, IDLE, 2).opened).toEqual([]);
+    },
+  );
+});
+
+describe('the session', () => {
+  it('keeps the nearest place on the track current after every frame', () => {
+    const s = createSession();
+    const probe = { index: 0, distance: 0, along: 0 };
+    const check = () => {
+      nearestOnTrack(s.sim.state.x, s.sim.state.z, probe);
+      expect(s.sim.nearest).toEqual(probe);
+    };
+    check();
+    for (let i = 0; i < 120; i++) {
+      stepSession(s, HOME, { throttle: 1, steer: 0.3 }, DT, CTX);
+      check();
+    }
+    run(s, { space: 'contact' }, IDLE, DT);
+    check();
+  });
+
+  it('allocates nothing on steady frames: the same objects come back changed', () => {
+    const s = createSession();
+    const { sim, event, springs, target } = s;
+    const { state, nearest, contact } = sim;
+    const first = stepSession(s, HOME, GO, DT, CTX);
+    run(s, HOME, GO, 1);
+    run(s, PROJECTS, GO, 1);
+    expect(stepSession(s, HOME, IDLE, DT, CTX)).toBe(first);
+    expect(first).toBe(event);
+    expect(s.sim).toBe(sim);
+    expect(sim.state).toBe(state);
+    expect(sim.nearest).toBe(nearest);
+    expect(sim.contact).toBe(contact);
+    expect(s.springs).toBe(springs);
+    expect(s.target).toBe(target);
+  });
+});

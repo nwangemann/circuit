@@ -62,7 +62,7 @@ Getting from one to the other:
 - **Leaving.** Close, Escape, Home, or just accelerating away. The car is where it was parked, and driving resumes.
 - A box that has just been left does not open again until the car has gone out of it and come back.
 
-The address is the single source of truth for which place is open (`core/route.ts`). Every control changes the route; the car, the camera and the panels follow it. The car's position while driving is not in the address: a reload starts on the grid.
+The address is the single source of truth for which place is open (`core/route.ts`). Every control changes the route; the car, the camera and the panels follow it. The car's position while driving is not in the address: a reload starts with the car parked in the garage.
 
 ### The car
 
@@ -70,7 +70,7 @@ Arcade handling, written as pure maths in `core/car.ts` and stepped 120 times a 
 
 - Top speed 26 m/s on tarmac, 11 m/s on grass, 7 m/s in reverse.
 - It turns in a circle whose radius grows with speed (4.5 m when crawling, about 20 m flat out), so it is nimble in the paddock and has to be placed with a little care through the tightest corners. A lap takes about 23 seconds flat out.
-- There is no damage, no spinning out and no way to get stuck: `R` puts the car back on the grid.
+- There is no damage, no spinning out and no way to get stuck: `R` puts the car back in the garage.
 
 ### Controls
 
@@ -80,7 +80,7 @@ Arcade handling, written as pure maths in `core/car.ts` and stepped 120 times a 
 | `S` / `↓`                                 | Brake, then reverse                                            | The same: reverse out                             |
 | `A` `D` / `←` `→`                         | Steer                                                          | Previous / next stop or project                   |
 | `Enter` or `Space`                        | Open the place whose box the car is in                         | —                                                 |
-| `R`                                       | Back to the grid                                               | —                                                 |
+| `R`                                       | Back to the garage                                             | —                                                 |
 | Dock, `1` `2` `3` `4`                     | Home, Career, Projects, Contact                                | The same                                          |
 | `Esc`                                     | —                                                              | Up one level: item → its space → driving          |
 | `H`                                       | —                                                              | Home (driving)                                    |

@@ -9,9 +9,13 @@ import {
   type Surface,
   type World,
 } from './car.ts';
+import type { TrackNearest } from './track.ts';
 
-/** What the simulation asks of the ground: which surface is under a point. */
-export type SurfaceAt = (x: number, z: number) => Surface;
+/**
+ * What the simulation asks of the ground: which surface is under a point. It also writes the
+ * nearest place on the track into `nearest`, so one search a step serves everything that needs it.
+ */
+export type SurfaceAt = (x: number, z: number, nearest: TrackNearest) => Surface;
 
 /**
  * The car's motion in fixed steps of `1 / CAR.stepHz` seconds, whatever the frame rate, so the
@@ -32,6 +36,10 @@ export interface Sim {
    * place and scrape of the last step that touched. `touching` is false after a clear frame.
    */
   contact: Contact;
+  /** The nearest place on the track to `state`, kept current by every step and `placeSim`. */
+  nearest: TrackNearest;
+  /** The surface under `state`, which the next step drives on. */
+  surface: Surface;
 }
 
 export interface Pose {
@@ -56,6 +64,7 @@ function copyState(from: Readonly<CarState>, to: CarState): void {
 
 export function createSim(world: World, surfaceAt: SurfaceAt, start: Readonly<Pose>): Sim {
   const state: CarState = { x: start.x, z: start.z, heading: start.heading, speed: 0, steer: 0 };
+  const nearest: TrackNearest = { index: 0, distance: 0, along: 0 };
   return {
     state,
     previous: { ...state },
@@ -63,6 +72,8 @@ export function createSim(world: World, surfaceAt: SurfaceAt, start: Readonly<Po
     world,
     surfaceAt,
     contact: createContact(),
+    nearest,
+    surface: surfaceAt(state.x, state.z, nearest),
   };
 }
 
@@ -78,6 +89,7 @@ export function placeSim(sim: Sim, pose: Readonly<Pose>): void {
   sim.contact.touching = false;
   sim.contact.impact = 0;
   sim.contact.scrape = 0;
+  sim.surface = sim.surfaceAt(sim.state.x, sim.state.z, sim.nearest);
 }
 
 const stepContact = createContact();
@@ -96,14 +108,8 @@ export function advance(sim: Sim, input: Readonly<CarInput>, frameDt: number): n
   // The small allowance keeps a frame of exactly n steps from running n − 1 through rounding.
   while (sim.accumulator >= STEP - 1e-9 && steps < MAX_STEPS) {
     copyState(sim.state, sim.previous);
-    stepCar(
-      sim.state,
-      input,
-      STEP,
-      sim.surfaceAt(sim.state.x, sim.state.z),
-      sim.world,
-      stepContact,
-    );
+    stepCar(sim.state, input, STEP, sim.surface, sim.world, stepContact);
+    sim.surface = sim.surfaceAt(sim.state.x, sim.state.z, sim.nearest);
     if (stepContact.touching) {
       contact.touching = true;
       contact.x = stepContact.x;

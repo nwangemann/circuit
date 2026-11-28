@@ -69,8 +69,11 @@ describe('advance', () => {
       },
       START,
     );
+    // Once for the start, then once after each step, for the next step to drive on.
+    expect(seen).toEqual([0]);
     for (let i = 0; i < 600; i++) advance(sim, { throttle: 1, steer: 0 }, STEP);
-    expect(seen).toHaveLength(600);
+    expect(seen).toHaveLength(601);
+    expect(seen[600]).toBe(sim.state.z);
     expect(sim.state.speed).toBeCloseTo(CAR.grassSpeed, 6);
   });
 

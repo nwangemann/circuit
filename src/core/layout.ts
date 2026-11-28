@@ -65,10 +65,14 @@ export function onPaved(x: number, z: number): boolean {
 
 const nearestScratch: TrackNearest = { index: 0, distance: 0, along: 0 };
 
-/** What is under a point: tarmac on the track and the paved shapes, grass everywhere else. */
-export function surfaceAt(x: number, z: number): Surface {
-  if (onPaved(x, z)) return 'tarmac';
-  return nearestOnTrack(x, z, nearestScratch).distance <= TRACK_HALF_WIDTH ? 'tarmac' : 'grass';
+/**
+ * What is under a point: tarmac on the track and the paved shapes, grass everywhere else. Writes
+ * the nearest place on the track into `nearest` (a scratch object if none is given), always, so
+ * the simulation's one search a step also serves the zone, lap and map code.
+ */
+export function surfaceAt(x: number, z: number, nearest: TrackNearest = nearestScratch): Surface {
+  const onTrack = nearestOnTrack(x, z, nearest).distance <= TRACK_HALF_WIDTH;
+  return onTrack || onPaved(x, z) ? 'tarmac' : 'grass';
 }
 
 /** The middle of the paddock pad, which the six bays stand round. */
@@ -185,7 +189,7 @@ export const COLLIDERS: readonly Collider[] = [
 /** What the car's motion needs to know about the world. */
 export const WORLD: World = { colliders: COLLIDERS, bounds: BOUNDS };
 
-/** Where the car starts, and where `R` puts it back: on the grid, facing along the lap. */
+/** The grid slot: on the main straight, facing along the lap. */
 export const GRID_POSE = GRID;
 
 /** The car is in a place's box when its centre is within this of the box's centre, metres. */
@@ -255,6 +259,13 @@ const CAREER_BOX = 0;
 const PROJECTS_BOX = 1;
 const FIRST_BAY_BOX = 2;
 const CONTACT_BOX = FIRST_BAY_BOX + BAY_COUNT;
+
+/**
+ * Where the car starts, and where `R` puts it back: in the career box inside the garage, nose
+ * out toward the apron and the track.
+ */
+export const START_POSE: Readonly<{ x: number; z: number; heading: number }> =
+  PLACE_BOXES[CAREER_BOX]!;
 
 /** Which of `PLACE_BOXES` a route parks in, or −1 for home. An unknown project is the overview. */
 export function boxIndexFor(route: Route, known: Known): number {

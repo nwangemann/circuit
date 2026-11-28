@@ -1,7 +1,7 @@
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import type { Group } from 'three';
-import { GRID_POSE, WORLD, surfaceAt } from '../core/layout.ts';
+import { START_POSE, WORLD, surfaceAt } from '../core/layout.ts';
 import { createCarInput, driveIntent } from '../core/input.ts';
 import { advance, createSim, placeSim, poseForRender, type Sim } from '../core/sim.ts';
 import { createStick, type Stick } from '../core/steering.ts';
@@ -24,15 +24,16 @@ function writePose(sim: Sim, throttle: number): void {
 }
 
 function makeSim(): Sim {
-  const sim = createSim(WORLD, surfaceAt, GRID_POSE);
+  const sim = createSim(WORLD, surfaceAt, START_POSE);
   writePose(sim, 0);
   return sim;
 }
 
 /**
  * Owns the car's simulation. Each frame it reads the keys (or the touch stick), advances the
- * fixed-step simulation, writes `carPose`, and places the car's model (`Car`) at the pose. Its contacts feed the smoke (`ContactSmoke`). `R` puts the car back on the
- * grid.
+ * fixed-step simulation, writes `carPose`, and places the car's model (`Car`) at the pose. Its
+ * contacts feed the smoke (`ContactSmoke`). The car starts in the garage, and `R` puts it back
+ * there.
  */
 export function Driver({ stick = NO_STICK }: { stick?: Stick }) {
   const keys = useKeyboardInput();
@@ -44,7 +45,7 @@ export function Driver({ stick = NO_STICK }: { stick?: Stick }) {
     const onKey = (e: KeyboardEvent) => {
       if (e.code !== 'KeyR' || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
       if (isTextEntry(e.target)) return;
-      placeSim(sim, GRID_POSE);
+      placeSim(sim, START_POSE);
       writePose(sim, 0);
     };
     window.addEventListener('keydown', onKey);
