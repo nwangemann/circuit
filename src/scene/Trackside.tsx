@@ -1,18 +1,26 @@
 import { useFrame } from '@react-three/fiber';
-import { useLayoutEffect, useMemo, useRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import {
+  AdditiveBlending,
   BoxGeometry,
+  BufferAttribute,
+  BufferGeometry,
   Color,
+  ConeGeometry,
   CylinderGeometry,
+  Euler,
+  Quaternion,
+  Vector3,
   type InstancedMesh,
   Matrix4,
   SphereGeometry,
 } from 'three';
 import { GANTRY, GRANDSTAND } from '../core/layout.ts';
 import { PALETTE } from '../core/palette.ts';
-import { TYRE_WALL, tyreWall, type Spot } from '../core/scatter.ts';
+import { MASTS, TYRE_WALL, mastSpots, treeSpots, tyreWall, type Spot } from '../core/scatter.ts';
 import { seededRandom } from '../core/sky.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
+import { glowTexture } from './glowTexture.ts';
 import { mergeParts, type Part, type V3 } from './mergeParts.ts';
 import { monogramTexture } from './monogramTexture.ts';
 
@@ -225,9 +233,134 @@ function Grandstand() {
   );
 }
 
+/** A floodlight mast's parts: pole, a lamp head tilted down toward the track, and its halo. */
+const MAST = {
+  pole: [0.3, MASTS.height, 0.3] as V3,
+  head: [2.4, 1.2, 0.3] as V3,
+  tilt: 0.45,
+  reach: 0.6,
+  halo: 5,
+} as const;
+const MAST_SPOTS = mastSpots();
+const POLE = new BoxGeometry(...MAST.pole);
+const LAMP_HEAD = new BoxGeometry(...MAST.head);
+const where = new Vector3();
+const turn = new Quaternion();
+const angles = new Euler(0, 0, 0, 'YXZ');
+const unit = new Vector3(1, 1, 1);
+
+/** Where each mast's head is: on top of its pole, leaning a little toward the track. */
+function headAt(m: (typeof MAST_SPOTS)[number], out: Vector3): Vector3 {
+  return out.set(
+    m.x + Math.sin(m.facing) * MAST.reach,
+    MASTS.height + MAST.head[1] / 2,
+    m.z + Math.cos(m.facing) * MAST.reach,
+  );
+}
+
+function haloGeometry(): BufferGeometry {
+  const xyz = new Float32Array(MAST_SPOTS.length * 3);
+  MAST_SPOTS.forEach((m, i) => headAt(m, where).toArray(xyz, i * 3));
+  const g = new BufferGeometry();
+  g.setAttribute('position', new BufferAttribute(xyz, 3));
+  return g;
+}
+
+/** Ten floodlight masts round the lap: poles, warm lamp heads and their halos, instanced. */
+function Masts() {
+  const poles = useRef<InstancedMesh>(null);
+  const heads = useRef<InstancedMesh>(null);
+  const halos = useMemo(() => haloGeometry(), []);
+  const glow = useMemo(() => glowTexture(), []);
+  useEffect(
+    () => () => {
+      halos.dispose();
+      glow.dispose();
+    },
+    [halos, glow],
+  );
+  useLayoutEffect(() => {
+    placeAll(poles.current, MAST_SPOTS, MASTS.height / 2);
+    const mesh = heads.current;
+    if (!mesh) return;
+    MAST_SPOTS.forEach((m, i) => {
+      // Yaw to face the track, then pitch the lit face down toward it.
+      turn.setFromEuler(angles.set(MAST.tilt, m.facing, 0));
+      mesh.setMatrixAt(i, matrix.compose(headAt(m, where), turn, unit));
+    });
+    mesh.instanceMatrix.needsUpdate = true;
+    mesh.computeBoundingSphere();
+  }, []);
+  return (
+    <>
+      <instancedMesh ref={poles} args={[POLE, undefined, MAST_SPOTS.length]}>
+        <meshLambertMaterial color={PALETTE.carDark} />
+      </instancedMesh>
+      <instancedMesh ref={heads} args={[LAMP_HEAD, undefined, MAST_SPOTS.length]}>
+        <meshBasicMaterial color={PALETTE.signWarm} />
+      </instancedMesh>
+      <points geometry={halos} renderOrder={1}>
+        <pointsMaterial
+          map={glow}
+          color={PALETTE.signWarm}
+          size={MAST.halo}
+          sizeAttenuation
+          transparent
+          opacity={0.5}
+          blending={AdditiveBlending}
+          depthWrite={false}
+          fog={false}
+        />
+      </points>
+    </>
+  );
+}
+
+/** A tree: a cone on a short trunk. Sizes are for a tree of scale 1. */
+const TREE = { r: 1.6, height: 3.6, trunk: [0.3, 1, 0.3] as V3 } as const;
+const TREE_SPOTS = treeSpots();
+const CROWN = new ConeGeometry(TREE.r, TREE.height, 7);
+const TRUNK = new BoxGeometry(...TREE.trunk);
+const size = new Vector3();
+const level = new Quaternion();
+
+/** Sixty seeded trees on the grass, in two greens; the car passes through them. */
+function Trees() {
+  const crowns = useRef<InstancedMesh>(null);
+  const trunks = useRef<InstancedMesh>(null);
+  useLayoutEffect(() => {
+    const top = crowns.current;
+    const foot = trunks.current;
+    if (!top || !foot) return;
+    TREE_SPOTS.forEach((t, i) => {
+      size.set(t.scale, t.scale, t.scale);
+      where.set(t.x, (TREE.trunk[1] + TREE.height / 2) * t.scale, t.z);
+      top.setMatrixAt(i, matrix.compose(where, level, size));
+      top.setColorAt(i, tint.set(t.dark ? PALETTE.grassDark : PALETTE.grassLit));
+      where.set(t.x, (TREE.trunk[1] / 2) * t.scale, t.z);
+      foot.setMatrixAt(i, matrix.compose(where, level, size));
+    });
+    for (const mesh of [top, foot]) {
+      mesh.instanceMatrix.needsUpdate = true;
+      mesh.computeBoundingSphere();
+    }
+    if (top.instanceColor) top.instanceColor.needsUpdate = true;
+  }, []);
+  return (
+    <>
+      <instancedMesh ref={crowns} args={[CROWN, undefined, TREE_SPOTS.length]}>
+        <meshLambertMaterial flatShading />
+      </instancedMesh>
+      <instancedMesh ref={trunks} args={[TRUNK, undefined, TREE_SPOTS.length]}>
+        <meshLambertMaterial color={PALETTE.carDark} />
+      </instancedMesh>
+    </>
+  );
+}
+
 /**
  * What stands round the circuit (docs/world.md; positions from `core/scatter.ts` and
- * `core/layout.ts`): the tyre wall, the start gantry and the grandstand with its crowd. Everything repeated is instanced.
+ * `core/layout.ts`): the tyre wall, the start gantry, the grandstand with its crowd, the floodlight masts and the trees. Everything repeated is instanced.
  */
 export function Trackside() {
   return (
@@ -235,6 +368,8 @@ export function Trackside() {
       <TyreWall />
       <Gantry />
       <Grandstand />
+      <Masts />
+      <Trees />
     </>
   );
 }

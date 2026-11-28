@@ -1,13 +1,6 @@
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
-import {
-  AdditiveBlending,
-  BoxGeometry,
-  CanvasTexture,
-  Color,
-  type InstancedMesh,
-  Matrix4,
-} from 'three';
+import { AdditiveBlending, BoxGeometry, Color, type InstancedMesh, Matrix4 } from 'three';
 import { PROFILE } from '../content/resume.ts';
 import {
   GLYPH_ROWS,
@@ -22,6 +15,7 @@ import {
 import { SIGN, SIGN_HILL } from '../core/layout.ts';
 import { PALETTE } from '../core/palette.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
+import { glowTexture } from './glowTexture.ts';
 
 const LINES = signLines(PROFILE.name);
 const CUBES = signCubes(LINES);
@@ -52,22 +46,6 @@ const WARM = new Color(PALETTE.signWarm);
 const COOL = new Color(PALETTE.signCool);
 const colour = new Color();
 const matrix = new Matrix4();
-
-/** A soft round glow, white at the centre and clear at the edge; the material tints it. */
-function glowTexture(): CanvasTexture {
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 128;
-  const ctx = canvas.getContext('2d');
-  if (ctx) {
-    const gradient = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
-    gradient.addColorStop(0, 'rgba(255, 255, 255, 1)');
-    gradient.addColorStop(0.45, 'rgba(255, 255, 255, 0.5)');
-    gradient.addColorStop(1, 'rgba(255, 255, 255, 0)');
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, 128, 128);
-  }
-  return new CanvasTexture(canvas);
-}
 
 /** Sets every cube's colour for a sweep centred at `centre` (null: none), or the still level. */
 function paint(mesh: InstancedMesh, centre: number | null, still: boolean): void {
