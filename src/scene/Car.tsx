@@ -1,22 +1,26 @@
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import {
+  BoxGeometry,
   CanvasTexture,
+  ConeGeometry,
+  CylinderGeometry,
   MeshBasicMaterial,
   MeshLambertMaterial,
+  SphereGeometry,
+  TorusGeometry,
+  type BufferGeometry,
   type Group,
-  type Material,
 } from 'three';
 import { CAR_LOOK, createCarLook, stepCarLook } from '../core/carLook.ts';
 import { PALETTE } from '../core/palette.ts';
 import { carPose } from '../state/carPose.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
+import { mergeParts, type Part, type V3 } from './mergeParts.ts';
 import { monogramTexture } from './monogramTexture.ts';
 
 /** After the `Driver` (−2) has written the pose, before the chase camera (−1). */
 const CAR_PRIORITY = -1.5;
-
-type V3 = [number, number, number];
 
 /**
  * Departures from the parts table in the specs, found when the model was first looked at:
@@ -25,8 +29,12 @@ type V3 = [number, number, number];
  * monogram is 0.32 square and lies on the slope of the nose instead of level above it.
  */
 const POD_Z = -0.05;
-const GEARBOX = { size: [0.36, 0.3, 0.66] as V3, at: [0, 0.45, -1.38] as V3 };
-const MONOGRAM_PLATE = { side: 0.32, at: [0, 0.525, 1.33] as V3, slope: 0.186 };
+const GEARBOX: { size: V3; at: V3 } = { size: [0.36, 0.3, 0.66], at: [0, 0.45, -1.38] };
+const MONOGRAM_PLATE: { side: number; at: V3; slope: number } = {
+  side: 0.32,
+  at: [0, 0.525, 1.33],
+  slope: 0.186,
+};
 
 const BRAKE_DIM = 0.4;
 
@@ -43,21 +51,89 @@ const WHEELS = [
   { x: -0.86, z: -1.05, r: CAR_LOOK.rearRadius, w: 0.52, front: false },
 ] as const;
 /** The hub disc, and a dark bar across it so the spin shows. */
-const HUB = { r: 0.2, thickness: 0.02, bar: [0.02, 0.34, 0.07] as V3 };
+const HUB: { r: number; thickness: number; bar: V3 } = {
+  r: 0.2,
+  thickness: 0.02,
+  bar: [0.02, 0.34, 0.07],
+};
 
 /** The blob shadow: soft, dark and the car's footprint. */
 const SHADOW = { r: 1.6, width: 1.9, length: 3.6, opacity: 0.35, y: 0.04, offset: -8 } as const;
 
-const lambert = (color: string) => new MeshLambertMaterial({ color });
+const box = (size: V3, at: V3, colour: string): Part => ({
+  geometry: new BoxGeometry(...size),
+  colour,
+  at,
+});
+
+/**
+ * The body's fixed parts, merged into one mesh (one draw call). The monogram (a texture) and
+ * the brake light (which changes) are separate meshes.
+ */
+function bodyGeometry(): BufferGeometry {
+  const { livery, liveryAccent: accent, carDark: dark, helmet } = PALETTE;
+  return mergeParts([
+    // Tub, its ends softened by a lower, longer box through it.
+    box([0.9, 0.42, 2.1], [0, 0.42, 0], livery),
+    box([0.9, 0.3, 2.3], [0, 0.42, 0], livery),
+    // Nose: a cone pointing +Z, squashed in height, with a round tip.
+    {
+      geometry: new ConeGeometry(0.34, 1.1, 24),
+      colour: livery,
+      at: [0, 0.36, 1.55],
+      rotation: [Math.PI / 2, 0, 0],
+      scale: [1, 1, 0.6],
+    },
+    { geometry: new SphereGeometry(0.1, 12, 8), colour: accent, at: [0, 0.36, 2.1] },
+    // Side pods.
+    box([0.5, 0.34, 1.1], [0.62, 0.38, POD_Z], accent),
+    box([0.5, 0.34, 1.1], [-0.62, 0.38, POD_Z], accent),
+    // Engine cover, tapering upward, and the air box behind the helmet.
+    box([0.5, 0.5, 0.9], [0, 0.75, -0.75], livery),
+    box([0.3, 0.3, 0.9], [0, 1.0, -0.75], livery),
+    box([0.3, 0.22, 0.3], [0, 1.08, -0.35], dark),
+    // Driver: helmet, visor and the halo over them, open toward the back.
+    { geometry: new SphereGeometry(0.3, 20, 14), colour: helmet, at: [0, 0.92, 0.15] },
+    box([0.42, 0.12, 0.2], [0, 0.95, 0.36], dark),
+    {
+      geometry: new TorusGeometry(0.36, 0.035, 8, 16, Math.PI),
+      colour: dark,
+      at: [0, 0.86, 0.3],
+      rotation: [Math.PI / 2, 0, 0],
+    },
+    // Front wing and its end plates.
+    box([1.9, 0.05, 0.42], [0, 0.16, 1.85], accent),
+    box([0.05, 0.2, 0.46], [0.93, 0.2, 1.85], livery),
+    box([0.05, 0.2, 0.46], [-0.93, 0.2, 1.85], livery),
+    // Gearbox, rear wing on its pillar, and end plates.
+    box(GEARBOX.size, GEARBOX.at, dark),
+    box([1.5, 0.05, 0.34], [0, 1.05, -1.45], accent),
+    box([1.5, 0.05, 0.34], [0, 1.22, -1.45], accent),
+    box([0.05, 0.5, 0.42], [0.75, 1.1, -1.45], livery),
+    box([0.05, 0.5, 0.42], [-0.75, 1.1, -1.45], livery),
+    box([0.08, 0.5, 0.1], [0, 0.8, -1.45], livery),
+  ]);
+}
+
+/** One wheel, tyre, hub and hub bar merged, centred on its axle. */
+function wheelGeometry(w: (typeof WHEELS)[number]): BufferGeometry {
+  const side = Math.sign(w.x);
+  const sideways: V3 = [0, 0, Math.PI / 2];
+  return mergeParts([
+    { geometry: new CylinderGeometry(w.r, w.r, w.w, 20), colour: PALETTE.tyre, rotation: sideways },
+    {
+      geometry: new CylinderGeometry(HUB.r, HUB.r, HUB.thickness, 16),
+      colour: PALETTE.kerbWhite,
+      at: [side * (w.w / 2 + HUB.thickness / 2), 0, 0],
+      rotation: sideways,
+    },
+    box(HUB.bar, [side * (w.w / 2 + HUB.thickness + HUB.bar[0] / 2), 0, 0], PALETTE.carDark),
+  ]);
+}
 
 function makeMaterials() {
   return {
-    livery: lambert(PALETTE.livery),
-    accent: lambert(PALETTE.liveryAccent),
-    dark: lambert(PALETTE.carDark),
-    helmet: lambert(PALETTE.helmet),
-    tyre: lambert(PALETTE.tyre),
-    hub: lambert(PALETTE.kerbWhite),
+    parts: new MeshLambertMaterial({ vertexColors: true }),
     brake: new MeshBasicMaterial({
       color: PALETTE.brake,
       transparent: true,
@@ -83,14 +159,6 @@ function softDisc(): CanvasTexture {
   return new CanvasTexture(canvas);
 }
 
-function Box({ size, at, material }: { size: V3; at: V3; material: Material }) {
-  return (
-    <mesh position={at} material={material}>
-      <boxGeometry args={size} />
-    </mesh>
-  );
-}
-
 /**
  * The car (docs/world.md, "The car"; sizes in the specs): a small, friendly open-wheel racer in
  * the livery colours, built from boxes, cones, spheres and cylinders. The `Driver` places this
@@ -101,12 +169,16 @@ function Box({ size, at, material }: { size: V3; at: V3; material: Material }) {
 export function Car() {
   const m = useMemo(() => makeMaterials(), []);
   const shadowAlpha = useMemo(() => softDisc(), []);
+  const bodyShape = useMemo(() => bodyGeometry(), []);
+  const wheelShapes = useMemo(() => WHEELS.map((w) => wheelGeometry(w)), []);
   useEffect(
     () => () => {
       for (const material of Object.values(m)) material.dispose();
       shadowAlpha.dispose();
+      bodyShape.dispose();
+      for (const g of wheelShapes) g.dispose();
     },
-    [m, shadowAlpha],
+    [m, shadowAlpha, bodyShape, wheelShapes],
   );
   const look = useMemo(() => createCarLook(), []);
   const body = useRef<Group>(null);
@@ -146,21 +218,7 @@ export function Car() {
       </mesh>
 
       <group ref={body}>
-        {/* Tub, its ends softened by a lower, longer box through it. */}
-        <Box size={[0.9, 0.42, 2.1]} at={[0, 0.42, 0]} material={m.livery} />
-        <Box size={[0.9, 0.3, 2.3]} at={[0, 0.42, 0]} material={m.livery} />
-        {/* Nose: a cone pointing +Z, squashed in height, with a round tip. */}
-        <mesh
-          position={[0, 0.36, 1.55]}
-          rotation={[Math.PI / 2, 0, 0]}
-          scale={[1, 1, 0.6]}
-          material={m.livery}
-        >
-          <coneGeometry args={[0.34, 1.1, 24]} />
-        </mesh>
-        <mesh position={[0, 0.36, 2.1]} material={m.accent}>
-          <sphereGeometry args={[0.1, 12, 8]} />
-        </mesh>
+        <mesh geometry={bodyShape} material={m.parts} />
         <mesh
           position={MONOGRAM_PLATE.at}
           rotation={[-Math.PI / 2 + MONOGRAM_PLATE.slope, 0, 0]}
@@ -168,54 +226,16 @@ export function Car() {
         >
           <planeGeometry args={[MONOGRAM_PLATE.side, MONOGRAM_PLATE.side]} />
         </mesh>
-        {/* Side pods. */}
-        <Box size={[0.5, 0.34, 1.1]} at={[0.62, 0.38, POD_Z]} material={m.accent} />
-        <Box size={[0.5, 0.34, 1.1]} at={[-0.62, 0.38, POD_Z]} material={m.accent} />
-        {/* Engine cover, tapering upward, and the air box behind the helmet. */}
-        <Box size={[0.5, 0.5, 0.9]} at={[0, 0.75, -0.75]} material={m.livery} />
-        <Box size={[0.3, 0.3, 0.9]} at={[0, 1.0, -0.75]} material={m.livery} />
-        <Box size={[0.3, 0.22, 0.3]} at={[0, 1.08, -0.35]} material={m.dark} />
-        {/* Driver: helmet, visor and the halo over them, open toward the back. */}
-        <mesh position={[0, 0.92, 0.15]} material={m.helmet}>
-          <sphereGeometry args={[0.3, 20, 14]} />
+        <mesh position={[0, 0.5, -1.72]} material={m.brake}>
+          <boxGeometry args={[0.16, 0.1, 0.04]} />
         </mesh>
-        <Box size={[0.42, 0.12, 0.2]} at={[0, 0.95, 0.36]} material={m.dark} />
-        <mesh position={[0, 0.86, 0.3]} rotation={[Math.PI / 2, 0, 0]} material={m.dark}>
-          <torusGeometry args={[0.36, 0.035, 8, 16, Math.PI]} />
-        </mesh>
-        {/* Front wing and its end plates. */}
-        <Box size={[1.9, 0.05, 0.42]} at={[0, 0.16, 1.85]} material={m.accent} />
-        <Box size={[0.05, 0.2, 0.46]} at={[0.93, 0.2, 1.85]} material={m.livery} />
-        <Box size={[0.05, 0.2, 0.46]} at={[-0.93, 0.2, 1.85]} material={m.livery} />
-        {/* Gearbox, rear wing on its pillar, end plates, and the brake light. */}
-        <Box size={GEARBOX.size} at={GEARBOX.at} material={m.dark} />
-        <Box size={[1.5, 0.05, 0.34]} at={[0, 1.05, -1.45]} material={m.accent} />
-        <Box size={[1.5, 0.05, 0.34]} at={[0, 1.22, -1.45]} material={m.accent} />
-        <Box size={[0.05, 0.5, 0.42]} at={[0.75, 1.1, -1.45]} material={m.livery} />
-        <Box size={[0.05, 0.5, 0.42]} at={[-0.75, 1.1, -1.45]} material={m.livery} />
-        <Box size={[0.08, 0.5, 0.1]} at={[0, 0.8, -1.45]} material={m.livery} />
-        <Box size={[0.16, 0.1, 0.04]} at={[0, 0.5, -1.72]} material={m.brake} />
       </group>
 
       {WHEELS.map((w, i) => (
         <group key={i} position={[w.x, w.r, w.z]}>
           <group ref={(g) => void (steers.current[i] = g)}>
             <group ref={(g) => void (spins.current[i] = g)}>
-              <mesh rotation={[0, 0, Math.PI / 2]} material={m.tyre}>
-                <cylinderGeometry args={[w.r, w.r, w.w, 20]} />
-              </mesh>
-              <mesh
-                position={[Math.sign(w.x) * (w.w / 2 + HUB.thickness / 2), 0, 0]}
-                rotation={[0, 0, Math.PI / 2]}
-                material={m.hub}
-              >
-                <cylinderGeometry args={[HUB.r, HUB.r, HUB.thickness, 16]} />
-              </mesh>
-              <Box
-                size={HUB.bar}
-                at={[Math.sign(w.x) * (w.w / 2 + HUB.thickness + HUB.bar[0] / 2), 0, 0]}
-                material={m.dark}
-              />
+              <mesh geometry={wheelShapes[i]!} material={m.parts} />
             </group>
           </group>
         </group>
