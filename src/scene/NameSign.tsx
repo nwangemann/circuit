@@ -1,25 +1,21 @@
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
-import { AdditiveBlending, BoxGeometry, Color, type InstancedMesh, Matrix4 } from 'three';
-import { PROFILE } from '../content/resume.ts';
-import {
-  GLYPH_ROWS,
-  SIGN_STILL,
-  cubeBrightness,
-  letterCentres,
-  signCubes,
-  signLines,
-  sweepAt,
-  sweepCentre,
-} from '../core/glyphs.ts';
+import { AdditiveBlending, BoxGeometry, type InstancedMesh, Matrix4 } from 'three';
+import { GLYPH_ROWS, letterCentres } from '../core/glyphs.ts';
 import { SIGN, SIGN_HILL } from '../core/layout.ts';
 import { PALETTE } from '../core/palette.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
 import { glowTexture } from './glowTexture.ts';
+import {
+  NAME_CUBE_COUNT,
+  NAME_LINES,
+  paintNameCubes,
+  placeNameCubes,
+  sweepNameCubes,
+} from './nameCubes.ts';
 
-const LINES = signLines(PROFILE.name);
-const CUBES = signCubes(LINES);
-const COUNT = CUBES.length / 3;
+const LINES = NAME_LINES;
+const COUNT = NAME_CUBE_COUNT;
 const CUBE = new BoxGeometry(SIGN.cube, SIGN.cube, SIGN.cube);
 const POST = new BoxGeometry(0.25, SIGN.baseY, 0.25);
 /** One line's height and the step from one line's base to the next, metres. */
@@ -42,21 +38,7 @@ const HALOS = LINES.map((line, li) => {
 /** Posts under every second letter of the bottom line, from the ground to the sign's base. */
 const POSTS = letterCentres(LINES.at(-1) ?? '').filter((_, k) => k % 2 === 0);
 
-const WARM = new Color(PALETTE.signWarm);
-const COOL = new Color(PALETTE.signCool);
-const colour = new Color();
 const matrix = new Matrix4();
-
-/** Sets every cube's colour for a sweep centred at `centre` (null: none), or the still level. */
-function paint(mesh: InstancedMesh, centre: number | null, still: boolean): void {
-  for (let i = 0; i < COUNT; i++) {
-    const sweep = still ? 0 : sweepAt(CUBES[i * 3 + 2]!, centre);
-    const brightness = still ? SIGN_STILL : cubeBrightness(sweep);
-    colour.copy(WARM).lerp(COOL, sweep).multiplyScalar(brightness);
-    mesh.setColorAt(i, colour);
-  }
-  if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-}
 
 /**
  * The visitor's name in block letters on a hill past the north boundary (`core/glyphs.ts`): one
@@ -73,12 +55,8 @@ export function NameSign() {
   useLayoutEffect(() => {
     const mesh = cubes.current;
     if (mesh) {
-      for (let i = 0; i < COUNT; i++) {
-        mesh.setMatrixAt(i, matrix.makeTranslation(CUBES[i * 3]!, CUBES[i * 3 + 1]!, 0));
-      }
-      mesh.instanceMatrix.needsUpdate = true;
-      mesh.computeBoundingSphere();
-      paint(mesh, null, prefersReducedMotion());
+      placeNameCubes(mesh);
+      paintNameCubes(mesh, null, prefersReducedMotion());
     }
     const legs = posts.current;
     if (legs) {
@@ -90,17 +68,7 @@ export function NameSign() {
 
   useFrame(({ clock }) => {
     const mesh = cubes.current;
-    if (!mesh) return;
-    const still = prefersReducedMotion();
-    const centre = still ? null : sweepCentre(clock.elapsedTime);
-    // Repaint while the sweep is on the sign, and once more when it leaves or motion stops.
-    if (centre === null) {
-      if (!resting.current) paint(mesh, null, still);
-      resting.current = true;
-      return;
-    }
-    resting.current = false;
-    paint(mesh, centre, false);
+    if (mesh) sweepNameCubes(mesh, clock.elapsedTime, prefersReducedMotion(), resting);
   });
 
   return (

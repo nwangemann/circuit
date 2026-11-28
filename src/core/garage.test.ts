@@ -155,10 +155,13 @@ describe('the props', () => {
 describe('the lights', () => {
   it('puts seven lamps in a row across the fascia, the first on the left from outside', () => {
     expect(LAMPS.x).toHaveLength(7);
-    expect(LAMPS.x[0]! - LAMPS.x[6]!).toBeCloseTo(FASCIA.lampSpan);
-    // Seen from outside, looking in, left is local −X... the camera looks along −Z, so its
-    // left is +X: the first lamp has the largest x.
-    expect(LAMPS.x[0]).toBeGreaterThan(LAMPS.x[6]!);
+    expect(LAMPS.x[6]! - LAMPS.x[0]!).toBeCloseTo(FASCIA.lampSpan);
+    // A camera outside looks along −Z, and its right is then +X: the first lamp, on the left,
+    // has the smallest x. In the world that is the smallest z.
+    expect(LAMPS.x[0]).toBeLessThan(LAMPS.x[6]!);
+    expect(garageToWorld(LAMPS.x[0]!, LAMPS.z)[1]).toBeLessThan(
+      garageToWorld(LAMPS.x[6]!, LAMPS.z)[1],
+    );
     expect(LAMPS.z).toBeGreaterThan(GARAGE.deep / 2);
   });
 

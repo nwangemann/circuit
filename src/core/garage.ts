@@ -164,8 +164,8 @@ export const LAMPS = {
   radius: 0.22,
   y: FASCIA.y,
   z: HALF_D + 0.22,
-  /** Seen from outside (looking along −Z), left is +X: the first lamp is the leftmost. */
-  x: Array.from({ length: 7 }, (_, i) => FASCIA.lampSpan / 2 - (i * FASCIA.lampSpan) / 6),
+  /** Seen from outside (looking along −Z), left is −X: the first lamp is the leftmost. */
+  x: Array.from({ length: 7 }, (_, i) => -FASCIA.lampSpan / 2 + (i * FASCIA.lampSpan) / 6),
   halo: 1.4,
 } as const;
 

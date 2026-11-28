@@ -1,28 +1,64 @@
-import { useEffect, useMemo } from 'react';
-import { AdditiveBlending, BoxGeometry, CylinderGeometry, PlaneGeometry } from 'three';
+import { useFrame } from '@react-three/fiber';
+import { useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from 'react';
+import {
+  AdditiveBlending,
+  BoxGeometry,
+  Color,
+  CylinderGeometry,
+  type InstancedMesh,
+  Matrix4,
+  PlaneGeometry,
+  SphereGeometry,
+} from 'three';
+import { PROJECTS } from '../content/projects.ts';
+import { CAREER, PROFILE, SKILLS, formatRange } from '../content/resume.ts';
 import {
   GARAGE_TURN,
   HALO,
+  LAMPS,
   ROOM_LIGHT,
-  haloSpots,
   SCREENS,
+  SCREEN_ATLAS,
   SCREEN_Z,
   TYRES,
   WALL_NAME,
+  haloSpots,
   lightStrips,
   propBoxes,
   screenFrames,
   shellBoxes,
   type BoxPart,
 } from '../core/garage.ts';
-import { GARAGE } from '../core/layout.ts';
+import { GARAGE, SIGN } from '../core/layout.ts';
 import { PALETTE } from '../core/palette.ts';
 import type { Route } from '../core/route.ts';
+import { lapChart, screensFor, type ScreenSource } from '../core/screens.ts';
+import { prefersReducedMotion } from '../state/motion.ts';
+import { currentRoute, subscribeRoute } from '../state/route.ts';
 import { opens } from './clickable.ts';
 import { glowTexture } from './glowTexture.ts';
 import { mergeParts, type Part } from './mergeParts.ts';
+import { NAME_CUBE_COUNT, paintNameCubes, placeNameCubes, sweepNameCubes } from './nameCubes.ts';
+import { createScreenAtlas } from './screenTexture.ts';
 
-const CAREER: Route = { space: 'career', stop: null };
+const CAREER_ROUTE: Route = { space: 'career', stop: null };
+
+/** Everything the screens may show, from the content. */
+const SOURCE: ScreenSource = {
+  title: PROFILE.title,
+  stops: CAREER.map((s) => ({
+    id: s.id,
+    organisation: s.organisation,
+    start: s.start,
+    range: formatRange(s),
+  })),
+  span: formatRange({ start: CAREER[0]?.start ?? '2000-01', end: CAREER.at(-1)?.end ?? null }),
+  skills: SKILLS.flatMap((g) => g.skills),
+  projects: PROJECTS,
+};
+
+/** How often the skills screen moves on, milliseconds. */
+const SKILLS_EVERY_MS = 2000;
 
 const toPart = (b: BoxPart): Part => ({
   geometry: new BoxGeometry(...b.size),
@@ -41,13 +77,108 @@ function tyreParts(): Part[] {
   );
 }
 
+/** The five screens as one geometry, each plane's texture coordinates set to its atlas cell. */
+function screenGeometry() {
+  return mergeParts(
+    SCREENS.map((s): Part => {
+      const geometry = new PlaneGeometry(s.width, s.height);
+      const [x, y, w, h] = s.atlas;
+      const uv = geometry.getAttribute('uv');
+      for (let i = 0; i < uv.count; i++) {
+        uv.setXY(
+          i,
+          (x + uv.getX(i) * w) / SCREEN_ATLAS.width,
+          1 - (y + (1 - uv.getY(i)) * h) / SCREEN_ATLAS.height,
+        );
+      }
+      return { geometry, colour: '#ffffff', at: [s.x, s.y, SCREEN_Z] };
+    }),
+  );
+}
+
+const NAME_CUBE = new BoxGeometry(SIGN.cube, SIGN.cube, SIGN.cube);
+const NAME_SCALE = WALL_NAME.pitch / SIGN.pitch;
+
+/** The name on the back wall: the hill sign's cubes, scaled down, with the same sweep. */
+function WallName() {
+  const cubes = useRef<InstancedMesh>(null);
+  const resting = useRef(false);
+  useLayoutEffect(() => {
+    const mesh = cubes.current;
+    if (!mesh) return;
+    placeNameCubes(mesh);
+    paintNameCubes(mesh, null, prefersReducedMotion());
+  }, []);
+  useFrame(({ clock }) => {
+    const mesh = cubes.current;
+    if (mesh) sweepNameCubes(mesh, clock.elapsedTime, prefersReducedMotion(), resting);
+  });
+  return (
+    <group position={[0, WALL_NAME.baseY, WALL_NAME.z]} scale={NAME_SCALE}>
+      <instancedMesh ref={cubes} args={[NAME_CUBE, undefined, NAME_CUBE_COUNT]}>
+        <meshBasicMaterial />
+      </instancedMesh>
+    </group>
+  );
+}
+
+const LAMP = new SphereGeometry(LAMPS.radius, 14, 10);
+const LAMP_HALO = new PlaneGeometry(LAMPS.halo, LAMPS.halo);
+const LAMP_ON = new Color(PALETTE.lampOn);
+const LAMP_OFF = new Color(PALETTE.lampOff);
+const BLACK = new Color('#000000');
+const matrix = new Matrix4();
+
+/** The seven start lamps on the fascia: the first `lit` are on, each with a halo. */
+function StartLamps({ lit, glow }: { lit: number; glow: ReturnType<typeof glowTexture> }) {
+  const lamps = useRef<InstancedMesh>(null);
+  const halos = useRef<InstancedMesh>(null);
+  useLayoutEffect(() => {
+    const a = lamps.current;
+    const b = halos.current;
+    if (!a || !b) return;
+    LAMPS.x.forEach((x, i) => {
+      a.setMatrixAt(i, matrix.makeTranslation(x, LAMPS.y, LAMPS.z));
+      b.setMatrixAt(i, matrix.makeTranslation(x, LAMPS.y, LAMPS.z + LAMPS.radius + 0.02));
+      a.setColorAt(i, i < lit ? LAMP_ON : LAMP_OFF);
+      // An additive halo in black adds nothing: that is an unlit lamp.
+      b.setColorAt(i, i < lit ? LAMP_ON : BLACK);
+    });
+    a.instanceMatrix.needsUpdate = true;
+    b.instanceMatrix.needsUpdate = true;
+    if (a.instanceColor) a.instanceColor.needsUpdate = true;
+    if (b.instanceColor) b.instanceColor.needsUpdate = true;
+    a.computeBoundingSphere();
+    b.computeBoundingSphere();
+  }, [lit]);
+  return (
+    <>
+      <instancedMesh ref={lamps} args={[LAMP, undefined, LAMPS.count]}>
+        <meshBasicMaterial />
+      </instancedMesh>
+      <instancedMesh ref={halos} args={[LAMP_HALO, undefined, LAMPS.count]} renderOrder={1}>
+        <meshBasicMaterial
+          map={glow}
+          transparent
+          opacity={0.7}
+          blending={AdditiveBlending}
+          depthWrite={false}
+        />
+      </instancedMesh>
+    </>
+  );
+}
+
 /**
- * The garage (docs/world.md, "The garage"): the first view. This is the layout in flat colours:
- * the shell, the screens' frames and the props as one merged mesh, the strips of light as
- * another, the screens as dark panels and the name as a pale block. A click on the shell opens
- * Career. Every number is in `core/garage.ts`.
+ * The garage (docs/world.md, "The garage"): the first view, and Career. Built from the numbers
+ * in `core/garage.ts`: the shell, the screens' frames and the props as one merged mesh; the
+ * strips of light as another; halos as flat additive sheets; one warm lamp; the name in lit
+ * cubes on the back wall; five screens sharing one canvas texture, redrawn when the route
+ * changes and when the skills move on; and seven start lamps on the fascia, lit up to the open
+ * stop. A click on the shell opens Career.
  */
 export function Garage() {
+  const route = useSyncExternalStore(subscribeRoute, currentRoute);
   const shell = useMemo(
     () =>
       mergeParts(
@@ -69,20 +200,37 @@ export function Garage() {
       ),
     [],
   );
+  const screens = useMemo(() => screenGeometry(), []);
   const glow = useMemo(() => glowTexture(), []);
+  const atlas = useMemo(() => createScreenAtlas(lapChart(CAREER.length)), []);
+  const page = useRef(0);
   useEffect(
     () => () => {
       shell.dispose();
       strips.dispose();
       halos.dispose();
+      screens.dispose();
       glow.dispose();
+      atlas.texture.dispose();
     },
-    [shell, strips, halos, glow],
+    [shell, strips, halos, screens, glow, atlas],
   );
+
+  const content = useMemo(() => screensFor(route, SOURCE, 0), [route]);
+  useEffect(() => {
+    atlas.draw(screensFor(route, SOURCE, page.current));
+    // The skills move on one line at a time; under reduced motion they hold still.
+    const timer = window.setInterval(() => {
+      if (prefersReducedMotion() || document.hidden) return;
+      page.current += 1;
+      atlas.drawSkills(screensFor(route, SOURCE, page.current));
+    }, SKILLS_EVERY_MS);
+    return () => window.clearInterval(timer);
+  }, [atlas, route]);
 
   return (
     <group position={[GARAGE.x, 0, GARAGE.z]} rotation={[0, GARAGE_TURN, 0]}>
-      <mesh geometry={shell} {...opens(CAREER)}>
+      <mesh geometry={shell} {...opens(CAREER_ROUTE)}>
         <meshLambertMaterial vertexColors flatShading />
       </mesh>
       <mesh geometry={strips}>
@@ -105,17 +253,11 @@ export function Garage() {
         distance={ROOM_LIGHT.distance}
         decay={ROOM_LIGHT.decay}
       />
-      {SCREENS.map((s) => (
-        <mesh key={s.id} position={[s.x, s.y, SCREEN_Z]}>
-          <planeGeometry args={[s.width, s.height]} />
-          <meshBasicMaterial color={PALETTE.panel} />
-        </mesh>
-      ))}
-      {/* Where the name will stand, as a block. */}
-      <mesh position={[0, WALL_NAME.baseY + 1.27, WALL_NAME.z]}>
-        <planeGeometry args={[8.5, 2.54]} />
-        <meshBasicMaterial color={PALETTE.signWarm} />
+      <mesh geometry={screens}>
+        <meshBasicMaterial map={atlas.texture} />
       </mesh>
+      <WallName />
+      <StartLamps lit={content.lamps} glow={glow} />
     </group>
   );
 }
