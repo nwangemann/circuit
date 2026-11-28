@@ -1,4 +1,5 @@
 import {
+  BoxGeometry,
   BufferAttribute,
   Color,
   Euler,
@@ -8,6 +9,8 @@ import {
   type BufferGeometry,
 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import type { BoxPart } from '../core/garage.ts';
+import { PALETTE } from '../core/palette.ts';
 
 export type V3 = readonly [number, number, number];
 
@@ -52,3 +55,13 @@ export function mergeParts(parts: readonly Part[]): BufferGeometry {
   if (!merged) throw new Error('mergeParts: the parts have different attributes');
   return merged;
 }
+
+/** A box as a part: `size` (width, height, depth) with its centre at `at`. */
+export const box = (dimensions: V3, at: V3, hex: string): Part => ({
+  geometry: new BoxGeometry(...dimensions),
+  colour: hex,
+  at,
+});
+
+/** A box from the core's part lists (`core/garage.ts`, `core/bay.ts`), in its palette colour. */
+export const boxFrom = (b: BoxPart): Part => box(b.size, b.at, PALETTE[b.colour]);

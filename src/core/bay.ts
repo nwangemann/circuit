@@ -1,5 +1,4 @@
-import type { BoxPart } from './garage.ts';
-import type { PaletteKey } from './palette.ts';
+import { box, type BoxPart } from './garage.ts';
 
 /**
  * One project bay's parts, as numbers (docs/world.md, "The paddock"). All six bays are the same.
@@ -43,12 +42,6 @@ export const BAY_BOARD_AT: readonly [number, number, number] = [
   BAY.height + BAY.roof + BAY_BOARD.height / 2,
   HALF_D + BAY.overhang - BAY_BOARD.depth / 2,
 ];
-
-const box = (
-  at: readonly [number, number, number],
-  size: readonly [number, number, number],
-  colour: PaletteKey,
-): BoxPart => ({ at, size, colour });
 
 /** The bay's solid-looking parts: walls, liners, roof, floor and the board's backing. */
 export function bayBoxes(): BoxPart[] {

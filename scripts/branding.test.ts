@@ -8,14 +8,22 @@ import { describe, expect, it } from 'vitest';
  */
 const BANNED = [/formula[\s-]*(1|one)\b/i, /\bF1\b/, /grand[\s-]*prix/i];
 
+/** Binary picture files, which hold no text to scan. */
+const IMAGE = /\.(png|jpe?g|webp|gif|avif|ico)$/i;
+
 const ROOT = new URL('../', import.meta.url);
 const FOLDERS = ['src/', 'docs/', 'public/'];
 const FILES = ['index.html', 'README.md', 'CHANGELOG.md'];
 
 function filesUnder(folder: string): string[] {
-  return readdirSync(new URL(folder, ROOT), { recursive: true, withFileTypes: true })
-    .filter((entry) => entry.isFile())
-    .map((entry) => `${entry.parentPath}/${entry.name}`);
+  return (
+    readdirSync(new URL(folder, ROOT), { recursive: true, withFileTypes: true })
+      .filter((entry) => entry.isFile())
+      .map((entry) => `${entry.parentPath}/${entry.name}`)
+      // Pictures are compressed bytes, not words: read as text, any two-character word turns up
+      // in them by chance. Their alternative text is in the read-me, which is scanned.
+      .filter((path) => !IMAGE.test(path))
+  );
 }
 
 describe('branding', () => {

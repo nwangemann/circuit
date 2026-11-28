@@ -37,7 +37,8 @@ export interface BoxPart {
   colour: PaletteKey;
 }
 
-const box = (
+/** A box part: its centre, its size and its colour. The bays use it too. */
+export const box = (
   at: readonly [number, number, number],
   size: readonly [number, number, number],
   colour: PaletteKey,

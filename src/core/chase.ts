@@ -1,3 +1,4 @@
+import { wrapAngle } from './car.ts';
 import { damp } from './damp.ts';
 
 /**
@@ -43,11 +44,6 @@ export function createChase(): Chase {
   return { ready: false, yaw: 0, x: 0, y: 0, z: 0, targetX: 0, targetY: 0, targetZ: 0 };
 }
 
-function wrap(a: number): number {
-  const t = (a + Math.PI) % (2 * Math.PI);
-  return (t < 0 ? t + 2 * Math.PI : t) - Math.PI;
-}
-
 /**
  * Moves the camera one frame of `dt` seconds after `car`. The yaw follows the car's heading the
  * short way round, a little lazily, so reversing does not swing it; the camera stands behind
@@ -66,7 +62,7 @@ export function stepChase(
   const snap = reduced || !c.ready;
   c.yaw = snap
     ? car.heading
-    : wrap(c.yaw + (1 - Math.exp(-CHASE.yawLambda * dt)) * wrap(car.heading - c.yaw));
+    : wrapAngle(c.yaw + (1 - Math.exp(-CHASE.yawLambda * dt)) * wrapAngle(car.heading - c.yaw));
   const portrait = aspect < CHASE.portraitAspect;
   const back =
     (CHASE.back + (CHASE.backPerSpeed * Math.abs(car.speed)) / maxSpeed) *

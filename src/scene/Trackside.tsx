@@ -21,7 +21,7 @@ import { MASTS, TYRE_WALL, mastSpots, treeSpots, tyreWall, type Spot } from '../
 import { seededRandom } from '../core/sky.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
 import { glowTexture } from './glowTexture.ts';
-import { mergeParts, type Part, type V3 } from './mergeParts.ts';
+import { box, mergeParts, type Part, type V3 } from './mergeParts.ts';
 import { monogramTexture } from './monogramTexture.ts';
 
 const matrix = new Matrix4();
@@ -58,12 +58,6 @@ function TyreWall() {
     </>
   );
 }
-
-const box = (size: V3, at: V3, colour: string): Part => ({
-  geometry: new BoxGeometry(...size),
-  colour,
-  at,
-});
 
 /** The gantry's parts, in its own frame: +Z is the direction of travel, +X the car's left. */
 const GANTRY_PARTS = {

@@ -1,27 +1,56 @@
 # circuit
 
-An interactive 3D resume. A small cartoon race circuit at blue hour that the visitor drives round in a generic open-wheel car: the career is a garage beside the main straight, six pinned projects are bays in the paddock, and contact details are at the control tower.
+An interactive 3D resume for the browser. A small cartoon race circuit at blue hour that the visitor drives round in a generic open-wheel car: the site opens in a lit garage under the visitor's name, the career is that garage, the six projects pinned on GitHub are bays in the paddock, and contact details are at the control tower. The same content is always there as a plain page, which is what loads first and what prints.
 
-> Status: in development. Driving and navigation work: the site opens on the car parked in the garage, and the car can be driven out and round the whole circuit with the keys (`W` `A` `S` `D` or the arrows, `R` to return to the garage) or a touch stick. Every place opens by parking in its painted box, from the dock, the number keys, a click on its building or its link (try `#/career/hovrtek`): the car is parked there and the camera moves to it, and holding the throttle drives away. The same resume is built into the page as plain HTML: it shows before any script runs, with JavaScript off, when WebGL is missing or lost, at `?plain`, and when the page is printed. A panel shows each place's content: the career stop by stop, the six projects with their links, and the contact links. The garage, the paddock bays with their project models, and the control tower are built.
+![The first view: the car in its garage, nose out, under the name in lit letters, with screens of the career, the lap chart, the skills and the projects](docs/images/home.png)
 
-## What it will be
+## What is in it
 
-- **Home:** the car parked in the garage, nose out. Drive out onto the circuit, where the name stands in lit letters beyond the first corner. Drive anywhere.
-- **Career:** the garage, with seven stops shown as laps 1 to 7.
-- **Projects:** the six repositories pinned on GitHub, one per paddock bay.
+- **Home:** the car parked in the garage, nose out, under the name. The first touch of the throttle drives it out onto the circuit, and it can be driven anywhere.
+- **Career:** the garage. Seven stops shown as laps 1 to 7, with a lap chart, a panel for each stop, start lamps that light up to the open stop, and seven numbered boards round the lap.
+- **Projects:** the six repositories pinned on GitHub, one per paddock bay, each with a small moving model and a panel with its links.
 - **Contact:** the control tower, with links to GitHub and LinkedIn.
 
-Every place will have a link (`#/career/hovrtek`, `#/projects/solar`) and can be opened without driving: park the car in a place's painted box, or use the dock, the number keys or the link. The same content will be available as a plain page for screen readers and for devices without WebGL.
+| Driving                                                                                                                | A career stop                                                                                            |
+| ---------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| ![The car on the grass beside the track, with the paddock bays, a lap board and the mini-map](docs/images/driving.png) | ![The garage from the apron, lamps lit, with the panel for the last career stop](docs/images/career.png) |
 
-This is the same resume as the sibling project trail, with the same content and the same links, shown as a different world.
+| A project                                                                                                                       | Contact                                                                                    | On a phone                                                                                                 |
+| ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| ![The car parked before a bay that holds a small model of the solar system, with the project's panel](docs/images/projects.png) | ![The car parked before the control tower, with the contact card](docs/images/contact.png) | ![The first view on a phone: the garage above, the summary card and the dock below](docs/images/phone.png) |
 
-Nothing in the scene copies a real racing series, team, circuit, car or sponsor.
+## How to get about
+
+- **Drive:** `W` `A` `S` `D` or the arrows, or drag on a touch screen for a thumb stick. `R` puts the car back in the garage. Nothing damages the car and it cannot get stuck.
+- **Open a place by driving:** stop in its painted box, or press the button that appears there (or `Enter`).
+- **Or without driving:** the dock (Home, Career, Projects, Contact), the keys `1`–`4`, a click on a building, a bay, the tower or a lap board, the mini-map, or the place's link. The car is parked there for you.
+- **At a place:** the arrows or `A` / `D` step to the next stop or project (so does a scroll or a swipe), `Esc` goes up a level, and holding the throttle drives away. `?` lists the keys.
+- Every place has a link, such as `#/career/hovrtek` or `#/projects/solar`, and the browser's Back button works.
+- "Plain resume" (or `?plain`) shows the resume as an ordinary page, with a button to print it or save it as a PDF.
+
+## How it is made
+
+- **Everything in the scene is built in code** from boxes, cylinders and cones, with text drawn onto canvases. No models, textures or fonts are downloaded, and the page makes no requests after it loads. There are no trackers.
+- **The car's handling is a small arcade model written here**, pure TypeScript stepped 120 times a second, so it drives the same on every screen. A test driver laps the circuit flat out to prove the track and the handling fit each other. No physics engine.
+- **The resume is in the HTML.** It is rendered into the page at build time, so it shows before any script runs and the page is the whole resume with JavaScript off. The scene loads over it and they cross-fade.
+- **The address is the source of truth.** Controls change the route; the car is parked at the route's place and one camera follows: a chase camera while driving, a fixed station at each place, framed for any screen shape and kept clear of the panel.
+- **It degrades on purpose.** Without WebGL, or if the graphics context is lost, the plain resume stands in. With reduced motion the camera cuts and the scene holds still. Every place can be reached and read by keyboard alone, without driving.
+- **It is measured.** On a recent laptop a frame costs under 5 ms at the 95th percentile and the busiest moment is 78 draw calls; the scene is on screen 0.6 s after a cold load on a fast connection; all the JavaScript is 299 KB gzipped. See [performance](docs/performance.md).
+
+This is the same resume as the sibling project trail, with the same content and the same links, shown as a different world. Nothing in the scene copies a real racing series, team, circuit, car or sponsor.
+
+## Known limits
+
+- Frame rate on phones has not been measured on real devices; the scene lowers its resolution when frames run slow.
+- The props in the garage (cabinets, tyres, the table) and the trees are not solid: the car passes through them.
+- On a phone the lap chart's markers are smaller than a thumb; Previous and Next do the same job.
+- There is no sound.
+- The site is not deployed yet: there is no public address, link preview or content security policy.
 
 ## Stack
 
-- three.js through React Three Fiber, with no helper libraries: geometry is built in code and nothing is downloaded at start-up
-- The car's handling is a small arcade model written here and stepped at a fixed rate; no physics engine
-- React 19 for the interface; plain TypeScript for content, layout and routing
+- three.js through React Three Fiber, with no helper libraries
+- React 19 for the interface; plain TypeScript for content, layout, routing and the car's motion
 - Vite 8, TypeScript 7 (strict), oxlint, Prettier
 - Vitest for unit tests, Playwright for browser tests of the production build
 
@@ -34,13 +63,14 @@ npm install
 npm run dev
 ```
 
-Then open http://localhost:5173.
+Then open http://localhost:5173. Add `?perf` for draw calls and frame times, `?quality=off` to pin the resolution, and `?plain` for the plain resume.
 
 ## Check it
 
 ```bash
-npm run check      # types, lint, formatting, unit tests, docs
-npm run test:e2e   # production build in headless Chromium
+npm run check      # types, lint, formatting, unit tests, docs, bundle size
+npm run test:e2e   # the production build in headless Chromium
+npm run perf       # load times, frame work and draw calls on the GPU
 ```
 
 ## Refresh the pinned projects
@@ -65,6 +95,7 @@ No output means the two match.
 - [Architecture](docs/architecture.md)
 - [Decisions (ADRs)](docs/adr/)
 - [Standards and budgets](docs/standards.md)
+- [Performance](docs/performance.md)
 - [Dependencies](docs/dependencies.md)
 - [Data sources](docs/data-sources.md)
 - [How it was built with an AI agent](docs/ai-workflow.md)

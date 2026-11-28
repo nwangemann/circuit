@@ -74,21 +74,21 @@ Arcade handling, written as pure maths in `core/car.ts` and stepped 120 times a 
 
 ### Controls
 
-| Input                                     | Driving                                                        | Visiting                                          |
-| ----------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------- |
-| `W` / `↑`                                 | Accelerate                                                     | Held for a quarter of a second: drive away (home) |
-| `S` / `↓`                                 | Brake, then reverse                                            | The same: reverse out                             |
-| `A` `D` / `←` `→`                         | Steer                                                          | Previous / next stop or project                   |
-| `Enter` or `Space`                        | Open the place whose box the car is in                         | —                                                 |
-| `R`                                       | Back to the garage                                             | —                                                 |
-| Dock, `1` `2` `3` `4`                     | Home, Career, Projects, Contact                                | The same                                          |
-| `Esc`                                     | —                                                              | Up one level: item → its space → driving          |
-| `H`                                       | —                                                              | Home (driving)                                    |
-| `?`                                       | The key list                                                   | The key list                                      |
-| Touch: a thumb stick                      | Left and right steer; up accelerates, down brakes and reverses | Swipe left or right for next or previous          |
-| Scroll wheel, trackpad                    | —                                                              | Next / previous, one step per gesture             |
-| Click or tap a building, a bay, the tower | Opens it                                                       | Opens it                                          |
-| Browser Back                              | The previous place                                             | The previous place                                |
+| Input                                                  | Driving                                                        | Visiting                                          |
+| ------------------------------------------------------ | -------------------------------------------------------------- | ------------------------------------------------- |
+| `W` / `↑`                                              | Accelerate                                                     | Held for a quarter of a second: drive away (home) |
+| `S` / `↓`                                              | Brake, then reverse                                            | The same: reverse out                             |
+| `A` `D` / `←` `→`                                      | Steer                                                          | Previous / next stop or project                   |
+| `Enter` or `Space`                                     | Open the place whose box the car is in                         | —                                                 |
+| `R`                                                    | Back to the garage                                             | —                                                 |
+| Dock, `1` `2` `3` `4`                                  | Home, Career, Projects, Contact                                | The same                                          |
+| `Esc`                                                  | —                                                              | Up one level: item → its space → driving          |
+| `H`                                                    | —                                                              | Home (driving)                                    |
+| `?`                                                    | The key list                                                   | The key list                                      |
+| Touch: a thumb stick                                   | Left and right steer; up accelerates, down brakes and reverses | Swipe left or right for next or previous          |
+| Scroll wheel, trackpad                                 | —                                                              | Next / previous, one step per gesture             |
+| Click or tap a building, a bay, the tower, a lap board | Opens it                                                       | Opens it                                          |
+| Browser Back                                           | The previous place                                             | The previous place                                |
 
 Career stops at both ends. Projects wrap round.
 
@@ -136,7 +136,7 @@ Everything is built in code from simple shapes. No model, texture or font files.
 ## Look
 
 - **Sky:** deep blue above, fading to teal at the horizon, brightest behind the name sign; stars overhead (`core/sky.ts`).
-- **Ground:** dark green grass, near-black tarmac with a pale centre line on the straight, white edge lines, bright kerbs.
+- **Ground:** dark green grass, near-black tarmac, white edge lines, bright kerbs.
 - **Light:** a cool hemisphere light and one soft directional "floodlight" from above the grandstand, and one warm lamp inside the garage. No shadow maps: a soft dark disc under the car is enough.
 - **Glow:** the sign, lamps, screens and floodlights are unlit emissive colours with soft additive halos. No post-processing pass.
 - **Colour:** sRGB output and no tone mapping, so every surface shows the colour the palette gives it. All colours are in `core/palette.ts`.

@@ -21,6 +21,10 @@
 - One keymap for every key, matched by the key's position on the keyboard: the same table drives, steps, opens, resets and navigates, and leaves text fields, scrolling panels and focused controls their own keys.
 - A click or tap on the garage, a bay or the tower opens its place; a drag that starts on one does not.
 
+### Docs
+
+- The read-me rewritten for the finished site, with screenshots and a list of known limits; a performance page; the architecture page lists every module and how the page loads.
+
 ### Proof
 
 - Browser tests for a page without WebGL, for keyboard-only use of every route, focus order and focus rings, reduced motion, text contrast over the scene, and a phone with touch. The contrast test found the "Plain resume" link too faint over the garage's lights; it is now nearly solid.

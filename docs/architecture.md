@@ -1,6 +1,6 @@
 # Architecture
 
-The circuit, the car and its handling, the camera, the trackside, the title block and navigation are built: the site opens on the car parked in the garage, the visitor can drive anywhere, and every place opens by parking, by a control or by its link, with the car parked there and the camera at its station. The garage and the paddock's bays are built and a panel shows each place's content; every bay holds its project's model. This page describes the structure the code follows and lists the modules that exist now. A module is added here in the same change that adds it.
+The site is built: it opens on the car parked in the garage, the visitor can drive anywhere, and every place opens by parking, by a control or by its link, with the car parked there, the camera at its station and a panel showing the content. The plain resume is in the HTML and stands in whenever the scene cannot draw. This page describes the structure the code follows and lists every module. A module is added here in the same change that adds it.
 
 ## Layers
 
@@ -16,7 +16,7 @@ Each layer imports only from the layers above it in this list. The one exception
 
 ## How a move works
 
-There are two modes, and the address decides which (ADR 4). Driving is built. Of visiting, the car's part is built (it is held in the place's box until the visitor drives away); the camera rests at the place's station, and the panel is not built.
+There are two modes, and the address decides which (ADR 4).
 
 **Driving (`#/`).**
 
@@ -117,7 +117,7 @@ A link, a key press, a click and parking all change the same address, so they al
 - `Scene.tsx`: the canvas, the renderer's colour settings (sRGB, no tone mapping), and the watch on the WebGL context. It stops the frame loop while the page is hidden or the context is lost. It draws the sky and its haze, the lights, the ground and its paint, the kerbs, the name sign, the trackside, the garage, the paddock's bays, the control tower, and the driven car, seen by the camera director, with the touch stick beside the canvas.
 - `Driver.tsx`: runs the car's session (`core/session.ts`). Each frame, before the camera, it reads the keys (or the touch stick) through `driveIntent`, marks the first throttle or brake input in `moved.ts`, steps the session for the current route, writes `carPose` and the armed zone (`state/zone.ts`), places the car's model, and passes the simulation's contact to the smoke. When the session says a place has opened, or that the visitor is driving away, it changes the route in place of the current history entry. The car starts in the garage; it handles the reset request (`R`) by putting the car back there while driving.
 - `Car.tsx`: the car's model, about 3.6 × 1.9: tub, cone nose with the monogram, side pods, engine cover, helmet, visor and halo, front and rear wings, gearbox and brake light, four wheels with hubs, and a soft blob shadow. The body is a group that leans; the wheels are outside it so they stay on the ground. Each frame (after the `Driver`, before the camera) it steps `core/carLook.ts` from `carPose` and copies the result onto its parts. Its fixed parts are merged with vertex colours (`mergeParts.ts`): the body is one mesh plus the monogram and the brake light, and each wheel (tyre, hub and bar) is one, so the car costs 8 draw calls.
-- `mergeParts.ts`: bakes each part's place and colour into its vertices and joins the parts into one geometry with three's `mergeGeometries` (from the `three` package's own utilities), so a model of many fixed parts costs one draw call.
+- `mergeParts.ts`: bakes each part's place and colour into its vertices and joins the parts into one geometry with three's `mergeGeometries` (from the `three` package's own utilities), so a model of many fixed parts costs one draw call. `box` makes a box part, and `boxFrom` one from the core's part lists.
 - `glowTexture.ts`: a soft round glow on a small canvas, white in the middle and clear at the edge; the name sign's halos and the masts' halos tint it.
 - `ContactSmoke.tsx`: draws `core/smoke.ts` as one `Points` (one draw call) in the garage wall's pale colour, with a small shader that clamps each puff's size on screen, softens its edge and depth-tests it at its nearest point so a wall does not cut it. The `Driver` passes it the simulation's contact; it steps after the `Driver` and before the camera.
 - `signTexture.ts`: `signAtlas(labels)` draws short labels into one canvas with `core/signs.ts` and returns the texture and each label's texture coordinates, so many boards share one draw call. A label may have smaller lines under its text.

@@ -32,7 +32,6 @@ import {
   propBoxes,
   screenFrames,
   shellBoxes,
-  type BoxPart,
 } from '../core/garage.ts';
 import { GARAGE, SIGN } from '../core/layout.ts';
 import { PALETTE } from '../core/palette.ts';
@@ -42,7 +41,7 @@ import { prefersReducedMotion } from '../state/motion.ts';
 import { currentRoute, subscribeRoute } from '../state/route.ts';
 import { opens } from './clickable.ts';
 import { glowTexture } from './glowTexture.ts';
-import { mergeParts, type Part } from './mergeParts.ts';
+import { boxFrom, mergeParts, type Part } from './mergeParts.ts';
 import { monogramTexture } from './monogramTexture.ts';
 import { NAME_CUBE_COUNT, paintNameCubes, placeNameCubes, sweepNameCubes } from './nameCubes.ts';
 import { createScreenAtlas } from './screenTexture.ts';
@@ -65,12 +64,6 @@ const SOURCE: ScreenSource = {
 
 /** How often the skills screen moves on, milliseconds. */
 const SKILLS_EVERY_MS = 2000;
-
-const toPart = (b: BoxPart): Part => ({
-  geometry: new BoxGeometry(...b.size),
-  colour: PALETTE[b.colour],
-  at: b.at,
-});
 
 /** The tyres of every stack, as parts. */
 function tyreParts(): Part[] {
@@ -239,11 +232,11 @@ export function Garage() {
   const shell = useMemo(
     () =>
       mergeParts(
-        [...shellBoxes(), ...screenFrames(), ...propBoxes()].map(toPart).concat(tyreParts()),
+        [...shellBoxes(), ...screenFrames(), ...propBoxes()].map(boxFrom).concat(tyreParts()),
       ),
     [],
   );
-  const strips = useMemo(() => mergeParts(lightStrips().map(toPart)), []);
+  const strips = useMemo(() => mergeParts(lightStrips().map(boxFrom)), []);
   // The halos are flat sheets that face the opening, not points: a point sprite has no upper
   // size, and the camera comes within a metre or two of these when the car is indoors.
   const halos = useMemo(

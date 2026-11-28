@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import {
-  BoxGeometry,
   Color,
   CylinderGeometry,
   Euler,
@@ -13,13 +12,12 @@ import {
 } from 'three';
 import { PROJECTS } from '../content/projects.ts';
 import { BAY_BOARD, BAY_BOARD_AT, PLINTH, bayBoxes, bayStrips } from '../core/bay.ts';
-import type { BoxPart } from '../core/garage.ts';
 import { BAY_COUNT, bayPlacement } from '../core/layout.ts';
 import { PALETTE } from '../core/palette.ts';
 import type { Route } from '../core/route.ts';
 import { opensEach } from './clickable.ts';
 import { Diorama } from './dioramas/Diorama.tsx';
-import { mergeParts, type Part } from './mergeParts.ts';
+import { boxFrom, mergeParts, type Part } from './mergeParts.ts';
 import { signAtlas } from './signTexture.ts';
 
 const BAYS = Array.from({ length: BAY_COUNT }, (_, i) => bayPlacement(i));
@@ -30,16 +28,10 @@ const ROUTES: readonly (Route | undefined)[] = BAYS.map((_, i) => {
   return project ? { space: 'projects', project: project.name } : undefined;
 });
 
-const toPart = (b: BoxPart): Part => ({
-  geometry: new BoxGeometry(...b.size),
-  colour: PALETTE[b.colour],
-  at: b.at,
-});
-
 /** One bay's shell and plinth, in the bay's own frame. */
 function shellGeometry() {
   return mergeParts([
-    ...bayBoxes().map(toPart),
+    ...bayBoxes().map(boxFrom),
     {
       geometry: new CylinderGeometry(PLINTH.radius, PLINTH.radius, PLINTH.height, 20),
       colour: PALETTE.floor,
@@ -51,7 +43,7 @@ function shellGeometry() {
 /** One bay's lights: the strips and the ring round the plinth's top edge. */
 function lightGeometry() {
   return mergeParts([
-    ...bayStrips().map(toPart),
+    ...bayStrips().map(boxFrom),
     {
       geometry: new TorusGeometry(PLINTH.ring, PLINTH.tube, 6, 32),
       colour: PALETTE.accent,

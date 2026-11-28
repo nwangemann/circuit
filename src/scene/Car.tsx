@@ -1,7 +1,6 @@
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import {
-  BoxGeometry,
   CanvasTexture,
   ConeGeometry,
   CylinderGeometry,
@@ -16,7 +15,7 @@ import { CAR_LOOK, createCarLook, stepCarLook } from '../core/carLook.ts';
 import { PALETTE } from '../core/palette.ts';
 import { carPose } from '../state/carPose.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
-import { mergeParts, type Part, type V3 } from './mergeParts.ts';
+import { box, mergeParts, type V3 } from './mergeParts.ts';
 import { monogramTexture } from './monogramTexture.ts';
 
 /** After the `Driver` (−2) has written the pose, before the chase camera (−1). */
@@ -59,12 +58,6 @@ const HUB: { r: number; thickness: number; bar: V3 } = {
 
 /** The blob shadow: soft, dark and the car's footprint. */
 const SHADOW = { r: 1.6, width: 1.9, length: 3.6, opacity: 0.35, y: 0.04, offset: -8 } as const;
-
-const box = (size: V3, at: V3, colour: string): Part => ({
-  geometry: new BoxGeometry(...size),
-  colour,
-  at,
-});
 
 /**
  * The body's fixed parts, merged into one mesh (one draw call). The monogram (a texture) and

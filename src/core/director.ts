@@ -1,3 +1,4 @@
+import { wrapAngle } from './car.ts';
 import { createChase, stepChase, type Chase, type ChaseSubject } from './chase.ts';
 import { damp } from './damp.ts';
 import { GARAGE, type Station } from './layout.ts';
@@ -54,11 +55,6 @@ export function createDirector(): Director {
     position: [0, 0, 0],
     target: [0, 0, 0],
   };
-}
-
-function wrap(a: number): number {
-  const t = (a + Math.PI) % (2 * Math.PI);
-  return (t < 0 ? t + 2 * Math.PI : t) - Math.PI;
 }
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
@@ -137,7 +133,7 @@ export function stepDirector(
   const goal = station ? 1 : 0;
   // The further round the car the camera has to swing, the longer it takes: about a second for
   // a view from the same side, about two and a half from the opposite one.
-  const turn = d.rig.placed ? Math.abs(wrap(a1 - a0)) / Math.PI : 0;
+  const turn = d.rig.placed ? Math.abs(wrapAngle(a1 - a0)) / Math.PI : 0;
   // A wider swing (a station far from the car) takes a little longer still.
   const reach = clamp(Math.max(r0, r1) / DIRECTOR.nearReach, 1, DIRECTOR.maxReachFactor);
   const lambda = DIRECTOR.blendLambda / (1 + DIRECTOR.slowForTurn * turn * reach);
@@ -167,7 +163,7 @@ export function stepDirector(
     d.sweep = 0;
     return;
   }
-  d.sweep += wrap(a1 - a0 - d.sweep);
+  d.sweep += wrapAngle(a1 - a0 - d.sweep);
   const a = a0 + d.sweep * s;
   // The distance closes early, so a far station's swing is no wider than it need be.
   const r = lerp(r0, r1, s * s * s);
