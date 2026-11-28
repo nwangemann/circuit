@@ -15,18 +15,34 @@ import {
   routeForBox,
   zoneAt,
   zoneIndexAt,
+  DOCK,
+  FASCIA,
   FLOODLIGHT,
+  NAME_WALL,
+  NO_INSET,
+  PANEL,
+  STATION_FOV_DEG,
+  TOWER,
+  dockInset,
+  fitDistance,
+  panelInset,
+  stationFor,
+  type Station,
+  type StationContext,
+  type Vec3,
   GRANDSTAND,
   GANTRY,
   GRID_POSE,
   PADDOCK,
   PAVED,
   PLACE_BOXES,
+  START_POSE,
   ZONE_RADIUS,
   bayAngle,
   onPaved,
   surfaceAt,
 } from './layout.ts';
+import { projectPoint } from './project.ts';
 import { TRACK, TRACK_HALF_WIDTH, nearestOnTrack, poseAt } from './track.ts';
 
 const nearest = () => ({ index: 0, distance: 0, along: 0 });
@@ -328,6 +344,230 @@ describe('the gantry', () => {
     const out = nearest();
     for (const p of GANTRY.posts) {
       expect(nearestOnTrack(p.x, p.z, out).distance).toBeGreaterThan(TRACK_HALF_WIDTH + 0.5);
+    }
+  });
+});
+
+describe('fitDistance', () => {
+  it('stands further back on a narrow screen', () => {
+    const wide = fitDistance(10, STATION_FOV_DEG, 16 / 9);
+    const tall = fitDistance(10, STATION_FOV_DEG, 9 / 16);
+    expect(tall).toBeGreaterThan(wide);
+    expect(2 * wide * Math.tan((STATION_FOV_DEG * Math.PI) / 360) * (16 / 9)).toBeCloseTo(10);
+  });
+});
+
+describe('panelInset', () => {
+  it('puts the panel at the side of a wide window and at the bottom of a narrow one', () => {
+    expect(panelInset(1440, 900)).toEqual({ right: PANEL.sideWidthPx / 1440, bottom: 0 });
+    expect(panelInset(800, 600).right).toBeCloseTo(PANEL.sideMaxFraction);
+    expect(panelInset(390, 844)).toEqual({ right: 0, bottom: PANEL.sheetFraction });
+    expect(panelInset(700, 500)).toEqual({ right: 0, bottom: PANEL.sheetFraction });
+  });
+});
+
+describe('dockInset', () => {
+  it("is the dock's height as a share of the window, within a limit", () => {
+    expect(dockInset(720)).toBeCloseTo(DOCK.clearPx / 720, 10);
+    expect(dockInset(1080)).toBeLessThan(dockInset(720));
+    expect(dockInset(100)).toBe(DOCK.maxFraction);
+    expect(dockInset(0)).toBe(DOCK.maxFraction);
+  });
+});
+
+const ctxFor = (w: number, h: number, projectIndex = -1): StationContext => ({
+  aspect: w / h,
+  projectIndex,
+  inset: panelInset(w, h),
+  dock: dockInset(h),
+});
+
+/** How far outside a collider a point is; negative inside. */
+const outside = (c: (typeof COLLIDERS)[number], x: number, z: number): number => {
+  if (c.kind === 'circle') return Math.hypot(x - c.x, z - c.z) - c.r;
+  const dx = Math.abs(x - c.x) - c.halfX;
+  const dz = Math.abs(z - c.z) - c.halfZ;
+  return dx > 0 || dz > 0 ? Math.hypot(Math.max(dx, 0), Math.max(dz, 0)) : Math.max(dx, dz);
+};
+
+const label = (route: Route, w: number, h: number) => `${formatRoute(route)} at ${w} × ${h}`;
+
+/** Whether a point is inside the view with a 5 % margin, above `bottom` (a share of the height) and left of `right`. */
+const inFree = (s: Station, aspect: number, p: Vec3, bottom = 0, right = 0): boolean => {
+  const v = projectPoint(s.position, s.target, STATION_FOV_DEG, aspect, p);
+  return v.ahead && v.x > -0.95 && v.x < 0.95 - 2 * right && v.y < 0.95 && v.y > -0.95 + 2 * bottom;
+};
+
+describe('camera stations', () => {
+  /** Sixteen windows, from a small phone to an ultra-wide monitor, as CSS pixels. */
+  const WINDOWS: readonly (readonly [number, number])[] = [
+    [320, 568],
+    [360, 800],
+    [375, 812],
+    [390, 844],
+    [430, 932],
+    [568, 320],
+    [812, 375],
+    [932, 430],
+    [768, 1024],
+    [1024, 768],
+    [1280, 720],
+    [1366, 768],
+    [1440, 900],
+    [1920, 1080],
+    [2560, 1440],
+    [3440, 1440],
+  ];
+  const STATION_ROUTES: readonly (readonly [Route, number])[] = [
+    [HOME, -1],
+    [{ space: 'career', stop: null }, -1],
+    [{ space: 'career', stop: 'x' }, -1],
+    [{ space: 'projects', project: null }, -1],
+    ...Array.from(
+      { length: BAY_COUNT },
+      (_, i) => [{ space: 'projects', project: `p${i}` }, i] as const,
+    ),
+    [{ space: 'contact' }, -1],
+  ];
+  const each = (fn: (s: Station, route: Route, bay: number, w: number, h: number) => void) => {
+    for (const [w, h] of WINDOWS) {
+      for (const [route, bay] of STATION_ROUTES)
+        fn(stationFor(route, ctxFor(w, h, bay)), route, bay, w, h);
+    }
+  };
+
+  it('are finite and stand well back from their subject, at any window', () => {
+    each((s, route, _bay, w, h) => {
+      for (const v of [...s.position, ...s.target]) expect(Number.isFinite(v)).toBe(true);
+      const d = Math.hypot(
+        s.position[0] - s.focus[0],
+        s.position[1] - s.focus[1],
+        s.position[2] - s.focus[2],
+      );
+      expect(d, label(route, w, h)).toBeGreaterThan(10);
+      expect(s.position[1]).toBeGreaterThan(1);
+    });
+  });
+
+  it('stand inside the boundary', () => {
+    each((s, route, _bay, w, h) => {
+      const [x, , z] = s.position;
+      expect(x, label(route, w, h)).toBeGreaterThan(BOUNDS.minX);
+      expect(x, label(route, w, h)).toBeLessThan(BOUNDS.maxX);
+      expect(z, label(route, w, h)).toBeGreaterThan(BOUNDS.minZ);
+      expect(z, label(route, w, h)).toBeLessThan(BOUNDS.maxZ);
+    });
+  });
+
+  it('stand at least 1.5 m outside every solid thing, or more than 8 m up', () => {
+    each((s, route, _bay, w, h) => {
+      const [x, y, z] = s.position;
+      if (y > 8) return;
+      for (const c of COLLIDERS) expect(outside(c, x, z), label(route, w, h)).toBeGreaterThan(1.5);
+    });
+  });
+
+  it('have a clear line to their subject, past everything but its own building', () => {
+    each((s, route, bay, w, h) => {
+      const own: unknown[] =
+        route.space === 'contact' ? [SOLIDS.tower] : bay >= 0 ? [SOLIDS.bays[bay]] : [];
+      // A camera more than 8 m up looks over everything on the way down to its subject.
+      if (s.position[1] > 8) return;
+      // Up to just short of the subject's centre, which may lie on its own wall.
+      for (let i = 0; i <= 196; i++) {
+        const t = i / 200;
+        const x = s.position[0] + (s.focus[0] - s.position[0]) * t;
+        const z = s.position[2] + (s.focus[2] - s.position[2]) * t;
+        for (const c of COLLIDERS) {
+          if (own.includes(c)) continue;
+          expect(outside(c, x, z), label(route, w, h)).toBeGreaterThan(0);
+        }
+      }
+    });
+  });
+
+  it('keep the subject clear of a side panel by moving the camera sideways', () => {
+    const side = { right: 0.3, bottom: 0 };
+    const free = stationFor({ space: 'contact' }, { ...ctxFor(1280, 720), inset: NO_INSET });
+    const open = stationFor({ space: 'contact' }, { ...ctxFor(1280, 720), inset: side });
+    // Seen from +X the camera's right is −Z: camera and aim move that way together, so the
+    // tower sits left of centre.
+    expect(free.position[2]).toBe(TOWER.z);
+    expect(open.position[2]).toBeLessThan(TOWER.z);
+    expect(open.target[2]).toBeCloseTo(open.position[2]);
+    expect(open.target[1]).toBe(open.focus[1]);
+  });
+
+  it('keep the subject clear of a bottom sheet by aiming lower', () => {
+    const open = stationFor({ space: 'contact' }, ctxFor(375, 812));
+    expect(open.target[1]).toBeLessThan(open.focus[1]);
+    expect(open.position[2]).toBe(open.focus[2]);
+  });
+
+  it('give every project the same view of its own bay', () => {
+    const c = ctxFor(1280, 720);
+    const distances = Array.from({ length: BAY_COUNT }, (_, i) => {
+      const s = stationFor({ space: 'projects', project: 'x' }, { ...c, projectIndex: i });
+      const [bx, , bz] = bayPlacement(i).position;
+      expect(s.focus[0]).toBeCloseTo(bx);
+      expect(s.focus[2]).toBeCloseTo(bz);
+      // Past the parked car's nose, on the paddock's side of it.
+      const box = PLACE_BOXES[2 + i]!;
+      const toCamera = Math.hypot(s.position[0] - bx, s.position[2] - bz);
+      expect(toCamera).toBeGreaterThan(Math.hypot(box.x - bx, box.z - bz) + 1.8 + 2);
+      return toCamera;
+    });
+    for (const d of distances) expect(d).toBeCloseTo(distances[0]!);
+  });
+
+  it('shows the whole name wall in the first view, above the dock, on a phone and a wide screen', () => {
+    for (const [w, h] of [
+      [375, 812],
+      [1280, 720],
+      [1920, 1080],
+      [812, 375],
+    ] as const) {
+      const c = ctxFor(w, h);
+      const s = stationFor(HOME, c);
+      for (const sy of [-1, 1]) {
+        for (const sz of [-1, 1]) {
+          const corner: Vec3 = [
+            NAME_WALL.x,
+            NAME_WALL.y + (sy * NAME_WALL.height) / 2,
+            NAME_WALL.z + (sz * NAME_WALL.width) / 2,
+          ];
+          expect(inFree(s, c.aspect, corner, c.dock), `${w} × ${h}`).toBe(true);
+        }
+      }
+      // The car, nose-on in the middle, is in view too, and the camera stands outside the garage.
+      expect(inFree(s, c.aspect, [START_POSE.x, 0.6, START_POSE.z], c.dock)).toBe(true);
+      expect(s.position[0]).toBeLessThan(GARAGE.x - GARAGE.deep / 2);
+      expect(s.position[2]).toBe(GARAGE.z);
+    }
+  });
+
+  it('shows the car, the screen and the start lamps as one picture at a career stop', () => {
+    for (const [w, h] of [
+      [375, 812],
+      [1280, 720],
+      [812, 375],
+    ] as const) {
+      const c = ctxFor(w, h);
+      for (const stop of [null, 'x']) {
+        const s = stationFor({ space: 'career', stop }, c);
+        const points: Vec3[] = [
+          [START_POSE.x, 0.3, START_POSE.z],
+          [NAME_WALL.x, 1.95, NAME_WALL.z],
+          [FASCIA.x, FASCIA.y, FASCIA.z - FASCIA.lampSpan / 2],
+          [FASCIA.x, FASCIA.y, FASCIA.z + FASCIA.lampSpan / 2],
+        ];
+        for (const p of points) {
+          expect(
+            inFree(s, c.aspect, p, c.inset.bottom, c.inset.right),
+            `${stop} ${w} × ${h} ${p}`,
+          ).toBe(true);
+        }
+      }
     }
   });
 });

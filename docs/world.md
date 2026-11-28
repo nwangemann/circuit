@@ -98,14 +98,15 @@ Career stops at both ends. Projects wrap round.
 - **Visiting:** a fixed **station** for the route (`stationFor` in `layout.ts`), which frames a subject of a set width and height in the part of the window the panel leaves free, so a phone and a wide monitor see the same things.
 - **Between the two** the view blends over about a second. With `prefers-reduced-motion` it cuts, the chase camera follows stiffly with no lag, and idle motion is stilled.
 
-| Route             | Stands                         | Subject                                         |
-| ----------------- | ------------------------------ | ----------------------------------------------- |
-| Home              | Behind the car (chase)         | The car, the straight ahead and the name sign   |
-| Career overview   | Across the apron, raised       | The whole garage front with the car before it   |
-| A career stop     | Low, behind and beside the car | The garage screen and the start lights above it |
-| Projects overview | Above the pad's east side      | All six bays                                    |
-| A project         | Behind the car at that bay     | That bay and its model                          |
-| Contact           | East of the tower, low         | The tower, to its top                           |
+| Route                        | Stands                                                       | Subject                                                        |
+| ---------------------------- | ------------------------------------------------------------ | -------------------------------------------------------------- |
+| Home, before the first input | At the garage's opening, low (out on the apron on a phone)   | The car nose-on, with the name wall behind it                  |
+| Home, driving                | Behind the car (chase)                                       | The car and the road ahead                                     |
+| Career overview              | Out over the apron, raised                                   | The whole garage front: the car, the screens, the start lamps  |
+| A career stop                | Low and closer, square on                                    | The car, the centre screen behind it and the start lamps above |
+| Projects overview            | High over the link road, east of the pad                     | All six bays                                                   |
+| A project                    | Past the parked car's nose, toward the middle of the paddock | The car and that bay behind it                                 |
+| Contact                      | East of the tower, low                                       | The car and the tower, to its top                              |
 
 ## Interface over the scene
 

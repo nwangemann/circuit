@@ -1,4 +1,5 @@
 import type { Collider, Surface, World } from './car.ts';
+import { CHASE } from './chase.ts';
 import type { Known, Route } from './route.ts';
 import { GRID, TRACK, TRACK_HALF_WIDTH, nearestOnTrack, type TrackNearest } from './track.ts';
 
@@ -321,4 +322,266 @@ export function routeForBox(index: number, known: Known): Route | null {
 /** The route of the box a point is in, or `null`. */
 export function zoneAt(x: number, z: number, known: Known): Route | null {
   return routeForBox(zoneIndexAt(x, z), known);
+}
+
+// ── Camera stations ─────────────────────────────────────────────────────────
+
+/** The camera's vertical field of view, in degrees: the chase camera's, so nothing zooms. */
+export const STATION_FOV_DEG = CHASE.fovDeg;
+
+/**
+ * How far back a camera must stand for `width` metres to span the view, for a vertical field
+ * of view and a viewport aspect ratio (width ÷ height). A narrow phone needs to stand further.
+ */
+export function fitDistance(width: number, fovDeg: number, aspect: number): number {
+  const halfHeight = Math.tan((fovDeg * Math.PI) / 360);
+  return width / (2 * halfHeight * Math.max(aspect, 0.1));
+}
+
+const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+
+/**
+ * The part of the window a panel covers while a place is open, as fractions of the window. The
+ * interface lays its panel out from the same numbers (`PANEL`), so the camera can keep its
+ * subject in the part that stays free.
+ */
+export interface Inset {
+  /** Covered on the right: a side panel on a wide window. */
+  right: number;
+  /** Covered at the bottom: a sheet on a narrow window. */
+  bottom: number;
+}
+
+export const PANEL = {
+  /** A side panel is this wide at most, in CSS pixels… */
+  sideWidthPx: 420,
+  /** …and never more than this share of the window. */
+  sideMaxFraction: 0.4,
+  /** Windows narrower than this, or taller than wide, get a bottom sheet instead. */
+  sideMinWindowPx: 720,
+  /** The share of the window's height the bottom sheet may take. */
+  sheetFraction: 0.45,
+} as const;
+
+export const NO_INSET: Inset = { right: 0, bottom: 0 };
+
+/** Where the panel goes for a window of `width` × `height` CSS pixels. */
+export function panelInset(width: number, height: number): Inset {
+  if (width >= PANEL.sideMinWindowPx && width >= height) {
+    return { right: Math.min(PANEL.sideMaxFraction, PANEL.sideWidthPx / width), bottom: 0 };
+  }
+  return { right: 0, bottom: PANEL.sheetFraction };
+}
+
+/**
+ * The dock at the foot of the window (`.dock` in `index.css`): links 44 px tall, in a bar with
+ * 4 px of padding and a 1 px border, 12 px above the edge. With a little air above it, the
+ * lowest `clearPx` of the window is not free for the scene's subject.
+ */
+export const DOCK = {
+  clearPx: 72,
+  /** On a very short window the dock is not given more than this share of the height. */
+  maxFraction: 0.3,
+} as const;
+
+/** The share of a window `height` CSS pixels tall that the dock covers, from the bottom. */
+export function dockInset(height: number): number {
+  return Math.min(DOCK.maxFraction, DOCK.clearPx / Math.max(height, 1));
+}
+
+export interface StationContext {
+  /** Viewport width ÷ height. */
+  aspect: number;
+  /** Index of the route's project (0–5), or −1 for none. */
+  projectIndex: number;
+  /** What a panel covers when one is open (`panelInset`). Home ignores it. */
+  inset: Inset;
+  /** The share of the window's height the dock covers (`dockInset`). Only home uses it. */
+  dock: number;
+}
+
+/** A thing to frame: a box `width` × `height` round `centre`, seen from the `toward` side. */
+interface Subject {
+  centre: Vec3;
+  width: number;
+  height: number;
+  /** Horizontal unit vector from the subject toward the camera, as [x, z]. */
+  toward: readonly [number, number];
+  /** The camera's height above the ground. */
+  eye: number;
+  /** Limits on the straight-line distance from camera to subject. */
+  min: number;
+  max: number;
+  inset: Inset;
+}
+
+const HALF_FOV_TAN = Math.tan((STATION_FOV_DEG * Math.PI) / 360);
+
+/**
+ * Stands the camera so the subject fills the free part of the window (the part no panel
+ * covers), then shifts the view so the subject sits in the middle of that part: sideways by
+ * moving camera and target together, and upward by tilting down.
+ */
+function frame(s: Subject, aspect: number): Station {
+  const a = Math.max(aspect, 0.1);
+  const freeW = 1 - s.inset.right;
+  const freeH = 1 - s.inset.bottom;
+  const forWidth = s.width / (2 * HALF_FOV_TAN * a * freeW);
+  const forHeight = s.height / (2 * HALF_FOV_TAN * freeH);
+  const d = clamp(Math.max(forWidth, forHeight), s.min, s.max);
+  const dy = s.eye - s.centre[1];
+  const horizontal = Math.sqrt(Math.max(d * d - dy * dy, 1));
+  const [tx, tz] = s.toward;
+
+  const visibleW = 2 * HALF_FOV_TAN * d * a;
+  const visibleH = 2 * HALF_FOV_TAN * d;
+  // The camera's right-hand direction when it looks back along `toward`.
+  const side = (s.inset.right / 2) * visibleW;
+  const sx = tz * side;
+  const sz = -tx * side;
+  const drop = (s.inset.bottom / 2) * visibleH;
+
+  return {
+    position: [s.centre[0] + tx * horizontal + sx, s.eye, s.centre[2] + tz * horizontal + sz],
+    target: [s.centre[0] + sx, s.centre[1] - drop, s.centre[2] + sz],
+    focus: s.centre,
+  };
+}
+
+/** Windows narrower than this (width ÷ height) frame less, so the camera can stay close. */
+const NARROW_ASPECT = 0.7;
+
+/** The inner face of the garage's back wall. */
+const BACK_WALL_X = GARAGE.x + GARAGE.deep / 2 - GARAGE.wall;
+
+/**
+ * The name wall: the part of the garage's back wall that carries the visitor's name and the
+ * centre screen under it. `x` is the wall's inner face; `y` and `z` are its middle.
+ */
+export const NAME_WALL = { x: BACK_WALL_X, y: 3.4, z: GARAGE.z, width: 9.6, height: 4.6 } as const;
+
+/** The garage's fascia: the beam across the top of its opening, which carries the start lamps. */
+export const FASCIA = {
+  x: GARAGE.x - GARAGE.deep / 2,
+  y: 5.45,
+  z: GARAGE.z,
+  width: GARAGE.wide + 0.6,
+  height: 1.1,
+  /** The seven start lamps stand in a row this long, centred. */
+  lampSpan: 6,
+} as const;
+
+/** The garage as the career stations frame it: the car, the screen behind it, the lamps above. */
+const GARAGE_SUBJECT: Vec3 = [GARAGE.x, 3, GARAGE.z];
+
+/**
+ * Where the camera rests for a route. Every station frames a fixed size of the world, so a
+ * portrait phone stands further back and sees the same things as a wide monitor. The camera
+ * director eases between stations; this function is the only place they are defined. Home is
+ * the vista: the first view, before the visitor drives.
+ */
+export function stationFor(route: Route, ctx: StationContext): Station {
+  const narrow = ctx.aspect < NARROW_ASPECT;
+
+  if (route.space === 'career') {
+    if (!route.stop) {
+      // The whole garage front from out over the apron, raised to look in under the fascia.
+      return frame(
+        {
+          centre: GARAGE_SUBJECT,
+          width: narrow ? 14 : 22,
+          height: 7,
+          toward: [-1, 0],
+          eye: 6,
+          min: 26,
+          max: 40,
+          inset: ctx.inset,
+        },
+        ctx.aspect,
+      );
+    }
+    // Low and closer, square on: the car nose-on, the screen behind it and the start lamps above.
+    return frame(
+      {
+        centre: GARAGE_SUBJECT,
+        width: narrow ? 11 : 13,
+        height: 6.2,
+        toward: [-1, 0],
+        eye: 2,
+        min: 18,
+        max: 30,
+        inset: ctx.inset,
+      },
+      ctx.aspect,
+    );
+  }
+
+  if (route.space === 'projects') {
+    if (ctx.projectIndex < 0) {
+      // High over the link road, east of the pad, so all six bays face the camera.
+      return frame(
+        {
+          centre: [PADDOCK.x, 2, PADDOCK.z],
+          width: narrow ? 30 : 46,
+          height: 12,
+          toward: [1, 0],
+          eye: 16,
+          min: 26,
+          max: 75,
+          inset: ctx.inset,
+        },
+        ctx.aspect,
+      );
+    }
+    // On the line from the bay to the middle of the paddock, past the parked car's nose.
+    const a = bayAngle(ctx.projectIndex);
+    const [bx, , bz] = bayPlacement(ctx.projectIndex).position;
+    return frame(
+      {
+        centre: [bx, 2, bz],
+        width: 9,
+        height: 5.5,
+        toward: [-Math.cos(a), -Math.sin(a)],
+        eye: 3,
+        min: 12.5,
+        max: 19,
+        inset: ctx.inset,
+      },
+      ctx.aspect,
+    );
+  }
+
+  if (route.space === 'contact') {
+    // East of the tower, low, past the parked car, looking up to the tower's top.
+    return frame(
+      {
+        centre: [TOWER.x, 6, TOWER.z],
+        width: 12,
+        height: 13,
+        toward: [1, 0],
+        eye: 2.6,
+        min: 16,
+        max: 30,
+        inset: ctx.inset,
+      },
+      ctx.aspect,
+    );
+  }
+
+  // Home, the vista: at the garage's opening, low, square down the room. The car is nose-on in
+  // the middle with the name wall behind it. A wide window takes in the whole back wall from
+  // the opening; a phone stands out on the apron, where the name wall alone must fit.
+  return frame(
+    {
+      centre: [NAME_WALL.x, 2.9, NAME_WALL.z],
+      width: narrow ? NAME_WALL.width + 1.2 : GARAGE.wide,
+      height: 5.6,
+      toward: [-1, 0],
+      eye: 1.6,
+      min: 15.2,
+      max: 24,
+      inset: { right: 0, bottom: ctx.dock },
+    },
+    ctx.aspect,
+  );
 }
