@@ -7,6 +7,7 @@ import { advance, createSim, placeSim, poseForRender, type Sim } from '../core/s
 import { createStick, type Stick } from '../core/steering.ts';
 import { carPose } from '../state/carPose.ts';
 import { Car } from './Car.tsx';
+import { ContactSmoke } from './ContactSmoke.tsx';
 import { isTextEntry, useKeyboardInput } from './useKeyboardInput.ts';
 
 /** Runs before the chase camera, which reads the pose this writes. */
@@ -29,7 +30,7 @@ function makeSim(): Sim {
 
 /**
  * Owns the car's simulation. Each frame it reads the keys (or the touch stick), advances the
- * fixed-step simulation, writes `carPose`, and places the car's model (`Car`) at the pose. `R` puts the car back on the
+ * fixed-step simulation, writes `carPose`, and places the car's model (`Car`) at the pose. Its contacts feed the smoke (`ContactSmoke`). `R` puts the car back on the
  * grid.
  */
 export function Driver({ stick = NO_STICK }: { stick?: Stick }) {
@@ -58,8 +59,11 @@ export function Driver({ stick = NO_STICK }: { stick?: Stick }) {
   }, DRIVER_PRIORITY);
 
   return (
-    <group ref={car}>
-      <Car />
-    </group>
+    <>
+      <group ref={car}>
+        <Car />
+      </group>
+      <ContactSmoke contact={sim.contact} />
+    </>
   );
 }
