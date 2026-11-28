@@ -32,9 +32,10 @@ export type PavedShape =
 
 /**
  * The garage (Career): open on its −X side, onto the apron, so the car can drive in. `x` and
- * `z` are its middle; it is `deep` along x and `wide` along z, with walls `wall` thick.
+ * `z` are its middle; it is `deep` along x and `wide` along z, with walls `wall` thick and
+ * `high` to the underside of the roof.
  */
-export const GARAGE = { x: 104, z: -3, deep: 14, wide: 18, wall: 0.3 } as const;
+export const GARAGE = { x: 104, z: -3, deep: 14, wide: 18, wall: 0.3, high: 6 } as const;
 
 /** Paved ground beside the track: the garage apron and floor, the paddock pad, the tower's pad, and their links. */
 export const PAVED = {
@@ -543,8 +544,8 @@ export function stationFor(route: Route, ctx: StationContext): Station {
         height: 5.5,
         toward: [-Math.cos(a), -Math.sin(a)],
         eye: 3,
-        min: 12.5,
-        max: 19,
+        min: 16,
+        max: 22,
         inset: ctx.inset,
       },
       ctx.aspect,
@@ -560,8 +561,8 @@ export function stationFor(route: Route, ctx: StationContext): Station {
         height: 13,
         toward: [1, 0],
         eye: 2.6,
-        min: 16,
-        max: 30,
+        min: 24,
+        max: 34,
         inset: ctx.inset,
       },
       ctx.aspect,

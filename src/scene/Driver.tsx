@@ -76,10 +76,12 @@ export function Driver({ stick = NO_STICK }: { stick?: Stick }) {
 
   useFrame((_, dt) => {
     driveIntent(keys, stick, input);
-    // The first throttle or brake shrinks the title block; notifies once, then returns at once.
-    if (input.throttle !== 0) markMoved();
+    // The first throttle, brake or steering input, or the first visit to a place, ends the first
+    // view and shrinks the title block; notifies once, then returns at once.
+    const route = currentRoute();
+    if (input.throttle !== 0 || input.steer !== 0 || route.space !== 'home') markMoved();
     setReduced(ctx, prefersReducedMotion());
-    const event = stepSession(session, currentRoute(), input, dt, ctx);
+    const event = stepSession(session, route, input, dt, ctx);
     writePose(session, input.throttle);
     setZone(session.zone);
     car.current?.position.set(carPose.x, 0, carPose.z);

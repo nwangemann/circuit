@@ -1,0 +1,187 @@
+import { createChase, stepChase, type Chase, type ChaseSubject } from './chase.ts';
+import { damp } from './damp.ts';
+import { GARAGE, type Station } from './layout.ts';
+import { createRig, snapRig, stepRig, type Rig } from './rig.ts';
+
+/**
+ * The camera director (docs/world.md, "Camera"): one camera for both modes. While driving it is
+ * the chase camera; at a place, and for the first view, it rests at a station; between the two
+ * it swings round the car. Pure state; the scene copies `position` and `target` onto the camera
+ * each frame.
+ */
+export const DIRECTOR = {
+  /** How fast the blend between chase and station moves, 1/s. About a second end to end. */
+  blendLambda: 3.5,
+  /** A swing half way round the car takes this many times longer again than no swing. */
+  slowForTurn: 1.5,
+  /** Stations further from the car than this (metres) slow the swing more, up to the factor. */
+  nearReach: 8,
+  maxReachFactor: 1.6,
+  /** Below this blend the camera counts as driving: a new visit snaps the station rig first. */
+  drivingBelow: 0.05,
+  /** The chase camera keeps this far inside the garage's walls and under its roof, metres. */
+  indoorMargin: 0.6,
+  /** The indoor limits fade in over this depth past the opening, metres, so nothing jumps. */
+  indoorFade: 2,
+} as const;
+
+type Triple = [number, number, number];
+
+export interface Director {
+  chase: Chase;
+  rig: Rig;
+  /** 0 on the chase camera, 1 at a station. */
+  blend: number;
+  /** False until the first step, which cuts to where the camera belongs. */
+  started: boolean;
+  /**
+   * The angle the camera swings through round the car between the chase pose and the station,
+   * kept continuous from frame to frame so the swing never changes side halfway.
+   */
+  sweep: number;
+  /** Where the camera is and what it looks at this frame. The same arrays every frame. */
+  position: Triple;
+  target: Triple;
+}
+
+export function createDirector(): Director {
+  return {
+    chase: createChase(),
+    rig: createRig(),
+    blend: 0,
+    started: false,
+    sweep: 0,
+    position: [0, 0, 0],
+    target: [0, 0, 0],
+  };
+}
+
+function wrap(a: number): number {
+  const t = (a + Math.PI) % (2 * Math.PI);
+  return (t < 0 ? t + 2 * Math.PI : t) - Math.PI;
+}
+
+const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const smoothstep = (t: number) => t * t * (3 - 2 * t);
+
+const OPENING_X = GARAGE.x - GARAGE.deep / 2;
+
+/** How far the car is inside the garage: 0 outside, 1 once `indoorFade` past the opening. */
+export function indoors(x: number, z: number): number {
+  if (Math.abs(z - GARAGE.z) > GARAGE.wide / 2 || x > GARAGE.x + GARAGE.deep / 2) return 0;
+  return clamp((x - OPENING_X) / DIRECTOR.indoorFade, 0, 1);
+}
+
+/** Whether a station looks at something inside the garage. */
+function ofGarage(station: Station | null): boolean {
+  return station !== null && indoors(station.focus[0], station.focus[2]) > 0;
+}
+
+const chasePosition: Triple = [0, 0, 0];
+
+/**
+ * The chase camera's position, kept inside the garage while the car is in it: within the side
+ * and back walls less the margin, and under the roof. The opening side is left free. Without
+ * this a car that turns round indoors has the camera standing outside a wall, which hides it.
+ */
+function chaseIndoors(chase: Readonly<Chase>, car: Readonly<ChaseSubject>, out: Triple): void {
+  const w = indoors(car.x, car.z);
+  const m = DIRECTOR.indoorMargin + GARAGE.wall;
+  const maxX = GARAGE.x + GARAGE.deep / 2 - m;
+  const halfZ = GARAGE.wide / 2 - m;
+  out[0] = lerp(chase.x, Math.min(chase.x, maxX), w);
+  out[1] = lerp(chase.y, Math.min(chase.y, GARAGE.high - DIRECTOR.indoorMargin), w);
+  out[2] = lerp(chase.z, clamp(chase.z, GARAGE.z - halfZ, GARAGE.z + halfZ), w);
+}
+
+/**
+ * Moves the camera one frame of `dt` seconds. `station` is where the camera should rest (a
+ * place's station, or the first view), or `null` while driving; pass the same object until the
+ * station changes. The chase pose is worked out every frame, so it is ready the moment the
+ * visitor drives off. Between chase and station the camera swings round the car: its bearing,
+ * distance and height from the car are blended, not its position, so it never passes through
+ * the car when the two views stand on opposite sides of it. The first step and reduced motion
+ * cut. Writes `d.position` and `d.target`; allocates nothing.
+ */
+export function stepDirector(
+  d: Director,
+  car: Readonly<ChaseSubject>,
+  station: Station | null,
+  aspect: number,
+  dt: number,
+  reduced: boolean,
+  maxSpeed: number,
+): void {
+  const cut = reduced || !d.started;
+  stepChase(d.chase, car, aspect, dt, reduced, maxSpeed);
+  chaseIndoors(d.chase, car, chasePosition);
+
+  if (station) {
+    // A visit that begins from driving starts at its station: the springs must not fly in from
+    // the last place visited. Between stations they glide.
+    if (d.blend < DIRECTOR.drivingBelow && station !== d.rig.goal) snapRig(d.rig, station);
+    else stepRig(d.rig, station, dt, cut);
+  }
+  // Both poses as a bearing and a distance from the car, and a height.
+  const rp = d.rig.position;
+  const rt = d.rig.target;
+  const sx = rp[0].value;
+  const sy = rp[1].value + d.rig.lift;
+  const sz = rp[2].value;
+  const a0 = Math.atan2(chasePosition[0] - car.x, chasePosition[2] - car.z);
+  const r0 = Math.hypot(chasePosition[0] - car.x, chasePosition[2] - car.z);
+  const a1 = Math.atan2(sx - car.x, sz - car.z);
+  const r1 = Math.hypot(sx - car.x, sz - car.z);
+
+  const goal = station ? 1 : 0;
+  // The further round the car the camera has to swing, the longer it takes: about a second for
+  // a view from the same side, about two and a half from the opposite one.
+  const turn = d.rig.placed ? Math.abs(wrap(a1 - a0)) / Math.PI : 0;
+  // A wider swing (a station far from the car) takes a little longer still.
+  const reach = clamp(Math.max(r0, r1) / DIRECTOR.nearReach, 1, DIRECTOR.maxReachFactor);
+  const lambda = DIRECTOR.blendLambda / (1 + DIRECTOR.slowForTurn * turn * reach);
+  d.blend = cut ? goal : damp(d.blend, goal, lambda, dt);
+  if (Math.abs(d.blend - goal) < 0.01) d.blend = goal;
+  d.started = true;
+
+  const s = smoothstep(d.blend);
+  const { position, target } = d;
+  if (s === 0) {
+    position[0] = chasePosition[0];
+    position[1] = chasePosition[1];
+    position[2] = chasePosition[2];
+    target[0] = d.chase.targetX;
+    target[1] = d.chase.targetY;
+    target[2] = d.chase.targetZ;
+    d.sweep = 0;
+    return;
+  }
+  if (s === 1) {
+    position[0] = sx;
+    position[1] = sy;
+    position[2] = sz;
+    target[0] = rt[0].value;
+    target[1] = rt[1].value;
+    target[2] = rt[2].value;
+    d.sweep = 0;
+    return;
+  }
+  d.sweep += wrap(a1 - a0 - d.sweep);
+  const a = a0 + d.sweep * s;
+  // The distance closes early, so a far station's swing is no wider than it need be.
+  const r = lerp(r0, r1, s * s);
+  const x = car.x + Math.sin(a) * r;
+  const z = car.z + Math.cos(a) * r;
+  position[0] = x;
+  position[1] = lerp(chasePosition[1], sy, s);
+  // Swinging to or from a view of the garage, the camera keeps between the side walls while it
+  // is as deep as the garage: a view from far out on the apron would otherwise swing round
+  // through a wall, or stand outside one once the car has driven out.
+  const halfZ = GARAGE.wide / 2 - DIRECTOR.indoorMargin - GARAGE.wall;
+  const deep = ofGarage(d.rig.goal) ? clamp((x - OPENING_X) / DIRECTOR.indoorFade, 0, 1) : 0;
+  position[2] = lerp(z, clamp(z, GARAGE.z - halfZ, GARAGE.z + halfZ), deep);
+  target[0] = lerp(d.chase.targetX, rt[0].value, s);
+  target[1] = lerp(d.chase.targetY, rt[1].value, s);
+  target[2] = lerp(d.chase.targetZ, rt[2].value, s);
+}

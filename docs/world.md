@@ -94,9 +94,10 @@ Career stops at both ends. Projects wrap round.
 
 ## Camera
 
-- **Driving:** a chase camera behind and above the car (`core/chase.ts`). It follows the car's heading a little lazily, so a turn swings the view rather than snapping it, and it drops back as the car gains speed. On a portrait phone it sits higher and further back.
-- **Visiting:** a fixed **station** for the route (`stationFor` in `layout.ts`), which frames a subject of a set width and height in the part of the window the panel leaves free, so a phone and a wide monitor see the same things.
-- **Between the two** the view blends over about a second. With `prefers-reduced-motion` it cuts, the chase camera follows stiffly with no lag, and idle motion is stilled.
+- **The first view:** until the visitor first steers or accelerates, the camera rests at the garage's opening, looking in at the car and the name wall.
+- **Driving:** a chase camera behind and above the car (`core/chase.ts`). It follows the car's heading a little lazily, so a turn swings the view rather than snapping it, and it drops back as the car gains speed. On a portrait phone it sits higher and further back. While the car is inside the garage the camera stays inside too, within the walls and under the roof.
+- **Visiting:** a fixed **station** for the route (`stationFor` in `layout.ts`), which frames a subject of a set width and height in the part of the window the panel leaves free, so a phone and a wide monitor see the same things. Stepping from one stop or project to the next glides.
+- **Between the two** the camera swings round the car (`core/director.ts`): about a second when both views are on the same side of it, up to about three when it has to come all the way round. With `prefers-reduced-motion` it cuts, the chase camera follows stiffly with no lag, and idle motion is stilled.
 
 | Route                        | Stands                                                       | Subject                                                        |
 | ---------------------------- | ------------------------------------------------------------ | -------------------------------------------------------------- |
