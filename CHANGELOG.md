@@ -9,6 +9,11 @@
 - Paint and kerbs: white edge lines round the lap, a chequered start line at the gantry, a white grid slot where the car starts, a painted box at every place where the car parks, and red and white kerbs on the inside of every corner tighter than 40 m (but not across the mouth of a link road).
 - The title block: the name, title, summary and headline facts over the scene when the site opens, placed clear of the car and the name sign at every window size. Once the car first moves it shrinks to the name and title in the corner.
 
+### Places
+
+- The garage is open: the car drives in through its front onto a paved floor, and its parking box is inside. Every place's box now faces out, away from its building.
+- The layout knows which box each link parks in and which place a parked car is at; the `?perf` overlay reports it.
+
 ### Foundation
 
 - A test that fails if the source, the docs or the page name anything from the real sport.

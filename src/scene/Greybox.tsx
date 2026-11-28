@@ -1,12 +1,15 @@
 import type { Collider } from '../core/car.ts';
-import { SOLIDS } from '../core/layout.ts';
+import { GARAGE, SOLIDS } from '../core/layout.ts';
 import { PALETTE } from '../core/palette.ts';
 
 /**
  * Stand-ins until the real models arrive: one grey box per solid thing, at the size of its
- * collider (a circle becomes the square round it).
- * Heights are the real objects' heights from the specs.
+ * collider (a circle becomes the square round it), and a roof slab over the garage's three
+ * walls, which is open toward the apron. Heights are the real objects' heights from the specs.
  */
+/** The garage's roof slab: a little wider than the walls, on top of them. */
+const ROOF = { thick: 0.3, over: 0.3 } as const;
+
 const HEIGHT = {
   garage: 6,
   bay: 4,
@@ -28,7 +31,15 @@ function GreyBox({ c, height }: { c: Collider; height: number }) {
 export function Greybox() {
   return (
     <>
-      <GreyBox c={SOLIDS.garage} height={HEIGHT.garage} />
+      {SOLIDS.garageWalls.map((c, i) => (
+        <GreyBox key={`wall-${i}`} c={c} height={HEIGHT.garage} />
+      ))}
+      <mesh position={[GARAGE.x, HEIGHT.garage + ROOF.thick / 2, GARAGE.z]}>
+        <boxGeometry
+          args={[GARAGE.deep + 2 * ROOF.over, ROOF.thick, GARAGE.wide + 2 * ROOF.over]}
+        />
+        <meshLambertMaterial color={PALETTE.carDark} flatShading />
+      </mesh>
       {SOLIDS.bays.map((c, i) => (
         <GreyBox key={`bay-${i}`} c={c} height={HEIGHT.bay} />
       ))}

@@ -1,4 +1,5 @@
 import type { Collider, Surface, World } from './car.ts';
+import type { Known, Route } from './route.ts';
 import { GRID, TRACK, TRACK_HALF_WIDTH, nearestOnTrack, type TrackNearest } from './track.ts';
 
 /**
@@ -15,6 +16,12 @@ export interface Station {
   focus: Vec3;
 }
 
+/** Where an object stands: its origin on the ground, and its turn about +Y from facing +Z. */
+export interface Placement {
+  position: Vec3;
+  rotationY: number;
+}
+
 /** The edge of the world, lined with a tyre wall. The car stays inside it. */
 export const BOUNDS = { minX: -125, maxX: 125, minZ: -108, maxZ: 100 } as const;
 
@@ -22,9 +29,22 @@ export type PavedShape =
   | { kind: 'rect'; minX: number; maxX: number; minZ: number; maxZ: number }
   | { kind: 'circle'; x: number; z: number; r: number };
 
-/** Paved ground beside the track: the garage apron, the paddock pad, the tower's pad, and their links. */
+/**
+ * The garage (Career): open on its −X side, onto the apron, so the car can drive in. `x` and
+ * `z` are its middle; it is `deep` along x and `wide` along z, with walls `wall` thick.
+ */
+export const GARAGE = { x: 104, z: -3, deep: 14, wide: 18, wall: 0.3 } as const;
+
+/** Paved ground beside the track: the garage apron and floor, the paddock pad, the tower's pad, and their links. */
 export const PAVED = {
   apron: { kind: 'rect', minX: 75.5, maxX: 97, minZ: -28, maxZ: 22 },
+  garageFloor: {
+    kind: 'rect',
+    minX: GARAGE.x - GARAGE.deep / 2,
+    maxX: GARAGE.x + GARAGE.deep / 2,
+    minZ: GARAGE.z - GARAGE.wide / 2,
+    maxZ: GARAGE.z + GARAGE.wide / 2,
+  },
   link: { kind: 'rect', minX: 40, maxX: 66, minZ: -33, maxZ: -23 },
   pad: { kind: 'circle', x: 18, z: -28, r: 26 },
   towerPad: { kind: 'circle', x: -68, z: 12, r: 16 },
@@ -70,9 +90,6 @@ const bayCollider = (i: number): Collider => ({
   z: PADDOCK.z + BAY_COLLIDER_DISTANCE * Math.sin(bayAngle(i)),
   r: 3.2,
 });
-
-/** The garage's middle. Its opening faces −X, onto the apron. */
-export const GARAGE = { x: 104, z: -3 } as const;
 
 /** The control tower, on its pad inside the far loop. */
 export const TOWER = { x: -72, z: 12 } as const;
@@ -133,7 +150,23 @@ export const GANTRY = {
 
 /** The solid things, by what they are. `COLLIDERS` is all of them in one list. */
 export const SOLIDS = {
-  garage: { kind: 'box', x: GARAGE.x, z: GARAGE.z, halfX: 7, halfZ: 9 },
+  /** The garage's back wall and two side walls. The −X side is open: the car drives in. */
+  garageWalls: [
+    {
+      kind: 'box',
+      x: GARAGE.x + GARAGE.deep / 2 - GARAGE.wall / 2,
+      z: GARAGE.z,
+      halfX: GARAGE.wall / 2,
+      halfZ: GARAGE.wide / 2,
+    },
+    ...[-1, 1].map((side): Collider => ({
+      kind: 'box',
+      x: GARAGE.x,
+      z: GARAGE.z + side * (GARAGE.wide / 2 - GARAGE.wall / 2),
+      halfX: GARAGE.deep / 2,
+      halfZ: GARAGE.wall / 2,
+    })),
+  ],
   bays: Array.from({ length: BAY_COUNT }, (_, i) => bayCollider(i)),
   tower: { kind: 'circle', x: TOWER.x, z: TOWER.z, r: 3.5 },
   grandstand: { kind: 'box', x: GRANDSTAND.x, z: GRANDSTAND.z, halfX: 4, halfZ: 20 },
@@ -142,7 +175,7 @@ export const SOLIDS = {
 
 /** Everything solid the car can touch, apart from the boundary. */
 export const COLLIDERS: readonly Collider[] = [
-  SOLIDS.garage,
+  ...SOLIDS.garageWalls,
   ...SOLIDS.bays,
   SOLIDS.tower,
   SOLIDS.grandstand,
@@ -161,7 +194,28 @@ export const ZONE_RADIUS = 2.8;
 /** How far from the middle of the paddock each bay's box is, in front of the bay. */
 const BAY_BOX_DISTANCE = 13.5;
 
-/** Where a car parks to open a place, and which way it faces there. */
+/** How far from the middle of the paddock each bay stands. */
+const BAY_DISTANCE = 21;
+
+/** How far inside the garage's opening the career box is. */
+const GARAGE_BOX_INSET = 5;
+
+/**
+ * Where bay `i` stands and which way it is turned: on the arc round the paddock, its open front
+ * facing the middle.
+ */
+export function bayPlacement(i: number): Placement {
+  const a = bayAngle(i);
+  return {
+    position: [PADDOCK.x + BAY_DISTANCE * Math.cos(a), 0, PADDOCK.z + BAY_DISTANCE * Math.sin(a)],
+    rotationY: Math.atan2(-Math.cos(a), -Math.sin(a)),
+  };
+}
+
+/**
+ * Where a car parks to open a place, and which way a car placed there faces: out, away from
+ * the building, so accelerating drives clear of it.
+ */
 export interface PlaceBox {
   place: 'career' | 'projects' | 'bay' | 'contact';
   /** The bay's number, 0 to 5, for a bay's box. */
@@ -172,12 +226,17 @@ export interface PlaceBox {
 }
 
 /**
- * Every place's painted box: in front of the garage facing into it, in the middle of the
- * paddock, in front of each of the six bays facing away from the middle, and in front of the
- * tower facing it. Step 3.1's `boxFor(route)` reads its positions from here.
+ * Every place's painted box: inside the garage facing out of its opening, in the middle of the
+ * paddock, in front of each of the six bays facing the middle, and in front of the tower facing
+ * away from it.
  */
 export const PLACE_BOXES: readonly PlaceBox[] = [
-  { place: 'career', x: GARAGE.x - 14, z: GARAGE.z, heading: Math.PI / 2 },
+  {
+    place: 'career',
+    x: GARAGE.x - GARAGE.deep / 2 + GARAGE_BOX_INSET,
+    z: GARAGE.z,
+    heading: -Math.PI / 2,
+  },
   { place: 'projects', x: PADDOCK.x, z: PADDOCK.z, heading: -Math.PI / 2 },
   ...Array.from({ length: BAY_COUNT }, (_, i): PlaceBox => {
     const a = bayAngle(i);
@@ -186,8 +245,69 @@ export const PLACE_BOXES: readonly PlaceBox[] = [
       bay: i,
       x: PADDOCK.x + BAY_BOX_DISTANCE * Math.cos(a),
       z: PADDOCK.z + BAY_BOX_DISTANCE * Math.sin(a),
-      heading: Math.atan2(Math.cos(a), Math.sin(a)),
+      heading: Math.atan2(-Math.cos(a), -Math.sin(a)),
     };
   }),
-  { place: 'contact', x: TOWER.x + 9, z: TOWER.z, heading: -Math.PI / 2 },
+  { place: 'contact', x: TOWER.x + 9, z: TOWER.z, heading: Math.PI / 2 },
 ];
+
+const CAREER_BOX = 0;
+const PROJECTS_BOX = 1;
+const FIRST_BAY_BOX = 2;
+const CONTACT_BOX = FIRST_BAY_BOX + BAY_COUNT;
+
+/** Which of `PLACE_BOXES` a route parks in, or −1 for home. An unknown project is the overview. */
+export function boxIndexFor(route: Route, known: Known): number {
+  switch (route.space) {
+    case 'home':
+      return -1;
+    case 'career':
+      return CAREER_BOX;
+    case 'contact':
+      return CONTACT_BOX;
+    case 'projects': {
+      const bay = route.project ? known.projects.indexOf(route.project) : -1;
+      return bay >= 0 && bay < BAY_COUNT ? FIRST_BAY_BOX + bay : PROJECTS_BOX;
+    }
+  }
+}
+
+/** Where the car is for a route: its place's box, or the grid for home. */
+export function boxFor(
+  route: Route,
+  known: Known,
+): Readonly<{ x: number; z: number; heading: number }> {
+  const index = boxIndexFor(route, known);
+  return index < 0 ? GRID_POSE : PLACE_BOXES[index]!;
+}
+
+/**
+ * Which of `PLACE_BOXES` a point is in (within `ZONE_RADIUS` of its centre), or −1. The boxes
+ * are further apart than two radii, so at most one matches. Allocates nothing.
+ */
+export function zoneIndexAt(x: number, z: number): number {
+  for (let i = 0; i < PLACE_BOXES.length; i++) {
+    const b = PLACE_BOXES[i]!;
+    if ((x - b.x) ** 2 + (z - b.z) ** 2 <= ZONE_RADIUS * ZONE_RADIUS) return i;
+  }
+  return -1;
+}
+
+/**
+ * The route a box opens: the career overview, the projects overview, a bay's project, or
+ * contact. `null` for no box, or a bay with no project in it.
+ */
+export function routeForBox(index: number, known: Known): Route | null {
+  const box = PLACE_BOXES[index];
+  if (!box) return null;
+  if (box.place === 'career') return { space: 'career', stop: null };
+  if (box.place === 'projects') return { space: 'projects', project: null };
+  if (box.place === 'contact') return { space: 'contact' };
+  const project = known.projects[box.bay ?? -1];
+  return project ? { space: 'projects', project } : null;
+}
+
+/** The route of the box a point is in, or `null`. */
+export function zoneAt(x: number, z: number, known: Known): Route | null {
+  return routeForBox(zoneIndexAt(x, z), known);
+}

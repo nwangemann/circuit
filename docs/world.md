@@ -44,7 +44,7 @@ One unit is one metre. +Y is up. A heading is an angle in radians: 0 faces +Z an
 The picture is schematic; trust `core/track.ts` and `core/layout.ts`.
 
 - **The track** is a closed loop through fifteen control points (`TRACK_POINTS`), smoothed with a Catmull-Rom curve and sampled 40 times per span. It is 11 m wide and about 569 m round. The two tightest corners have a radius of 13.5 m at the centre line, measured over the few metres either side of the apex; at the apex itself the curve pinches to about 10 m for a moment. It is driven in the order of the points: down the main straight toward the sign, left at the top, round the far sweep, and back through the infield.
-- **Paved ground** is the track plus the garage apron, the link road, the paddock pad, and the tower's pad and link (`PAVED` in `layout.ts`). Everything else inside the boundary is grass.
+- **Paved ground** is the track plus the garage apron and the garage's own floor, the link road, the paddock pad, and the tower's pad and link (`PAVED` in `layout.ts`). Everything else inside the boundary is grass.
 - **The boundary** is a rectangle, x from −125 to 125 and z from −108 to 100, lined with a tyre wall. The name sign and its hill are outside it: something to look at, not to reach.
 
 ## Moving
@@ -57,8 +57,8 @@ There are two modes, and the address decides which.
 
 Getting from one to the other:
 
-- **Drive up and park.** Each place has a painted box on the ground. While the car is in a box, a button names the place ("Open Career"). Pressing it, or slowing to a stop in the box for half a second, opens the place.
-- **Or skip the driving.** The dock, the number keys, the mini-map and any link open a place directly. The car is put in that place's box: it glides if it is near, and is simply placed there if it is far.
+- **Drive up and park.** Each place has a painted box on the ground; the garage's is inside it, and the car drives in through its open front. While the car is in a box, a button names the place ("Open Career"). Pressing it, or slowing to a stop in the box for half a second, opens the place.
+- **Or skip the driving.** The dock, the number keys, the mini-map and any link open a place directly. The car is put in that place's box, facing out, away from the building, so that accelerating drives clear of it: it glides if it is near, and is simply placed there if it is far.
 - **Leaving.** Close, Escape, Home, or just accelerating away. The car is where it was parked, and driving resumes.
 - A box that has just been left does not open again until the car has gone out of it and come back.
 
@@ -126,7 +126,7 @@ Everything is built in code from simple shapes. No model, texture or font files.
 
 - **The car:** a short, wide open-wheel racer with oversized tyres, a pointed nose, front and rear wings, side pods, and a large round helmet in the cockpit. The front wheels turn with the steering, all four spin, the body leans a little in corners, and a red light at the back brightens under braking. It wears the monogram on its nose. Colours are the livery colours of the palette.
 - **The name sign:** `PROFILE.name` in two lines of block letters about 6 m tall, each letter a 5 × 7 grid of lit cubes (`core/glyphs.ts`), standing on posts along the crest of a hill. A band of brighter light sweeps across it every few seconds. It is what the car faces on arrival, and it can be seen from most of the circuit.
-- **The garage (Career):** a wide, open-fronted pit garage with a lit interior: a large screen on the back wall, tool cabinets, stacked tyres, a spare front wing on a stand. The screen shows the current lap number and the stop's organisation and years. Above the opening is a row of seven round lamps, lit up to the current stop like start lights; all seven at the overview. The monogram is on the fascia.
+- **The garage (Career):** a wide, open-fronted pit garage that the car drives into, with a lit interior: a large screen on the back wall, tool cabinets, stacked tyres, a spare front wing on a stand. The screen shows the current lap number and the stop's organisation and years. Above the opening is a row of seven round lamps, lit up to the current stop like start lights; all seven at the overview. The monogram is on the fascia.
 - **The paddock (Projects):** six identical open bays in an arc, each with a name board and, on a plinth inside, the same small model the project has in trail (a sun with planets for solar, element tiles for elemental, and so on; a lit crate for a repository with no model). Identical bays, lighting and camera distance, so no project is favoured.
 - **The control tower (Contact):** a slim tower with a glazed cabin, a ring of light under the cabin and an aerial with a slow blinking lamp; "Contact" on a board at its foot.
 - **Around the lap:** red and white kerbs on the inside of corners, a start line and gantry with the monogram, a grandstand with a crowd of coloured dots, floodlight masts, low trees, a tyre wall at the boundary, boards carrying skill names, and seven numbered lap boards spaced evenly round the circuit, one per career stop in order: driving a lap passes the whole career.

@@ -1,7 +1,10 @@
 import { useFrame } from '@react-three/fiber';
 import { useRef } from 'react';
 import { FrameStats } from '../core/frame-stats.ts';
+import { zoneAt } from '../core/layout.ts';
+import { formatRoute } from '../core/route.ts';
 import { carPose } from '../state/carPose.ts';
+import { KNOWN } from '../state/known.ts';
 
 const REPORT_EVERY = 0.5;
 
@@ -20,8 +23,8 @@ export interface PerfReport {
   z: number;
   speed: number;
   /**
-   * The place whose box the car is in, as a link path, or empty. Always empty until the places
-   * exist (`zoneAt` in `core/layout.ts`).
+   * The place whose box the car is in, as its link (`#/career`), or empty when it is in none
+   * (`zoneAt` in `core/layout.ts`).
    */
   zone: string;
 }
@@ -66,6 +69,8 @@ export function PerfProbe({ onReport }: { onReport: (report: Readonly<PerfReport
     r.x = carPose.x;
     r.z = carPose.z;
     r.speed = carPose.speed;
+    const zone = zoneAt(carPose.x, carPose.z, KNOWN);
+    r.zone = zone ? formatRoute(zone) : '';
     onReport(r);
   });
 

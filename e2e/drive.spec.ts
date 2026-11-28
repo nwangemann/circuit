@@ -13,6 +13,8 @@ test('the keys drive the car, and R puts it back on the grid', async ({ page }) 
   const read = async (name: 'x' | 'z' | 'speed') => Number(await perf.getAttribute(`data-${name}`));
   const grid = { x: await read('x'), z: await read('z') };
   expect(await read('speed')).toBe(0);
+  // The grid is in no place's box.
+  await expect(perf).toHaveAttribute('data-zone', '');
 
   // Two seconds of ArrowUp: down the straight, toward −Z.
   await page.keyboard.down('ArrowUp');
