@@ -1,0 +1,70 @@
+import { CAREER, formatRange } from '../content/resume.ts';
+import { formatRoute, type Route } from '../core/route.ts';
+import { Panel } from './Panel.tsx';
+
+/** One career stop: the lap, the role, where and when, and what was done and learned there. */
+export function StopPanel({ route, index }: { route: Route; index: number }) {
+  const stop = CAREER[index];
+  if (!stop) return null;
+  return (
+    <Panel
+      route={route}
+      label="Career stop"
+      eyebrow={`Lap ${index + 1} of ${CAREER.length}`}
+      heading={stop.role}
+    >
+      <p className="panel-lead">
+        {stop.organisation}
+        <span className="panel-muted"> · {stop.location}</span>
+      </p>
+      <p className="panel-muted">{formatRange(stop)}</p>
+      <p>{stop.summary}</p>
+      <p className="panel-growth">{stop.growth}</p>
+      {stop.highlights.length > 0 && (
+        <ul>
+          {stop.highlights.map((h) => (
+            <li key={h}>{h}</li>
+          ))}
+        </ul>
+      )}
+      {stop.milestones.length > 0 && (
+        <dl className="panel-milestones">
+          {stop.milestones.map((m) => (
+            <div key={m.label}>
+              <dt>{m.label}</dt>
+              <dd>{m.detail}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {stop.skills.length > 0 && (
+        <ul className="panel-tags" aria-label="Skills">
+          {stop.skills.map((s) => (
+            <li key={s}>{s}</li>
+          ))}
+        </ul>
+      )}
+    </Panel>
+  );
+}
+
+/** The career overview: the seven stops as links, oldest first, each a lap. */
+export function CareerPanel({ route }: { route: Route }) {
+  return (
+    <Panel route={route} label="Career" eyebrow={`${CAREER.length} laps`} heading="Career">
+      <ol className="panel-list">
+        {CAREER.map((stop, i) => (
+          <li key={stop.id}>
+            <a href={formatRoute({ space: 'career', stop: stop.id })}>
+              <span className="panel-list-eyebrow">Lap {i + 1}</span>
+              <span className="panel-list-title">{stop.role}</span>
+              <span className="panel-muted">
+                {stop.organisation} · {formatRange(stop)}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </Panel>
+  );
+}

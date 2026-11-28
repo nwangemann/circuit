@@ -8,20 +8,21 @@ function isTextField(el: HTMLElement): boolean {
   return !['button', 'checkbox', 'radio', 'range', 'submit', 'reset'].includes(el.type);
 }
 
-/** Whether `el` sits inside something that scrolls, where the arrow keys scroll it. */
-function inScroller(el: Element | null): boolean {
+/** Whether `el` sits inside something that scrolls, and which way: the arrow keys scroll it. */
+function scrollerOf(el: Element | null): 'scroller' | 'scroller-x' | null {
+  let found: 'scroller' | null = null;
   for (let node = el; node && node !== document.body; node = node.parentElement) {
     const { overflowX, overflowY } = getComputedStyle(node);
-    const scrollsY = /auto|scroll/.test(overflowY) && node.scrollHeight > node.clientHeight;
-    const scrollsX = /auto|scroll/.test(overflowX) && node.scrollWidth > node.clientWidth;
-    if (scrollsY || scrollsX) return true;
+    if (/auto|scroll/.test(overflowX) && node.scrollWidth > node.clientWidth) return 'scroller-x';
+    if (/auto|scroll/.test(overflowY) && node.scrollHeight > node.clientHeight) found = 'scroller';
   }
-  return false;
+  return found;
 }
 
 /**
  * Where a key press landed, for the keymap (`core/keys.ts`): a text field, something that
- * scrolls, the page itself (the body or the canvas), or any other control. The one test both
+ * scrolls (up and down only, or sideways too), the page itself (the body or the canvas), or any
+ * other control. The one test both
  * keyboard hooks share.
  */
 export function keyFocus(target: EventTarget | null): KeyFocus {
@@ -29,5 +30,5 @@ export function keyFocus(target: EventTarget | null): KeyFocus {
   if (isTextField(target)) return 'text';
   if (target === document.body || target === document.documentElement) return 'page';
   if (target instanceof HTMLCanvasElement) return 'page';
-  return inScroller(target) ? 'scroller' : 'control';
+  return scrollerOf(target) ?? 'control';
 }

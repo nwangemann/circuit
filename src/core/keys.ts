@@ -12,9 +12,10 @@ export type KeyMode = 'driving' | 'visiting';
 
 /**
  * Where the key press landed: the page itself or the canvas, a link, button or other control,
- * something that scrolls (a panel), or a field that takes typing.
+ * something that scrolls up and down (a panel), something that also scrolls sideways, or a
+ * field that takes typing.
  */
-export type KeyFocus = 'page' | 'control' | 'scroller' | 'text';
+export type KeyFocus = 'page' | 'control' | 'scroller' | 'scroller-x' | 'text';
 
 export type KeyAction =
   /** A driving key: held keys become the throttle and the steering (`core/input.ts`). */
@@ -60,7 +61,8 @@ const SPACE_KEYS: Readonly<Record<string, KeyAction>> = {
  * Allocates nothing: the answers are shared objects.
  *
  * - In a text field every key belongs to the field.
- * - In something that scrolls, the arrow keys scroll it.
+ * - In something that scrolls, the up and down arrows scroll it, and the side arrows too if it
+ *   scrolls sideways.
  * - `Enter` and `Space` open a place only from the page or the canvas: on a link or a button
  *   they press it.
  */
@@ -75,17 +77,17 @@ export function actionForKey(
   switch (code) {
     case 'ArrowUp':
     case 'ArrowDown':
-      return focus === 'scroller' ? null : DRIVE;
+      return focus === 'scroller' || focus === 'scroller-x' ? null : DRIVE;
     case 'KeyW':
     case 'KeyS':
       return DRIVE;
     case 'ArrowLeft':
-      if (focus === 'scroller') return null;
+      if (focus === 'scroller-x') return null;
       return driving ? DRIVE : PREVIOUS;
     case 'KeyA':
       return driving ? DRIVE : PREVIOUS;
     case 'ArrowRight':
-      if (focus === 'scroller') return null;
+      if (focus === 'scroller-x') return null;
       return driving ? DRIVE : NEXT;
     case 'KeyD':
       return driving ? DRIVE : NEXT;

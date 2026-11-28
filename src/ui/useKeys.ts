@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { actionForKey, type KeyAction } from '../core/keys.ts';
 import { HOME, parentRoute, spaceRoute, stepRoute } from '../core/route.ts';
 import { requestReset } from '../state/commands.ts';
+import { markInput } from '../state/input.ts';
 import { KNOWN } from '../state/known.ts';
 import { currentRoute, go } from '../state/route.ts';
 import { currentZoneRoute } from '../state/zone.ts';
@@ -38,7 +39,12 @@ function act(action: KeyAction): boolean {
   }
 }
 
+function onPointerDown() {
+  markInput('pointer');
+}
+
 function onKeyDown(event: KeyboardEvent) {
+  markInput('keyboard');
   if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
   const mode = currentRoute().space === 'home' ? 'driving' : 'visiting';
   const action = actionForKey(event.code, mode, keyFocus(event.target), event.shiftKey);
@@ -55,6 +61,10 @@ function onKeyDown(event: KeyboardEvent) {
 export function useKeys(): void {
   useEffect(() => {
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    window.addEventListener('pointerdown', onPointerDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('pointerdown', onPointerDown);
+    };
   }, []);
 }

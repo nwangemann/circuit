@@ -10,7 +10,7 @@ import { currentRoute, subscribeRoute } from '../state/route.ts';
 export function Dock() {
   const route = useSyncExternalStore(subscribeRoute, currentRoute);
   return (
-    <nav className="dock" aria-label="Sections">
+    <nav className={route.space === 'home' ? 'dock' : 'dock beside-panel'} aria-label="Sections">
       {SPACES.map((space) => (
         <a
           key={space}

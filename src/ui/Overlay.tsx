@@ -1,0 +1,25 @@
+import { useSyncExternalStore } from 'react';
+import { stopIndex } from '../state/known.ts';
+import { currentRoute, subscribeRoute } from '../state/route.ts';
+import { PlaceButton } from './PlaceButton.tsx';
+import { CareerPanel, StopPanel } from './StopPanel.tsx';
+
+/**
+ * Everything shown only over the scene: the panel for the open place and the place button. It
+ * is its own chunk, loaded after the page has painted, so the code that paints the resume stays
+ * small.
+ */
+export default function Overlay() {
+  const route = useSyncExternalStore(subscribeRoute, currentRoute);
+  return (
+    <>
+      <PlaceButton />
+      {route.space === 'career' &&
+        (route.stop ? (
+          <StopPanel key={route.stop} route={route} index={stopIndex(route.stop)} />
+        ) : (
+          <CareerPanel route={route} />
+        ))}
+    </>
+  );
+}

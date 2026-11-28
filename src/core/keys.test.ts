@@ -60,20 +60,30 @@ describe('actionForKey', () => {
 
   it('opens a place with Enter or Space only from the page, never over a link or button', () => {
     for (const code of ['Enter', 'Space']) {
-      for (const focus of ['control', 'scroller'] as KeyFocus[]) {
+      for (const focus of ['control', 'scroller', 'scroller-x'] as KeyFocus[]) {
         expect(actionForKey(code, 'driving', focus)).toBeNull();
       }
     }
   });
 
-  it('leaves the arrow keys to something that scrolls, and keeps the letters', () => {
+  it('leaves the up and down arrows to a panel that scrolls, and keeps the rest', () => {
     for (const mode of ['driving', 'visiting'] as KeyMode[]) {
-      for (const code of ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']) {
+      for (const code of ['ArrowUp', 'ArrowDown']) {
         expect(actionForKey(code, mode, 'scroller'), code).toBeNull();
       }
       expect(kind(actionForKey('KeyW', mode, 'scroller'))).toBe('drive');
     }
+    // The side arrows still step between items from inside a panel.
+    expect(kind(actionForKey('ArrowRight', 'visiting', 'scroller'))).toBe('step');
+    expect(kind(actionForKey('ArrowLeft', 'visiting', 'scroller'))).toBe('step');
     expect(kind(actionForKey('KeyD', 'visiting', 'scroller'))).toBe('step');
+  });
+
+  it('leaves all four arrows to something that scrolls sideways', () => {
+    for (const code of ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']) {
+      expect(actionForKey(code, 'visiting', 'scroller-x'), code).toBeNull();
+    }
+    expect(kind(actionForKey('KeyA', 'visiting', 'scroller-x'))).toBe('step');
   });
 
   it('keeps every other control working from a focused link or button', () => {

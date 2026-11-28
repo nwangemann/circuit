@@ -17,7 +17,8 @@ test('a lost WebGL context shows the plain resume, and the scene returns with it
   const canvas = page.locator('canvas');
   await expect(canvas).toBeVisible();
   await expect(page.locator('output.perf')).toHaveAttribute('data-frames', /^[1-9]\d*$/);
-  const resumeHeading = page.getByRole('heading', { level: 2, name: 'Career' });
+  // A heading only the plain resume has (the Career panel has its own "Career" heading).
+  const resumeHeading = page.getByRole('heading', { level: 2, name: 'Skills' });
   await expect(resumeHeading).toHaveCount(0);
 
   await page.evaluate(LOSE_CONTEXT);

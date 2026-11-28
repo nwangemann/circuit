@@ -21,6 +21,10 @@
 - One keymap for every key, matched by the key's position on the keyboard: the same table drives, steps, opens, resets and navigates, and leaves text fields, scrolling panels and focused controls their own keys.
 - A click or tap on the garage, a bay or the tower opens its place; a drag that starts on one does not.
 
+### Panels
+
+- The career can be read over the scene: each stop has a panel (a side panel on a wide window, a bottom sheet on a phone) with its lap number, role, dates, summary, highlights, milestones and skills, and Previous, Next and Close; the career overview lists all seven. The panels and the place button load as their own chunk after the page has painted.
+
 ### The garage
 
 - The garage designed as the first view, and laid out in flat colours: a dark room with the name on the back wall, five screens, light strips, roof beams, start lamps on the fascia and props to the sides. Its parts are numbers in `src/core/garage.ts`.

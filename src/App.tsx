@@ -11,6 +11,8 @@ import { useKeys } from './ui/useKeys.ts';
 
 // The scene (three, React Three Fiber) is its own chunk, so the page does not wait for it (ADR 3).
 const Scene = lazy(() => import('./scene/Scene.tsx'));
+// The panels and the other controls shown only over the scene are a chunk of their own too.
+const Overlay = lazy(() => import('./ui/Overlay.tsx'));
 
 /** `?plain` shows the plain resume in place of the scene. */
 const PLAIN = new URLSearchParams(window.location.search).has('plain');
@@ -33,6 +35,9 @@ function World() {
         <Scene stick={stick} />
       </Suspense>
       <TitleBlock />
+      <Suspense>
+        <Overlay />
+      </Suspense>
       <a className="plain-link" href="?plain">
         Plain resume
       </a>

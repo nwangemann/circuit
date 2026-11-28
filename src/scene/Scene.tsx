@@ -5,7 +5,6 @@ import { CHASE } from '../core/chase.ts';
 import { PALETTE } from '../core/palette.ts';
 import { FOG } from '../core/sky.ts';
 import type { Stick } from '../core/steering.ts';
-import { PlaceButton } from '../ui/PlaceButton.tsx';
 import { sceneVisibility, setContextLost, subscribeVisibility } from '../state/visibility.ts';
 import { CameraDirector } from './CameraDirector.tsx';
 import { Driver } from './Driver.tsx';
@@ -79,7 +78,6 @@ export default function Scene({ stick }: { stick: Stick }) {
         {SHOW_PERF && <PerfProbe onReport={onPerf.report} />}
       </Canvas>
       <Joystick stick={stick} />
-      <PlaceButton />
       {SHOW_PERF && <output ref={onPerf.output} className="perf" aria-live="off" />}
     </>
   );

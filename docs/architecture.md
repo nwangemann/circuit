@@ -30,7 +30,7 @@ There are two modes, and the address decides which (ADR 4). Driving is built. Of
 1. A control (dock link, key, click in the scene, browser Back, or parking as above) changes the address, for example to `#/career/hovrtek`.
 2. The route store parses it with `parseRoute`, rewrites it to its canonical spelling if needed, and notifies its subscribers.
 3. The session (`core/session.ts`, run by the `Driver`) puts the car in that place's box: it glides if near, and is placed if far, on the first frame or under reduced motion. It holds the car there and takes no steering.
-4. The camera director moves to the route's station (`stationFor`), swinging round the car from the chase position, or gliding from the previous station. The status line announces the place. The panel for the route will show here once it is built.
+4. The camera director moves to the route's station (`stationFor`), swinging round the car from the chase position, or gliding from the previous station. The status line announces the place. The panel for the route shows its content (career so far; projects and contact follow).
 5. Close, `Esc`, `H`, the dock's Home, or a quarter of a second of throttle or brake returns to `#/`. The car keeps the pose it was parked in, the box it sits in stays shut until the car has been out of it, and the camera swings back to the chase position.
 
 A link, a key press, a click and parking all change the same address, so they always end in the same place.
@@ -91,6 +91,7 @@ A link, a key press, a click and parking all change the same address, so they al
 - `route.ts`: mirrors the address. `currentRoute`, `subscribeRoute` and `go`, which sets the hash: as a new history entry for a move from a control, or in place of the current one (`replace`) for a move the car makes.
 - `zone.ts`: the armed box the car is in while driving (an index into `PLACE_BOXES`, or −1) and the route it opens. The `Driver` writes it when it changes. The place button and the keys read it, so the interface needs nothing from the layout.
 - `commands.ts`: requests from the interface to the scene that are not routes: `requestReset` (the `R` key), which the `Driver` handles while it is mounted.
+- `input.ts`: whether the latest input was the keyboard, so panels move focus only for keyboard users.
 - `known.ts`: the stops and projects that exist (`KNOWN`), with `stopIndex` and `projectIndex`.
 - `motion.ts`: the reduced-motion setting.
 - `visibility.ts`: whether the page is hidden, and whether the WebGL context is lost.
@@ -99,7 +100,7 @@ A link, a key press, a click and parking all change the same address, so they al
 
 ## Scene modules
 
-- `Scene.tsx`: the canvas, the renderer's colour settings (sRGB, no tone mapping), and the watch on the WebGL context. It stops the frame loop while the page is hidden or the context is lost. It draws the sky and its haze, the lights, the ground and its paint, the kerbs, the name sign, the trackside, the garage, grey boxes for the bays and the tower, and the driven car, seen by the camera director, with the touch stick and the place button beside the canvas.
+- `Scene.tsx`: the canvas, the renderer's colour settings (sRGB, no tone mapping), and the watch on the WebGL context. It stops the frame loop while the page is hidden or the context is lost. It draws the sky and its haze, the lights, the ground and its paint, the kerbs, the name sign, the trackside, the garage, grey boxes for the bays and the tower, and the driven car, seen by the camera director, with the touch stick beside the canvas.
 - `Driver.tsx`: runs the car's session (`core/session.ts`). Each frame, before the camera, it reads the keys (or the touch stick) through `driveIntent`, marks the first throttle or brake input in `moved.ts`, steps the session for the current route, writes `carPose` and the armed zone (`state/zone.ts`), places the car's model, and passes the simulation's contact to the smoke. When the session says a place has opened, or that the visitor is driving away, it changes the route in place of the current history entry. The car starts in the garage; it handles the reset request (`R`) by putting the car back there while driving.
 - `Car.tsx`: the car's model, about 3.6 × 1.9: tub, cone nose with the monogram, side pods, engine cover, helmet, visor and halo, front and rear wings, gearbox and brake light, four wheels with hubs, and a soft blob shadow. The body is a group that leans; the wheels are outside it so they stay on the ground. Each frame (after the `Driver`, before the camera) it steps `core/carLook.ts` from `carPose` and copies the result onto its parts. Its fixed parts are merged with vertex colours (`mergeParts.ts`): the body is one mesh plus the monogram and the brake light, and each wheel (tyre, hub and bar) is one, so the car costs 8 draw calls.
 - `mergeParts.ts`: bakes each part's place and colour into its vertices and joins the parts into one geometry with three's `mergeGeometries` (from the `three` package's own utilities), so a model of many fixed parts costs one draw call.
@@ -132,7 +133,10 @@ A link, a key press, a click and parking all change the same address, so they al
 - `SceneBoundary.tsx`: swaps the scene for the plain resume (see "When the scene cannot draw").
 - `TitleBlock.tsx`: on the home route. In the first view the name and the title are in the scene, so the block is a card with the summary, the headline facts from `PROFILE` and the hint, clear of the car and the name wall: bottom left on a wide window (facts and hint only on a short one), across the foot of an upright phone under the garage. After the first move (`moved.ts`) it shrinks to the name and title in the top left corner. It takes no pointer input, and the page's heading stays the visually hidden `h1` in `App`.
 - `Hint.tsx`: the one line in the title block that says what to do first, worded for keys or for touch.
-- `PlaceButton.tsx`: shows while the car is in a place's armed box on the home route and names the place ("Open Career"). A click or tap opens it (`Enter` and `Space` from the page do the same, through `useKeys`). Rendered beside the canvas.
+- `Overlay.tsx`: everything shown only over the scene (the panel for the open place, the place button), as its own lazy chunk, so the code that paints the resume stays small.
+- `Panel.tsx`: the panel over the scene: an `aside` with a small line, a heading, a scrolling body and Previous, Next and Close. A side panel on a wide window and a bottom sheet otherwise, laid out in `index.css` from the numbers the camera uses (`PANEL`), so the camera keeps its subject in the free part; the dock moves to the middle of the free part beside a side panel. Opened from the keyboard, focus moves to its heading; Close from the keyboard returns focus to the dock.
+- `StopPanel.tsx`: a career stop ("Lap n of 7", role, organisation, dates, summary, growth, highlights, milestones, skills), and the career overview as seven links.
+- `PlaceButton.tsx`: shows while the car is in a place's armed box on the home route and names the place ("Open Career"). A click or tap opens it (`Enter` and `Space` from the page do the same, through `useKeys`). Part of the overlay.
 - `Dock.tsx`: four links to the spaces, always on screen; the current one is marked.
 - `useKeys.ts`: every keyboard control except the held driving keys. It looks each press up in the keymap (`core/keys.ts`) and changes the route, opens the place the car is at, or asks for the car to be put back in the garage. A held key's repeats are ignored.
 - `keyFocus.ts`: where a key press landed (text field, scroller, page or control), the one test both keyboard hooks share.
@@ -158,4 +162,5 @@ A link, a key press, a click and parking all change the same address, so they al
   - `e2e/keys.spec.ts`: the keyboard controls (number keys, arrows, Escape, holding the brake to drive away, letters matched by position, Enter left to a focused link), the dock, and the links between the scene and the plain resume.
   - `e2e/lifecycle.spec.ts`: losing and restoring the WebGL context (the plain resume stands in meanwhile), and a hidden page drawing no frames.
   - `e2e/tour.spec.ts`: every route (home, both overviews, all seven stops, all six projects, contact). It waits for the status line to name the place, checks that the car is parked in the route's box, and fails on a console error, a failed request or a canvas of one flat colour.
+  - `e2e/panels.spec.ts`: a stop's panel and its Previous, Next and Close; the career overview's links; focus moving to the heading and back to the dock for a keyboard user.
   - `e2e/click.spec.ts`: a click on a bay opens a project, and a drag that starts on one does not.
