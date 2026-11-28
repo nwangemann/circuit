@@ -12,7 +12,6 @@ import { Garage } from './Garage.tsx';
 import { NameSign } from './NameSign.tsx';
 import { Paddock } from './Paddock.tsx';
 import { Trackside } from './Trackside.tsx';
-import { Greybox } from './Greybox.tsx';
 import { Ground } from './Ground.tsx';
 import { Joystick } from './Joystick.tsx';
 import { Kerbs } from './Kerbs.tsx';
@@ -20,6 +19,7 @@ import { Lights } from './Lights.tsx';
 import { PerfProbe, type PerfReport } from './PerfProbe.tsx';
 import { QualityGovernor } from './QualityGovernor.tsx';
 import { Sky } from './Sky.tsx';
+import { Tower } from './Tower.tsx';
 
 /**
  * Colour (docs/world.md, "Look"). Output is sRGB, with no tone mapping: a surface in plain light
@@ -70,7 +70,7 @@ export default function Scene({ stick }: { stick: Stick }) {
         <Kerbs />
         <Garage />
         <Paddock />
-        <Greybox />
+        <Tower />
         <NameSign />
         <Trackside />
         <Driver stick={stick} />

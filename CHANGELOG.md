@@ -24,6 +24,7 @@
 ### Buildings
 
 - The paddock: six identical open bays in an arc, each with a plinth, a ring of light and the project's title on a board over the front. A click on a bay opens its project.
+- The control tower: a slim shaft with a glazed cabin, a ring of light, a blinking aerial lamp and a "Contact" board at its foot.
 
 ### Panels
 

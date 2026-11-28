@@ -32,6 +32,7 @@ export {
   WebGLRenderer,
   // JSX elements used in src/scene
   BoxGeometry,
+  BufferAttribute,
   BufferGeometry,
   CircleGeometry,
   ConeGeometry,

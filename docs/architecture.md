@@ -1,6 +1,6 @@
 # Architecture
 
-The circuit, the car and its handling, the camera, the trackside, the title block and navigation are built: the site opens on the car parked in the garage, the visitor can drive anywhere, and every place opens by parking, by a control or by its link, with the car parked there and the camera at its station. The garage and the paddock's bays are built and a panel shows each place's content; the tower is still a grey box and the bays' models are to come. This page describes the structure the code follows and lists the modules that exist now. A module is added here in the same change that adds it.
+The circuit, the car and its handling, the camera, the trackside, the title block and navigation are built: the site opens on the car parked in the garage, the visitor can drive anywhere, and every place opens by parking, by a control or by its link, with the car parked there and the camera at its station. The garage and the paddock's bays are built and a panel shows each place's content; the bays' models are to come. This page describes the structure the code follows and lists the modules that exist now. A module is added here in the same change that adds it.
 
 ## Layers
 
@@ -86,6 +86,7 @@ A link, a key press, a click and parking all change the same address, so they al
 - `screens.ts`: what the garage's five screens show for a route, as data from the content only (`screensFor`): the title, or the lap, organisation and years at a stop; the career's start years as ticks; which lap markers and start lamps are lit; six skills at a time; the project titles. `lapChart` is the circuit's outline and its seven markers fitted to a square.
 - `signs.ts`: labels drawn into one canvas, as maths: `fitLabel` sizes a label's text to its cell, `packCells` lays cells out in rows, `cellUv` gives a cell's texture coordinates.
 - `bay.ts`: one project bay's parts as numbers, in the bay's own frame (open front toward +Z): walls, dark liners, roof, floor, the plinth and its ring, the name board, the strips of light, and the size the project models fit.
+- `tower.ts`: the control tower's parts as numbers, and `aerialLit`, when its lamp is on.
 - `project.ts`: `projectPoint`, where a world point lands in a camera's view; the station tests use it.
 
 ## State modules
@@ -103,7 +104,7 @@ A link, a key press, a click and parking all change the same address, so they al
 
 ## Scene modules
 
-- `Scene.tsx`: the canvas, the renderer's colour settings (sRGB, no tone mapping), and the watch on the WebGL context. It stops the frame loop while the page is hidden or the context is lost. It draws the sky and its haze, the lights, the ground and its paint, the kerbs, the name sign, the trackside, the garage, the paddock's bays, a grey box for the tower, and the driven car, seen by the camera director, with the touch stick beside the canvas.
+- `Scene.tsx`: the canvas, the renderer's colour settings (sRGB, no tone mapping), and the watch on the WebGL context. It stops the frame loop while the page is hidden or the context is lost. It draws the sky and its haze, the lights, the ground and its paint, the kerbs, the name sign, the trackside, the garage, the paddock's bays, the control tower, and the driven car, seen by the camera director, with the touch stick beside the canvas.
 - `Driver.tsx`: runs the car's session (`core/session.ts`). Each frame, before the camera, it reads the keys (or the touch stick) through `driveIntent`, marks the first throttle or brake input in `moved.ts`, steps the session for the current route, writes `carPose` and the armed zone (`state/zone.ts`), places the car's model, and passes the simulation's contact to the smoke. When the session says a place has opened, or that the visitor is driving away, it changes the route in place of the current history entry. The car starts in the garage; it handles the reset request (`R`) by putting the car back there while driving.
 - `Car.tsx`: the car's model, about 3.6 × 1.9: tub, cone nose with the monogram, side pods, engine cover, helmet, visor and halo, front and rear wings, gearbox and brake light, four wheels with hubs, and a soft blob shadow. The body is a group that leans; the wheels are outside it so they stay on the ground. Each frame (after the `Driver`, before the camera) it steps `core/carLook.ts` from `carPose` and copies the result onto its parts. Its fixed parts are merged with vertex colours (`mergeParts.ts`): the body is one mesh plus the monogram and the brake light, and each wheel (tyre, hub and bar) is one, so the car costs 8 draw calls.
 - `mergeParts.ts`: bakes each part's place and colour into its vertices and joins the parts into one geometry with three's `mergeGeometries` (from the `three` package's own utilities), so a model of many fixed parts costs one draw call.
@@ -122,7 +123,7 @@ A link, a key press, a click and parking all change the same address, so they al
 - `nameCubes.ts`: the name's cubes and their sweep, shared by the hill sign and the garage wall.
 - `screenTexture.ts`: draws what `core/screens.ts` says onto the screens' atlas canvas, in the interface's colours and the system font.
 - `Paddock.tsx`: the six project bays from `core/bay.ts` at `bayPlacement(i)`: the shells with their plinths as one instanced mesh, the strips and plinth rings as another, and the six name boards as one mesh sharing one label atlas (three draw calls). A click on a bay opens its project (`opensEach`); a bay with no project is dark and opens nothing.
-- `Greybox.tsx`: a stand-in until the real model arrives: a grey box for the tower. A click or tap on it opens Contact.
+- `Tower.tsx`: the control tower from `core/tower.ts` at `TOWER`: base, shaft, cabin, roof, aerial and the board's frame as one merged mesh, the glazing, the ring of light, the aerial's blinking lamp with a halo (steady under reduced motion) and "Contact" on the board. A click on it opens Contact.
 - `NameSign.tsx`: the name sign from `core/glyphs.ts`, past the north boundary facing the grid: one instanced mesh of unlit cubes (one draw call), a soft additive halo behind each line, posts under every second letter of the bottom line, and the hill (`SIGN_HILL`). While the sweep is on the sign it repaints the cubes' instance colours each frame, then once when it leaves; under reduced motion it holds still.
 - `QualityGovernor.tsx`: lowers the pixel ratio when frames run slow (`?quality=off` pins it).
 - `PerfProbe.tsx`: feeds the `?perf` overlay: draw calls, triangles, mean and p95 frame time, pixel ratio, and a frame count in `data-frames`; and, for browser tests, the car's `data-x`, `data-z`, `data-speed` and `data-zone` (the link of the place whose box the car is in, or empty).
