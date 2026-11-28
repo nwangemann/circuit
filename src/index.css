@@ -813,20 +813,53 @@ a {
   stroke-width: 2;
 }
 
-.mini-map {
+/* While driving: the mini-map and the lap time under it, in the top right corner. */
+.drive-hud {
   position: fixed;
   top: calc(4.25rem + env(safe-area-inset-top));
   right: calc(0.75rem + env(safe-area-inset-right));
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
   width: 8.5rem;
-  padding: 0.4rem;
+}
+
+.mini-map,
+.lap-time {
   border: 1px solid var(--panel-edge);
   border-radius: 0.75rem;
-  background: color-mix(in srgb, var(--panel) 80%, transparent);
+  background: color-mix(in srgb, var(--panel) 86%, transparent);
+}
+
+.mini-map {
+  padding: 0.4rem;
+}
+
+.lap-time {
+  padding: 0.3rem 0.6rem;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.lap-time p {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+}
+
+.lap-time-label {
+  color: var(--text-muted);
 }
 
 @media (max-width: 40rem), (max-height: 30rem) {
-  .mini-map {
-    width: 6rem;
+  .drive-hud {
+    width: 6.5rem;
+  }
+
+  .lap-time {
+    padding: 0.25rem 0.45rem;
+    font-size: 0.75rem;
   }
   /* In a bottom sheet the chart is a small figure, so the text stays in view. */
   .lap-chart:not(.large) {

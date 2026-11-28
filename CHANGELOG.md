@@ -36,6 +36,10 @@
 - The resume prints in black on white, with link addresses, from the plain page or from the scene ("Print or save as PDF").
 - Tab reaches the dock before the open panel.
 
+### Extras
+
+- A lap timer: cross the start line and the lap is timed; drive it round and the best of the visit is kept and shown under the mini-map.
+
 ### Finding the way
 
 - A lap chart in the career panels: the circuit's outline with a marker for each stop, each a link, lit up to the open stop.

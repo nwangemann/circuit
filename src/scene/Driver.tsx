@@ -2,6 +2,7 @@ import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import type { Group } from 'three';
 import { createCarInput, driveIntent } from '../core/input.ts';
+import { cancelLap, stepLap } from '../core/lap.ts';
 import { routeForBox } from '../core/layout.ts';
 import { HOME } from '../core/route.ts';
 import { createSession, resetSession, stepSession, type Session } from '../core/session.ts';
@@ -10,6 +11,7 @@ import { createStick, type Stick } from '../core/steering.ts';
 import { carPose } from '../state/carPose.ts';
 import { setResetHandler } from '../state/commands.ts';
 import { KNOWN } from '../state/known.ts';
+import { lap } from '../state/lap.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
 import { markMoved } from '../state/moved.ts';
 import { currentRoute, go } from '../state/route.ts';
@@ -22,6 +24,9 @@ import { useKeyboardInput } from './useKeyboardInput.ts';
 export const DRIVER_PRIORITY = -2;
 
 const NO_STICK: Stick = createStick();
+
+/** The most time the simulation takes from one frame (`core/sim.ts`: twelve steps). */
+const MAX_FRAME = 0.1;
 
 /** A move the car makes replaces the address instead of adding to history (ADR 4). */
 const REPLACE = { replace: true } as const;
@@ -68,6 +73,7 @@ export function Driver({ stick = NO_STICK }: { stick?: Stick }) {
     setResetHandler(() => {
       if (currentRoute().space !== 'home') return;
       resetSession(session);
+      cancelLap(lap);
       writePose(session, 0);
     });
     return () => setResetHandler(null);
@@ -82,6 +88,11 @@ export function Driver({ stick = NO_STICK }: { stick?: Stick }) {
     setReduced(ctx, prefersReducedMotion());
     const event = stepSession(session, route, input, dt, ctx);
     writePose(session, input.throttle);
+    // The lap timer runs on the simulation's time while driving; a visit ends the lap in hand.
+    if (route.space === 'home') {
+      const { nearest, state } = session.sim;
+      stepLap(lap, nearest.along, nearest.distance, state.speed, Math.min(dt, MAX_FRAME));
+    } else if (lap.running) cancelLap(lap);
     if (session.zone !== currentZone()) setZone(session.zone, routeForBox(session.zone, KNOWN));
     car.current?.position.set(carPose.x, 0, carPose.z);
     car.current?.rotation.set(0, carPose.heading, 0);

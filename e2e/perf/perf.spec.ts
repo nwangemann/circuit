@@ -297,6 +297,8 @@ test('frame work during a driven lap', async ({ page }) => {
   console.log(`perf:lap ${JSON.stringify({ share: +lap.toFixed(2) })}`);
   // The numbers above are of a whole lap, driven with the keys.
   expect(lap).toBeGreaterThanOrEqual(1);
+  // The lap went over the start line, so the lap timer is running and on screen.
+  await expect(page.getByRole('timer', { name: 'Lap time' })).toContainText(/Lap \d:\d\d\.\d/);
 });
 
 test('frame work during the arrival', async ({ page }) => {

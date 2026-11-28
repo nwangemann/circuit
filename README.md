@@ -21,7 +21,7 @@ An interactive 3D resume for the browser. A small cartoon race circuit at blue h
 
 ## How to get about
 
-- **Drive:** `W` `A` `S` `D` or the arrows, or drag on a touch screen for a thumb stick. `R` puts the car back in the garage. Nothing damages the car and it cannot get stuck.
+- **Drive:** `W` `A` `S` `D` or the arrows, or drag on a touch screen for a thumb stick. `R` puts the car back in the garage. Nothing damages the car and it cannot get stuck. Cross the start line and the lap is timed; the best of the visit is kept.
 - **Open a place by driving:** stop in its painted box, or press the button that appears there (or `Enter`).
 - **Or without driving:** the dock (Home, Career, Projects, Contact), the keys `1`–`4`, a click on a building, a bay, the tower or a lap board, the mini-map, or the place's link. The car is parked there for you.
 - **At a place:** the arrows or `A` / `D` step to the next stop or project (so does a scroll or a swipe), `Esc` goes up a level, and holding the throttle drives away. `?` lists the keys.
