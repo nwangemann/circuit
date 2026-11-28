@@ -1,0 +1,122 @@
+import { describe, expect, it } from 'vitest';
+import { CAR } from './car.ts';
+import {
+  BAY_COUNT,
+  BOUNDS,
+  COLLIDERS,
+  GRID_POSE,
+  PADDOCK,
+  PAVED,
+  bayAngle,
+  onPaved,
+  surfaceAt,
+} from './layout.ts';
+import { TRACK, TRACK_HALF_WIDTH, nearestOnTrack, poseAt } from './track.ts';
+
+const nearest = () => ({ index: 0, distance: 0, along: 0 });
+
+describe('the ground', () => {
+  it('is tarmac on the grid, on the track and on the pads, and grass elsewhere', () => {
+    expect(surfaceAt(GRID_POSE.x, GRID_POSE.z)).toBe('tarmac');
+    expect(surfaceAt(0, 0)).toBe('grass');
+    expect(surfaceAt(PAVED.pad.x, PAVED.pad.z)).toBe('tarmac');
+    expect(surfaceAt(PAVED.towerPad.x, PAVED.towerPad.z)).toBe('tarmac');
+    expect(surfaceAt(86, -3)).toBe('tarmac');
+    expect(surfaceAt(-110, -90)).toBe('grass');
+  });
+
+  it('is tarmac up to the edge of the ribbon and grass just past it', () => {
+    // Down the main straight, on the side away from the apron. The lap runs toward −Z here, so
+    // that side, the car's left, is toward −X.
+    const p = poseAt(30, { x: 0, z: 0, heading: 0 });
+    const leftX = Math.cos(p.heading);
+    const leftZ = -Math.sin(p.heading);
+    const at = (off: number) => surfaceAt(p.x + leftX * off, p.z + leftZ * off);
+    expect(leftX).toBeLessThan(-0.9);
+    expect(at(TRACK_HALF_WIDTH - 0.3)).toBe('tarmac');
+    expect(at(TRACK_HALF_WIDTH + 0.3)).toBe('grass');
+  });
+
+  it('keeps the track and every paved shape inside the boundary', () => {
+    for (let i = 0; i < TRACK.count; i++) {
+      const x = TRACK.xz[i * 2]!;
+      const z = TRACK.xz[i * 2 + 1]!;
+      expect(x - TRACK_HALF_WIDTH).toBeGreaterThan(BOUNDS.minX + 2 * CAR.radius);
+      expect(x + TRACK_HALF_WIDTH).toBeLessThan(BOUNDS.maxX - 2 * CAR.radius);
+      expect(z - TRACK_HALF_WIDTH).toBeGreaterThan(BOUNDS.minZ + 2 * CAR.radius);
+      expect(z + TRACK_HALF_WIDTH).toBeLessThan(BOUNDS.maxZ - 2 * CAR.radius);
+    }
+    expect(PAVED.apron.maxX).toBeLessThan(BOUNDS.maxX);
+  });
+
+  it('keeps the round pads 6 m clear of the centre line, except where a link joins them', () => {
+    const out = nearest();
+    const links = [PAVED.link, PAVED.towerLink, PAVED.apron];
+    const inLink = (x: number, z: number) =>
+      links.some((r) => x >= r.minX && x <= r.maxX && z >= r.minZ && z <= r.maxZ);
+    for (const circle of [PAVED.pad, PAVED.towerPad]) {
+      for (let deg = 0; deg < 360; deg += 1) {
+        const x = circle.x + circle.r * Math.cos((deg * Math.PI) / 180);
+        const z = circle.z + circle.r * Math.sin((deg * Math.PI) / 180);
+        if (inLink(x, z)) continue;
+        expect(
+          nearestOnTrack(x, z, out).distance,
+          `${circle.x},${circle.z} at ${deg}°`,
+        ).toBeGreaterThan(6);
+      }
+    }
+  });
+
+  it('joins each pad to the track by its link', () => {
+    for (const link of [PAVED.link, PAVED.towerLink]) {
+      const z = (link.minZ + link.maxZ) / 2;
+      // Walking the middle of the link from end to end never leaves tarmac.
+      for (let x = link.minX; x <= link.maxX; x += 0.5) expect(surfaceAt(x, z)).toBe('tarmac');
+    }
+    const out = nearest();
+    expect(nearestOnTrack(PAVED.link.maxX, -28, out).distance).toBeLessThan(TRACK_HALF_WIDTH);
+    expect(nearestOnTrack(PAVED.towerLink.minX, 12, out).distance).toBeLessThan(TRACK_HALF_WIDTH);
+    expect(onPaved(PAVED.apron.minX + 0.1, 0)).toBe(true);
+    expect(nearestOnTrack(PAVED.apron.minX, 0, out).distance).toBeLessThanOrEqual(TRACK_HALF_WIDTH);
+  });
+});
+
+/** Whether a circle of radius `margin` at a point touches any collider. */
+const overlaps = (x: number, z: number, margin: number) =>
+  COLLIDERS.some((c) =>
+    c.kind === 'circle'
+      ? Math.hypot(x - c.x, z - c.z) < c.r + margin
+      : Math.abs(x - c.x) < c.halfX + margin && Math.abs(z - c.z) < c.halfZ + margin,
+  );
+
+describe('the colliders', () => {
+  it('are the garage, six bays, the tower, the grandstand and two gantry posts', () => {
+    expect(COLLIDERS).toHaveLength(1 + BAY_COUNT + 1 + 1 + 2);
+  });
+
+  it('leave the whole racing line clear', () => {
+    for (let i = 0; i < TRACK.count; i++) {
+      // The car's circle anywhere within 4 m of the centre line touches nothing.
+      const x = TRACK.xz[i * 2]!;
+      const z = TRACK.xz[i * 2 + 1]!;
+      expect(overlaps(x, z, 4 + CAR.radius), `sample ${i} at ${x}, ${z}`).toBe(false);
+    }
+  });
+
+  it('leave the grid clear', () => {
+    expect(overlaps(GRID_POSE.x, GRID_POSE.z, CAR.radius + 3)).toBe(false);
+  });
+
+  it('put the bays in an arc on the paddock pad, 25° apart', () => {
+    for (let i = 0; i < BAY_COUNT; i++) {
+      const c = COLLIDERS[1 + i]!;
+      expect(Math.hypot(c.x - PADDOCK.x, c.z - PADDOCK.z)).toBeCloseTo(21.5, 5);
+      expect(onPaved(c.x, c.z)).toBe(true);
+    }
+    expect(bayAngle(1) - bayAngle(0)).toBeCloseTo((25 * Math.PI) / 180, 10);
+    // Bay 0 is toward −X and +Z of the middle; bay 5 toward −X and −Z.
+    expect(Math.cos(bayAngle(0))).toBeLessThan(0);
+    expect(Math.sin(bayAngle(0))).toBeGreaterThan(0);
+    expect(Math.sin(bayAngle(5))).toBeLessThan(0);
+  });
+});

@@ -52,7 +52,10 @@ A link, a key press, a click and parking all change the same address, so they al
 - `describe.ts`: `describeRoute`, the sentence the status line announces ("Career: Software Engineer at Extra Space Storage, stop 6 of 7"), and `SPACE_LABELS`, the dock's names for the spaces.
 - `track.ts`: the circuit's centre line: fifteen control points (`TRACK_POINTS`) smoothed with a closed Catmull-Rom curve and sampled 600 times at load (`TRACK`), starting at the start line. `trackLength`; `poseAt(distance)`, the point and heading that far round the lap; `nearestOnTrack(x, z)`, how far a point is from the centre line and how far round the lap; `GRID`, where the car starts; and `trackOutline()`, the loop as an SVG path. Its tests hold the lap length, the tightest corner, the extent, and that the track never comes near itself.
 - `palette.ts`: every colour, with `contrast` to test text against WCAG AA.
-- `layout.ts`: for now only the `Station` type, a resting view of the camera. Positions and the stations themselves come with the circuit.
+- `car.ts`: the car's motion (ADR 5). `CAR` holds the handling numbers; `stepCar` advances a `CarState` by one step: the wheel follows the input, the throttle accelerates, brakes or reverses, the surface limits the speed, the car turns on a circle that widens with speed, moves, and is pushed out of any `Collider` or the boundary it touches. Allocation-free.
+- `sim.ts`: the fixed step. `advance` runs `stepCar` in steps of 1/120 s for a frame of any length (at most twelve), and `poseForRender` gives the pose between the last two steps, so the same inputs give the same drive at any frame rate.
+- `driver.ts`: a driver that follows the centre line by aiming at a point on it a little way ahead (`followTrack`, `steerToward`). Its test laps the circuit flat out from the grid in 22 to 25 seconds without straying 3.5 m from the centre line or touching grass: the proof that the track and the handling fit each other.
+- `layout.ts`: where things stand. So far: the boundary (`BOUNDS`), the paved shapes beside the track (`PAVED`), `surfaceAt(x, z)` (tarmac or grass), the solid things (`COLLIDERS`: the garage, six bays, the tower, the grandstand and the gantry posts), the grid pose, and the `Station` type, a resting view of the camera. Places and the stations themselves come later.
 - `chase.ts`: `CHASE`, the chase camera's numbers. Only the field of view is used so far.
 - `rig.ts`: camera travel between stations: springs that follow the current station, a cut on the first frame and under reduced motion, and an upward arc over long moves. Not used yet.
 - `gesture.ts`: turns wheel deltas and swipe distances into at most one step per gesture. After a step it stays locked until the input has been quiet for 350 ms, so a trackpad flick's inertia cannot step twice.
@@ -63,7 +66,7 @@ A link, a key press, a click and parking all change the same address, so they al
 
 `route.ts`, `describe.ts`, `gesture.ts`, `rig.ts`, `damp.ts`, `quality.ts` and `frame-stats.ts` come from trail with their tests; the last three are also shared with solar and elemental.
 
-Still to come, in the order they are built: the car and its fixed-step simulation (`car.ts`, `sim.ts`), and the rest of the layout.
+Still to come: places, parking and camera stations in the layout, and the chase camera's motion.
 
 ## State modules
 

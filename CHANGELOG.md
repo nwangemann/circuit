@@ -10,4 +10,5 @@
 - The monogram's letters (`src/core/monogram.ts`) and the favicon that shows them.
 - The shell: the plain resume, the link scheme and its store, the dock, keyboard and gesture stepping, the status line, the WebGL fallback, the adaptive resolution governor and the `?perf` overlay, copied from trail with their tests. The palette is this world's. The scene is a placeholder.
 - The track as pure maths (`src/core/track.ts`): the centre line, distances along the lap, the nearest point on it, the grid position and an SVG outline.
+- The car's motion as pure maths: the arcade model (`src/core/car.ts`), its fixed 120 Hz step with interpolation (`src/core/sim.ts`), the ground and the solid things (`src/core/layout.ts`), and a test driver that proves the circuit can be lapped flat out (`src/core/driver.ts`).
 - Agent instructions, the project skill, six decision records, and the architecture and standards pages. `npm run content:diff` compares the content with trail's.
