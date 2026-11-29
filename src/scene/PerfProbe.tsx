@@ -13,6 +13,9 @@ export interface PerfReport {
   frames: number;
   calls: number;
   triangles: number;
+  /** Geometries and textures the renderer holds on the GPU (`info.memory`). */
+  geometries: number;
+  textures: number;
   /** Milliseconds between frames, capped by the display's refresh rate. */
   meanMs: number;
   p95Ms: number;
@@ -30,7 +33,7 @@ export interface PerfReport {
 }
 
 /**
- * Reports draw calls, triangles, frame times and where the car is, twice a second, without React
+ * Reports draw calls, triangles, GPU memory counts, frame times and where the car is, twice a second, without React
  * state.
  * The report object is reused, so copy what you keep.
  */
@@ -49,6 +52,8 @@ export function PerfProbe({ onReport }: { onReport: (report: Readonly<PerfReport
     frames: 0,
     calls: 0,
     triangles: 0,
+    geometries: 0,
+    textures: 0,
     meanMs: 0,
     p95Ms: 0,
     dpr: 1,
@@ -71,6 +76,8 @@ export function PerfProbe({ onReport }: { onReport: (report: Readonly<PerfReport
     // Read before this frame renders, so these describe the previous frame.
     r.calls = gl.info.render.calls;
     r.triangles = gl.info.render.triangles;
+    r.geometries = gl.info.memory.geometries;
+    r.textures = gl.info.memory.textures;
     r.dpr = gl.getPixelRatio();
     r.meanMs = stats.current.mean();
     r.p95Ms = stats.current.percentile(0.95);
