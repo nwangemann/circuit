@@ -1,4 +1,4 @@
-import { FASCIA, GARAGE, NAME_WALL } from './layout.ts';
+import { FASCIA, GARAGE } from './layout.ts';
 import type { PaletteKey } from './palette.ts';
 
 /**
@@ -311,6 +311,3 @@ export function propFootprints(): [number, number, number, number][] {
   ]);
   return [...boxes, ...tyres];
 }
-
-/** The name wall's middle in this frame, for the tests: the back liner's face. */
-export const NAME_WALL_LOCAL = { z: ROOM.backZ + ROOM.liner, y: NAME_WALL.y } as const;

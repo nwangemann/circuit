@@ -77,7 +77,7 @@ export function Tower() {
   const lamp = useRef<Group>(null);
   const ring = useRef<MeshBasicMaterial>(null);
   const solid = useMemo(() => towerGeometry(), []);
-  const glow = useMemo(() => glowTexture(), []);
+  const glow = glowTexture();
   const board = useMemo(
     () =>
       signAtlas(
@@ -104,10 +104,9 @@ export function Tower() {
   useEffect(
     () => () => {
       solid.dispose();
-      glow.dispose();
       board.texture.dispose();
     },
-    [solid, glow, board],
+    [solid, board],
   );
   useFrame(({ clock }) => {
     const still = prefersReducedMotion();

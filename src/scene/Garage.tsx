@@ -257,7 +257,7 @@ export function Garage() {
   const screens = useMemo(() => screenGeometry(), []);
   const monograms = useMemo(() => monogramGeometry(), []);
   const monogram = useMemo(() => monogramTexture(), []);
-  const glow = useMemo(() => glowTexture(), []);
+  const glow = glowTexture();
   const atlas = useMemo(() => createScreenAtlas(lapChart(CAREER.length)), []);
   const page = useRef(0);
   useEffect(
@@ -267,10 +267,9 @@ export function Garage() {
       halos.dispose();
       screens.dispose();
       monograms.dispose();
-      glow.dispose();
       atlas.texture.dispose();
     },
-    [shell, strips, halos, screens, monograms, glow, atlas],
+    [shell, strips, halos, screens, monograms, atlas],
   );
 
   const content = useMemo(() => screensFor(route, SOURCE, 0), [route]);

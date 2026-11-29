@@ -1,7 +1,6 @@
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import {
-  CanvasTexture,
   ConeGeometry,
   CylinderGeometry,
   MeshBasicMaterial,
@@ -15,6 +14,7 @@ import { CAR_LOOK, createCarLook, stepCarLook } from '../core/carLook.ts';
 import { PALETTE } from '../core/palette.ts';
 import { carPose } from '../state/carPose.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
+import { shadowDiscTexture } from './glowTexture.ts';
 import { box, mergeParts, type V3 } from './mergeParts.ts';
 import { monogramTexture } from './monogramTexture.ts';
 
@@ -136,22 +136,6 @@ function makeMaterials() {
   };
 }
 
-/** A soft round fall-off, for the shadow's alpha: dark in the middle, gone at the rim. */
-function softDisc(): CanvasTexture {
-  const size = 64;
-  const canvas = document.createElement('canvas');
-  canvas.width = size;
-  canvas.height = size;
-  const ctx = canvas.getContext('2d')!;
-  const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-  g.addColorStop(0, '#ffffff');
-  g.addColorStop(0.55, '#ffffff');
-  g.addColorStop(1, '#000000');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, size, size);
-  return new CanvasTexture(canvas);
-}
-
 /**
  * The car (docs/world.md, "The car"; sizes in the specs): a small, friendly open-wheel racer in
  * the livery colours, built from boxes, cones, spheres and cylinders. The `Driver` places this
@@ -161,17 +145,16 @@ function softDisc(): CanvasTexture {
  */
 export function Car() {
   const m = useMemo(() => makeMaterials(), []);
-  const shadowAlpha = useMemo(() => softDisc(), []);
+  const shadowAlpha = shadowDiscTexture();
   const bodyShape = useMemo(() => bodyGeometry(), []);
   const wheelShapes = useMemo(() => WHEELS.map((w) => wheelGeometry(w)), []);
   useEffect(
     () => () => {
       for (const material of Object.values(m)) material.dispose();
-      shadowAlpha.dispose();
       bodyShape.dispose();
       for (const g of wheelShapes) g.dispose();
     },
-    [m, shadowAlpha, bodyShape, wheelShapes],
+    [m, bodyShape, wheelShapes],
   );
   const look = useMemo(() => createCarLook(), []);
   const body = useRef<Group>(null);

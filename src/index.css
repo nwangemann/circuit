@@ -1,4 +1,4 @@
-/* Colours mirror src/core/palette.ts (interface group). Change both together. */
+/* Colours mirror src/core/palette.ts (interface group); scripts/stylesheet.test.ts checks them. */
 :root {
   color-scheme: dark;
   --panel: #0e1226;
@@ -8,6 +8,9 @@
   --accent: #19d3c5;
   --livery-accent: #ff4fa3;
   --lamp-on: #ffe08a;
+  --edge-soft: color-mix(in srgb, var(--panel-edge) 45%, transparent);
+  --radius: 0.5rem;
+  --radius-large: 0.75rem;
   font-family: system-ui, sans-serif;
   line-height: 1.5;
   background: var(--panel);
@@ -290,7 +293,7 @@ html.scene-loading .scene-loader {
   gap: 0.25rem;
   padding: 0.25rem;
   border: 1px solid var(--panel-edge);
-  border-radius: 0.75rem;
+  border-radius: var(--radius-large);
   background: color-mix(in srgb, var(--panel) 88%, transparent);
   /* Over the bottom sheet, which comes later in the page. */
   z-index: 1;
@@ -305,7 +308,7 @@ html.scene-loading .scene-loader {
   min-width: 44px;
   min-height: 44px;
   padding: 0 0.9rem;
-  border-radius: 0.5rem;
+  border-radius: var(--radius);
   color: var(--text);
   text-decoration: none;
 }
@@ -335,7 +338,7 @@ html.scene-loading .scene-loader {
   min-height: 44px;
   padding: 0 1.25rem;
   border: 1px solid var(--accent);
-  border-radius: 0.75rem;
+  border-radius: var(--radius-large);
   background: color-mix(in srgb, var(--panel) 92%, transparent);
   color: var(--accent);
   font: inherit;
@@ -376,7 +379,7 @@ html.scene-loading .scene-loader {
   max-height: calc(100% - 2rem);
   padding: 1rem 1.25rem;
   border: 1px solid var(--panel-edge);
-  border-radius: 0.75rem;
+  border-radius: var(--radius-large);
   background: var(--panel);
   color: var(--text);
   font-size: 0.9375rem;
@@ -443,7 +446,7 @@ html.scene-loading .scene-loader {
   min-height: 44px;
   padding: 0 1rem;
   border: 1px solid var(--panel-edge);
-  border-radius: 0.5rem;
+  border-radius: var(--radius);
   background: transparent;
   color: var(--accent);
   font: inherit;
@@ -567,7 +570,7 @@ html.scene-loading .scene-loader {
   margin: 0;
   padding: calc(0.6rem + env(safe-area-inset-top)) 1rem 0.65rem
     calc(0.9rem + env(safe-area-inset-left));
-  border-bottom-right-radius: 0.75rem;
+  border-bottom-right-radius: var(--radius-large);
   /* A plain background, not a faded one: the text sits over the bright sky on a phone. */
   background-color: color-mix(in srgb, var(--panel) 88%, transparent);
   font-size: 0.85rem;
@@ -718,7 +721,7 @@ html.scene-loading .scene-loader {
   flex-direction: column;
   min-height: 44px;
   padding: 0.45rem 0.6rem;
-  border-radius: 0.5rem;
+  border-radius: var(--radius);
   color: var(--text);
   text-decoration: none;
 }
@@ -767,7 +770,7 @@ html.scene-loading .scene-loader {
   padding: 0.45rem 0.6rem;
   border: 1px solid var(--panel-edge);
   border-radius: 0.6rem;
-  background: color-mix(in srgb, var(--panel-edge) 45%, transparent);
+  background: var(--edge-soft);
   color: var(--text);
   text-decoration: none;
 }
@@ -783,7 +786,7 @@ html.scene-loading .scene-loader {
   place-items: center;
   width: 2.1rem;
   height: 2.1rem;
-  border-radius: 0.5rem;
+  border-radius: var(--radius);
   background: var(--accent);
   color: var(--panel);
   font-size: 0.95rem;
@@ -831,8 +834,8 @@ html.scene-loading .scene-loader {
   min-height: 44px;
   padding: 0 0.9rem;
   border: 1px solid var(--panel-edge);
-  border-radius: 0.5rem;
-  background: color-mix(in srgb, var(--panel-edge) 45%, transparent);
+  border-radius: var(--radius);
+  background: var(--edge-soft);
   color: var(--text);
   font: inherit;
   cursor: pointer;
@@ -861,8 +864,8 @@ html.scene-loading .scene-loader {
   min-height: 44px;
   padding: 0 1rem;
   border: 1px solid var(--panel-edge);
-  border-radius: 0.5rem;
-  background: color-mix(in srgb, var(--panel-edge) 45%, transparent);
+  border-radius: var(--radius);
+  background: var(--edge-soft);
   color: var(--text);
   font: inherit;
   text-decoration: none;
@@ -972,7 +975,7 @@ html.scene-loading .scene-loader {
   transform: translate(-50%, -50%);
   padding: 1rem 1.25rem 1.1rem;
   border: 1px solid var(--panel-edge);
-  border-radius: 0.75rem;
+  border-radius: var(--radius-large);
   background: var(--panel);
 }
 
@@ -1019,7 +1022,7 @@ html.scene-loading .scene-loader {
   padding: 0.05rem 0.4rem;
   border: 1px solid var(--panel-edge);
   border-radius: 0.3rem;
-  background: color-mix(in srgb, var(--panel-edge) 45%, transparent);
+  background: var(--edge-soft);
   font: inherit;
   font-size: 0.8rem;
   text-align: center;
@@ -1031,8 +1034,8 @@ html.scene-loading .scene-loader {
   margin: 0.9rem 0 0 auto;
   padding: 0 1rem;
   border: 1px solid var(--panel-edge);
-  border-radius: 0.5rem;
-  background: color-mix(in srgb, var(--panel-edge) 45%, transparent);
+  border-radius: var(--radius);
+  background: var(--edge-soft);
   color: var(--text);
   font: inherit;
   cursor: pointer;
@@ -1120,7 +1123,7 @@ html.scene-loading .scene-loader {
 .mini-map,
 .lap-time {
   border: 1px solid var(--panel-edge);
-  border-radius: 0.75rem;
+  border-radius: var(--radius-large);
   background: color-mix(in srgb, var(--panel) 86%, transparent);
 }
 
@@ -1284,7 +1287,7 @@ html.scene-loading .scene-loader {
   width: min(20rem, 30vw);
   padding: 0.7rem 0.9rem 0.8rem;
   border: 1px solid var(--panel-edge);
-  border-radius: 0.75rem;
+  border-radius: var(--radius-large);
   background: color-mix(in srgb, var(--panel) 72%, transparent);
 }
 
@@ -1319,8 +1322,8 @@ html.scene-loading .scene-loader {
   min-height: 44px;
   padding: 0 0.6rem;
   border: 1px solid var(--panel-edge);
-  border-radius: 0.5rem;
-  background: color-mix(in srgb, var(--panel-edge) 45%, transparent);
+  border-radius: var(--radius);
+  background: var(--edge-soft);
   color: var(--text);
   font: inherit;
   font-size: 0.85rem;

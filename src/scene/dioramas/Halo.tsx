@@ -1,25 +1,6 @@
-import { AdditiveBlending, CanvasTexture } from 'three';
+import { AdditiveBlending } from 'three';
 import { PALETTE } from '../../core/palette.ts';
-
-let texture: CanvasTexture | null = null;
-
-/** A soft round glow, white at the centre and clear at the edge; made once and shared. */
-function glow(): CanvasTexture {
-  if (texture) return texture;
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 64;
-  const ctx = canvas.getContext('2d');
-  if (ctx) {
-    const gradient = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
-    gradient.addColorStop(0, 'rgba(255, 255, 255, 1)');
-    gradient.addColorStop(0.35, 'rgba(255, 255, 255, 0.4)');
-    gradient.addColorStop(1, 'rgba(255, 255, 255, 0)');
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, 64, 64);
-  }
-  texture = new CanvasTexture(canvas);
-  return texture;
-}
+import { haloTexture } from '../glowTexture.ts';
 
 /**
  * The glow round a lit part of a model: a sprite that always faces the camera and adds its
@@ -42,7 +23,7 @@ export function Halo({
       {...(position ? { position: [position[0], position[1], position[2]] } : {})}
     >
       <spriteMaterial
-        map={glow()}
+        map={haloTexture()}
         color={color}
         opacity={opacity}
         blending={AdditiveBlending}

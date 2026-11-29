@@ -335,14 +335,8 @@ function Masts() {
   const poles = useRef<InstancedMesh>(null);
   const heads = useRef<InstancedMesh>(null);
   const halos = useMemo(() => haloGeometry(), []);
-  const glow = useMemo(() => glowTexture(), []);
-  useEffect(
-    () => () => {
-      halos.dispose();
-      glow.dispose();
-    },
-    [halos, glow],
-  );
+  const glow = glowTexture();
+  useEffect(() => () => halos.dispose(), [halos]);
   useLayoutEffect(() => {
     placeAll(poles.current, MAST_SPOTS, MASTS.height / 2);
     const mesh = heads.current;

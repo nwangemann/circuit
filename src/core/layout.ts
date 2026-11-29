@@ -330,15 +330,6 @@ export function zoneAt(x: number, z: number, known: Known): Route | null {
 /** The camera's vertical field of view, in degrees: the chase camera's, so nothing zooms. */
 export const STATION_FOV_DEG = CHASE.fovDeg;
 
-/**
- * How far back a camera must stand for `width` metres to span the view, for a vertical field
- * of view and a viewport aspect ratio (width ÷ height). A narrow phone needs to stand further.
- */
-export function fitDistance(width: number, fovDeg: number, aspect: number): number {
-  const halfHeight = Math.tan((fovDeg * Math.PI) / 360);
-  return width / (2 * halfHeight * Math.max(aspect, 0.1));
-}
-
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
 /**

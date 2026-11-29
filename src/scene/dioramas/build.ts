@@ -2,7 +2,6 @@ import {
   BoxGeometry,
   BufferAttribute,
   BufferGeometry,
-  Color,
   ConeGeometry,
   CylinderGeometry,
   Euler,
@@ -15,12 +14,13 @@ import {
   Vector3,
 } from 'three';
 import { PALETTE, type PaletteKey } from '../../core/palette.ts';
+import { mergeParts } from '../mergeParts.ts';
 
 /**
  * Building the project models from simple shapes, copied from trail with them. A model is a
  * list of parts (a shape, where it goes, its colour); `merge` bakes the list into one geometry
- * with a colour per vertex, so a model is a draw call or two however many pieces it has. (The
- * rest of this scene uses `mergeParts.ts`; the models keep the helpers they were written with.)
+ * with a colour per vertex, so a model is a draw call or two however many pieces it has. The
+ * builders are trail's; the merging itself is the scene's own `mergeParts.ts`.
  */
 export type V3 = readonly [number, number, number];
 
@@ -150,42 +150,20 @@ export function prism(
   return { geometry, matrix: place(at, rot), color };
 }
 
-/** Bakes parts into one geometry: positions, normals and a colour per vertex. */
+/**
+ * Bakes parts into one geometry with positions, normals and a colour per vertex, through the
+ * scene's `mergeParts`. Each part is copied first, so shared shapes (the unit box) survive.
+ */
 export function merge(parts: readonly Part[]): BufferGeometry {
-  const pieces = parts.map((p) => {
-    const g = p.geometry.index ? p.geometry.toNonIndexed() : p.geometry.clone();
-    if (!g.getAttribute('normal')) g.computeVertexNormals();
-    return g.applyMatrix4(p.matrix);
-  });
-  const count = pieces.reduce((n, g) => n + g.getAttribute('position').count, 0);
-  const position = new Float32Array(count * 3);
-  const normal = new Float32Array(count * 3);
-  const color = new Float32Array(count * 3);
-  const c = new Color();
-  let offset = 0;
-  pieces.forEach((g, i) => {
-    const pos = g.getAttribute('position');
-    const nor = g.getAttribute('normal');
-    c.set(PALETTE[parts[i]!.color]);
-    for (let v = 0; v < pos.count; v++) {
-      const o = (offset + v) * 3;
-      position[o] = pos.getX(v);
-      position[o + 1] = pos.getY(v);
-      position[o + 2] = pos.getZ(v);
-      normal[o] = nor.getX(v);
-      normal[o + 1] = nor.getY(v);
-      normal[o + 2] = nor.getZ(v);
-      color[o] = c.r;
-      color[o + 1] = c.g;
-      color[o + 2] = c.b;
-    }
-    offset += pos.count;
-  });
-  const out = new BufferGeometry();
-  out.setAttribute('position', new BufferAttribute(position, 3));
-  out.setAttribute('normal', new BufferAttribute(normal, 3));
-  out.setAttribute('color', new BufferAttribute(color, 3));
-  return out;
+  return mergeParts(
+    parts.map((p) => {
+      const g = p.geometry.index ? p.geometry.toNonIndexed() : p.geometry.clone();
+      if (!g.getAttribute('normal')) g.computeVertexNormals();
+      for (const name of Object.keys(g.attributes))
+        if (name !== 'position' && name !== 'normal') g.deleteAttribute(name);
+      return { geometry: g.applyMatrix4(p.matrix), colour: PALETTE[p.color] };
+    }),
+  );
 }
 
 /** Lit by the scene's lights, flat-shaded, coloured per vertex: every solid thing. */

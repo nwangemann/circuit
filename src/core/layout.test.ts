@@ -26,7 +26,6 @@ import {
   TOWER,
   arrivalStation,
   dockInset,
-  fitDistance,
   panelInset,
   stationFor,
   type Station,
@@ -347,15 +346,6 @@ describe('the gantry', () => {
     for (const p of GANTRY.posts) {
       expect(nearestOnTrack(p.x, p.z, out).distance).toBeGreaterThan(TRACK_HALF_WIDTH + 0.5);
     }
-  });
-});
-
-describe('fitDistance', () => {
-  it('stands further back on a narrow screen', () => {
-    const wide = fitDistance(10, STATION_FOV_DEG, 16 / 9);
-    const tall = fitDistance(10, STATION_FOV_DEG, 9 / 16);
-    expect(tall).toBeGreaterThan(wide);
-    expect(2 * wide * Math.tan((STATION_FOV_DEG * Math.PI) / 360) * (16 / 9)).toBeCloseTo(10);
   });
 });
 

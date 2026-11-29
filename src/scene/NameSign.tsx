@@ -1,5 +1,5 @@
 import { useFrame } from '@react-three/fiber';
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { AdditiveBlending, BoxGeometry, type InstancedMesh, Matrix4 } from 'three';
 import { GLYPH_ROWS, letterCentres } from '../core/glyphs.ts';
 import { SIGN, SIGN_HILL } from '../core/layout.ts';
@@ -48,9 +48,8 @@ const matrix = new Matrix4();
 export function NameSign() {
   const cubes = useRef<InstancedMesh>(null);
   const posts = useRef<InstancedMesh>(null);
-  const glow = useMemo(() => glowTexture(), []);
+  const glow = glowTexture();
   const resting = useRef(false);
-  useEffect(() => () => glow.dispose(), [glow]);
 
   useLayoutEffect(() => {
     const mesh = cubes.current;
