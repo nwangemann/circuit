@@ -10,7 +10,8 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   // Each page draws the scene on the CPU. More than a few at once and the driving tests, which
   // steer by feedback, starve.
-  workers: 4,
+  // GitHub's runner has four cores for the pages and the server together: two workers there.
+  workers: process.env.CI ? 2 : 4,
   reporter: process.env.CI ? 'github' : 'list',
   // The scene is drawn by a software renderer here, and the tests run in parallel: the first
   // frame can take several seconds, so assertions wait longer than the 5 s default.

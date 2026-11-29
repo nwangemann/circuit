@@ -31,13 +31,16 @@ test('no screenshot is loaded in Drive, in career, at the projects overview or o
   expect(asked).toEqual([]);
 });
 
-test('a project panel shows its screenshots, loaded, sized and described', async ({ page }) => {
-  // Five projects in turn, each drawn on the CPU.
-  test.slow();
+test('some projects have screenshots', () => {
   expect(withShots.length).toBeGreaterThan(0);
-  for (const project of withShots) {
+});
+
+// One test per project, so each scene drawn on the CPU has its own time limit.
+for (const project of withShots) {
+  test(`${project.name}'s panel shows its screenshots, loaded, sized and described`, async ({
+    page,
+  }) => {
     const asked = watch(page);
-    await page.goto('about:blank');
     await page.goto(`/#/projects/${project.name}`);
     const gallery = page.getByRole('region', { name: `Screenshots of ${project.title}` });
     await expect(gallery).toBeVisible();
@@ -60,9 +63,8 @@ test('a project panel shows its screenshots, loaded, sized and described', async
     }
     // Only this project's pictures were asked for.
     for (const path of asked) expect(path).toContain(`screenshots/${project.name}/`);
-    page.removeAllListeners('request');
-  }
-});
+  });
+}
 
 test('a project with no pictures in its README keeps a plain panel', async ({ page }) => {
   test.skip(without.length === 0, 'every project has screenshots');

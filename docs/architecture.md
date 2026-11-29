@@ -195,7 +195,7 @@ A link, a key press, a click and parking all change the same address, so they al
 - `scripts/stylesheet.test.ts` checks that each colour property in `src/index.css` is the palette colour of the same name.
 - `npm run perf` runs `e2e/perf/perf.spec.ts` on the GPU: load times, frame work and draw calls at every station, during moves and during a lap driven with the keys (`docs/performance.md`). It is not part of the browser tests.
 - `npm run test:pages` runs `e2e/pages/pages.spec.ts` against the build under `/circuit/`, as GitHub Pages serves it (ADR 9): the first view, a career stop, the contact card, a project's screenshots and the plain resume, failing on any request outside the base or answered with an error. CI runs it after the browser tests.
-- Browser tests (`npm run test:e2e`) build the app, serve it with `vite preview` and run in headless Chromium:
+- Browser tests (`npm run test:e2e`) build the app, serve it with `vite preview` and run in headless Chromium, four at a time (two in CI, where the scene is drawn on fewer cores):
   - `e2e/smoke.spec.ts`: the plain resume and its sections load, the scene starts without errors, and a link in another spelling is rewritten to its canonical form.
   - `e2e/drive.spec.ts`: the car starts in the garage, the keys drive it and `R` returns it; reversing back into the garage and stopping opens Career, the throttle drives away, and one press of Back then leaves the site.
   - `e2e/nojs.spec.ts`: with JavaScript off the built page is the whole resume, styled; with it on, the page takes the markup over with no hydration warning.

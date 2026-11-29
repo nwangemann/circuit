@@ -467,9 +467,10 @@ html.scene-loading .scene-loader {
     monospace;
 }
 
+/* Tight enough that a wider system font (Linux's, some Android's) still fits 320 px. */
 @media (max-width: 26rem) {
   .dock a {
-    padding: 0 0.6rem;
+    padding: 0 0.5rem;
   }
 }
 
@@ -822,6 +823,11 @@ html.scene-loading .scene-loader {
    scroll: the keys are still listed by `?`. */
 @media (max-width: 24rem) {
   .contact-label .key-cap {
+    display: none;
+  }
+
+  /* The mark is decoration; its room keeps each address to two lines in a wider system font. */
+  .contact-mark {
     display: none;
   }
 }
