@@ -13,7 +13,7 @@ Measured numbers for the production build, and how to take them again. The budge
 
 ## Results
 
-Taken on 2026-11-28 on an Apple M1 Pro laptop, 1280 × 720 CSS pixels at 2×, with everything in: the lap timer, the arrival, the dust, the flags, the loading sign, the project screenshots, the paddock's focus card, Career as the first view and Drive. On this machine a view's frame work can sit near 1 ms in one run and near 3 ms in another, which points at the browser's own scheduling and not the scene; read single figures as within that range.
+Taken on 2026-11-28 on an Apple M1 Pro laptop, 1280 × 720 CSS pixels at 2×, with every feature of the site in place. On this machine a view's frame work can sit near 1 ms in one run and near 3 ms in another, which points at the browser's own scheduling and not the scene; read single figures as within that range.
 
 ### Load
 
@@ -81,7 +81,7 @@ The scene itself downloads none. A project's panel loads that project's screensh
 ## What keeps it cheap
 
 - **One draw call per object, or per kind of object.** The garage's shell and props, a bay, the tower, the car's body, the boards: each is a list of simple shapes baked into one geometry with a colour per vertex (`scene/mergeParts.ts`). Things that repeat (tyres, kerbs, trees, masts, the crowd, the six bays, the name's cubes, the start lamps) are instanced.
-- **Text shares textures.** The garage's five screens are one canvas and one mesh; the bays' name boards share one atlas, and so do all the boards round the lap.
+- **Text shares textures.** The garage's five screens are one canvas and one mesh; the bays' name boards share one atlas, and so do all the boards round the lap. Each glow texture is drawn once and shared by everything that uses it.
 - **Screens redraw rarely.** On a route change, and the skills screen every two seconds; never per frame.
 - **Proximity focus costs nothing per frame.** The slice the car is in is a few lines of arithmetic in the driver's step; the bays' lights and the card change only when it changes.
 - **Small motions are cheap.** The dust is a second pool of the smoke's particles (one draw call); the two flags move eighteen vertices; the tower's ring changes one colour.

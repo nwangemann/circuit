@@ -11,4 +11,4 @@ circuit is written by an AI coding agent (Claude Code), steered by a person.
 
 The work is split by difficulty. A more capable model made the decisions first: the design, the numbers, and the order of the steps. Smaller models then build step by step against those fixed points, which keeps each step short and checkable. The steps that everything else rests on (the track, the car's motion, the camera) go back to the more capable model.
 
-The agent checks its own work with unit tests, the Playwright smoke test and its own browser preview. What only a person can judge, such as how the car feels to drive, is listed separately and done last.
+The agent checks its own work with unit tests, Playwright browser tests of the production build, performance measurements on the GPU, and screenshots it takes and compares at three window sizes. What only a person can judge, such as how the car feels to drive, is listed separately and done last.

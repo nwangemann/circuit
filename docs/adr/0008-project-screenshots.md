@@ -17,7 +17,7 @@ A bay's small model says what a project is about, but not what it looks like. Fi
 ## Consequences
 
 - Home, career, contact, the projects overview and the plain resume load no screenshot. A browser test fails if one is requested there.
-- Opening a project's panel loads at most that project's three pictures: between 150 and 320 kB, about 1.3 MB for all five projects together. Unit tests hold each file under 200 kB and the set under 1.5 MB, and check that the sizes in the content are the files' own.
+- Opening a project's panel loads at most that project's three pictures: between 160 and 420 kB, about 1.3 MB for all five projects together. Unit tests hold each file under 200 kB and the set under 1.5 MB, and check that the sizes in the content are the files' own.
 - The pictures go stale when a project's README changes. Refreshing is a manual step: refresh them in trail, then copy `src/content` and `public/screenshots` from trail again. `npm run content:diff` compares both folders.
 - "The page makes no requests after it loads" now has one exception, stated wherever the claim is made: a project's own screenshots, from this site, when its panel is open.
 - The screenshots show the author's own applications. Where an application shows third-party material (map imagery, NASA data), the screenshot shows it too; `THIRD_PARTY_NOTICES.md` points to each project's own notices.

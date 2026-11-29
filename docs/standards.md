@@ -13,16 +13,16 @@
 
 ## Budgets
 
-`npm run size:check` (part of `npm run check`) builds the app and fails when the gzipped JavaScript passes a ceiling set just above today's sizes: 74 KB to paint the resume (ceiling 75) and 304 KB in all (ceiling 305). A ceiling is raised on purpose, in the change that needs it, and never past the budget below. The script also prints where the bytes go: today three.js is 134 KB, React and React DOM 67 KB, React Three Fiber 51 KB and this project's own code 48 KB. The other rows are targets until a script enforces them.
+`npm run size:check` (part of `npm run check`) builds the app and fails when the gzipped JavaScript passes a ceiling set just above today's sizes: 74 KB to paint the resume (ceiling 75) and 304 KB in all (ceiling 305). A ceiling is raised on purpose, in the change that needs it, and never past the budget below. The script also prints where the bytes go: three.js is 134 KB, React and React DOM 67 KB, React Three Fiber 51 KB and this project's own code 48 KB.
 
-| What                                                        | Budget                                         |
-| ----------------------------------------------------------- | ---------------------------------------------- |
-| JavaScript needed to paint the plain resume (gzipped)       | 80 kB                                          |
-| All JavaScript, including the lazily loaded scene (gzipped) | 320 kB                                         |
-| Models, textures and fonts downloaded at start-up           | none                                           |
-| Plain resume painted, fast connection                       | 1 s                                            |
-| Scene's first frame, fast connection                        | 2 s                                            |
-| Frame work, 95th percentile, any view, recent laptop        | 8 ms (60 fps needs 16.7 ms)                    |
-| Frame rate on a mid-range phone                             | 30 fps or better, by lowering resolution first |
-| Draw calls in any view                                      | 150 or fewer                                   |
-| Project screenshots loaded before a project's panel is open | none                                           |
+| What                                                        | Budget                                         | Checked by                  |
+| ----------------------------------------------------------- | ---------------------------------------------- | --------------------------- |
+| JavaScript needed to paint the plain resume (gzipped)       | 80 kB                                          | `npm run size:check`        |
+| All JavaScript, including the lazily loaded scene (gzipped) | 320 kB                                         | `npm run size:check`        |
+| Models, textures and fonts downloaded at start-up           | none                                           | design (ADR 3)              |
+| Plain resume painted, fast connection                       | 1 s                                            | `npm run perf`              |
+| Scene's first frame, fast connection                        | 2 s                                            | `npm run perf`              |
+| Frame work, 95th percentile, any view, recent laptop        | 8 ms (60 fps needs 16.7 ms)                    | `npm run perf`              |
+| Frame rate on a mid-range phone                             | 30 fps or better, by lowering resolution first | not yet measured on a phone |
+| Draw calls in any view                                      | 150 or fewer                                   | `npm run perf`              |
+| Project screenshots loaded before a project's panel is open | none                                           | `e2e/screenshots.spec.ts`   |

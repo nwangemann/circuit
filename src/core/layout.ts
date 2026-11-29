@@ -594,7 +594,7 @@ export function stationFor(route: Route, ctx: StationContext): Station {
  */
 export const ARRIVAL = { back: 34, up: 24 } as const;
 
-/** The pose the camera starts from on arrival; it then travels to `stationFor(DRIVE, ctx)`. */
+/** The pose the camera starts from on arrival in Career or Drive; it then travels to that route's station. */
 export function arrivalStation(ctx: StationContext): Station {
   const vista = stationFor({ space: 'drive' }, ctx);
   const focus: Vec3 = [GARAGE.x, 1, GARAGE.z];

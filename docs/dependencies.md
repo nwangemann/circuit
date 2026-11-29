@@ -8,7 +8,7 @@
 | `@react-three/fiber`              | Describes the three.js scene as React components |
 | `@commitlint/cli`                 | Checks commit messages                           |
 | `@commitlint/config-conventional` | Conventional Commits rules for commitlint        |
-| `@playwright/test`                | Browser smoke test                               |
+| `@playwright/test`                | Browser tests and performance measurements       |
 | `@types/node`                     | Node types for config files and scripts          |
 | `@types/react`                    | React types                                      |
 | `@types/react-dom`                | React DOM types                                  |
