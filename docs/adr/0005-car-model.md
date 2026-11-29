@@ -5,7 +5,7 @@
 
 ## Context
 
-The car has to be fun in the first five seconds for someone who did not come to play a game: quick, forgiving, impossible to break. It runs on flat ground inside a rectangle, with a handful of box-shaped obstacles. It must behave the same on a 30 Hz phone and a 144 Hz monitor, and be testable without a browser.
+The car has to be enjoyable in the first five seconds for someone who did not come to play a game: quick, forgiving, impossible to break. It runs on flat ground inside a rectangle, with a handful of box-shaped obstacles. It must behave the same on a 30 Hz phone and a 144 Hz monitor, and be testable without a browser.
 
 ## Options
 
@@ -23,5 +23,5 @@ The car has to be fun in the first five seconds for someone who did not come to 
 ## Consequences
 
 - The same inputs give the same motion at any frame rate, and the whole model is unit-tested in Node.
-- Handling is tuned by a few numbers in one object (`CAR`). The drivability test fails if a change to those numbers or to the track makes the circuit undrivable flat out; the fix is then to the numbers, not the test.
+- Handling is tuned by a few numbers in one object (`CAR`). The drivability test fails if a change to those numbers or to the track makes the circuit undrivable at full throttle; the fix is then to the numbers, not the test.
 - Collisions only know circles and boxes on flat ground. A hill, a banked corner or a second car would need more than this model.

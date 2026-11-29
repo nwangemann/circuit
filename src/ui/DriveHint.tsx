@@ -9,7 +9,7 @@ export function DriveHint() {
   return (
     <p className="drive-hint">
       {COARSE ? (
-        'Drag to drive. Pick a section below to stop.'
+        'Drag to drive, or open a section below.'
       ) : (
         <>
           <span className="visually-hidden">

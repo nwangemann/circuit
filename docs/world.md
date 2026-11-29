@@ -72,9 +72,9 @@ There are two modes, and the address decides which.
 Getting from one to the other:
 
 - **Drive up and park.** Each place has a painted box on the ground; the garage's is inside it, and the car drives in through its open front. While the car is in a box, a button names the place ("Open Career"). Pressing it, or slowing to a stop in the box for half a second, opens the place.
-- **In the paddock, just drive.** The pad is six slices, one a bay. While the car is on it, the project whose slice it is in is in focus: its bay stays lit, the others step back, and a small see-through card names it. Driving goes on. `Enter` opens that project's panel; `O` and `L` open its repository and its live page.
-- **Or skip the driving.** The dock, the number keys, the mini-map and any link open a place directly. The car is put in that place's box, facing out, away from the building, so that accelerating drives clear of it: it glides if it is near, and is simply placed there if it is far.
-- **Leaving a place.** Close, Escape from an overview, Drive, or just accelerating away. The car is where it was parked, and driving resumes.
+- **In the paddock, driving is enough.** The pad is six slices, one a bay. While the car is on it, the project whose slice it is in is in focus: its bay stays lit, the others step back, and a small see-through card names it. Driving goes on. `Enter` opens that project's panel; `O` and `L` open its repository and its live page.
+- **Or open a place directly.** The dock, the number keys, the mini-map and any link open a place directly. The car is put in that place's box, facing out, away from the building, so that accelerating drives clear of it: it glides if it is near, and is simply placed there if it is far.
+- **Leaving a place.** Close, Escape from an overview, Drive, or accelerating away. The car is where it was parked, and driving resumes.
 - **Leaving Drive.** Escape goes back to the last place that was open (the default view, if the visit started in Drive); the dock and the number keys open any other.
 - A box that has just been left does not open again until the car has gone out of it and come back.
 
@@ -85,7 +85,7 @@ The address is the single source of truth for which place is open (`core/route.t
 Arcade handling, written as pure maths in `core/car.ts` and stepped 120 times a second whatever the frame rate, so it behaves the same on every screen.
 
 - Top speed 26 m/s on tarmac, 11 m/s on grass, 7 m/s in reverse.
-- It turns in a circle whose radius grows with speed (4.5 m when crawling, about 20 m flat out), so it is nimble in the paddock and has to be placed with a little care through the tightest corners. A lap takes about 23 seconds flat out.
+- It turns in a circle whose radius grows with speed (4.5 m when crawling, about 20 m at top speed), so it is nimble in the paddock and has to be placed with a little care through the tightest corners. A lap takes about 23 seconds flat out.
 - There is no damage, no spinning out and no way to get stuck: `R` puts the car back in the garage.
 
 ### Controls
@@ -132,7 +132,7 @@ DOM elements, so they are sharp, selectable and readable by a screen reader:
 
 - **Dock:** four links, bottom centre; the current space has `aria-current="page"`.
 - **Title block (places):** the name and the title, small, in the top left corner. Hidden on a phone, where the garage wall carries the name. The summary and the headline facts from `PROFILE` are at the top of the Career overview.
-- **Drive hint:** in Drive, one line in the top left corner: the driving keys, `R` for the garage, `Esc` back, and `?` for the key list (on a narrow window, only the driving keys and `?`; on touch, "Drag to drive. Pick a section below to stop.").
+- **Drive hint:** in Drive, one line in the top left corner: the driving keys, `R` for the garage, `Esc` back, and `?` for the key list (on a narrow window, only the driving keys and `?`; on touch, "Drag to drive, or open a section below.").
 - **Place button:** shows while the car is in a box: "Open Career".
 - **Focus card:** while driving in the paddock, the project whose slice the car is in: bay number, title, description and its keys. See-through, and it never takes the keyboard.
 - **Keys on the controls:** every control that has a key shows it (the dock's `1` to `4`, Previous and Next, the links' `O` and `L`, `Enter` on the place button), and each panel says how to drive away. A touch-only screen shows none.

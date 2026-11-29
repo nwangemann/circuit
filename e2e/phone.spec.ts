@@ -73,7 +73,7 @@ test('Drive on a phone: the touch hint, the map and the dock, and nothing else',
   await dock.getByRole('link', { name: 'Drive' }).tap();
   await expect(page).toHaveURL(/#\/drive$/);
   const hint = page.locator('.drive-hint');
-  await expect(hint).toHaveText('Drag to drive. Pick a section below to stop.');
+  await expect(hint).toHaveText('Drag to drive, or open a section below.');
   const map = page.getByRole('navigation', { name: 'Map' });
   await expect(map).toBeVisible();
   await expect(page.getByRole('complementary')).toHaveCount(0);
