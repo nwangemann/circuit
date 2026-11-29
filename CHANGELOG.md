@@ -45,4 +45,5 @@ The first version of the site.
 - Vite, React 19, strict TypeScript 7, three.js through React Three Fiber, oxlint, Prettier, Vitest and Playwright, with commit hooks and a CI workflow.
 - Resume content as typed data, the same as in the sibling project trail (`npm run content:diff` compares them); pinned projects fetched by `npm run pinned`.
 - Unit tests for everything in `src/core`, including a test driver that laps the circuit at full throttle; browser tests of the production build for every route, the keyboard, a phone, printing, the fallbacks and contrast; `npm run perf` for load and frame times on the GPU; a size check, a branding check and a check that the stylesheet's colours match the palette.
-- Docs: the world design, architecture, eight decision records, standards and budgets, performance, dependencies and data sources.
+- Deploys to GitHub Pages from a tag or a manual run, with `npm run test:pages` checking the build under its `/circuit/` base.
+- Docs: the world design, architecture, nine decision records, standards and budgets, performance, dependencies and data sources.

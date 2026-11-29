@@ -3,8 +3,9 @@ import { defineConfig, devices } from '@playwright/test';
 // Smoke tests run against the production build, served by `vite preview`.
 export default defineConfig({
   testDir: 'e2e',
-  // The measurements in e2e/perf run on their own (`npm run perf`).
-  testIgnore: ['**/perf/**'],
+  // The measurements in e2e/perf (`npm run perf`) and the base-path tests in e2e/pages
+  // (`npm run test:pages`) run on their own.
+  testIgnore: ['**/perf/**', '**/pages/**'],
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   // Each page draws the scene on the CPU. More than a few at once and the driving tests, which

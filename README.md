@@ -2,6 +2,8 @@
 
 An interactive 3D resume for the browser. A small cartoon race circuit at blue hour that the visitor drives round in a generic open-wheel car: the site opens on the career, at the current role, in a lit garage under the visitor's name, the six projects pinned on GitHub are bays in the paddock, and contact details are at the control tower. The same content is always there as a plain page, which is what loads first and what prints.
 
+**Live:** https://nwangemann.github.io/circuit/
+
 ![The first view: the car in its garage, nose out, under the name in lit letters, with the panel for the current role beside it](docs/images/home.png)
 
 ## What is in it
@@ -45,7 +47,7 @@ This is the same resume as the sibling project trail, with the same content and 
 - The props in the garage (cabinets, tyres, the table) and the trees are not solid: the car passes through them.
 - On a phone the lap chart's markers are smaller than a thumb; Previous and Next do the same job.
 - There is no sound.
-- The site is not deployed yet: there is no public address, link preview or content security policy.
+- There is no link preview image or content security policy yet.
 
 ## Stack
 
@@ -70,8 +72,13 @@ Then open http://localhost:5173. Add `?perf` for draw calls and frame times, `?q
 ```bash
 npm run check      # types, lint, formatting, unit tests, docs, bundle size
 npm run test:e2e   # the production build in headless Chromium
+npm run test:pages # the build under /circuit/, as GitHub Pages serves it
 npm run perf       # load times, frame work and draw calls on the GPU
 ```
+
+## Deploy
+
+The site is served by GitHub Pages from `.github/workflows/deploy.yml` (ADR 9). Pushing a `v*` tag deploys that tag; a manual run of the workflow deploys the tag or commit it is given. Work on `main` does not go live by itself.
 
 ## Refresh the pinned projects
 
