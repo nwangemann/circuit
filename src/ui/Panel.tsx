@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react';
-import { HOME, stepRoute, type Route } from '../core/route.ts';
+import { DRIVE, stepRoute, type Route } from '../core/route.ts';
 import { lastInputWasKeyboard } from '../state/input.ts';
 import { KNOWN } from '../state/known.ts';
 import { go } from '../state/route.ts';
@@ -8,7 +8,7 @@ import { KeyCap } from './KeyCap.tsx';
 /** After Close from the keyboard, focus goes back to the dock's link for the current space. */
 function close() {
   const fromKeyboard = lastInputWasKeyboard();
-  go(HOME);
+  go(DRIVE);
   if (!fromKeyboard) return;
   requestAnimationFrame(() => {
     document.querySelector<HTMLElement>('.dock a[aria-current="page"]')?.focus();

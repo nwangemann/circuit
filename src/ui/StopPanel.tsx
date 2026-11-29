@@ -1,4 +1,4 @@
-import { formatRange } from '../content/resume.ts';
+import { PROFILE, formatRange } from '../content/resume.ts';
 import { VISIT_ORDER } from '../state/known.ts';
 import { formatRoute, type Route } from '../core/route.ts';
 import { Panel } from './Panel.tsx';
@@ -54,10 +54,22 @@ export function StopPanel({ route, index }: { route: Route; index: number }) {
   );
 }
 
-/** The career overview: the seven stops as links, the current role first, each a lap. */
+/**
+ * The career overview: the summary and the headline facts, then the seven stops as links, the
+ * current role first, each a lap.
+ */
 export function CareerPanel({ route }: { route: Route }) {
   return (
     <Panel route={route} label="Career" eyebrow={`${VISIT_ORDER.length} laps`} heading="Career">
+      <p className="panel-lead">{PROFILE.summary}</p>
+      {/* A line of short facts, not a list: the stops below are the panel's one list. */}
+      <p className="career-facts">
+        {PROFILE.facts.map((f) => (
+          <span key={f.label}>
+            <strong>{f.value}</strong> {f.label}
+          </span>
+        ))}
+      </p>
       <LapChart reached={-1} large />
       <ol className="panel-list">
         {VISIT_ORDER.map((stop, i) => (

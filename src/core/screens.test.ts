@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { PROJECTS } from '../content/projects.ts';
 import { CAREER, PROFILE, SKILLS, formatRange } from '../content/resume.ts';
-import { HOME, type Route } from './route.ts';
+import { DRIVE, type Route } from './route.ts';
 import { SKILLS_SHOWN, lapChart, screensFor, type ScreenSource } from './screens.ts';
 
 /** The stops as the scene gives them to the screens: the current role first. */
@@ -22,8 +22,8 @@ const source: ScreenSource = {
 };
 
 describe('screensFor', () => {
-  it('shows the title on the centre screen at home, with every lamp and marker lit', () => {
-    const s = screensFor(HOME, source);
+  it('shows the title on the centre screen in Drive, with every lamp and marker lit', () => {
+    const s = screensFor(DRIVE, source);
     // The title, and the current role's organisation and dates under it.
     expect(s.centre).toEqual([
       PROFILE.title,
@@ -61,10 +61,10 @@ describe('screensFor', () => {
 
   it('moves the skills on one at a time and wraps round', () => {
     const all = source.skills;
-    expect(screensFor(HOME, source, 0).skills.names).toEqual(all.slice(0, SKILLS_SHOWN));
-    expect(screensFor(HOME, source, 1).skills.names[0]).toBe(all[1]);
-    expect(screensFor(HOME, source, all.length).skills.names).toEqual(all.slice(0, SKILLS_SHOWN));
-    expect(screensFor(HOME, source, all.length - 1).skills.names[1]).toBe(all[0]);
+    expect(screensFor(DRIVE, source, 0).skills.names).toEqual(all.slice(0, SKILLS_SHOWN));
+    expect(screensFor(DRIVE, source, 1).skills.names[0]).toBe(all[1]);
+    expect(screensFor(DRIVE, source, all.length).skills.names).toEqual(all.slice(0, SKILLS_SHOWN));
+    expect(screensFor(DRIVE, source, all.length - 1).skills.names[1]).toBe(all[0]);
   });
 
   it('writes nothing that is not in the content', () => {
@@ -84,7 +84,7 @@ describe('screensFor', () => {
         `Lap ${i + 1} of 7`,
       ]),
     ]);
-    for (const route of [HOME, { space: 'career', stop: CAREER[3]!.id } as const]) {
+    for (const route of [DRIVE, { space: 'career', stop: CAREER[3]!.id } as const]) {
       const s = screensFor(route, source, 3);
       const words = [
         ...s.centre,

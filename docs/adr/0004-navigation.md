@@ -11,17 +11,17 @@ A visitor may have a minute. They must reach any section at once, always know ho
 
 - **Driving only.** Engaging, but a section is as far away as the visitor's driving is good.
 - **A guided camera only**, as in trail. Every place is one action away, but there is no reason for the car.
-- **Both, with the address deciding which.** Drive freely on the home route; every other route is a place with a fixed view and a panel.
+- **Both, with the address deciding which.** Drive freely on one route; every other route is a place with a fixed view and a panel.
 
 ## Decision
 
-- The address says which place is open. `#/` is driving; `#/career`, `#/career/<stop>`, `#/projects`, `#/projects/<repository>` and `#/contact` are places (`core/route.ts`). The links are the same as trail's.
+- The address says which place is open. `#/drive` is driving; `#/career`, `#/career/<stop>`, `#/projects`, `#/projects/<repository>` and `#/contact` are places (`core/route.ts`). The links are the same as trail's, apart from Drive. A bare or unknown address is the default view, Career open at the current role, and is left as it is, with no extra history entry (amended 2026-11-28: it was driving, from the garage).
 - Every control changes `location.hash`; the car, the camera, the panels and the status line follow it. Hash links, so the site works on static hosting with no server rules.
 - **Driving.** Only the simulation moves the car, and only the chase camera moves the view. The car's position is not in the address: a reload starts with the car parked in the garage.
 - **Opening a place by driving.** Each place has a painted box. While the car is in it, a button names the place; pressing it, or stopping in the box for half a second, opens it. A box that has just been left does not open again until the car has gone out and come back.
 - **Opening a place without driving.** The dock, the number keys, a click on the building and any link open it directly. The car is put in that place's box: it glides if it is near and is placed there if it is far. There is no autopilot.
 - **Visiting.** The car takes no steering. The camera rests at a station defined for the route (`stationFor` in `core/layout.ts`), which frames its subject in the part of the window the panel leaves free.
-- **Leaving.** Close, Escape (up one level, ending at driving), Home, or holding the throttle or brake for a quarter of a second.
+- **Leaving.** Close, Escape (up one level, ending at Drive), Drive, or holding the throttle or brake for a quarter of a second. Escape in Drive goes back to the last place that was open, or to the default view (amended 2026-11-28).
 - **History.** A move made with a control (the dock, a key, a link, a click, the place button) adds a history entry. A move the car makes itself (stopping in a box to open it, driving away from a place) replaces the current entry, so a few minutes of driving do not leave dozens of entries behind Back (amended 2026-11-28).
 - `Enter` and `Space` open the place whose box the car is in only while focus is on the page or the canvas, never over a focused link or button.
 - A dock with the four spaces is always on screen.
@@ -31,5 +31,5 @@ A visitor may have a minute. They must reach any section at once, always know ho
 
 - Every place can be shared, bookmarked and reached with the browser's Back button.
 - Keyboard, pointer, touch and screen-reader users all use the same routes, so they cannot diverge, and nobody has to drive to read anything.
-- There are two modes to keep apart: the movement keys drive on the home route and step between items elsewhere. The controls table in `docs/world.md` is the reference.
+- There are two modes to keep apart: the movement keys drive in Drive and step between items elsewhere. The controls table in `docs/world.md` is the reference.
 - Steering is car-relative (left and right steer the car), which suits a chase camera and a thumb stick.

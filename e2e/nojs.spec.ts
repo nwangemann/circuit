@@ -36,7 +36,7 @@ test.describe('without JavaScript', () => {
 });
 
 test('with JavaScript the page takes over the built markup without a warning', async ({ page }) => {
-  for (const address of ['/', '/?plain', '/#/career/hovrtek']) {
+  for (const address of ['/', '/#/drive', '/?plain', '/#/career/hovrtek']) {
     const errors: string[] = [];
     const listen = (m: { type: () => string; text: () => string }) => {
       if (m.type() === 'error' || m.type() === 'warning') errors.push(m.text());

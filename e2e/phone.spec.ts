@@ -39,31 +39,53 @@ async function expectThumbSized(controls: Locator) {
   }
 }
 
-test('the first view: the title card, the corner link and the dock stay apart and inside', async ({
+test('the first view: the current role in a sheet, the corner links and the dock stay apart and inside', async ({
   page,
 }) => {
   await page.goto('/');
   const dock = page.getByRole('navigation', { name: 'Sections' });
   await expect(dock).toBeVisible();
   await expect(page.locator('.resume-layer')).toHaveCount(0);
-  await page.waitForTimeout(2000);
-  const card = page.getByRole('region', { name: 'About' });
+  const sheet = page.getByRole('complementary', { name: 'Career stop' });
+  await expect(sheet.getByRole('heading', { level: 2 })).toBeInViewport();
   const plain = page.getByRole('link', { name: 'Plain resume' });
   const about = page.getByRole('button', { name: 'About' });
-  await expectApart({ about, plain, card, dock });
+  await expectApart({ about, plain, dock });
   await expectThumbSized(about);
-  for (const part of [card, dock, plain]) {
+  for (const part of [sheet, dock, plain]) {
     const b = await box(part);
     expect(b.x).toBeGreaterThanOrEqual(0);
     expect(b.x + b.width).toBeLessThanOrEqual(375);
   }
-  // The touch wording of the hint.
-  await expect(card).toContainText('Drag to drive out');
   await expectThumbSized(dock.getByRole('link'));
   await expectThumbSized(plain);
   expect(await contrastFailures(page)).toEqual([]);
   // The page itself never scrolls sideways.
   expect(await page.evaluate('document.documentElement.scrollWidth')).toBeLessThanOrEqual(375);
+});
+
+test('Drive on a phone: the touch hint, the map and the dock, and nothing else', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.locator('.resume-layer')).toHaveCount(0);
+  const dock = page.getByRole('navigation', { name: 'Sections' });
+  await dock.getByRole('link', { name: 'Drive' }).tap();
+  await expect(page).toHaveURL(/#\/drive$/);
+  const hint = page.locator('.drive-hint');
+  await expect(hint).toHaveText('Drag to drive. Pick a section below to stop.');
+  const map = page.getByRole('navigation', { name: 'Map' });
+  await expect(map).toBeVisible();
+  await expect(page.getByRole('complementary')).toHaveCount(0);
+  const plain = page.getByRole('link', { name: 'Plain resume' });
+  const about = page.getByRole('button', { name: 'About' });
+  await expectApart({ hint, about, plain, map, dock });
+  for (const part of [hint, map, dock]) {
+    const b = await box(part);
+    expect(b.x).toBeGreaterThanOrEqual(0);
+    expect(b.x + b.width).toBeLessThanOrEqual(375);
+  }
+  expect(await contrastFailures(page)).toEqual([]);
 });
 
 test('a stop, a project and contact open as sheets with their buttons clear of the dock', async ({
@@ -135,7 +157,7 @@ const fire = (type: string, y: number) => `(() => {
 test('a drag on the scene shows the stick and drives the car out of the garage', async ({
   page,
 }) => {
-  await page.goto('/?perf&quality=off');
+  await page.goto('/?perf&quality=off#/drive');
   const perf = page.locator('output.perf');
   await expect(perf).toHaveAttribute('data-frames', /[1-9]/);
   const start = Number(await perf.getAttribute('data-x'));
@@ -149,5 +171,5 @@ test('a drag on the scene shows the stick and drives the car out of the garage',
   await page.evaluate(fire('pointerup', 350));
   await expect(page.locator('.joystick-floating')).toHaveAttribute('data-active', 'false');
   // Still driving: a drag is not a tap on the garage.
-  await expect(page.locator('p[role=status]')).toHaveText(/^Home/);
+  await expect(page.locator('p[role=status]')).toHaveText(/^Drive/);
 });

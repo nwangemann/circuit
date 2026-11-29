@@ -41,8 +41,8 @@ describe('describeRoute', () => {
     expect(describeRoute({ space: 'career', stop: 'nowhere' }, names)).toBe('Career: all 2 stops');
   });
 
-  it('names home and contact', () => {
-    expect(describeRoute({ space: 'home' }, names)).toBe('Home: driving on the circuit');
+  it('names Drive and contact', () => {
+    expect(describeRoute({ space: 'drive' }, names)).toBe('Drive: driving on the circuit');
     expect(describeRoute({ space: 'contact' }, names)).toBe('Contact: the control tower');
   });
 

@@ -1,13 +1,13 @@
 import { useEffect } from 'react';
 import { actionForKey, type KeyAction } from '../core/keys.ts';
-import { HOME, parentRoute, stepRoute } from '../core/route.ts';
+import { parentRoute, stepRoute } from '../core/route.ts';
 import { PROJECTS } from '../content/projects.ts';
 import { requestReset } from '../state/commands.ts';
 import { currentFocus } from '../state/focus.ts';
 import { helpOpen, setHelpOpen } from '../state/help.ts';
 import { markInput } from '../state/input.ts';
 import { KNOWN, entryRoute } from '../state/known.ts';
-import { currentRoute, go } from '../state/route.ts';
+import { currentRoute, go, lastPlace } from '../state/route.ts';
 import { currentZoneRoute } from '../state/zone.ts';
 import { keyFocus } from './keyFocus.ts';
 
@@ -24,8 +24,8 @@ function act(action: KeyAction): boolean {
     case 'up':
       go(parentRoute(route));
       return true;
-    case 'home':
-      go(HOME);
+    case 'back':
+      go(lastPlace());
       return true;
     case 'reset':
       requestReset();
@@ -68,7 +68,7 @@ function onKeyDown(event: KeyboardEvent) {
     event.preventDefault();
     return;
   }
-  const mode = currentRoute().space === 'home' ? 'driving' : 'visiting';
+  const mode = currentRoute().space === 'drive' ? 'driving' : 'visiting';
   const action = actionForKey(event.code, mode, keyFocus(event.target), event.shiftKey);
   // A held key repeats: only driving keys mean anything held, and they are not handled here.
   if (!action || event.repeat) return;

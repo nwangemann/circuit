@@ -9,7 +9,6 @@ const CODE: Record<string, string> = {
   S: 'KeyS',
   D: 'KeyD',
   R: 'KeyR',
-  H: 'KeyH',
   O: 'KeyO',
   L: 'KeyL',
   '↑': 'ArrowUp',
@@ -30,7 +29,7 @@ describe('the key list', () => {
   it('lists only keys the keymap answers to, in the mode it lists them under', () => {
     for (const group of KEY_LIST) {
       const modes: KeyMode[] =
-        group.heading === 'Driving'
+        group.heading === 'In Drive'
           ? ['driving']
           : group.heading === 'At a place'
             ? ['visiting']

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
-  HOME,
+  DRIVE,
   SPACES,
+  defaultRoute,
   formatRoute,
   parentRoute,
   parseRoute,
@@ -19,8 +20,12 @@ const known: Known = {
 
 describe('parseRoute', () => {
   it('reads every kind of link', () => {
-    expect(parseRoute('', known)).toEqual(HOME);
-    expect(parseRoute('#/', known)).toEqual(HOME);
+    // A bare address is the default view: Career, open at the current role (the first stop).
+    const first = { space: 'career', stop: 'origins' };
+    expect(parseRoute('', known)).toEqual(first);
+    expect(parseRoute('#/', known)).toEqual(first);
+    expect(parseRoute('#/drive', known)).toEqual(DRIVE);
+    expect(parseRoute('#/Drive/', known)).toEqual(DRIVE);
     expect(parseRoute('#/career', known)).toEqual({ space: 'career', stop: null });
     expect(parseRoute('#/career/hovrtek', known)).toEqual({ space: 'career', stop: 'hovrtek' });
     expect(parseRoute('#/projects/fore', known)).toEqual({ space: 'projects', project: 'fore' });
@@ -36,16 +41,20 @@ describe('parseRoute', () => {
   });
 
   it('falls back instead of failing', () => {
-    expect(parseRoute('#/saloon', known)).toEqual(HOME);
+    expect(parseRoute('#/saloon', known)).toEqual(defaultRoute(known));
     expect(parseRoute('#/career/nowhere', known)).toEqual({ space: 'career', stop: null });
-    expect(parseRoute('#/%E0%A4%A', known)).toEqual(HOME);
+    expect(parseRoute('#/%E0%A4%A', known)).toEqual(defaultRoute(known));
+  });
+
+  it('opens the Career overview by default when there are no stops', () => {
+    expect(defaultRoute({ stops: [], projects: [] })).toEqual({ space: 'career', stop: null });
   });
 });
 
 describe('formatRoute', () => {
   it('round-trips through parseRoute', () => {
     const routes: Route[] = [
-      HOME,
+      DRIVE,
       { space: 'career', stop: null },
       { space: 'career', stop: 'lead' },
       { space: 'projects', project: null },
@@ -59,18 +68,18 @@ describe('formatRoute', () => {
 describe('moving around', () => {
   it('opens the overview of each space', () => {
     expect(SPACES.map((s) => formatRoute(spaceRoute(s)))).toEqual([
-      '#/',
+      '#/drive',
       '#/career',
       '#/projects',
       '#/contact',
     ]);
   });
 
-  it('goes up one level at a time and ends at home', () => {
+  it('goes up one level at a time and ends at Drive', () => {
     expect(parentRoute({ space: 'career', stop: 'lead' })).toEqual({ space: 'career', stop: null });
-    expect(parentRoute({ space: 'projects', project: null })).toEqual(HOME);
-    expect(parentRoute({ space: 'contact' })).toEqual(HOME);
-    expect(parentRoute(HOME)).toEqual(HOME);
+    expect(parentRoute({ space: 'projects', project: null })).toEqual(DRIVE);
+    expect(parentRoute({ space: 'contact' })).toEqual(DRIVE);
+    expect(parentRoute(DRIVE)).toEqual(DRIVE);
   });
 
   it('walks the career line and stops at both ends', () => {
@@ -94,13 +103,13 @@ describe('moving around', () => {
     });
   });
 
-  it('leaves home and contact alone', () => {
-    expect(stepRoute(HOME, 1, known)).toEqual(HOME);
+  it('leaves Drive and contact alone', () => {
+    expect(stepRoute(DRIVE, 1, known)).toEqual(DRIVE);
     expect(stepRoute({ space: 'contact' }, -1, known)).toEqual({ space: 'contact' });
   });
 
   it('compares routes by value', () => {
     expect(sameRoute({ space: 'career', stop: null }, { space: 'career', stop: null })).toBe(true);
-    expect(sameRoute(HOME, { space: 'contact' })).toBe(false);
+    expect(sameRoute(DRIVE, { space: 'contact' })).toBe(false);
   });
 });

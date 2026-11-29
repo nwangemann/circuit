@@ -5,19 +5,45 @@ import { CAREER } from '../src/content/resume.ts';
 const VISIT = CAREER.toReversed();
 const stopAt = (i: number) => new RegExp(`#/career/${VISIT[i]!.id}$`);
 
-test('the keys move through the sections and back home', async ({ page }) => {
+test('the site opens on Career at the current role, adding nothing to history', async ({
+  page,
+}) => {
+  // One entry before the site, so one press of Back must leave it.
+  await page.goto('about:blank');
+  await page.goto('/');
+  await expect(page.getByRole('complementary', { name: 'Career stop' })).toBeVisible();
+  await expect(page.locator('p[role=status]')).toHaveText(/stop 1 of 7$/);
+  await expect(
+    page.getByRole('complementary', { name: 'Career stop' }).getByRole('heading', { level: 2 }),
+  ).toHaveText(VISIT[0]!.role);
+  // The bare address is left as it is.
+  expect(new URL(page.url()).hash).toBe('');
+  await page.goBack();
+  await expect(page).toHaveURL('about:blank');
+});
+
+test('the keys move through the sections, into Drive and back to the last place', async ({
+  page,
+}) => {
   await page.goto('/?perf');
   // The perf overlay's <output> is a status too: take the status line itself.
   const status = page.locator('p[role=status]');
-  await expect(status).toHaveText(/^Home/);
+  await expect(status).toHaveText(/stop 1 of 7$/);
+  // The scene must be drawing first: a key pressed before it listens is lost.
+  await expect(page.locator('output.perf')).toHaveAttribute('data-frames', /[1-9]/);
 
   const steps: [string, RegExp, RegExp][] = [
-    ['2', stopAt(0), /stop 1 of 7$/],
     ['ArrowRight', stopAt(1), /stop 2 of 7$/],
     ['ArrowRight', stopAt(2), /stop 3 of 7$/],
     ['ArrowLeft', stopAt(1), /stop 2 of 7$/],
     ['Escape', /#\/career$/, /^Career: all 7 stops/],
-    ['Escape', /#\/$/, /^Home/],
+    ['Escape', /#\/drive$/, /^Drive/],
+    // Escape in Drive goes back to the last place.
+    ['Escape', /#\/career$/, /^Career: all 7 stops/],
+    ['1', /#\/drive$/, /^Drive/],
+    ['4', /#\/contact$/, /^Contact/],
+    ['1', /#\/drive$/, /^Drive/],
+    ['Escape', /#\/contact$/, /^Contact/],
   ];
   for (const [key, address, said] of steps) {
     await page.keyboard.press(key);
@@ -25,15 +51,13 @@ test('the keys move through the sections and back home', async ({ page }) => {
     await expect(status).toHaveText(said);
   }
 
-  // From a place, holding the brake (or the throttle) drives away: back to the home route.
-  // The scene must be drawing first: a key pressed before it listens is lost.
-  await expect(page.locator('output.perf')).toHaveAttribute('data-frames', /[1-9]/);
+  // From a place, holding the brake (or the throttle) drives away: into Drive.
   await page.keyboard.press('2');
   await expect(page).toHaveURL(stopAt(0));
   await page.keyboard.down('KeyS');
-  await expect(page).toHaveURL(/#\/$/, { timeout: 10_000 });
+  await expect(page).toHaveURL(/#\/drive$/, { timeout: 10_000 });
   await page.keyboard.up('KeyS');
-  await expect(status).toHaveText(/^Home/);
+  await expect(status).toHaveText(/^Drive/);
 });
 
 test('keys are matched by position, and a focused control keeps Enter and Space', async ({
@@ -46,8 +70,8 @@ test('keys are matched by position, and a focused control keeps Enter and Space'
   await page.keyboard.press('KeyD');
   await expect(page).toHaveURL(stopAt(0));
   await page.keyboard.press('KeyA');
-  await page.keyboard.press('KeyH');
-  await expect(page).toHaveURL(/#\/$/);
+  await page.keyboard.press('Digit1');
+  await expect(page).toHaveURL(/#\/drive$/);
   // Enter on a focused dock link follows the link; it is not taken as "open the place".
   const dock = page.getByRole('navigation', { name: 'Sections' });
   await dock.getByRole('link', { name: 'Contact' }).focus();

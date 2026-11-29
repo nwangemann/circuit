@@ -64,6 +64,6 @@ const placeAt = (place: 'career' | 'projects' | 'contact') => {
 };
 
 /** The three places a visitor can open, where their parking boxes are. */
-export function placeMarkers(): (MapPoint & { space: Exclude<Space, 'home'> })[] {
+export function placeMarkers(): (MapPoint & { space: Exclude<Space, 'drive'> })[] {
   return [placeAt('career'), placeAt('projects'), placeAt('contact')];
 }

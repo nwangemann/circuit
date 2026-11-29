@@ -10,7 +10,7 @@ export interface RouteNames {
 
 /** The name of each space, as the dock and the status line show it. */
 export const SPACE_LABELS: Record<Space, string> = {
-  home: 'Home',
+  drive: 'Drive',
   career: 'Career',
   projects: 'Projects',
   contact: 'Contact',
@@ -22,8 +22,8 @@ export const SPACE_LABELS: Record<Space, string> = {
  */
 export function describeRoute(route: Route, names: RouteNames): string {
   switch (route.space) {
-    case 'home':
-      return 'Home: driving on the circuit';
+    case 'drive':
+      return 'Drive: driving on the circuit';
     case 'contact':
       return 'Contact: the control tower';
     case 'career': {

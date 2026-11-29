@@ -34,16 +34,16 @@ function currentMode(): Mode {
   return window.matchMedia?.(COARSE).matches ? 'fixed' : 'none';
 }
 
-const isDriving = () => currentRoute().space === 'home';
+const isDriving = () => currentRoute().space === 'drive';
 
 /**
  * On-screen thumb stick for touch screens, shown only when a coarse pointer (a finger) is
- * present and only while driving (the home route). On wider touch screens it is a fixed pad in
+ * present and only while driving (the Drive route). On wider touch screens it is a fixed pad in
  * the bottom-left corner; on phones it floats, appearing where the thumb lands on the scene (see
  * `Floating`). Either way the deflection goes into `stick`, which the `Driver` reads each frame:
  * up accelerates, down brakes and reverses, left and right steer. The knob is moved by style, so
  * nothing here sets React state while dragging. Releasing, losing the pointer, the page going
- * hidden or leaving the home route recentres it. Hidden from screen readers: the keyboard is the
+ * hidden or leaving the Drive route recentres it. Hidden from screen readers: the keyboard is the
  * accessible way to drive.
  */
 export function Joystick({ stick }: { stick: Stick }) {

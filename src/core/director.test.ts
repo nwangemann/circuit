@@ -13,7 +13,7 @@ import {
   stationFor,
   type Station,
 } from './layout.ts';
-import { HOME, type Route } from './route.ts';
+import { DRIVE, type Route } from './route.ts';
 
 const DT = 1 / 60;
 const WIDE = 16 / 9;
@@ -27,7 +27,7 @@ const station = (route: Route, w = 1280, h = 720, projectIndex = -1): Station =>
   stationFor(route, {
     aspect: w / h,
     projectIndex,
-    inset: route.space === 'home' ? NO_INSET : panelInset(w, h),
+    inset: route.space === 'drive' ? NO_INSET : panelInset(w, h),
     dock: dockInset(h),
   });
 const run = (
@@ -58,7 +58,7 @@ describe('the camera director', () => {
   });
 
   it('starts at its station at once: the first view, or a place opened from a link', () => {
-    for (const route of [HOME, { space: 'contact' } as const]) {
+    for (const route of [DRIVE, { space: 'contact' } as const]) {
       const d = createDirector();
       const s = station(route);
       stepDirector(d, garageCar(), s, WIDE, DT, false, CAR.maxSpeed);
@@ -75,7 +75,7 @@ describe('the camera director', () => {
     ] as const) {
       const d = createDirector();
       const car = garageCar();
-      const vista = station(HOME, w, h);
+      const vista = station(DRIVE, w, h);
       run(d, car, vista, 0.5, undefined, w / h);
       let last = [...d.position];
       let closest = Infinity;
@@ -106,7 +106,7 @@ describe('the camera director', () => {
     const d = createDirector();
     const car = garageCar();
     const aspect = 375 / 812;
-    run(d, car, station(HOME, 375, 812), 0.5, undefined, aspect);
+    run(d, car, station(DRIVE, 375, 812), 0.5, undefined, aspect);
     const opening = GARAGE.x - GARAGE.deep / 2;
     run(
       d,
@@ -130,7 +130,7 @@ describe('the camera director', () => {
   it('keeps to one side through the swing even when the two views are exactly opposite', () => {
     const d = createDirector();
     const car = garageCar();
-    run(d, car, station(HOME), 0.2);
+    run(d, car, station(DRIVE), 0.2);
     const sides = new Set<number>();
     run(d, car, null, 6, () => {
       const side = d.position[2] - car.z;
@@ -221,7 +221,7 @@ describe('the camera director', () => {
       [375, 812],
     ] as const) {
       const ctx = { aspect: w / h, projectIndex: -1, inset: NO_INSET, dock: dockInset(h) };
-      const vista = station(HOME, w, h);
+      const vista = station(DRIVE, w, h);
       const from = arrivalStation(ctx);
       const d = createDirector();
       const car = garageCar();
@@ -247,7 +247,7 @@ describe('the camera director', () => {
   });
 
   it('does not arrive under reduced motion, or after the first frame', () => {
-    const vista = station(HOME);
+    const vista = station(DRIVE);
     const from = arrivalStation({ aspect: WIDE, projectIndex: -1, inset: NO_INSET, dock: 0.1 });
     const still = createDirector();
     stepDirector(still, garageCar(), vista, WIDE, DT, true, CAR.maxSpeed, from);
@@ -262,7 +262,7 @@ describe('the camera director', () => {
   it('reuses its arrays', () => {
     const d = createDirector();
     const { position, target } = d;
-    run(d, garageCar(), station(HOME), 0.2);
+    run(d, garageCar(), station(DRIVE), 0.2);
     run(d, garageCar(), null, 0.2);
     expect(d.position).toBe(position);
     expect(d.target).toBe(target);

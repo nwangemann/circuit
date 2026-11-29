@@ -13,7 +13,7 @@ import type { Known, Route } from './route.ts';
 import { advance, createSim, placeSim, type Pose, type Sim } from './sim.ts';
 
 /**
- * The car's session: driving on the home route, parking to open a place, and on any other route
+ * The car's session: driving on the Drive route, parking to open a place, and on any other route
  * the valet that holds the car in that place's box until the visitor drives away. One pure
  * machine, so the hand-overs between driving and visiting are tested without a browser. The
  * Driver calls `stepSession` once a frame and acts on the event it returns.
@@ -47,13 +47,13 @@ export interface Session {
   sim: Sim;
   /** False until the first `stepSession`; the first visit frame places the car, never glides. */
   started: boolean;
-  /** The box being visited (an index into `PLACE_BOXES`), or −1 on the home route. */
+  /** The box being visited (an index into `PLACE_BOXES`), or −1 on the Drive route. */
   visiting: number;
   /** The box whose zone is disarmed until the car has been out of it, or −1. */
   disarmed: number;
   /** Seconds the car has been stopped in an armed box. */
   dwell: number;
-  /** The armed box the car is in on the home route, or −1. The place button reads this. */
+  /** The armed box the car is in on the Drive route, or −1. The place button reads this. */
   zone: number;
   /** Seconds the throttle or brake has been held on this visit. */
   leaveHeld: number;
@@ -88,7 +88,7 @@ export function createSession(): Session {
 
 /**
  * Puts the car back in the garage, at rest, with the career zone disarmed, as at the start. On
- * the home route only; on a visit the valet holds the car in its box.
+ * the Drive route only; on a visit the valet holds the car in its box.
  */
 export function resetSession(session: Session): void {
   placeSim(session.sim, START_POSE);
@@ -112,8 +112,8 @@ const none = (session: Session): SessionEvent => emit(session, 'none');
 
 const scratch: Pose = { x: 0, z: 0, heading: 0 };
 
-/** Drives on the home route, then sees whether the car has parked in an armed box. */
-function stepHome(
+/** Drives on the Drive route, then sees whether the car has parked in an armed box. */
+function stepDrive(
   session: Session,
   input: Readonly<CarInput>,
   dt: number,
@@ -214,7 +214,7 @@ function stepVisit(
 }
 
 /**
- * One frame of the session for the current route. On home it drives and parks; on any other
+ * One frame of the session for the current route. In Drive it drives and parks; on any other
  * route the valet holds the car in that route's box. Returns the session's event object: `open`
  * when the car has stopped in an armed box, `leave` when the visitor has held the throttle or
  * brake on a visit, or `none`. At most one a frame. Allocates nothing except the route of `open`.
@@ -229,7 +229,7 @@ export function stepSession(
   const index = boxIndexFor(route, ctx.known);
   const event =
     index < 0
-      ? stepHome(session, input, dt, ctx.known)
+      ? stepDrive(session, input, dt, ctx.known)
       : stepVisit(session, index, input, dt, ctx.reduced);
   session.started = true;
   return event;

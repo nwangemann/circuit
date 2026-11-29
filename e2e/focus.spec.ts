@@ -19,7 +19,7 @@ async function driveFrom(page: Page, name: string) {
   await expect(perf).toHaveAttribute('data-zone', `#/projects/${name}`);
   await page.waitForTimeout(600);
   await page.keyboard.down('KeyW');
-  await expect(page).toHaveURL(/#\/$/);
+  await expect(page).toHaveURL(/#\/drive$/);
   await page.keyboard.up('KeyW');
   await page.keyboard.down('KeyS');
   await page.waitForTimeout(250);
@@ -43,8 +43,8 @@ test('driving in each slice of the paddock puts its project in focus', async ({ 
     await expect(card(page)).toBeVisible();
     await expect(card(page)).toContainText(project.title);
     await expect(card(page)).toContainText(`Bay ${i + 1} of ${PROJECTS.length}`);
-    // Still driving: the address is home, no panel is open, and the keys are the car's.
-    await expect(page).toHaveURL(/#\/$/);
+    // Still driving: the address is Drive, no panel is open, and the keys are the car's.
+    await expect(page).toHaveURL(/#\/drive$/);
     await expect(page.getByRole('complementary')).toHaveCount(0);
     expect(await page.evaluate('document.activeElement === document.body')).toBe(true);
   }
@@ -70,19 +70,19 @@ test('the car keeps driving under the focus card, and leaving the paddock clears
   // Back to the garage, from the keys: off the pad, nothing is in focus.
   await page.keyboard.press('KeyR');
   await expect(card(page)).toHaveCount(0);
-  await expect(page).toHaveURL(/#\/$/);
+  await expect(page).toHaveURL(/#\/drive$/);
 });
 
 test('driving through the paddock adds nothing to history', async ({ page }) => {
   await page.goto('about:blank');
-  await page.goto('/?perf&quality=off#/');
+  await page.goto('/?perf&quality=off#/drive');
   await expect(page.locator('output.perf')).toHaveAttribute('data-frames', /[1-9]/);
   // By a key to a project, then away by the throttle: the focus card comes and goes with no
   // entry of its own.
   await page.keyboard.press('3');
   await expect(page).toHaveURL(/#\/projects$/);
   await page.keyboard.down('KeyW');
-  await expect(page).toHaveURL(/#\/$/);
+  await expect(page).toHaveURL(/#\/drive$/);
   await expect(card(page)).toBeVisible();
   await page.waitForTimeout(1200);
   await page.keyboard.up('KeyW');
@@ -137,7 +137,7 @@ test('Enter opens the project in focus, and its links open with O and L, all fro
 
 test('the contact links open with O and L, and nothing opens by itself', async ({ page }) => {
   await stayHome(page);
-  await page.goto('/?perf#/');
+  await page.goto('/?perf#/drive');
   await expect(page.locator('output.perf')).toHaveAttribute('data-frames', /[1-9]/);
   await page.keyboard.press('4');
   await expect(page.getByRole('complementary', { name: 'Contact' })).toBeVisible();
@@ -162,7 +162,7 @@ test('every control that has a key shows it', async ({ page }) => {
   await page.goto('/#/career/hovrtek');
   await expect(page.locator('.resume-layer')).toHaveCount(0);
   const dock = page.getByRole('navigation', { name: 'Sections' });
-  for (const [i, name] of ['Home', 'Career', 'Projects', 'Contact'].entries()) {
+  for (const [i, name] of ['Drive', 'Career', 'Projects', 'Contact'].entries()) {
     const link = dock.getByRole('link', { name });
     await expect(link.locator('kbd')).toHaveText(String(i + 1));
     await expect(link).toHaveAttribute('aria-keyshortcuts', String(i + 1));
@@ -212,7 +212,7 @@ test.describe('on a phone', () => {
       .getByRole('complementary', { name: 'Project' })
       .getByRole('button', { name: 'Close' })
       .tap();
-    await expect(page).toHaveURL(/#\/$/);
+    await expect(page).toHaveURL(/#\/drive$/);
     await expect(card(page)).toBeVisible();
     await expect(card(page)).toContainText(project.title);
     await expect(card(page).locator('kbd').first()).toBeHidden();

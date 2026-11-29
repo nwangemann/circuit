@@ -16,11 +16,11 @@ function watch(page: Page): string[] {
   return asked;
 }
 
-test('no screenshot is loaded at home, in career, at the projects overview or on the plain resume', async ({
+test('no screenshot is loaded in Drive, in career, at the projects overview or on the plain resume', async ({
   page,
 }) => {
   const asked = watch(page);
-  for (const path of ['/', '/#/career/extra-space-lead', '/#/projects', '/#/contact']) {
+  for (const path of ['/', '/#/drive', '/#/career/extra-space-lead', '/#/projects', '/#/contact']) {
     await page.goto(path);
     await expect(page.locator('canvas')).toBeVisible();
     await page.waitForTimeout(1200);

@@ -17,7 +17,7 @@ function openZone(): boolean {
 }
 
 /**
- * Shows while the car is in a place's box on the home route, and names the place: "Open Career".
+ * Shows while the car is in a place's box on the Drive route, and names the place: "Open Career".
  * A tap or click opens it; so do `Enter` and `Space` from the page (`useKeys`). Stopping in the
  * box opens it too, without this button (`core/session.ts`).
  */

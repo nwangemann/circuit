@@ -4,7 +4,7 @@ import type { Group } from 'three';
 import { createCarInput, driveIntent } from '../core/input.ts';
 import { cancelLap, stepLap } from '../core/lap.ts';
 import { routeForBox } from '../core/layout.ts';
-import { HOME } from '../core/route.ts';
+import { DRIVE } from '../core/route.ts';
 import { createSession, resetSession, stepSession, type Session } from '../core/session.ts';
 import { poseForRender } from '../core/sim.ts';
 import { stepSector } from '../core/sectors.ts';
@@ -76,9 +76,9 @@ export function Driver({ stick = NO_STICK }: { stick?: Stick }) {
   const dust = useMemo(() => createContact(), []);
 
   useEffect(() => {
-    // `R` (through the keymap, on the home route only) puts the car back in the garage.
+    // `R` (through the keymap, on the Drive route only) puts the car back in the garage.
     setResetHandler(() => {
-      if (currentRoute().space !== 'home') return;
+      if (currentRoute().space !== 'drive') return;
       resetSession(session);
       cancelLap(lap);
       writePose(session, 0);
@@ -91,12 +91,12 @@ export function Driver({ stick = NO_STICK }: { stick?: Stick }) {
     // The first throttle, brake or steering input, or the first visit to a place, ends the first
     // view and shrinks the title block; notifies once, then returns at once.
     const route = currentRoute();
-    if (input.throttle !== 0 || input.steer !== 0 || route.space !== 'home') markMoved();
+    if (input.throttle !== 0 || input.steer !== 0 || route.space !== 'drive') markMoved();
     setReduced(ctx, prefersReducedMotion());
     const event = stepSession(session, route, input, dt, ctx);
     writePose(session, input.throttle);
     // The lap timer runs on the simulation's time while driving; a visit ends the lap in hand.
-    if (route.space === 'home') {
+    if (route.space === 'drive') {
       const { nearest, state } = session.sim;
       stepLap(lap, nearest.along, nearest.distance, state.speed, Math.min(dt, MAX_FRAME));
     } else if (lap.running) cancelLap(lap);
@@ -106,16 +106,16 @@ export function Driver({ stick = NO_STICK }: { stick?: Stick }) {
     }
     // In the paddock the project whose slice the car is in is in focus; a bay with no project
     // focuses nothing. On a visit the panel has the place.
-    const slice = route.space === 'home' ? stepSector(currentFocus(), carPose.x, carPose.z) : -1;
+    const slice = route.space === 'drive' ? stepSector(currentFocus(), carPose.x, carPose.z) : -1;
     setFocus(KNOWN.projects[slice] ? slice : -1);
     // Dust from the rear wheels while driving on grass.
-    dustSource(dust, carPose, route.space === 'home' && session.sim.surface === 'grass');
+    dustSource(dust, carPose, route.space === 'drive' && session.sim.surface === 'grass');
     car.current?.position.set(carPose.x, 0, carPose.z);
     car.current?.rotation.set(0, carPose.heading, 0);
     // Both stores notify React outside its render; neither is React state set from the frame.
     // Parking in the garage opens Career where Career opens: at the current role.
     if (event.kind === 'open' && event.route) go(entryFor(event.route), REPLACE);
-    else if (event.kind === 'leave') go(HOME, REPLACE);
+    else if (event.kind === 'leave') go(DRIVE, REPLACE);
   }, DRIVER_PRIORITY);
 
   return (

@@ -21,7 +21,7 @@ export function useKeyboardInput(): InputState {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       // The keymap says whether this key drives here: on a visit A, D and the side arrows step
       // between items instead, and in a text field or a scrolling panel the keys are theirs.
-      const mode = currentRoute().space === 'home' ? 'driving' : 'visiting';
+      const mode = currentRoute().space === 'drive' ? 'driving' : 'visiting';
       if (actionForKey(e.code, mode, keyFocus(e.target))?.kind !== 'drive') return;
       if (applyKey(input, e.code, true)) e.preventDefault();
     };

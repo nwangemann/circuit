@@ -3,31 +3,40 @@
  * for navigation: every control (dock, keys, clicks in the scene) changes the route, and the
  * car, the camera and the panels follow the route. Pure: no `window` here, the state module reads the address.
  *
- *   #/                    home: driving on the circuit
+ *   (bare), #/            the default view: Career, open at the current role
+ *   #/drive               Drive: driving on the circuit, no panel open
  *   #/career              the garage, the whole timeline
  *   #/career/<stop id>    one stop, shown as a lap
  *   #/projects            the paddock, all six bays
  *   #/projects/<repo>     one bay
  *   #/contact             the control tower
  */
-export const SPACES = ['home', 'career', 'projects', 'contact'] as const;
+export const SPACES = ['drive', 'career', 'projects', 'contact'] as const;
 export type Space = (typeof SPACES)[number];
 
 export type Route =
-  | { space: 'home' }
+  | { space: 'drive' }
   | { space: 'career'; stop: string | null }
   | { space: 'projects'; project: string | null }
   | { space: 'contact' };
 
 /** The ids that exist, so a link to something unknown falls back instead of breaking. */
 export interface Known {
-  /** Career stop ids, oldest first. */
+  /** Career stop ids in the order of the visit: the current role first. */
   stops: readonly string[];
   /** Project (repository) names, in gallery order. */
   projects: readonly string[];
 }
 
-export const HOME: Route = { space: 'home' };
+export const DRIVE: Route = { space: 'drive' };
+
+/**
+ * Where a bare address lands, and an unknown one: Career, open at the current role (the first
+ * stop of the visit). With no stops, the Career overview.
+ */
+export function defaultRoute(known: Known): Route {
+  return { space: 'career', stop: known.stops[0] ?? null };
+}
 
 const match = (ids: readonly string[], raw: string | undefined): string | null => {
   if (!raw) return null;
@@ -36,28 +45,30 @@ const match = (ids: readonly string[], raw: string | undefined): string | null =
 };
 
 /**
- * Reads a `location.hash`. Never throws: an unknown space is home, and an unknown stop or
- * project is that space's overview. Case and a trailing slash do not matter.
+ * Reads a `location.hash`. Never throws: a bare or unknown address is the default view
+ * (`defaultRoute`), and an unknown stop or project is that space's overview. Case and a
+ * trailing slash do not matter.
  */
 export function parseRoute(hash: string, known: Known): Route {
   let parts: string[];
   try {
     parts = decodeURIComponent(hash.replace(/^#\/?/, '')).split('/').filter(Boolean);
   } catch {
-    return HOME;
+    return defaultRoute(known);
   }
   const space = parts[0]?.toLowerCase();
   if (space === 'career') return { space, stop: match(known.stops, parts[1]) };
   if (space === 'projects') return { space, project: match(known.projects, parts[1]) };
   if (space === 'contact') return { space };
-  return HOME;
+  if (space === 'drive') return DRIVE;
+  return defaultRoute(known);
 }
 
 /** The canonical link for a route, for example `#/career/hovrtek`. */
 export function formatRoute(route: Route): string {
   switch (route.space) {
-    case 'home':
-      return '#/';
+    case 'drive':
+      return '#/drive';
     case 'career':
       return route.stop ? `#/career/${encodeURIComponent(route.stop)}` : '#/career';
     case 'projects':
@@ -74,11 +85,11 @@ export function spaceRoute(space: Space): Route {
   return { space };
 }
 
-/** One level up, for Escape: an item goes to its overview, an overview goes home. */
+/** One level up, for Escape at a place: an item goes to its overview, an overview to Drive. */
 export function parentRoute(route: Route): Route {
   if (route.space === 'career' && route.stop) return { space: 'career', stop: null };
   if (route.space === 'projects' && route.project) return { space: 'projects', project: null };
-  return HOME;
+  return DRIVE;
 }
 
 /**
@@ -87,7 +98,7 @@ export function parentRoute(route: Route): Route {
  *   and back opens the latest one.
  * - Projects are a circle: it wraps. From the overview either direction opens the first or
  *   last bay.
- * - Home and contact have no items: the route is returned unchanged.
+ * - Drive and contact have no items: the route is returned unchanged.
  */
 export function stepRoute(route: Route, dir: 1 | -1, known: Known): Route {
   if (route.space === 'career') {

@@ -7,7 +7,7 @@ import type { Space } from './route.ts';
  * a key itself.
  */
 
-/** Driving on the home route, or visiting a place on any other. */
+/** Driving on the Drive route, or visiting a place on any other. */
 export type KeyMode = 'driving' | 'visiting';
 
 /**
@@ -28,10 +28,10 @@ export type KeyAction =
   | { kind: 'reset' }
   /** Go to a space, as the dock does. */
   | { kind: 'space'; space: Space }
-  /** Up one level: an item to its space, a space to driving. */
+  /** Up one level: an item to its space, a space to Drive. */
   | { kind: 'up' }
-  /** Back to driving. */
-  | { kind: 'home' }
+  /** Out of Drive, back to the place it was entered from. */
+  | { kind: 'back' }
   /** Show or hide the key list. */
   | { kind: 'help' }
   /**
@@ -46,17 +46,17 @@ const PREVIOUS: KeyAction = { kind: 'step', dir: -1 };
 const OPEN: KeyAction = { kind: 'open' };
 const RESET: KeyAction = { kind: 'reset' };
 const UP: KeyAction = { kind: 'up' };
-const GO_HOME: KeyAction = { kind: 'home' };
+const BACK: KeyAction = { kind: 'back' };
 const HELP: KeyAction = { kind: 'help' };
 const FIRST_LINK: KeyAction = { kind: 'link', index: 0 };
 const SECOND_LINK: KeyAction = { kind: 'link', index: 1 };
 
 const SPACE_KEYS: Readonly<Record<string, KeyAction>> = {
-  Digit1: { kind: 'space', space: 'home' },
+  Digit1: { kind: 'space', space: 'drive' },
   Digit2: { kind: 'space', space: 'career' },
   Digit3: { kind: 'space', space: 'projects' },
   Digit4: { kind: 'space', space: 'contact' },
-  Numpad1: { kind: 'space', space: 'home' },
+  Numpad1: { kind: 'space', space: 'drive' },
   Numpad2: { kind: 'space', space: 'career' },
   Numpad3: { kind: 'space', space: 'projects' },
   Numpad4: { kind: 'space', space: 'contact' },
@@ -104,9 +104,7 @@ export function actionForKey(
     case 'KeyR':
       return driving ? RESET : null;
     case 'Escape':
-      return driving ? null : UP;
-    case 'KeyH':
-      return driving ? null : GO_HOME;
+      return driving ? BACK : UP;
     case 'Slash':
       return shift ? HELP : null;
     case 'KeyO':

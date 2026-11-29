@@ -4,16 +4,18 @@ This is the design of the scene: what is where, what each thing means, how a vis
 
 ## The idea
 
-Blue hour at a small race circuit. The site opens inside the garage: a small, friendly open-wheel race car stands in it, nose out, under the visitor's name in light, between screens that show the career, the projects and the skills. The first touch of the throttle drives it out onto the apron and the track, and the visitor drives wherever they like. On a hill beyond the first corner the name stands again in giant lit letters, a landmark from most of the lap. The resume is laid out as places to drive to:
+Blue hour at a small race circuit. The site opens on the career, at the current role, in the garage: a small, friendly open-wheel race car stands in it, nose out, under the visitor's name in light, between screens that show the career, the projects and the skills. Drive (or the first touch of the throttle) takes it out onto the apron and the track, and the visitor drives wherever they like. On a hill beyond the first corner the name stands again in giant lit letters, a landmark from most of the lap. The resume is laid out as places to drive to:
 
-| Space    | Place                                     | What it holds                         | Link                                    |
-| -------- | ----------------------------------------- | ------------------------------------- | --------------------------------------- |
-| Home     | The garage's first view, then the circuit | Name, title, summary, headline facts  | `#/`                                    |
-| Career   | The garage beside the main straight       | Seven stops, shown as laps 1 to 7     | `#/career`, `#/career/<stop id>`        |
-| Projects | The paddock: six bays in an arc           | The six repositories pinned on GitHub | `#/projects`, `#/projects/<repository>` |
-| Contact  | The control tower inside the far sweep    | GitHub and LinkedIn links             | `#/contact`                             |
+| Space    | Place                                  | What it holds                         | Link                                    |
+| -------- | -------------------------------------- | ------------------------------------- | --------------------------------------- |
+| Drive    | The circuit, from the garage           | The lap time and a mini-map           | `#/drive`                               |
+| Career   | The garage beside the main straight    | Summary, facts, seven stops as laps   | `#/career`, `#/career/<stop id>`        |
+| Projects | The paddock: six bays in an arc        | The six repositories pinned on GitHub | `#/projects`, `#/projects/<repository>` |
+| Contact  | The control tower inside the far sweep | GitHub and LinkedIn links             | `#/contact`                             |
 
-The links are the same as in the sibling project trail, and so is the content. Only the picture differs.
+A bare address (`#/`, or one this site does not know) opens Career at the current role, the default view, without adding an entry to the history.
+
+The links are the same as in the sibling project trail, apart from Drive, and so is the content. Only the picture differs.
 
 Nothing in the scene copies a real series, team, circuit, car or sponsor. The car is a generic open-wheel racer. Where a real circuit would carry sponsor names, this one carries the visitor's own: the monogram made from the initials of `PROFILE.name`, the name itself, and skill names from `SKILLS` on the trackside boards.
 
@@ -21,6 +23,7 @@ Nothing in the scene copies a real series, team, circuit, car or sponsor. The ca
 
 One rule decides every default: **whatever is shown or focused first is the most recent, most relevant experience.** The career is read from the current role back in time.
 
+- **The site opens at the current role.** A bare address is Career, open at lap 1.
 - **Career opens at the current role.** The dock, the `2` key, the mini-map, a click on the garage and parking in it all open the current role's panel. The list of all seven is one level up (`Esc`).
 - **Lap 1 is the current role.** Next goes back in time, to lap 7, the first stop of the career. The status line counts the same way ("stop 1 of 7").
 - **The lap chart and the lap boards** follow: the first marker and the first board after the start line are the current role.
@@ -62,7 +65,7 @@ The picture is schematic; trust `core/track.ts` and `core/layout.ts`.
 
 There are two modes, and the address decides which.
 
-**Driving (`#/`).** The visitor steers the car. It can go anywhere inside the boundary: grass is slower than tarmac and nothing damages the car. A glancing touch on a building or the tyre wall slides the car along it and costs almost no speed; the squarer the hit, the more speed it takes, and driving straight in stops the car. Pale smoke at the point of contact shows it: a thin trail while scraping, a burst for a hit. On grass the rear wheels throw up a little dust.
+**Drive (`#/drive`).** A focused mode: no panel is open, and the only things over the scene are a one-line key hint, the mini-map with the lap time, and the paddock's focus card. The visitor steers the car. It can go anywhere inside the boundary: grass is slower than tarmac and nothing damages the car. A glancing touch on a building or the tyre wall slides the car along it and costs almost no speed; the squarer the hit, the more speed it takes, and driving straight in stops the car. Pale smoke at the point of contact shows it: a thin trail while scraping, a burst for a hit. On grass the rear wheels throw up a little dust.
 
 **Visiting (any other link).** The car is parked at that place, the camera moves in close, and a panel shows the content. The car takes no steering.
 
@@ -71,7 +74,8 @@ Getting from one to the other:
 - **Drive up and park.** Each place has a painted box on the ground; the garage's is inside it, and the car drives in through its open front. While the car is in a box, a button names the place ("Open Career"). Pressing it, or slowing to a stop in the box for half a second, opens the place.
 - **In the paddock, just drive.** The pad is six slices, one a bay. While the car is on it, the project whose slice it is in is in focus: its bay stays lit, the others step back, and a small see-through card names it. Driving goes on. `Enter` opens that project's panel; `O` and `L` open its repository and its live page.
 - **Or skip the driving.** The dock, the number keys, the mini-map and any link open a place directly. The car is put in that place's box, facing out, away from the building, so that accelerating drives clear of it: it glides if it is near, and is simply placed there if it is far.
-- **Leaving.** Close, Escape, Home, or just accelerating away. The car is where it was parked, and driving resumes.
+- **Leaving a place.** Close, Escape from an overview, Drive, or just accelerating away. The car is where it was parked, and driving resumes.
+- **Leaving Drive.** Escape goes back to the last place that was open (the default view, if the visit started in Drive); the dock and the number keys open any other.
 - A box that has just been left does not open again until the car has gone out of it and come back.
 
 The address is the single source of truth for which place is open (`core/route.ts`). Every control changes the route; the car, the camera and the panels follow it. The car's position while driving is not in the address: a reload starts with the car parked in the garage.
@@ -88,15 +92,14 @@ Arcade handling, written as pure maths in `core/car.ts` and stepped 120 times a 
 
 | Input                                                  | Driving                                                                        | Visiting                                                                                |
 | ------------------------------------------------------ | ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
-| `W` / `↑`                                              | Accelerate                                                                     | Held for a quarter of a second: drive away (home)                                       |
+| `W` / `↑`                                              | Accelerate                                                                     | Held for a quarter of a second: drive away (Drive)                                      |
 | `S` / `↓`                                              | Brake, then reverse                                                            | The same: reverse out                                                                   |
 | `A` `D` / `←` `→`                                      | Steer                                                                          | Previous / next stop or project                                                         |
 | `Enter` or `Space`                                     | Open the place whose box the car is in, or the project in focus in the paddock | —                                                                                       |
 | `O` / `L`                                              | The focused project's repository / live page                                   | The first / second link in the panel (repository and live page, or GitHub and LinkedIn) |
 | `R`                                                    | Back to the garage                                                             | —                                                                                       |
-| Dock, `1` `2` `3` `4`                                  | Home, Career, Projects, Contact                                                | The same                                                                                |
-| `Esc`                                                  | —                                                                              | Up one level: item → its space → driving                                                |
-| `H`                                                    | —                                                                              | Home (driving)                                                                          |
+| Dock, `1` `2` `3` `4`                                  | Drive, Career, Projects, Contact                                               | The same                                                                                |
+| `Esc`                                                  | Back to the last place open                                                    | Up one level: item → its space → Drive                                                  |
 | `?`                                                    | The key list                                                                   | The key list                                                                            |
 | Touch: a thumb stick                                   | Left and right steer; up accelerates, down brakes and reverses                 | Swipe left or right for next or previous                                                |
 | Scroll wheel, trackpad                                 | —                                                                              | Next / previous, one step per gesture                                                   |
@@ -107,34 +110,35 @@ Career stops at both ends (lap 1, the current role, and lap 7, the oldest). Proj
 
 ## Camera
 
-- **The arrival:** when the site opens on home, the camera starts high over the apron, looking down at the garage, and comes down to the first view in about two seconds. A link to a place opens at that place instead, and reduced motion starts at the first view.
-- **The first view:** until the visitor first steers or accelerates, the camera rests at the garage's opening, looking in at the car and the name wall.
+- **The arrival:** when the site opens on Career or Drive, the camera starts high over the apron, looking down at the garage, and comes down to the first view in about two seconds. On Career it comes down to the open stop's station instead; a link to a project or to contact opens at that place, and reduced motion starts without the arrival.
+- **The first view:** in Drive, until the visitor first steers or accelerates, the camera rests at the garage's opening, looking in at the car and the name wall.
 - **Driving:** a chase camera behind and above the car (`core/chase.ts`). It follows the car's heading a little lazily, so a turn swings the view rather than snapping it, and it drops back as the car gains speed. On a portrait phone it sits higher and further back. While the car is inside the garage the camera stays inside too, within the walls and under the roof.
 - **Visiting:** a fixed **station** for the route (`stationFor` in `layout.ts`), which frames a subject of a set width and height in the part of the window the panel leaves free, so a phone and a wide monitor see the same things. Stepping from one stop or project to the next glides.
 - **Between the two** the camera swings round the car (`core/director.ts`): about a second when both views are on the same side of it, up to about three when it has to come all the way round. With `prefers-reduced-motion` it cuts, the chase camera follows stiffly with no lag, and idle motion is stilled.
 
-| Route                        | Stands                                                       | Subject                                                        |
-| ---------------------------- | ------------------------------------------------------------ | -------------------------------------------------------------- |
-| Home, before the first input | At the garage's opening, low (out on the apron on a phone)   | The car nose-on, with the name wall behind it                  |
-| Home, driving                | Behind the car (chase)                                       | The car and the road ahead                                     |
-| Career overview              | Out over the apron, raised                                   | The whole garage front: the car, the screens, the start lamps  |
-| A career stop                | Low and closer, square on                                    | The car, the centre screen behind it and the start lamps above |
-| Projects overview            | High over the link road, east of the pad                     | All six bays                                                   |
-| A project                    | Past the parked car's nose, toward the middle of the paddock | The car and that bay behind it                                 |
-| Contact                      | East of the tower, low                                       | The car and the tower, to its top                              |
+| Route                         | Stands                                                       | Subject                                                        |
+| ----------------------------- | ------------------------------------------------------------ | -------------------------------------------------------------- |
+| Drive, before the first input | At the garage's opening, low (out on the apron on a phone)   | The car nose-on, with the name wall behind it                  |
+| Drive, driving                | Behind the car (chase)                                       | The car and the road ahead                                     |
+| Career overview               | Out over the apron, raised                                   | The whole garage front: the car, the screens, the start lamps  |
+| A career stop                 | Low and closer, square on                                    | The car, the centre screen behind it and the start lamps above |
+| Projects overview             | High over the link road, east of the pad                     | All six bays                                                   |
+| A project                     | Past the parked car's nose, toward the middle of the paddock | The car and that bay behind it                                 |
+| Contact                       | East of the tower, low                                       | The car and the tower, to its top                              |
 
 ## Interface over the scene
 
 DOM elements, so they are sharp, selectable and readable by a screen reader:
 
 - **Dock:** four links, bottom centre; the current space has `aria-current="page"`.
-- **Title block (home):** in the first view, a card with the summary, the facts from `PROFILE` and a one-line hint ("Drive out with the arrow keys, or pick a section below"; on touch, "Drag to drive out…"), placed clear of the car and of the name wall, which carries the name and the title. Once the car first moves it shrinks to the name and title in a corner.
+- **Title block (places):** the name and the title, small, in the top left corner. Hidden on a phone, where the garage wall carries the name. The summary and the headline facts from `PROFILE` are at the top of the Career overview.
+- **Drive hint:** in Drive, one line in the top left corner: the driving keys, `R` for the garage, `Esc` back, and `?` for the key list (on a narrow window, only the driving keys and `?`; on touch, "Drag to drive. Pick a section below to stop.").
 - **Place button:** shows while the car is in a box: "Open Career".
 - **Focus card:** while driving in the paddock, the project whose slice the car is in: bay number, title, description and its keys. See-through, and it never takes the keyboard.
 - **Keys on the controls:** every control that has a key shows it (the dock's `1` to `4`, Previous and Next, the links' `O` and `L`, `Enter` on the place button), and each panel says how to drive away. A touch-only screen shows none.
 - **Panel:** an `<aside>` styled as a pit-wall display. A career stop shows "Lap n of 7", role, organisation, dates, the growth sentence, highlights, milestones and skills, and a **lap chart**: the outline of the circuit with seven markers, the reached ones lit; each marker is a link to its stop. A project shows title, description, up to three screenshots from its README, tags, and "Repository" and "Live page" links. Previous, Next and Close buttons.
 - **Contact card:** name, title and the two links from `PROFILE.links` as buttons side by side, always both in view with nothing to scroll.
-- **Mini-map:** once the visitor is driving, the circuit's outline in a corner with the car as a dot and the three places as links.
+- **Mini-map:** in Drive, the circuit's outline in a corner with the car as a dot and the three places as links.
 - **Lap time:** under the mini-map once the car has crossed the start line: the lap in hand and the best of this visit. A lap counts only if it is driven round the circuit; opening a place or returning to the garage ends the lap in hand. Nothing is stored.
 - **About:** a button beside the plain resume link that opens a dialog about the site itself: what it is built with, how, and what it measures.
 - **Plain resume link:** always available (`?plain`).

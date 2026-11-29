@@ -6,9 +6,9 @@ import { boxFor, zoneAt } from '../src/core/layout.ts';
 import { formatRoute, type Route } from '../src/core/route.ts';
 import { KNOWN } from '../src/state/known.ts';
 
-/** Every place in the world: home, both overviews, each stop, each project, contact. */
+/** Every place in the world: Drive, both overviews, each stop, each project, contact. */
 const ROUTES: Route[] = [
-  { space: 'home' },
+  { space: 'drive' },
   { space: 'career', stop: null },
   ...CAREER.map((s): Route => ({ space: 'career', stop: s.id })),
   { space: 'projects', project: null },
@@ -60,9 +60,9 @@ for (const route of ROUTES) {
     await page.goto(`/?perf${link}`);
     await expect(page.locator('p[role=status]')).toHaveText(describeRoute(route, NAMES));
 
-    // The car is parked in the route's box (on home, where it starts: in the garage).
+    // The car is parked in the route's box (in Drive, where it starts: in the garage).
     const box =
-      route.space === 'home'
+      route.space === 'drive'
         ? boxFor({ space: 'career', stop: null }, KNOWN)
         : boxFor(route, KNOWN);
     const zone = zoneAt(box.x, box.z, KNOWN);

@@ -512,84 +512,26 @@ html.scene-loading .scene-loader {
   pointer-events: none;
 }
 
-/*
- * Title block (home): top left on a wide window, on a soft dark gradient that fades out to the
- * right. Text stays on the opaque part of the gradient, so it passes contrast over a bright sky.
- */
-/* The first view: a card at the bottom left, clear of the car and the name wall. */
+/* The name and title, small, in the top left corner at every place. */
 .title-block {
   position: fixed;
-  left: calc(1rem + env(safe-area-inset-left));
-  bottom: calc(1rem + env(safe-area-inset-bottom));
-  max-width: min(23rem, 30vw);
-  padding: 0.9rem 1.1rem 1rem;
-  border: 1px solid var(--panel-edge);
-  border-radius: 0.75rem;
-  background: color-mix(in srgb, var(--panel) 86%, transparent);
-  pointer-events: none;
-}
-
-.title-block p,
-.title-block ul {
-  margin: 0;
-}
-
-.title-name {
-  font-size: 1.05rem;
-  font-weight: 700;
-  line-height: 1.15;
-}
-
-.title-role {
-  color: var(--accent);
-  font-weight: 600;
-}
-
-.title-summary {
-  font-size: 0.9rem;
-  line-height: 1.45;
-}
-
-.title-facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.2rem 1.1rem;
-  margin-top: 0.6rem !important;
-  padding: 0;
-  list-style: none;
-  font-size: 0.85rem;
-  color: var(--text-muted);
-}
-
-.title-facts strong {
-  color: var(--text);
-}
-
-.title-hint {
-  margin-top: 0.7rem !important;
-  padding-top: 0.6rem;
-  border-top: 1px solid var(--panel-edge);
-  font-size: 0.85rem;
-  color: var(--text);
-}
-
-/* After the first move: name and title only, small, in the top left corner. */
-.title-block.compact {
   top: 0;
-  bottom: auto;
   left: 0;
   /* Clear of Keys, About and the plain resume link in the other corner. */
   max-width: calc(100% - 18rem);
   padding: calc(0.6rem + env(safe-area-inset-top)) 1.75rem 0.7rem
     calc(0.9rem + env(safe-area-inset-left));
-  border: 0;
-  border-radius: 0;
-  background: none;
   text-shadow: 0 1px 2px rgb(0 0 0 / 50%);
+  pointer-events: none;
 }
 
-/* Its backdrop: solid behind the text, fading out across the right and bottom padding. */
-.title-block.compact::before {
+.title-block p {
+  margin: 0;
+}
+
+/* Its backdrop: solid behind the text, fading out across the right and
+   bottom padding. */
+.title-block::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -601,51 +543,65 @@ html.scene-loading .scene-loader {
   mask-composite: intersect;
 }
 
-.title-block.compact .title-role {
-  font-size: 0.85rem;
+.title-name {
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.15;
 }
 
-/* A short landscape window: no room beside the car for the summary. */
-@media (max-height: 30rem) {
-  .title-block:not(.compact) {
-    max-width: min(12.5rem, 24vw);
-    padding: 0.6rem 0.8rem 0.7rem;
-  }
+.title-role {
+  color: var(--accent);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
 
-  .title-block:not(.compact) .title-summary {
+/* Drive's one line of keys, in the same corner. */
+.drive-hint {
+  position: fixed;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1rem;
+  max-width: calc(100% - 18rem);
+  margin: 0;
+  padding: calc(0.6rem + env(safe-area-inset-top)) 1rem 0.65rem
+    calc(0.9rem + env(safe-area-inset-left));
+  border-bottom-right-radius: 0.75rem;
+  /* A plain background, not a faded one: the text sits over the bright sky on a phone. */
+  background-color: color-mix(in srgb, var(--panel) 88%, transparent);
+  font-size: 0.85rem;
+  color: var(--text);
+  pointer-events: none;
+}
+
+.drive-hint > span {
+  white-space: nowrap;
+}
+
+/* A narrow window keeps the hint to one line: driving and the key list. */
+@media (max-width: 30rem) {
+  .drive-hint .drive-hint-extra {
     display: none;
   }
-
-  .title-block:not(.compact) .title-facts,
-  .title-block:not(.compact) .title-hint {
-    font-size: 0.78rem;
-  }
 }
 
-/* A phone held upright: across the foot of the window, under the garage and above the dock. */
-@media (max-width: 40rem) and (orientation: portrait) {
-  .title-block:not(.compact) {
-    left: 0.75rem;
-    right: 0.75rem;
-    bottom: calc(4.6rem + env(safe-area-inset-bottom));
-    max-width: none;
-    padding: 0.75rem 0.9rem 0.8rem;
-    text-align: center;
-  }
+.drive-hint .key-cap + .key-cap {
+  margin-left: 0.15rem;
+}
 
-  .title-block:not(.compact) .title-summary {
-    font-size: 0.82rem;
-    line-height: 1.4;
-  }
+/* The headline facts at the top of the Career overview. */
+.panel-body .career-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.1rem;
+  margin: 0 0 0.8rem;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
 
-  .title-block:not(.compact) .title-facts {
-    justify-content: center;
-    font-size: 0.78rem;
-  }
-
-  .title-block:not(.compact) .title-hint {
-    font-size: 0.8rem;
-  }
+.panel-body .career-facts strong {
+  color: var(--text);
 }
 
 /* The panel over the scene. Its sizes are PANEL's in src/core/layout.ts: change both together. */
@@ -1399,7 +1355,13 @@ html.scene-loading .scene-loader {
     display: none;
   }
 
-  .title-block.compact {
+  /* The name is on the garage wall and in the page's heading: on a phone the corner is left to
+     the scene. */
+  .title-block {
+    display: none;
+  }
+
+  .drive-hint {
     max-width: calc(100% - 13rem);
   }
 }

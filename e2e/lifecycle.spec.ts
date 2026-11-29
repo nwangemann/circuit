@@ -36,7 +36,7 @@ test('a lost WebGL context shows the plain resume, and the scene returns with it
 });
 
 test('a hidden page stops drawing frames, and drawing resumes when it shows', async ({ page }) => {
-  await page.goto('/?perf&quality=off#/');
+  await page.goto('/?perf&quality=off#/drive');
   const perf = page.locator('output.perf');
   await expect(perf).toHaveAttribute('data-frames', /\d+/);
   const frames = async () => Number(await perf.getAttribute('data-frames'));

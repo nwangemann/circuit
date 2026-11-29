@@ -13,7 +13,7 @@ test('the car starts in the garage, the keys drive it, and R puts it back', asyn
   test.slow();
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('/?perf&quality=off#/');
+  await page.goto('/?perf&quality=off#/drive');
   const perf = page.locator('output.perf');
   await expect(perf).toHaveAttribute('data-z', /\d/);
   const read = async (name: 'x' | 'z' | 'speed') => Number(await perf.getAttribute(`data-${name}`));
@@ -37,8 +37,8 @@ test('the car starts in the garage, the keys drive it, and R puts it back', asyn
   await expect.poll(() => read('z'), { timeout: 40_000 }).toBeGreaterThan(before + 1);
   await page.keyboard.up('ArrowLeft');
   await page.keyboard.up('ArrowUp');
-  // Steering keys do not leave the home route.
-  await expect(page).toHaveURL(/#\/$/);
+  // Steering keys do not leave Drive.
+  await expect(page).toHaveURL(/#\/drive$/);
 
   await page.keyboard.press('KeyR');
   await expect.poll(() => read('z'), { timeout: 20_000 }).toBeCloseTo(start.z, 1);
@@ -52,14 +52,14 @@ test('driving away from a place and parking again do not add history', async ({ 
   test.slow();
   // One entry before the site, so one press of Back must leave it.
   await page.goto('about:blank');
-  await page.goto('/?perf&quality=off#/');
+  await page.goto('/?perf&quality=off#/drive');
   const perf = page.locator('output.perf');
   await expect(perf).toHaveAttribute('data-z', /\d/);
   const read = async () => Number(await perf.getAttribute('data-x'));
 
   // The car starts in the career box with its zone disarmed: sitting there opens nothing.
   await expect(page.getByRole('button', { name: 'Open Career' })).toHaveCount(0);
-  await expect(page).toHaveURL(/#\/$/);
+  await expect(page).toHaveURL(/#\/drive$/);
 
   // Out of the garage and back in again, in reverse: the box is armed now, and stopping opens it.
   await page.keyboard.down('ArrowUp');
@@ -83,9 +83,9 @@ test('driving away from a place and parking again do not add history', async ({ 
   }
   await expect(page).toHaveURL(new RegExp(`${CURRENT}$`), { timeout: 5_000 });
 
-  // Holding the throttle drives away, back to the home route.
+  // Holding the throttle drives away, into Drive.
   await page.keyboard.down('ArrowUp');
-  await expect(page).toHaveURL(/#\/$/, { timeout: 10_000 });
+  await expect(page).toHaveURL(/#\/drive$/, { timeout: 10_000 });
   await page.keyboard.up('ArrowUp');
   await page.goBack();
   await expect(page).toHaveURL('about:blank');

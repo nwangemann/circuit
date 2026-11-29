@@ -269,10 +269,10 @@ const CONTACT_BOX = FIRST_BAY_BOX + BAY_COUNT;
 export const START_POSE: Readonly<{ x: number; z: number; heading: number }> =
   PLACE_BOXES[CAREER_BOX]!;
 
-/** Which of `PLACE_BOXES` a route parks in, or −1 for home. An unknown project is the overview. */
+/** Which of `PLACE_BOXES` a route parks in, or −1 for Drive. An unknown project is the overview. */
 export function boxIndexFor(route: Route, known: Known): number {
   switch (route.space) {
-    case 'home':
+    case 'drive':
       return -1;
     case 'career':
       return CAREER_BOX;
@@ -285,7 +285,7 @@ export function boxIndexFor(route: Route, known: Known): number {
   }
 }
 
-/** Where the car is for a route: its place's box, or the grid for home. */
+/** Where the car is for a route: its place's box, or the grid for Drive. */
 export function boxFor(
   route: Route,
   known: Known,
@@ -395,9 +395,9 @@ export interface StationContext {
   aspect: number;
   /** Index of the route's project (0–5), or −1 for none. */
   projectIndex: number;
-  /** What a panel covers when one is open (`panelInset`). Home ignores it. */
+  /** What a panel covers when one is open (`panelInset`). Drive ignores it. */
   inset: Inset;
-  /** The share of the window's height the dock covers (`dockInset`). Only home uses it. */
+  /** The share of the window's height the dock covers (`dockInset`). Only Drive uses it. */
   dock: number;
 }
 
@@ -485,8 +485,8 @@ export const VISTA = { min: 17.5, narrowBottom: 0.34 } as const;
 /**
  * Where the camera rests for a route. Every station frames a fixed size of the world, so a
  * portrait phone stands further back and sees the same things as a wide monitor. The camera
- * director eases between stations; this function is the only place they are defined. Home is
- * the vista: the first view, before the visitor drives.
+ * director eases between stations; this function is the only place they are defined. Drive
+ * before the first input is the vista: the first view, before the visitor drives.
  */
 export function stationFor(route: Route, ctx: StationContext): Station {
   const narrow = ctx.aspect < NARROW_ASPECT;
@@ -577,7 +577,7 @@ export function stationFor(route: Route, ctx: StationContext): Station {
     );
   }
 
-  // Home, the vista: at the garage's opening, low, square down the room. The car is nose-on in
+  // Drive, the vista: at the garage's opening, low, square down the room. The car is nose-on in
   // the middle with the name wall behind it. A wide window takes in the whole back wall from
   // the opening; a phone stands out on the apron, where the name wall alone must fit.
   return frame(
@@ -597,15 +597,15 @@ export function stationFor(route: Route, ctx: StationContext): Station {
 }
 
 /**
- * The arrival: where the camera starts when the site opens on home, before it comes down to the
+ * The arrival: where the camera starts when the site opens, before it comes down to the
  * first view. `back` metres from the name wall, out over the apron and the track, and `up`
  * metres high, looking at the middle of the garage's floor.
  */
 export const ARRIVAL = { back: 34, up: 24 } as const;
 
-/** The pose the camera starts from on arrival; it then travels to `stationFor(HOME, ctx)`. */
+/** The pose the camera starts from on arrival; it then travels to `stationFor(DRIVE, ctx)`. */
 export function arrivalStation(ctx: StationContext): Station {
-  const vista = stationFor({ space: 'home' }, ctx);
+  const vista = stationFor({ space: 'drive' }, ctx);
   const focus: Vec3 = [GARAGE.x, 1, GARAGE.z];
   return {
     position: [

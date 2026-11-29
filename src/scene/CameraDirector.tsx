@@ -23,8 +23,8 @@ const CAMERA_PRIORITY = -1;
 /**
  * The one camera (`core/director.ts`). While driving it is the chase camera, kept indoors while
  * the car is in the garage. At a place it rests at the route's station, and until the visitor
- * first drives it rests at the first view of the garage, which it arrives at from high over the
- * apron when the site opens; between station and chase it swings round the car. The station is worked out when the route, the window's shape or the first
+ * first drives in Drive it rests at the first view of the garage. When the site opens on Career
+ * (the default) or Drive it arrives from high over the apron; between station and chase it swings round the car. The station is worked out when the route, the window's shape or the first
  * input changes it, never per frame, because the director starts a new move when the station
  * object changes. Nothing else moves the camera. Renders nothing.
  */
@@ -34,18 +34,20 @@ export function CameraDirector() {
   const width = useThree((s) => s.size.width);
   const height = useThree((s) => Math.max(s.size.height, 1));
   const { station, arrival } = useMemo((): { station: Station | null; arrival: Station | null } => {
-    const home = route.space === 'home';
-    // Driving: no station. Home before the first input is the first view.
-    if (home && moved) return { station: null, arrival: null };
+    const drive = route.space === 'drive';
+    // Driving: no station. Drive before the first input is the first view of the garage.
+    if (drive && moved) return { station: null, arrival: null };
     const ctx: StationContext = {
       aspect: width / height,
       projectIndex: route.space === 'projects' ? projectIndex(route.project) : -1,
-      inset: home ? NO_INSET : panelInset(width, height),
+      inset: drive ? NO_INSET : panelInset(width, height),
       dock: dockInset(height),
     };
-    // On home the camera arrives from high over the apron; the director uses this on its first
-    // step only. A place opened from a link starts at its station.
-    return { station: stationFor(route, ctx), arrival: home ? arrivalStation(ctx) : null };
+    // In Drive and in Career (the default view) the camera arrives from high over the apron,
+    // toward the garage; the director uses this on its first step only. Another place opened
+    // from a link starts at its station.
+    const arrives = drive || route.space === 'career';
+    return { station: stationFor(route, ctx), arrival: arrives ? arrivalStation(ctx) : null };
   }, [route, moved, width, height]);
   const director = useMemo(() => createDirector(), []);
 

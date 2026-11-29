@@ -31,7 +31,7 @@ describe('the order of the career visit', () => {
   it('opens Career at the current role, and the other sections at their overview', () => {
     expect(entryRoute('career')).toEqual({ space: 'career', stop: current.id });
     expect(entryRoute('projects')).toEqual({ space: 'projects', project: null });
-    expect(entryRoute('home')).toEqual({ space: 'home' });
+    expect(entryRoute('drive')).toEqual({ space: 'drive' });
     expect(entryRoute('contact')).toEqual({ space: 'contact' });
     expect(entryFor({ space: 'career', stop: null })).toEqual(at(current.id));
     expect(entryFor(at(oldest.id))).toEqual(at(oldest.id));

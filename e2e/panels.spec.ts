@@ -25,7 +25,7 @@ test('a career stop shows its panel, and Next and Previous step through the laps
   await expect(page).toHaveURL(new RegExp(`#/career/${CAREER[at - 1]!.id}$`));
 
   await panel.getByRole('button', { name: 'Close' }).click();
-  await expect(page).toHaveURL(/#\/$/);
+  await expect(page).toHaveURL(/#\/drive$/);
   await expect(panel).toHaveCount(0);
 });
 
@@ -45,7 +45,7 @@ test('the career overview lists every stop as a link to its lap', async ({ page 
 test('opened from the keyboard, focus moves to the panel heading and Close returns it to the dock', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto('/#/drive');
   await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible();
   // Career opens at the current role, with focus on its heading.
   await page.keyboard.press('2');
@@ -57,15 +57,15 @@ test('opened from the keyboard, focus moves to the panel heading and Close retur
   // The side arrows still step from inside the panel.
   await page.keyboard.press('ArrowRight');
   await expect(page).toHaveURL(new RegExp(`#/career/${CAREER[1]!.id}$`));
-  // Tab to Close and press it: back to driving, focus on the dock's Home link.
+  // Tab to Close and press it: into Drive, focus on the dock's Drive link.
   const close = page.getByRole('button', { name: 'Close' });
   for (let i = 0; i < 12 && !(await close.evaluate((el) => el.matches(':focus'))); i++) {
     await page.keyboard.press('Tab');
   }
   await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(/#\/$/);
+  await expect(page).toHaveURL(/#\/drive$/);
   await expect(
-    page.getByRole('navigation', { name: 'Sections' }).getByRole('link', { name: 'Home' }),
+    page.getByRole('navigation', { name: 'Sections' }).getByRole('link', { name: 'Drive' }),
   ).toBeFocused();
 });
 
@@ -138,16 +138,16 @@ test('the lap chart links every stop by name, and marks the open one', async ({ 
   await expect(page).toHaveURL(new RegExp(`#/career/${CAREER[at + 2]!.id}$`));
 });
 
-test('the mini-map shows once driving, with the car and links to the three places', async ({
+test('the mini-map shows in Drive, with the car and links to the three places', async ({
   page,
 }) => {
   await page.goto('/?perf');
   await expect(page.locator('output.perf')).toHaveAttribute('data-frames', /[1-9]/);
   const map = page.getByRole('navigation', { name: 'Map' });
+  // Not at a place: the default view is Career.
   await expect(map).toHaveCount(0);
-  await page.keyboard.down('ArrowUp');
+  await page.keyboard.press('1');
   await expect(map).toBeVisible();
-  await page.keyboard.up('ArrowUp');
   // Career opens at the current role; the other two at their overviews.
   for (const [name, href] of [
     ['Career', `#/career/${CAREER[0]!.id}`],

@@ -1,8 +1,8 @@
 import { useSyncExternalStore } from 'react';
-import { hasMoved, subscribeMoved } from '../state/moved.ts';
 import { projectIndex, stopIndex } from '../state/known.ts';
 import { currentRoute, subscribeRoute } from '../state/route.ts';
 import { ContactCard } from './ContactCard.tsx';
+import { DriveHint } from './DriveHint.tsx';
 import { FocusCard } from './FocusCard.tsx';
 import { KeyHelp } from './KeyHelp.tsx';
 import { LapTime } from './LapTime.tsx';
@@ -13,25 +13,27 @@ import { MiniMap } from './TrackMap.tsx';
 
 /**
  * Everything shown only over the scene and only for some routes or moments: the panel for the
- * open place, the place button, the mini-map with the lap time, the project in focus in the paddock, and the
+ * open place, the place button, Drive's hint, mini-map, lap time and project in focus, and the
  * key list. Part of the world's chunk
  * (`World.tsx`), which loads after the resume has painted.
  */
 export default function Overlay() {
   const route = useSyncExternalStore(subscribeRoute, currentRoute);
-  const moved = useSyncExternalStore(subscribeMoved, hasMoved);
   return (
     <>
       <PlaceButton />
-      {/* The map shows once the visitor is driving: the first view is left clear. */}
-      {route.space === 'home' && moved && (
-        <div className="drive-hud">
-          <MiniMap />
-          <LapTime />
-        </div>
+      {/* Drive is focused: the key hint, the map and the lap time, and in the paddock the
+          project in focus. Nothing else. */}
+      {route.space === 'drive' && (
+        <>
+          <DriveHint />
+          <div className="drive-hud">
+            <MiniMap />
+            <LapTime />
+          </div>
+          <FocusCard />
+        </>
       )}
-      {/* While driving in the paddock, the project whose slice the car is in. */}
-      {route.space === 'home' && <FocusCard />}
       <KeyHelp />
       {route.space === 'career' &&
         (route.stop ? (

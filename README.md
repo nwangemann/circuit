@@ -1,29 +1,29 @@
 # circuit
 
-An interactive 3D resume for the browser. A small cartoon race circuit at blue hour that the visitor drives round in a generic open-wheel car: the site opens in a lit garage under the visitor's name, the career is that garage, the six projects pinned on GitHub are bays in the paddock, and contact details are at the control tower. The same content is always there as a plain page, which is what loads first and what prints.
+An interactive 3D resume for the browser. A small cartoon race circuit at blue hour that the visitor drives round in a generic open-wheel car: the site opens on the career, at the current role, in a lit garage under the visitor's name, the six projects pinned on GitHub are bays in the paddock, and contact details are at the control tower. The same content is always there as a plain page, which is what loads first and what prints.
 
-![The first view: the car in its garage, nose out, under the name in lit letters, with screens of the career, the lap chart, the skills and the projects](docs/images/home.png)
+![The first view: the car in its garage, nose out, under the name in lit letters, with the panel for the current role beside it](docs/images/home.png)
 
 ## What is in it
 
-- **Home:** the car parked in the garage, nose out, under the name. The first touch of the throttle drives it out onto the circuit, and it can be driven anywhere.
-- **Career:** the garage. Seven stops shown as laps 1 to 7, starting at the current role and going back in time, with a lap chart, a panel for each stop, start lamps that light up to the open stop, and seven numbered boards round the lap.
+- **Career**, the first view: the garage, with the car parked nose out under the name. A summary and headline facts, then seven stops shown as laps 1 to 7, starting at the current role and going back in time, with a lap chart, a panel for each stop, start lamps that light up to the open stop, and seven numbered boards round the lap.
+- **Drive:** the panels close and the car can be driven anywhere, with only a key hint, a mini-map and the lap time on screen.
 - **Projects:** the six repositories pinned on GitHub, one per paddock bay, each with a small moving model and a panel with its screenshots and links.
 - **Contact:** the control tower, with links to GitHub and LinkedIn.
 
-| Driving                                                                                                                                 | A career stop                                                                                            |
-| --------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| ![The car on the link road, driving toward the paddock bays and their models, with the mini-map in the corner](docs/images/driving.png) | ![The garage from the apron, lamps lit, with the panel for the last career stop](docs/images/career.png) |
+| Driving                                                                                                                                 | The career                                                                                                                        |
+| --------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| ![The car on the link road, driving toward the paddock bays and their models, with the mini-map in the corner](docs/images/driving.png) | ![The garage from the apron, with the career overview: the summary, the headline facts and the lap chart](docs/images/career.png) |
 
-| A project                                                                                                                       | Contact                                                                                    | On a phone                                                                                                 |
-| ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
-| ![The car parked before a bay that holds a small model of the solar system, with the project's panel](docs/images/projects.png) | ![The car parked before the control tower, with the contact card](docs/images/contact.png) | ![The first view on a phone: the garage above, the summary card and the dock below](docs/images/phone.png) |
+| A project                                                                                                                       | Contact                                                                                    | On a phone                                                                                                            |
+| ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| ![The car parked before a bay that holds a small model of the solar system, with the project's panel](docs/images/projects.png) | ![The car parked before the control tower, with the contact card](docs/images/contact.png) | ![The first view on a phone: the garage above, the current role in a sheet and the dock below](docs/images/phone.png) |
 
 ## How to get about
 
-- **Drive:** `W` `A` `S` `D` or the arrows, or drag on a touch screen for a thumb stick. `R` puts the car back in the garage. Nothing damages the car and it cannot get stuck. Cross the start line and the lap is timed; the best of the visit is kept.
+- **Drive:** `1` or the dock's Drive, then `W` `A` `S` `D` or the arrows (holding the throttle at a place does the same), or drag on a touch screen for a thumb stick. `R` puts the car back in the garage. Nothing damages the car and it cannot get stuck. Cross the start line and the lap is timed; the best of the visit is kept. `Esc` goes back to the last place that was open.
 - **Open a place by driving:** stop in its painted box, or press the button that appears there (or `Enter`). In the paddock the project whose slice of the pad the car is in comes into focus by itself, and `Enter` opens it.
-- **Or without driving:** the dock (Home, Career, Projects, Contact), the keys `1`–`4`, a click on a building, a bay, the tower or a lap board, the mini-map, or the place's link. The car is parked there for you.
+- **Or without driving:** the dock (Drive, Career, Projects, Contact), the keys `1`–`4`, a click on a building, a bay, the tower or a lap board, the mini-map, or the place's link. The car is parked there for you.
 - **At a place:** the arrows or `A` / `D` step to the next stop or project (so does a scroll or a swipe), `Esc` goes up a level, and holding the throttle drives away. `O` and `L` open the links on screen. `?` lists the keys, and every control shows its key.
 - Every place has a link, such as `#/career/hovrtek` or `#/projects/solar`, and the browser's Back button works.
 - "Plain resume" (or `?plain`) shows the resume as an ordinary page, with a button to print it or save it as a PDF. "About" says how the site is made.

@@ -26,7 +26,7 @@ const SLOW = {
 };
 
 const ROUTES = [
-  '#/',
+  '#/drive',
   '#/career',
   ...CAREER.map((s) => `#/career/${s.id}`),
   '#/projects',
@@ -183,7 +183,7 @@ test('load on a slow connection', async ({ page }) => {
 
 test('frame work and draw calls at every station', async ({ page }) => {
   test.setTimeout(300_000);
-  await open(page, '#/');
+  await open(page, '#/drive');
   for (const hash of ROUTES) {
     await goTo(page, hash);
     await page.waitForTimeout(2500);
@@ -192,10 +192,10 @@ test('frame work and draw calls at every station', async ({ page }) => {
 });
 
 test('frame work during moves', async ({ page }) => {
-  await open(page, '#/');
+  await open(page, '#/drive');
   const last = CAREER[CAREER.length - 1]!.id;
   // From the first view to a stop: the camera swings in to the garage's station.
-  await timeFrames(page, 'perf:move home to last stop', async () => {
+  await timeFrames(page, 'perf:move Drive to last stop', async () => {
     await goTo(page, `#/career/${last}`);
     await page.waitForTimeout(3000);
   });
@@ -218,8 +218,8 @@ test('frame work during moves', async ({ page }) => {
     await goTo(page, '#/contact');
     await page.waitForTimeout(3000);
   });
-  await timeFrames(page, 'perf:move home, to the chase camera', async () => {
-    await goTo(page, '#/');
+  await timeFrames(page, 'perf:move to Drive, to the chase camera', async () => {
+    await goTo(page, '#/drive');
     await page.waitForTimeout(3500);
   });
 });
@@ -287,7 +287,7 @@ const DRIVE_LAP = (points: readonly (readonly [number, number])[]) =>
 test('frame work during a driven lap', async ({ page }) => {
   test.setTimeout(180_000);
   await page.addInitScript(INIT);
-  await page.goto('/?perf&quality=off#/');
+  await page.goto('/?perf&quality=off#/drive');
   await page.locator('.world.ready').waitFor({ state: 'attached', timeout: 60_000 });
   await page.waitForTimeout(2500);
   let lap = 0;
@@ -308,7 +308,7 @@ test('frame work during the arrival', async ({ page }) => {
     w.perfFrames = [];
     w.perfCalls = [];
   });
-  await page.goto('/?quality=off#/');
+  await page.goto('/?quality=off#/drive');
   await page.locator('.world.ready').waitFor({ state: 'attached', timeout: 60_000 });
   await page.waitForTimeout(2500);
   const { frames, calls } = await page.evaluate(() => {
@@ -331,7 +331,7 @@ test('frame work during the arrival', async ({ page }) => {
 });
 
 test('the quality governor keeps full resolution where frames are fast', async ({ page }) => {
-  await page.goto('/?perf#/');
+  await page.goto('/?perf#/drive');
   await page.locator('.world.ready').waitFor({ state: 'attached', timeout: 60_000 });
   // Past the warm-up, several one-second windows, with a move among them.
   await page.waitForTimeout(3000);

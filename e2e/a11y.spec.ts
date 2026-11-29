@@ -37,7 +37,7 @@ function focused(page: Page) {
 test('every route is reachable with the keys alone, without driving', async ({ page }) => {
   // Several pages or many moves, each drawn on the CPU.
   test.slow();
-  await ready(page, '/');
+  await ready(page, '/#/drive');
   const status = page.locator('p[role=status]');
   const press = async (key: string, address: RegExp) => {
     await page.keyboard.press(key);
@@ -69,9 +69,11 @@ test('every route is reachable with the keys alone, without driving', async ({ p
 
   await press('4', /#\/contact$/);
   await expect(page.getByRole('complementary', { name: 'Contact' })).toBeVisible();
-  await press('h', /#\/$/);
+  await press('1', /#\/drive$/);
+  // Escape in Drive goes back to the last place.
+  await press('Escape', /#\/contact$/);
   await press('3', /#\/projects$/);
-  await press('1', /#\/$/);
+  await press('1', /#\/drive$/);
 });
 
 test('Tab reaches every control, in a sensible order, and each shows its focus', async ({
@@ -79,10 +81,13 @@ test('Tab reaches every control, in a sensible order, and each shows its focus',
 }) => {
   // Several pages or many moves, each drawn on the CPU.
   test.slow();
-  const dock = ['Home', 'Career', 'Projects', 'Contact'];
+  const dock = ['Drive', 'Career', 'Projects', 'Contact'];
   const laps = VISIT.map((s, i) => `Lap ${i + 1}: ${s.role}, ${s.organisation}`.slice(0, 40));
   for (const [path, expected] of [
-    ['/', ['Keys', 'About', 'Plain resume', ...dock]],
+    // The default view is Career, open at the current role.
+    ['/', ['Keys', 'About', 'Plain resume', ...dock, ...laps, 'Previous', 'Next', 'Close']],
+    // Drive: the dock, then the mini-map's three places.
+    ['/#/drive', ['Keys', 'About', 'Plain resume', ...dock, 'Career', 'Projects', 'Contact']],
     [
       '/#/career/hovrtek',
       ['Keys', 'About', 'Plain resume', ...dock, ...laps, 'Previous', 'Next', 'Close'],
@@ -125,7 +130,7 @@ test('Tab reaches every control, in a sensible order, and each shows its focus',
 test('Enter on a focused link moves the scene: the whole tour needs no pointer', async ({
   page,
 }) => {
-  await ready(page, '/');
+  await ready(page, '/#/drive');
   const dock = page.getByRole('navigation', { name: 'Sections' });
   await dock.getByRole('link', { name: 'Career' }).focus();
   await page.keyboard.press('Enter');
@@ -146,8 +151,8 @@ test('Enter on a focused link moves the scene: the whole tour needs no pointer',
   await expect(panel.getByRole('heading', { level: 2 })).toBeFocused();
   await panel.getByRole('button', { name: 'Close' }).focus();
   await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(/#\/$/);
-  await expect(dock.getByRole('link', { name: 'Home' })).toBeFocused();
+  await expect(page).toHaveURL(/#\/drive$/);
+  await expect(dock.getByRole('link', { name: 'Drive' })).toBeFocused();
 });
 
 test('under reduced motion the camera cuts and the scene holds still', async ({ page }) => {
@@ -183,6 +188,7 @@ test('text over the scene meets AA contrast in every kind of view', async ({ pag
   test.slow();
   for (const path of [
     '/',
+    '/#/drive',
     '/#/career',
     `/#/career/${CAREER.at(-1)!.id}`,
     '/#/projects',
@@ -196,12 +202,12 @@ test('text over the scene meets AA contrast in every kind of view', async ({ pag
   }
 });
 
-test('the compact title, the mini-map and the key list meet AA contrast while driving', async ({
+test('the Drive hint, the mini-map and the key list meet AA contrast while driving', async ({
   page,
 }) => {
   // Several pages or many moves, each drawn on the CPU.
   test.slow();
-  await ready(page, '/');
+  await ready(page, '/#/drive');
   await page.keyboard.down('ArrowUp');
   await expect(page.getByRole('navigation', { name: 'Map' })).toBeVisible();
   await page.waitForTimeout(1500);

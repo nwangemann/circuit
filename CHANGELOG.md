@@ -20,6 +20,8 @@
 - The camera director: the site opens on a first view of the garage, the camera swings round the car to the chase position on the first input, rests at each place's station while it is open, glides between stops and projects, and stays inside the garage while the car is in it. Reduced motion cuts.
 - One keymap for every key, matched by the key's position on the keyboard: the same table drives, steps, opens, resets and navigates, and leaves text fields, scrolling panels and focused controls their own keys.
 - A click or tap on the garage, a bay or the tower opens its place; a drag that starts on one does not.
+- Career first: the site opens on Career at the current role, with its panel open beside the garage. The summary and headline facts are at the top of the Career overview, and at every place only the name and title sit in the corner (hidden on a phone).
+- Drive replaces Home (`#/drive`, `1`, the dock): a focused mode with only a one-line key hint, the mini-map with the lap time, and the paddock's focus card. `Esc` in Drive goes back to the last place that was open; the `H` key is gone.
 
 ### Docs
 

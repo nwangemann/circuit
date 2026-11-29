@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CAR } from './car.ts';
-import { HOME, formatRoute, type Known, type Route } from './route.ts';
+import { DRIVE, formatRoute, type Known, type Route } from './route.ts';
 import { advance, createSim } from './sim.ts';
 import {
   BAY_COUNT,
@@ -219,9 +219,9 @@ const ROUTES: readonly Route[] = [
 ];
 
 describe('places and routes', () => {
-  it('parks home on the grid and every other route in a box', () => {
-    expect(boxFor(HOME, KNOWN)).toBe(GRID_POSE);
-    expect(boxIndexFor(HOME, KNOWN)).toBe(-1);
+  it('parks Drive on the grid and every other route in a box', () => {
+    expect(boxFor(DRIVE, KNOWN)).toBe(GRID_POSE);
+    expect(boxIndexFor(DRIVE, KNOWN)).toBe(-1);
     for (const route of ROUTES) expect(PLACE_BOXES).toContain(boxFor(route, KNOWN));
   });
 
@@ -421,7 +421,7 @@ describe('camera stations', () => {
     [3440, 1440],
   ];
   const STATION_ROUTES: readonly (readonly [Route, number])[] = [
-    [HOME, -1],
+    [DRIVE, -1],
     [{ space: 'career', stop: null }, -1],
     [{ space: 'career', stop: 'x' }, -1],
     [{ space: 'projects', project: null }, -1],
@@ -530,7 +530,7 @@ describe('camera stations', () => {
       [812, 375],
     ] as const) {
       const c = ctxFor(w, h);
-      const s = stationFor(HOME, c);
+      const s = stationFor(DRIVE, c);
       for (const sy of [-1, 1]) {
         for (const sz of [-1, 1]) {
           const corner: Vec3 = [
@@ -557,7 +557,7 @@ describe('camera stations', () => {
     ] as const) {
       const c = ctxFor(w, h);
       const s = arrivalStation(c);
-      const vista = stationFor(HOME, c);
+      const vista = stationFor(DRIVE, c);
       expect(s.position[1]).toBe(ARRIVAL.up);
       expect(s.position[0]).toBeGreaterThan(BOUNDS.minX);
       expect(s.position[0]).toBeLessThan(vista.position[0]);

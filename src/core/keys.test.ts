@@ -21,8 +21,8 @@ describe('actionForKey', () => {
     ['Digit1', 'space', 'space'],
     ['Digit4', 'space', 'space'],
     ['Numpad3', 'space', 'space'],
-    ['Escape', null, 'up'],
-    ['KeyH', null, 'home'],
+    ['Escape', 'back', 'up'],
+    ['KeyH', null, null],
     ['KeyO', 'link', 'link'],
     ['KeyL', 'link', 'link'],
     ['KeyQ', null, null],
@@ -50,7 +50,7 @@ describe('actionForKey', () => {
       const a = actionForKey(code, 'driving', 'page');
       return a?.kind === 'space' ? a.space : null;
     });
-    expect(spaces).toEqual(['home', 'career', 'projects', 'contact']);
+    expect(spaces).toEqual(['drive', 'career', 'projects', 'contact']);
   });
 
   it('gives a text field every key', () => {

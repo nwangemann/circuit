@@ -77,7 +77,7 @@ for (const [width, height] of SIZES) {
 test('opened from the keyboard, Contact puts focus on the first link, then the second, then Close', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto('/#/drive');
   await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible();
   await expect(page.locator('.resume-layer')).toHaveCount(0);
   await page.keyboard.press('4');
@@ -89,5 +89,5 @@ test('opened from the keyboard, Contact puts focus on the first link, then the s
   await page.keyboard.press('Tab');
   await expect(panel.getByRole('button', { name: 'Close' })).toBeFocused();
   await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(/#\/$/);
+  await expect(page).toHaveURL(/#\/drive$/);
 });
