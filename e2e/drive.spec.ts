@@ -69,19 +69,42 @@ test('driving away from a place and parking again do not add history', async ({ 
   await page.keyboard.down('ArrowDown');
   await expect.poll(() => read(), { timeout: 30_000 }).toBeGreaterThan(96.5);
   await page.keyboard.up('ArrowDown');
-  // The overlay reports twice a second, so from here the car is nudged toward the box's middle
-  // (x 102) in short taps until it has stopped there and the place has opened.
-  for (let i = 0; i < 80 && !page.url().endsWith(CURRENT); i++) {
-    const x = await read();
-    const key = x < 100.8 ? 'ArrowDown' : x > 103.2 ? 'ArrowUp' : null;
+  // From here the car is brought to rest in the box's middle (x 102) in short taps, until it has
+  // stopped there and the place has opened. The overlay reports only twice a second, too stale
+  // to steer by on a slow runner, so each tap reads the live pose `?perf` exposes: while the car
+  // is moving it brakes (the key against the motion), and once it is nearly still it creeps
+  // toward the middle.
+  const live = () =>
+    page.evaluate(() => {
+      const car = (globalThis as unknown as { circuitCar: { x: number; speed: number } })
+        .circuitCar;
+      return { x: car.x, speed: car.speed };
+    });
+  const trace: string[] = [];
+  for (let i = 0; i < 120 && !page.url().endsWith(CURRENT); i++) {
+    const { x, speed } = await live();
+    trace.push(`${x.toFixed(2)}@${speed.toFixed(2)}`);
+    // Reversing moves the car toward +x, out of the garage's opening and into the box.
+    const key =
+      speed < -0.4
+        ? 'ArrowUp'
+        : speed > 0.4
+          ? 'ArrowDown'
+          : x < 100.8
+            ? 'ArrowDown'
+            : x > 103.2
+              ? 'ArrowUp'
+              : null;
     if (key) {
       await page.keyboard.down(key);
-      await page.waitForTimeout(x < 97 ? 500 : 180);
+      await page.waitForTimeout(Math.abs(speed) > 0.4 ? 120 : 150);
       await page.keyboard.up(key);
     }
-    await page.waitForTimeout(700);
+    await page.waitForTimeout(250);
   }
-  await expect(page).toHaveURL(new RegExp(`${CURRENT}$`), { timeout: 5_000 });
+  await expect(page, `x@speed per nudge: ${trace.join(' ')}`).toHaveURL(new RegExp(`${CURRENT}$`), {
+    timeout: 5_000,
+  });
 
   // Holding the throttle drives away, into Drive.
   await page.keyboard.down('ArrowUp');

@@ -830,6 +830,11 @@ html.scene-loading .scene-loader {
   .contact-mark {
     display: none;
   }
+
+  /* Beside Close, a name in a wider system font would take two lines and the sheet would scroll. */
+  .panel.compact .panel-header h2 {
+    font-size: 1.15rem;
+  }
 }
 
 /* A compact panel has no row of buttons: Close sits in its top corner. */
@@ -854,6 +859,14 @@ html.scene-loading .scene-loader {
 .panel.compact .panel-header {
   /* Clear of Close in the corner. */
   padding-right: 6rem;
+}
+
+/* A narrow window: Close is 74 px wide, so a little less room keeps a name in a wider system font
+   on one line. */
+@media (max-width: 24rem) {
+  .panel.compact .panel-header {
+    padding-right: 5.25rem;
+  }
 }
 
 .panel-links {
