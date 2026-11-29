@@ -8,6 +8,7 @@ import {
   Color,
   ConeGeometry,
   CylinderGeometry,
+  IcosahedronGeometry,
   DoubleSide,
   Euler,
   Quaternion,
@@ -40,7 +41,22 @@ function placeAll(mesh: InstancedMesh | null, spots: readonly Spot[], y: number)
 const TYRES = tyreWall();
 const BLACK_TYRES = TYRES.filter((t) => !t.white);
 const WHITE_TYRES = TYRES.filter((t) => t.white);
-const TYRE = new CylinderGeometry(TYRE_WALL.radius, TYRE_WALL.radius, TYRE_WALL.height, 12);
+/** Sides of a tyre: still round when the car scrapes the wall (eight read as octagons). */
+const TYRE_SIDES = 10;
+
+/**
+ * One tyre: a ten-sided cylinder without its bottom cap, which stands on the ground and is never
+ * seen. Its index lists the sides, then the top cap, then the bottom cap, so the draw range stops
+ * before the last. 30 triangles, from 48 for the twelve-sided, capped one; the wall has about 840
+ * tyres.
+ */
+function tyreGeometry(): CylinderGeometry {
+  const g = new CylinderGeometry(TYRE_WALL.radius, TYRE_WALL.radius, TYRE_WALL.height, TYRE_SIDES);
+  g.setDrawRange(0, TYRE_SIDES * 6 + TYRE_SIDES * 3);
+  return g;
+}
+
+const TYRE = tyreGeometry();
 
 /** The tyre wall round the boundary: two instanced meshes, black and white. */
 function TyreWall() {
@@ -225,7 +241,24 @@ function crowdSeats() {
 }
 
 const SEATS = crowdSeats();
-const HEAD = new SphereGeometry(STAND.crowdR, 8, 6);
+/**
+ * A spectator's head: a twenty-sided ball, from 80 triangles for the old sphere (there are 400
+ * heads). Its normals point straight out from the centre, so it shades as round, not faceted.
+ */
+function headGeometry(): IcosahedronGeometry {
+  // Its faces sit inside the sphere through its corners: a tenth larger keeps the old size.
+  const g = new IcosahedronGeometry(STAND.crowdR * 1.1, 0);
+  const normal = g.getAttribute('normal');
+  const position = g.getAttribute('position');
+  const out = new Vector3();
+  for (let i = 0; i < position.count; i++) {
+    out.fromBufferAttribute(position, i).normalize();
+    normal.setXYZ(i, out.x, out.y, out.z);
+  }
+  return g;
+}
+
+const HEAD = headGeometry();
 const tint = new Color();
 
 /** Moves each spectator to its seat, bobbing by `t` (seconds), or still when `t` is null. */

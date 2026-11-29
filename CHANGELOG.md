@@ -29,6 +29,7 @@
 
 ### Proof
 
+- Smoother first views: every shader is compiled once the scene has mounted, so nothing stalls a frame when the paddock or the tower first comes into view (the first frame went from about 62 to 20 ms). The tyre wall and the crowd use lighter shapes, and the scene holds about 61,000 triangles, from 100,000. `?perf` also reports the geometries and textures on the GPU.
 - Browser tests for a page without WebGL, for keyboard-only use of every route, focus order and focus rings, reduced motion, text contrast over the scene, and a phone with touch. The contrast test found the "Plain resume" link too faint over the garage's lights; it is now nearly solid.
 - `npm run perf` measures load, frame work and draw calls at every place, during moves and during a lap driven with the keys; the numbers are in `docs/performance.md` and all are inside the budgets.
 
