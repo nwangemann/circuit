@@ -861,11 +861,15 @@ html.scene-loading .scene-loader {
   padding-right: 6rem;
 }
 
-/* A narrow window: Close is 74 px wide, so a little less room keeps a name in a wider system font
-   on one line. */
+/* A narrow window: a slimmer Close and a little less room beside it keep a name in a wider system
+   font on one line, still clear of Close. */
 @media (max-width: 24rem) {
   .panel.compact .panel-header {
-    padding-right: 5.25rem;
+    padding-right: 5.5rem;
+  }
+
+  .panel-close.corner {
+    padding: 0 0.7rem;
   }
 }
 
