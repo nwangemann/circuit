@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 test('the plain resume loads with every section', async ({ page }) => {
   await page.goto('/?plain');
   await expect(page.getByRole('heading', { level: 1, name: 'Nathan Wangemann' })).toBeVisible();
-  for (const name of ['Career', 'Projects', 'Skills', 'Contact']) {
+  for (const name of ['Career', 'Skills', 'Contact']) {
     await expect(page.getByRole('heading', { level: 2, name })).toBeVisible();
   }
   await expect(page.getByRole('link', { name: 'github.com/nwangemann' })).toBeVisible();

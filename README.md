@@ -1,6 +1,6 @@
 # circuit
 
-An interactive 3D resume for the browser. A small cartoon race circuit at blue hour that the visitor drives round in a generic open-wheel car: the site opens on the career, at the current role, in a lit garage under the visitor's name, the six projects pinned on GitHub are bays in the paddock, and contact details are at the control tower. The same content is always there as a plain page, which is what loads first and what prints.
+An interactive 3D resume for the browser. A small cartoon race circuit at blue hour that the visitor drives round in a generic open-wheel car: the site opens on the career, at the current role, in a lit garage under the visitor's name, the six projects pinned on GitHub are bays in the paddock, and contact details are at the control tower. The career, skills and contact are always there as a plain page, which is what loads first and what prints.
 
 **Live:** https://nwangemann.github.io/circuit/
 

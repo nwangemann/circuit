@@ -28,7 +28,7 @@ One rule decides every default: **whatever is shown or focused first is the most
 - **Lap 1 is the current role.** Next goes back in time, to lap 7, the first stop of the career. The status line counts the same way ("stop 1 of 7").
 - **The lap chart and the lap boards** follow: the first marker and the first board after the start line are the current role.
 - **The garage's screens:** away from Career the centre screen shows the title with the current role's organisation and dates; the career screen's first tick is the current role's year.
-- **The plain resume and the printed page** list the career newest first.
+- **The plain resume and the printed page** list the career newest first. They hold the career, skills and contact; the pinned projects are shown only in the scene.
 - The content itself (`src/content`) stays oldest first, the same as in trail; only the order of the visit is turned round (`VISIT_ORDER` and `entryRoute` in `src/state/known.ts`).
 
 ## Map

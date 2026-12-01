@@ -5,7 +5,7 @@
 export const ABOUT = {
   title: 'About this site',
   intro:
-    'An interactive resume drawn in the browser. The career is a garage beside a small circuit, the projects are bays in the paddock, and the same content is always available as a plain page.',
+    'An interactive resume drawn in the browser. The career is a garage beside a small circuit, the projects are bays in the paddock, and the career, skills and contact are always available as a plain page.',
   stack: ['Vite', 'React 19', 'TypeScript', 'three.js', 'React Three Fiber'],
   points: [
     'Everything in the scene is built in code from simple shapes, with text drawn onto canvases: no model, texture or font is downloaded.',
@@ -16,7 +16,7 @@ export const ABOUT = {
   ],
   /** Measured sizes and frame cost, as label and value; filled in from `docs/performance.md`. */
   measured: [
-    { label: 'JavaScript before the resume is interactive', value: '74 KB gzipped' },
+    { label: 'JavaScript before the resume is interactive', value: '72 KB gzipped' },
     { label: 'All JavaScript, with the scene', value: '304 KB gzipped' },
     { label: 'Draw calls, busiest moment', value: '81' },
     { label: 'Frame work, 95th percentile, on a recent laptop', value: 'under 5 ms' },

@@ -1,5 +1,4 @@
 import { expect, test } from '@playwright/test';
-import { PROJECTS } from '../src/content/projects.ts';
 import { CAREER, PROFILE } from '../src/content/resume.ts';
 
 test.describe('without JavaScript', () => {
@@ -8,7 +7,7 @@ test.describe('without JavaScript', () => {
   test('the built page is the whole resume', async ({ page }) => {
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1, name: PROFILE.name })).toBeVisible();
-    for (const name of ['Career', 'Projects', 'Skills', 'Contact']) {
+    for (const name of ['Career', 'Skills', 'Contact']) {
       await expect(page.getByRole('heading', { level: 2, name })).toBeVisible();
     }
     for (const stop of CAREER) {
@@ -16,9 +15,8 @@ test.describe('without JavaScript', () => {
         page.getByRole('heading', { level: 3, name: stop.role, exact: true }),
       ).toBeVisible();
     }
-    for (const project of PROJECTS) {
-      await expect(page.locator(`#project-${project.name}`)).toContainText(project.description);
-    }
+    // The pinned projects are shown only in the scene.
+    await expect(page.locator('#projects')).toHaveCount(0);
     for (const link of PROFILE.links) {
       await expect(page.getByRole('link', { name: link.text })).toHaveAttribute('href', link.href);
     }

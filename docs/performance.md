@@ -69,7 +69,7 @@ The whole scene holds about 61,000 triangles; the camera's view culls the rest. 
 
 | What                                        | Gzipped | Ceiling | Budget |
 | ------------------------------------------- | ------- | ------- | ------ |
-| JavaScript before the resume is interactive | 74 KB   | 75 KB   | 80 KB  |
+| JavaScript before the resume is interactive | 72 KB   | 75 KB   | 80 KB  |
 | All JavaScript, with the scene              | 304 KB  | 305 KB  | 320 KB |
 
 three.js is the largest part, then React and React Three Fiber; `npm run size:check` prints each share. Little of it can shrink further without changing libraries: three.js is mostly its WebGL renderer, which brings its own shadow, XR and environment-map code whether the scene uses them or not, and keeps about 4 KB of its animation system through assignments the bundler cannot drop; React Three Fiber is one fixed module; React DOM is the whole client. Only the three.js classes the scene uses are bundled (`src/scene/threeCatalogue.ts`), and the build leaves out Vite's modulepreload polyfill, since every browser that can draw the scene supports modulepreload. This project's own code is about 48 KB across some 115 files, none over 3 KB; the resume is in `index.html` itself and its text is in the first chunk too, because the page hydrates it; everything else loads with the scene. Nothing else is downloaded: no models, textures or fonts.

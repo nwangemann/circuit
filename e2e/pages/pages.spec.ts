@@ -64,7 +64,7 @@ test("a project's screenshots load from the base", async ({ page }) => {
 test('the plain resume works under the base', async ({ page }) => {
   const problems = watch(page);
   await page.goto('/circuit/?plain');
-  await expect(page.getByRole('heading', { level: 2, name: 'Projects' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: 'Skills' })).toBeVisible();
   await page.waitForLoadState('networkidle');
   expect(problems).toEqual([]);
 });

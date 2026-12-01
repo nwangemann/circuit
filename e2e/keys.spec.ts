@@ -107,7 +107,7 @@ test('the plain resume links back to the 3D view and within itself', async ({ pa
   await page.getByRole('link', { name: 'Plain resume' }).click();
   await expect(page).toHaveURL(/\?plain$/);
   const nav = page.getByRole('navigation', { name: 'On this page' });
-  for (const name of ['Career', 'Projects', 'Skills', 'Contact']) {
+  for (const name of ['Career', 'Skills', 'Contact']) {
     await expect(nav.getByRole('link', { name })).toHaveAttribute('href', `#${name.toLowerCase()}`);
   }
   await nav.getByRole('link', { name: '3D view' }).click();

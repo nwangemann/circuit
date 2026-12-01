@@ -37,8 +37,9 @@ The first version of the site.
 - The plain resume is built into the HTML: it shows before any script runs and with JavaScript off. The scene loads over it, behind a row of seven lamps that light in turn, and the two cross-fade.
 - Without WebGL, or if the graphics context is lost, the plain resume stands in. With reduced motion the camera cuts and the scene holds still.
 - Every place can be reached and read with the keyboard alone, with visible focus and AA text contrast over the scene.
-- The resume prints in black on white with link addresses, from the plain page or from the scene.
-- 74 KB of gzipped JavaScript paints the resume and 304 KB is everything; a frame costs under 5 ms at the 95th percentile on a recent laptop. The scene lowers its resolution when frames run slow.
+- The resume prints in black on white, from the plain page or from the scene.
+- The plain resume holds the profile, career, skills and contact; the pinned projects are shown only in the scene.
+- 72 KB of gzipped JavaScript paints the resume and 304 KB is everything; a frame costs under 5 ms at the 95th percentile on a recent laptop. The scene lowers its resolution when frames run slow.
 
 ### For developers
 

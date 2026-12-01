@@ -26,7 +26,7 @@ test('no screenshot is loaded in Drive, in career, at the projects overview or o
     await page.waitForTimeout(1200);
   }
   await page.goto('/?plain');
-  await expect(page.getByRole('heading', { level: 2, name: 'Projects' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: 'Skills' })).toBeVisible();
   await page.waitForTimeout(500);
   expect(asked).toEqual([]);
 });

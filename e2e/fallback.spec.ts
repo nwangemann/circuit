@@ -24,7 +24,7 @@ test('without WebGL the plain resume stays, with nothing that needs the scene', 
   await page.goto('/#/career/hovrtek');
 
   await expect(page.getByRole('heading', { level: 1, name: PROFILE.name })).toBeVisible();
-  for (const name of ['Career', 'Projects', 'Skills', 'Contact']) {
+  for (const name of ['Career', 'Skills', 'Contact']) {
     await expect(page.getByRole('heading', { level: 2, name })).toBeVisible();
   }
   // Give the scene time to try and fail; the resume must still be there afterwards.
@@ -38,9 +38,9 @@ test('without WebGL the plain resume stays, with nothing that needs the scene', 
   // The resume's own links still work.
   await page
     .getByRole('navigation', { name: 'On this page' })
-    .getByRole('link', { name: 'Projects' })
+    .getByRole('link', { name: 'Contact' })
     .click();
-  await expect(page.getByRole('heading', { level: 2, name: 'Projects' })).toBeInViewport();
+  await expect(page.getByRole('heading', { level: 2, name: 'Contact' })).toBeInViewport();
   expect(await contrastFailures(page)).toEqual([]);
   expect(errors).toEqual([]);
 });

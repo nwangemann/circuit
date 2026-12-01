@@ -83,7 +83,6 @@ a {
 
 .resume .facts,
 .resume .stops,
-.resume .projects,
 .resume .contact {
   padding: 0;
   list-style: none;
@@ -99,22 +98,13 @@ a {
   color: var(--accent);
 }
 
-.resume .stops > li,
-.resume .projects > li {
+.resume .stops > li {
   margin-bottom: 1.5rem;
 }
 
 .resume .stops ul {
   margin: 0;
   padding-left: 1.2rem;
-}
-
-.resume .projects p {
-  margin: 0.15rem 0;
-}
-
-.resume .links a {
-  margin-right: 1rem;
 }
 
 .resume .skills dt {
@@ -1240,7 +1230,6 @@ html.scene-loading .scene-loader {
   }
 
   .resume .stops > li,
-  .resume .projects > li,
   .resume .skills div {
     break-inside: avoid;
   }
@@ -1248,18 +1237,6 @@ html.scene-loading .scene-loader {
   .resume a {
     color: #000;
     text-decoration: none;
-  }
-
-  /* The address after each link, unless the link's own text is already the address. */
-  .resume .links a::after {
-    content: ' (' attr(href) ')';
-    font-size: 0.9em;
-    color: #333;
-  }
-
-  .resume .links a {
-    display: block;
-    margin: 0;
   }
 
   @page {

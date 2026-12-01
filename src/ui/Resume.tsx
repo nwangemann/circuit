@@ -1,10 +1,10 @@
-import { PROJECTS } from '../content/projects.ts';
 import { CAREER, PROFILE, SKILLS, formatRange } from '../content/resume.ts';
 
 /**
  * The resume as a plain, accessible page. It is what paints first, what screen readers and
  * search engines read, and what is shown when the 3D scene cannot run. It reads the same
- * content modules as the scene, so the two never disagree. Section ids match the routes
+ * content modules as the scene, so the two never disagree. It lists the career, skills and
+ * contact; the pinned projects are shown only in the scene. Section ids match the routes
  * (`#/career` ↔ `id="career"`).
  *
  * `sceneLink` offers the way back to the 3D view; it is off when the scene could not run.
@@ -24,7 +24,6 @@ export function Resume({
     <main className="resume">
       <nav className="resume-nav" aria-label="On this page">
         <a href="#career">Career</a>
-        <a href="#projects">Projects</a>
         <a href="#skills">Skills</a>
         <a href="#contact">Contact</a>
         {printButton && (
@@ -71,23 +70,6 @@ export function Resume({
             </li>
           ))}
         </ol>
-      </section>
-
-      <section id="projects" aria-labelledby="projects-heading">
-        <h2 id="projects-heading">Projects</h2>
-        <ul className="projects">
-          {PROJECTS.map((p) => (
-            <li key={p.name} id={`project-${p.name}`}>
-              <h3>{p.title}</h3>
-              <p>{p.description}</p>
-              <p className="meta">{p.tags.join(' · ')}</p>
-              <p className="links">
-                <a href={p.url}>Repository</a>
-                {p.homepage && <a href={p.homepage}>Live page</a>}
-              </p>
-            </li>
-          ))}
-        </ul>
       </section>
 
       <section id="skills" aria-labelledby="skills-heading">

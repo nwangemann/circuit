@@ -1,14 +1,13 @@
 import { expect, test } from '@playwright/test';
-import { PROJECTS } from '../src/content/projects.ts';
 import { PROFILE } from '../src/content/resume.ts';
 
-// Printing is the downloadable resume: black on white, no scene or controls, links with their
-// addresses. From the scene, the resume is put back on the page for the print.
+// Printing is the downloadable resume: black on white, no scene or controls, and contact links
+// whose text is their address. From the scene, the resume is put back on the page for the print.
 
 const BLACK = 'rgb(0, 0, 0)';
 const WHITE = 'rgb(255, 255, 255)';
 
-test('the plain resume prints in black on white, with link addresses and no navigation', async ({
+test('the plain resume prints in black on white, with readable links and no navigation', async ({
   page,
 }) => {
   await page.goto('/?plain');
@@ -24,13 +23,8 @@ test('the plain resume prints in black on white, with link addresses and no navi
   await expect(page.getByRole('heading', { level: 2, name: 'Career' })).toHaveCSS('color', BLACK);
   await expect(page.locator('.resume-nav')).toBeHidden();
   await expect(print).toBeHidden();
-  // A project's link is followed by its address in print.
-  const repository = page.locator(`#project-${PROJECTS[0]!.name} .links a`).first();
-  await expect(repository).toHaveCSS('color', BLACK);
-  const after = await page.evaluate(
-    `getComputedStyle(document.querySelector('#project-${PROJECTS[0]!.name} .links a'), '::after').content`,
-  );
-  expect(after).toContain(PROJECTS[0]!.url);
+  // No projects section: the pinned projects are shown only in the scene.
+  await expect(page.locator('#projects')).toHaveCount(0);
   // The contact links already read as addresses.
   await expect(page.getByRole('link', { name: PROFILE.links[0]!.text, exact: true })).toBeVisible();
 });
