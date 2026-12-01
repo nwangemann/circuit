@@ -42,8 +42,12 @@ import {
   bayAngle,
   onPaved,
   surfaceAt,
+  APRON_ARROW,
+  ARROW,
+  TRACK_ARROW_PATH,
 } from './layout.ts';
 import { projectPoint } from './project.ts';
+import { turnPath } from './ribbon.ts';
 import { TRACK, TRACK_HALF_WIDTH, nearestOnTrack, poseAt } from './track.ts';
 
 const nearest = () => ({ index: 0, distance: 0, along: 0 });
@@ -592,5 +596,38 @@ describe('camera stations', () => {
         }
       }
     }
+  });
+});
+
+describe('the direction arrows', () => {
+  const { from, ...turn } = APRON_ARROW;
+  const apron = turnPath(from, turn, 10);
+  const near = { index: 0, distance: 0, along: 0 };
+
+  it('paints the turn on the apron, from the garage opening, ending the way the lap runs', () => {
+    // Every point, with the shaft and head either side, is on the apron and off the track.
+    for (const p of apron) {
+      expect(onPaved(p.x, p.z)).toBe(true);
+      expect(nearestOnTrack(p.x, p.z, near).distance).toBeGreaterThan(
+        TRACK_HALF_WIDTH + ARROW.headHalfWidth,
+      );
+    }
+    expect(from.x).toBeLessThan(GARAGE.x - GARAGE.deep / 2);
+    // It ends pointing down the main straight beside it.
+    const [a, b] = [apron.at(-2)!, apron.at(-1)!];
+    const heading = Math.atan2(b.x - a.x, b.z - a.z);
+    const track = TRACK.heading[nearestOnTrack(b.x, b.z, near).index]!;
+    expect(Math.cos(heading - track)).toBeGreaterThan(0.99);
+  });
+
+  it('paints the track arrow on the centre line, pointing the way the lap is driven', () => {
+    const [a, b] = [TRACK_ARROW_PATH[0]!, TRACK_ARROW_PATH[1]!];
+    for (const p of [a, b]) expect(nearestOnTrack(p.x, p.z, near).distance).toBeLessThan(0.3);
+    const heading = Math.atan2(b.x - a.x, b.z - a.z);
+    const track = TRACK.heading[nearestOnTrack(b.x, b.z, near).index]!;
+    expect(Math.cos(heading - track)).toBeGreaterThan(0.99);
+    // It is beside the apron, which the car comes out onto.
+    expect(b.z).toBeGreaterThan(PAVED.apron.minZ);
+    expect(a.z).toBeLessThan(PAVED.apron.maxZ);
   });
 });

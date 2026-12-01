@@ -3,21 +3,21 @@ import { CAREER } from '../content/resume.ts';
 import { spaceRoute, type Known, type Route, type Space } from '../core/route.ts';
 
 /**
- * The career stops in the order a visitor meets them: the current role first, then back in
- * time. The rule for the whole site is that whatever is shown or focused by default is the most
- * recent, most relevant experience (docs/world.md, "Most recent first"). The content (`CAREER`)
- * stays oldest first, as it is in trail; only the order of the visit is turned round. Lap 1 is
- * the current role.
+ * The career stops as laps, in the order they happened: lap 1 is the first role and the last
+ * lap is the current one, the same order as the content (`CAREER`). The visit starts at the end:
+ * whatever is shown or focused by default is the most recent, most relevant experience
+ * (docs/world.md, "Most recent first"), so Career opens at the last lap and Previous goes back
+ * in time.
  */
-export const VISIT_ORDER = CAREER.toReversed();
+export const LAP_ORDER = CAREER;
 
 /** The career stops and projects that exist, for reading links and stepping between items. */
 export const KNOWN: Known = {
-  stops: VISIT_ORDER.map((s) => s.id),
+  stops: LAP_ORDER.map((s) => s.id),
   projects: PROJECTS.map((p) => p.name),
 };
 
-/** Where a stop comes in the visit, from 0 for the current role; −1 for none. Its lap is this + 1. */
+/** Where a stop comes in the laps, from 0 for the first role; −1 for none. Its lap is this + 1. */
 export function stopIndex(id: string | null): number {
   return id ? KNOWN.stops.indexOf(id) : -1;
 }
@@ -29,11 +29,11 @@ export function projectIndex(name: string | null): number {
 
 /**
  * Where a section opens: what the dock, the number keys, the mini-map, the garage and parking
- * lead to. Career opens at the current role, not at its overview, so the most recent position
- * is seen first; the overview is one level up from there (`Esc`).
+ * lead to. Career opens at the current role (the last lap), not at its overview, so the most
+ * recent position is seen first; the overview is one level up from there (`Esc`).
  */
 export function entryRoute(space: Space): Route {
-  const current = KNOWN.stops[0];
+  const current = KNOWN.stops.at(-1);
   if (space === 'career' && current) return { space, stop: current };
   return spaceRoute(space);
 }

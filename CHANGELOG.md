@@ -12,12 +12,13 @@ The first version of the site.
 - The garage, where the site opens: a dark room lit by strips, halos and one warm lamp, the name in lit cubes on the back wall, five screens (the current lap, the career's years, the lap chart, the skills, the projects), seven start lamps that light up to the open career stop, tool cabinets, tyre stacks, a spare wing, and the outline of the circuit turning slowly in light over a table.
 - The paddock: six open bays in an arc, one per project pinned on GitHub, each with a small moving model of its project (a sun and planets, element tiles, a box of bubbles, a globe with a river, a constellation, a golf green, or a lit crate for a project with no model of its own) and its title on a board.
 - The control tower: a slim shaft with a glazed cabin, a slowly pulsing ring of light, a blinking aerial lamp and a "Contact" board.
-- Seven numbered lap boards round the circuit, one per career stop, and skill boards along the straights.
+- Seven numbered lap boards round the circuit, one per career stop in order, so a lap ends at the current role, and skill boards along the straights.
+- Two painted arrows in front of the garage, one turning right off the apron and one on the main straight, show which way the lap is driven.
 - An arrival: the camera starts high over the garage and comes down to the first view in about two seconds.
 
 ### Reading the resume
 
-- Career opens first, at the current role, with its panel beside the garage. Seven stops are shown as laps 1 to 7, from the current role back in time, each with its role, dates, summary, highlights, milestones and skills, and Previous, Next and Close. The overview has the summary, the headline facts and a lap chart: the circuit's outline with a marker for each stop.
+- Career opens first, at the current role, with its panel beside the garage. Seven stops are shown as laps 1 to 7 in the order they happened, opening at lap 7, the current role, each with its role, dates, summary, highlights, milestones and skills, and Previous, Next and Close. The overview has the summary, the headline facts and a lap chart: the circuit's outline with a marker for each stop.
 - A panel for each project with up to three screenshots from its own README (loaded only while that panel is open), its description, tags and links to the repository and the live page.
 - A contact card with the GitHub and LinkedIn links, both in view at any window size.
 - A side panel on a wide window and a bottom sheet on a phone, framed so the camera keeps its subject in the part of the window left free.
@@ -39,7 +40,7 @@ The first version of the site.
 - Every place can be reached and read with the keyboard alone, with visible focus and AA text contrast over the scene.
 - The resume prints in black on white, from the plain page or from the scene.
 - The plain resume holds the profile, career, skills and contact; the pinned projects are shown only in the scene.
-- 72 KB of gzipped JavaScript paints the resume and 304 KB is everything; a frame costs under 5 ms at the 95th percentile on a recent laptop. The scene lowers its resolution when frames run slow.
+- 72 KB of gzipped JavaScript paints the resume and 305 KB is everything; a frame costs under 5 ms at the 95th percentile on a recent laptop. The scene lowers its resolution when frames run slow.
 
 ### For developers
 

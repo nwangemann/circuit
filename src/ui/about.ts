@@ -17,7 +17,7 @@ export const ABOUT = {
   /** Measured sizes and frame cost, as label and value; filled in from `docs/performance.md`. */
   measured: [
     { label: 'JavaScript before the resume is interactive', value: '72 KB gzipped' },
-    { label: 'All JavaScript, with the scene', value: '304 KB gzipped' },
+    { label: 'All JavaScript, with the scene', value: '305 KB gzipped' },
     { label: 'Draw calls, busiest moment', value: '81' },
     { label: 'Frame work, 95th percentile, on a recent laptop', value: 'under 5 ms' },
   ] as readonly { label: string; value: string }[],

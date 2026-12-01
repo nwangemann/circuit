@@ -22,7 +22,7 @@ export type Route =
 
 /** The ids that exist, so a link to something unknown falls back instead of breaking. */
 export interface Known {
-  /** Career stop ids in the order of the visit: the current role first. */
+  /** Career stop ids in lap order: the first role first, the current role last. */
   stops: readonly string[];
   /** Project (repository) names, in gallery order. */
   projects: readonly string[];
@@ -31,11 +31,11 @@ export interface Known {
 export const DRIVE: Route = { space: 'drive' };
 
 /**
- * Where a bare address lands, and an unknown one: Career, open at the current role (the first
- * stop of the visit). With no stops, the Career overview.
+ * Where a bare address lands, and an unknown one: Career, open at the current role (the last
+ * lap). With no stops, the Career overview.
  */
 export function defaultRoute(known: Known): Route {
-  return { space: 'career', stop: known.stops[0] ?? null };
+  return { space: 'career', stop: known.stops.at(-1) ?? null };
 }
 
 const match = (ids: readonly string[], raw: string | undefined): string | null => {

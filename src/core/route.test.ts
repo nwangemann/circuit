@@ -20,10 +20,10 @@ const known: Known = {
 
 describe('parseRoute', () => {
   it('reads every kind of link', () => {
-    // A bare address is the default view: Career, open at the current role (the first stop).
-    const first = { space: 'career', stop: 'origins' };
-    expect(parseRoute('', known)).toEqual(first);
-    expect(parseRoute('#/', known)).toEqual(first);
+    // A bare address is the default view: Career, open at the current role (the last lap).
+    const current = { space: 'career', stop: 'lead' };
+    expect(parseRoute('', known)).toEqual(current);
+    expect(parseRoute('#/', known)).toEqual(current);
     expect(parseRoute('#/drive', known)).toEqual(DRIVE);
     expect(parseRoute('#/Drive/', known)).toEqual(DRIVE);
     expect(parseRoute('#/career', known)).toEqual({ space: 'career', stop: null });

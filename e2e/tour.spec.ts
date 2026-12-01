@@ -16,8 +16,8 @@ const ROUTES: Route[] = [
   { space: 'contact' },
 ];
 
-// Stops are counted in the order of the visit: the current role is stop 1.
-const NAMES = { stops: CAREER.toReversed(), projects: PROJECTS };
+// Stops are counted in lap order: the first role is stop 1, the current role the last.
+const NAMES = { stops: CAREER, projects: PROJECTS };
 
 /**
  * Share of the canvas taken by its most common colour, from a screenshot decoded by the browser

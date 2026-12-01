@@ -10,7 +10,7 @@ import {
   skillBoardSpots,
   type BoardSpot,
 } from '../core/scatter.ts';
-import { VISIT_ORDER, stopIndex } from '../state/known.ts';
+import { LAP_ORDER, stopIndex } from '../state/known.ts';
 import { currentRoute, go, subscribeRoute } from '../state/route.ts';
 import { mergeParts, type Part } from './mergeParts.ts';
 import { signAtlas, type SignLabel } from './signTexture.ts';
@@ -32,12 +32,12 @@ const UNLIT = 0.3;
 /** A press that moves further than this, in pixels, is a drag, not a click. */
 const CLICK_SLOP_PX = 6;
 
-const LAP_SPOTS = lapBoardSpots(VISIT_ORDER.length);
+const LAP_SPOTS = lapBoardSpots(LAP_ORDER.length);
 const SKILL_NAMES = boardSkills(SKILLS, SKILL_BOARDS.max);
-const SKILL_SPOTS = skillBoardSpots(SKILL_NAMES.length, VISIT_ORDER.length);
+const SKILL_SPOTS = skillBoardSpots(SKILL_NAMES.length, LAP_ORDER.length);
 
 const LABELS: SignLabel[] = [
-  ...VISIT_ORDER.map((stop, i): SignLabel => ({
+  ...LAP_ORDER.map((stop, i): SignLabel => ({
     text: String(i + 1),
     sub: [stop.organisation, stop.start.slice(0, 4)],
     width: LAP.cell[0],
@@ -140,7 +140,7 @@ const stopOf = (e: ThreeEvent<MouseEvent | PointerEvent>): number => {
 };
 
 const onClick = (e: ThreeEvent<MouseEvent>) => {
-  const stop = VISIT_ORDER[stopOf(e)];
+  const stop = LAP_ORDER[stopOf(e)];
   if (!stop) return;
   e.stopPropagation();
   if (e.delta > CLICK_SLOP_PX) return;
@@ -155,7 +155,7 @@ const onPointerOut = () => {
 
 /**
  * The boards round the lap (docs/world.md, "Around the lap"). Seven lap boards, one per career
- * stop in the order of the visit (board 1, the first after the start line, is the current role), each with its number, organisation and start year, lit up to the stop
+ * stop in lap order (board 1, the first after the start line, is the first role; the last is the current one), each with its number, organisation and start year, lit up to the stop
  * last opened (all of them until one has been); a click on one opens its stop. And skill boards
  * on the outside of the straights, each with one skill from `SKILLS`. Panels and posts are one
  * mesh and every lettered face another, sharing one label atlas: two draw calls. Where they

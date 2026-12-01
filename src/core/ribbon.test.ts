@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { PAVED, type PavedShape } from './layout.ts';
-import { CIRCLE_SEGMENTS, band, faceUp, pavedMesh, ribbon, boxOutlines } from './ribbon.ts';
+import {
+  CIRCLE_SEGMENTS,
+  arrowMesh,
+  band,
+  boxOutlines,
+  faceUp,
+  pavedMesh,
+  ribbon,
+  turnPath,
+} from './ribbon.ts';
 import { TRACK, TRACK_HALF_WIDTH, nearestOnTrack } from './track.ts';
 
 const allUp = (m: ReturnType<typeof ribbon>) => {
@@ -104,5 +113,71 @@ describe('boxOutlines', () => {
       const fromEdge = Math.min(2.2 - Math.abs(along), 1.5 - Math.abs(across));
       expect(fromEdge).toBeLessThanOrEqual(0.15 + 1e-5);
     }
+  });
+});
+
+describe('turnPath', () => {
+  // Out of the garage, facing −X, turning right through a quarter.
+  const from = { x: 95, z: -3, heading: -Math.PI / 2 };
+  const path = turnPath(from, { before: 4, radius: 7, turn: -Math.PI / 2, after: 4 }, 10);
+
+  it('runs straight, turns on its circle, and runs straight again', () => {
+    expect(path[0]).toEqual({ x: 95, z: -3 });
+    expect(path[1]!.x).toBeCloseTo(91, 6);
+    expect(path[1]!.z).toBeCloseTo(-3, 6);
+    // A right turn from facing −X ends facing −Z, 7 m to the right of where it began.
+    const end = path.at(-2)!;
+    expect(end.x).toBeCloseTo(84, 6);
+    expect(end.z).toBeCloseTo(-10, 6);
+    expect(path.at(-1)!.x).toBeCloseTo(84, 6);
+    expect(path.at(-1)!.z).toBeCloseTo(-14, 6);
+    // Every point of the arc is on the circle round (91, −10).
+    for (const p of path.slice(1, -1)) expect(Math.hypot(p.x - 91, p.z + 10)).toBeCloseTo(7, 6);
+  });
+});
+
+describe('arrowMesh', () => {
+  const size = { halfWidth: 0.35, headHalfWidth: 1.2, headLength: 2.2 };
+
+  it('faces up whichever way the path runs and turns', () => {
+    const right = turnPath(
+      { x: 0, z: 0, heading: 1 },
+      { before: 2, radius: 5, turn: -1.5, after: 2 },
+      8,
+    );
+    const left = turnPath(
+      { x: 0, z: 0, heading: -2 },
+      { before: 2, radius: 5, turn: 1.5, after: 2 },
+      8,
+    );
+    for (const p of [
+      right,
+      left,
+      [
+        { x: 0, z: 0 },
+        { x: 0, z: -6 },
+      ],
+    ]) {
+      const m = arrowMesh(p, size, 0.03);
+      // Two vertices a point, then three for the head; a quad a piece, a triangle for the head.
+      expect(m.positions.length).toBe((p.length * 2 + 3) * 3);
+      expect(m.indices.length).toBe((p.length - 1) * 6 + 3);
+      expect(allUp(m)).toBe(true);
+    }
+  });
+
+  it('puts the tip a head length past the last point, along the path', () => {
+    const m = arrowMesh(
+      [
+        { x: 0, z: 0 },
+        { x: 0, z: -6 },
+      ],
+      size,
+      0.03,
+    );
+    const tip = m.positions.length - 3;
+    expect(m.positions[tip]).toBeCloseTo(0, 6);
+    expect(m.positions[tip + 1]).toBeCloseTo(0.03, 6);
+    expect(m.positions[tip + 2]).toBeCloseTo(-8.2, 6);
   });
 });

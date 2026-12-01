@@ -5,8 +5,8 @@ import { PROJECTS } from '../src/content/projects.ts';
 import { CAREER } from '../src/content/resume.ts';
 import { contrastFailures } from './contrast.ts';
 
-// The career is visited from the current role back in time, and Career opens at the current role.
-const VISIT = CAREER.toReversed();
+// The Career overview lists the stops newest first; the laps themselves run with time.
+const NEWEST = CAREER.toReversed();
 
 // Accessibility: every route by keyboard alone, without driving, with a visible focus ring;
 // reduced motion; and text over the scene held to WCAG AA contrast. Copied from trail and
@@ -44,17 +44,17 @@ test('every route is reachable with the keys alone, without driving', async ({ p
     await expect(page).toHaveURL(address);
   };
 
-  // Career opens at the current role, stop 1; onward goes back in time.
-  await press('2', new RegExp(`#/career/${VISIT[0]!.id}$`));
-  await expect(status).toHaveText(new RegExp(`stop 1 of ${VISIT.length}$`));
-  for (const [i, stop] of VISIT.entries()) {
-    if (i === 0) continue;
-    await press('ArrowRight', new RegExp(`#/career/${stop.id}$`));
-    await expect(status).toHaveText(new RegExp(`stop ${i + 1} of ${VISIT.length}$`));
+  // Career opens at the current role, the last lap; Previous goes back in time.
+  const count = CAREER.length;
+  await press('2', new RegExp(`#/career/${CAREER.at(-1)!.id}$`));
+  await expect(status).toHaveText(new RegExp(`stop ${count} of ${count}$`));
+  for (let i = count - 2; i >= 0; i--) {
+    await press('ArrowLeft', new RegExp(`#/career/${CAREER[i]!.id}$`));
+    await expect(status).toHaveText(new RegExp(`stop ${i + 1} of ${count}$`));
   }
-  // The career ends at its oldest stop: another step stays there.
-  await press('ArrowRight', new RegExp(`#/career/${VISIT.at(-1)!.id}$`));
-  await press('ArrowLeft', new RegExp(`#/career/${VISIT.at(-2)!.id}$`));
+  // The career starts at lap 1: another step back stays there.
+  await press('ArrowLeft', new RegExp(`#/career/${CAREER[0]!.id}$`));
+  await press('ArrowRight', new RegExp(`#/career/${CAREER[1]!.id}$`));
   await press('Escape', /#\/career$/);
 
   await press('3', /#\/projects$/);
@@ -82,10 +82,10 @@ test('Tab reaches every control, in a sensible order, and each shows its focus',
   // Several pages or many moves, each drawn on the CPU.
   test.slow();
   const dock = ['Drive', 'Career', 'Projects', 'Contact'];
-  const laps = VISIT.map((s, i) => `Lap ${i + 1}: ${s.role}, ${s.organisation}`.slice(0, 40));
+  const laps = CAREER.map((s, i) => `Lap ${i + 1}: ${s.role}, ${s.organisation}`.slice(0, 40));
   for (const [path, expected] of [
-    // The default view is Career, open at the current role.
-    ['/', ['Keys', 'About', 'Plain resume', ...dock, ...laps, 'Previous', 'Next', 'Close']],
+    // The default view is Career, open at the current role, the last lap: Next is off.
+    ['/', ['Keys', 'About', 'Plain resume', ...dock, ...laps, 'Previous', 'Close']],
     // Drive: the dock, then the mini-map's three places.
     ['/#/drive', ['Keys', 'About', 'Plain resume', ...dock, 'Career', 'Projects', 'Contact']],
     [
@@ -135,7 +135,7 @@ test('Enter on a focused link moves the scene: the whole tour needs no pointer',
   await dock.getByRole('link', { name: 'Career' }).focus();
   await page.keyboard.press('Enter');
   // Career opens at the current role; the list of all seven is one level up.
-  await expect(page).toHaveURL(new RegExp(`#/career/${VISIT[0]!.id}$`));
+  await expect(page).toHaveURL(new RegExp(`#/career/${CAREER.at(-1)!.id}$`));
   await expect(
     page.getByRole('complementary', { name: 'Career stop' }).getByRole('heading', { level: 2 }),
   ).toBeFocused();
@@ -146,7 +146,7 @@ test('Enter on a focused link moves the scene: the whole tour needs no pointer',
     .getByRole('listitem');
   await list.nth(3).getByRole('link').focus();
   await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(new RegExp(`#/career/${VISIT[3]!.id}$`));
+  await expect(page).toHaveURL(new RegExp(`#/career/${NEWEST[3]!.id}$`));
   const panel = page.getByRole('complementary', { name: 'Career stop' });
   await expect(panel.getByRole('heading', { level: 2 })).toBeFocused();
   await panel.getByRole('button', { name: 'Close' }).focus();
@@ -161,8 +161,8 @@ test('under reduced motion the camera cuts and the scene holds still', async ({ 
   await ready(page, '/?quality=off');
   const canvas = page.locator('canvas');
   await page.keyboard.press('2');
-  await page.keyboard.press('ArrowRight');
-  await expect(page).toHaveURL(new RegExp(`#/career/${VISIT[1]!.id}$`));
+  await page.keyboard.press('ArrowLeft');
+  await expect(page).toHaveURL(new RegExp(`#/career/${CAREER.at(-2)!.id}$`));
   // A travelling camera would still be on its way at the first of these.
   await page.waitForTimeout(400);
   const early = await canvas.screenshot();

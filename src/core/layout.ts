@@ -269,6 +269,47 @@ const CONTACT_BOX = FIRST_BAY_BOX + BAY_COUNT;
 export const START_POSE: Readonly<{ x: number; z: number; heading: number }> =
   PLACE_BOXES[CAREER_BOX]!;
 
+/** The painted direction arrows' sizes: a shaft 0.7 m wide and a head 2.4 m across, 2.2 m long. */
+export const ARROW = { halfWidth: 0.35, headHalfWidth: 1.2, headLength: 2.2 } as const;
+
+/**
+ * The turn arrow on the apron: from just outside the garage's opening it runs 4 m toward the
+ * track, turns right on a 7 m circle and runs 4 m down the apron, the way the lap goes, so the
+ * first thing ahead of the car as it leaves the garage says which way to turn.
+ */
+export const APRON_ARROW = {
+  from: { x: GARAGE.x - GARAGE.deep / 2 - 2, z: GARAGE.z, heading: -Math.PI / 2 },
+  before: 4,
+  radius: 7,
+  turn: -Math.PI / 2,
+  after: 4,
+} as const;
+
+/** Where the track arrow is painted: on the main straight beside the apron, 6 m long. */
+const TRACK_ARROW_NEAR = { x: 70, z: -18, length: 6 } as const;
+
+function trackArrowPath(): { x: number; z: number }[] {
+  const at = nearestOnTrack(TRACK_ARROW_NEAR.x, TRACK_ARROW_NEAR.z, {
+    index: 0,
+    distance: 0,
+    along: 0,
+  }).index;
+  const x = TRACK.xz[at * 2]!;
+  const z = TRACK.xz[at * 2 + 1]!;
+  const h = TRACK.heading[at]!;
+  const half = TRACK_ARROW_NEAR.length / 2;
+  return [
+    { x: x - Math.sin(h) * half, z: z - Math.cos(h) * half },
+    { x: x + Math.sin(h) * half, z: z + Math.cos(h) * half },
+  ];
+}
+
+/**
+ * The track arrow: on the centre line of the main straight, beside the apron, pointing the way
+ * the lap is driven.
+ */
+export const TRACK_ARROW_PATH: readonly { x: number; z: number }[] = trackArrowPath();
+
 /** Which of `PLACE_BOXES` a route parks in, or −1 for Drive. An unknown project is the overview. */
 export function boxIndexFor(route: Route, known: Known): number {
   switch (route.space) {

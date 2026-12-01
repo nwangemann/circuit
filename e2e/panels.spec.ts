@@ -1,9 +1,10 @@
 import { expect, test } from '@playwright/test';
 import { PROJECTS } from '../src/content/projects.ts';
-import { CAREER as OLDEST_FIRST, PROFILE } from '../src/content/resume.ts';
+import { CAREER, PROFILE } from '../src/content/resume.ts';
 
-// The career is visited from the current role back in time: lap 1 is the current role.
-const CAREER = OLDEST_FIRST.toReversed();
+// Laps run with time: lap 1 is the first role and the last lap the current one, where Career
+// opens. The overview lists the stops newest first.
+const NEWEST = CAREER.toReversed();
 
 test('a career stop shows its panel, and Next and Previous step through the laps', async ({
   page,
@@ -34,12 +35,13 @@ test('the career overview lists every stop as a link to its lap', async ({ page 
   const panel = page.getByRole('complementary', { name: 'Career' });
   const links = panel.getByRole('listitem').getByRole('link');
   await expect(links).toHaveCount(CAREER.length);
-  for (const [i, stop] of CAREER.entries()) {
+  for (const [i, stop] of NEWEST.entries()) {
     await expect(links.nth(i)).toHaveAttribute('href', `#/career/${stop.id}`);
     await expect(links.nth(i)).toContainText(stop.role);
+    await expect(links.nth(i)).toContainText(`Lap ${CAREER.length - i}`);
   }
   await links.nth(2).click();
-  await expect(page).toHaveURL(new RegExp(`#/career/${CAREER[2]!.id}$`));
+  await expect(page).toHaveURL(new RegExp(`#/career/${NEWEST[2]!.id}$`));
 });
 
 test('opened from the keyboard, focus moves to the panel heading and Close returns it to the dock', async ({
@@ -47,16 +49,18 @@ test('opened from the keyboard, focus moves to the panel heading and Close retur
 }) => {
   await page.goto('/#/drive');
   await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible();
-  // Career opens at the current role, with focus on its heading.
+  // Career opens at the current role, the last lap, with focus on its heading; Next is off there.
   await page.keyboard.press('2');
-  const heading = page
-    .getByRole('complementary', { name: 'Career stop' })
-    .getByRole('heading', { name: CAREER[0]!.role });
+  const stopPanel = page.getByRole('complementary', { name: 'Career stop' });
+  const heading = stopPanel.getByRole('heading', { name: CAREER.at(-1)!.role });
   await expect(heading).toBeFocused();
-  await expect(page).toHaveURL(new RegExp(`#/career/${CAREER[0]!.id}$`));
-  // The side arrows still step from inside the panel.
-  await page.keyboard.press('ArrowRight');
-  await expect(page).toHaveURL(new RegExp(`#/career/${CAREER[1]!.id}$`));
+  await expect(page).toHaveURL(new RegExp(`#/career/${CAREER.at(-1)!.id}$`));
+  await expect(stopPanel).toContainText(`Lap ${CAREER.length} of ${CAREER.length}`);
+  await expect(stopPanel.getByRole('button', { name: 'Next' })).toBeDisabled();
+  await expect(stopPanel.getByRole('button', { name: 'Previous' })).toBeEnabled();
+  // The side arrows still step from inside the panel: back in time.
+  await page.keyboard.press('ArrowLeft');
+  await expect(page).toHaveURL(new RegExp(`#/career/${CAREER.at(-2)!.id}$`));
   // Tab to Close and press it: into Drive, focus on the dock's Drive link.
   const close = page.getByRole('button', { name: 'Close' });
   for (let i = 0; i < 12 && !(await close.evaluate((el) => el.matches(':focus'))); i++) {
@@ -150,7 +154,7 @@ test('the mini-map shows in Drive, with the car and links to the three places', 
   await expect(map).toBeVisible();
   // Career opens at the current role; the other two at their overviews.
   for (const [name, href] of [
-    ['Career', `#/career/${CAREER[0]!.id}`],
+    ['Career', `#/career/${CAREER.at(-1)!.id}`],
     ['Projects', '#/projects'],
     ['Contact', '#/contact'],
   ] as const) {
@@ -165,7 +169,7 @@ test('About opens a dialog that holds the keyboard, and Escape closes it without
   page,
 }) => {
   await page.goto('/#/career/hovrtek');
-  await expect(page.locator('p[role=status]')).toHaveText(/stop 5 of 7$/);
+  await expect(page.locator('p[role=status]')).toHaveText(/stop 3 of 7$/);
   await expect(page.locator('.resume-layer')).toHaveCount(0);
   const about = page.getByRole('button', { name: 'About' });
   await about.click();

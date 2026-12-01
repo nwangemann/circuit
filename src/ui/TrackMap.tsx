@@ -4,15 +4,15 @@ import { formatRoute } from '../core/route.ts';
 import { trackOutline } from '../core/track.ts';
 import { MAP_VIEW_BOX, lapMarkers, placeMarkers } from '../core/trackMap.ts';
 import { carPose } from '../state/carPose.ts';
-import { VISIT_ORDER, entryRoute } from '../state/known.ts';
+import { LAP_ORDER, entryRoute } from '../state/known.ts';
 
 const OUTLINE = trackOutline();
-const LAPS = lapMarkers(VISIT_ORDER.length);
+const LAPS = lapMarkers(LAP_ORDER.length);
 const PLACES = placeMarkers();
 
 /**
  * The lap chart: the circuit's outline with one marker per career stop, in lap order: lap 1,
- * the first marker after the start line, is the current role, and the laps go back in time. Each
+ * the first marker after the start line, is the first role, and the last is the current one. Each
  * marker is a link to its stop, named "Lap 3: role, organisation"; the stops up to `reached`
  * are filled and the open one is larger. With `reached` −1 (the overview) all are filled.
  */
@@ -25,7 +25,7 @@ export function LapChart({ reached, large = false }: { reached: number; large?: 
       aria-label="Lap chart: the career, one marker a stop"
     >
       <path className="track-map-line" d={OUTLINE} />
-      {VISIT_ORDER.map((stop, i) => {
+      {LAP_ORDER.map((stop, i) => {
         const at = LAPS[i]!;
         const lit = reached < 0 || i <= reached;
         const state = i === reached ? 'current' : lit ? 'reached' : 'ahead';

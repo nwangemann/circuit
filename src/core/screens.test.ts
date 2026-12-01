@@ -4,8 +4,9 @@ import { CAREER, PROFILE, SKILLS, formatRange } from '../content/resume.ts';
 import { DRIVE, type Route } from './route.ts';
 import { SKILLS_SHOWN, lapChart, screensFor, type ScreenSource } from './screens.ts';
 
-/** The stops as the scene gives them to the screens: the current role first. */
-const VISIT = CAREER.toReversed();
+/** The stops as the scene gives them to the screens: in lap order, the current role last. */
+const VISIT = CAREER;
+const NOW = CAREER.at(-1)!;
 
 const source: ScreenSource = {
   title: PROFILE.title,
@@ -25,11 +26,8 @@ describe('screensFor', () => {
   it('shows the title on the centre screen in Drive, with every lamp and marker lit', () => {
     const s = screensFor(DRIVE, source);
     // The title, and the current role's organisation and dates under it.
-    expect(s.centre).toEqual([
-      PROFILE.title,
-      `${VISIT[0]!.organisation} · ${formatRange(VISIT[0]!)}`,
-    ]);
-    expect(VISIT[0]!.end).toBeNull();
+    expect(s.centre).toEqual([PROFILE.title, `${NOW.organisation} · ${formatRange(NOW)}`]);
+    expect(NOW.end).toBeNull();
     expect(s.lamps).toBe(7);
     expect(s.laps.lit.every(Boolean)).toBe(true);
     expect(s.career.ticks.map((t) => t.year)).toEqual(VISIT.map((c) => c.start.slice(0, 4)));

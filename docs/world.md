@@ -21,15 +21,15 @@ Nothing in the scene copies a real series, team, circuit, car or sponsor. The ca
 
 ## Most recent first
 
-One rule decides every default: **whatever is shown or focused first is the most recent, most relevant experience.** The career is read from the current role back in time.
+One rule decides every default: **whatever is shown or focused first is the most recent, most relevant experience.** The laps themselves run with time, so the current role is the last lap, and the visit starts there (ADR 10).
 
-- **The site opens at the current role.** A bare address is Career, open at lap 1.
-- **Career opens at the current role.** The dock, the `2` key, the mini-map, a click on the garage and parking in it all open the current role's panel. The list of all seven is one level up (`Esc`).
-- **Lap 1 is the current role.** Next goes back in time, to lap 7, the first stop of the career. The status line counts the same way ("stop 1 of 7").
-- **The lap chart and the lap boards** follow: the first marker and the first board after the start line are the current role.
-- **The garage's screens:** away from Career the centre screen shows the title with the current role's organisation and dates; the career screen's first tick is the current role's year.
-- **The plain resume and the printed page** list the career newest first. They hold the career, skills and contact; the pinned projects are shown only in the scene.
-- The content itself (`src/content`) stays oldest first, the same as in trail; only the order of the visit is turned round (`VISIT_ORDER` and `entryRoute` in `src/state/known.ts`).
+- **Laps are counted in time.** Lap 1 is the first role of the career and lap 7 the current one. The status line counts the same way ("stop 7 of 7").
+- **The site opens at the current role.** A bare address is Career, open at lap 7 of 7.
+- **Career opens at the current role.** The dock, the `2` key, the mini-map, a click on the garage and parking in it all open the current role's panel. Previous goes back in time; Next is off at the last lap. The list of all seven is one level up (`Esc`).
+- **The lap chart and the lap boards** follow the laps: the first marker and the first board after the start line are lap 1, the first role, and driving a lap passes the career in order and ends at the current role. At the current role all seven start lamps are lit.
+- **The garage's screens:** away from Career the centre screen shows the title with the current role's organisation and dates; the career screen's ticks run from the first role's year to the current one's.
+- **Lists keep the current role at the top:** the Career overview's list, the plain resume and the printed page list the career newest first. The plain resume holds the career, skills and contact; the pinned projects are shown only in the scene.
+- The content itself (`src/content`) is oldest first, the same as in trail, and that is the lap order (`LAP_ORDER` and `entryRoute` in `src/state/known.ts`).
 
 ## Map
 
@@ -71,6 +71,7 @@ There are two modes, and the address decides which.
 
 Getting from one to the other:
 
+- **Which way the lap goes.** Two white arrows are painted on the ground in front of the garage: one on the apron that leaves the garage's opening and turns right, and one on the main straight beside the apron pointing down it, toward the name sign. Both are the first thing ahead of the car as it drives out.
 - **Drive up and park.** Each place has a painted box on the ground; the garage's is inside it, and the car drives in through its open front. While the car is in a box, a button names the place ("Open Career"). Pressing it, or slowing to a stop in the box for half a second, opens the place.
 - **In the paddock, driving is enough.** The pad is six slices, one a bay. While the car is on it, the project whose slice it is in is in focus: its bay stays lit, the others step back, and a small see-through card names it. Driving goes on. `Enter` opens that project's panel; `O` and `L` open its repository and its live page.
 - **Or open a place directly.** The dock, the number keys, the mini-map and any link open a place directly. The car is put in that place's box, facing out, away from the building, so that accelerating drives clear of it: it glides if it is near, and is simply placed there if it is far.
@@ -106,7 +107,7 @@ Arcade handling, written as pure maths in `core/car.ts` and stepped 120 times a 
 | Click or tap a building, a bay, the tower, a lap board | Opens it                                                                       | Opens it                                                                                |
 | Browser Back                                           | The previous place                                                             | The previous place                                                                      |
 
-Career stops at both ends (lap 1, the current role, and lap 7, the oldest). Projects wrap round. `2` and the dock's Career open the current role.
+Career stops at both ends (lap 1, the first role, and lap 7, the current one); the step that has nowhere to go is off. Projects wrap round. `2` and the dock's Career open the current role.
 
 ## Camera
 

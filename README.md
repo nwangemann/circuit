@@ -8,7 +8,7 @@ An interactive 3D resume for the browser. A small cartoon race circuit at blue h
 
 ## What is in it
 
-- **Career**, the first view: the garage, with the car parked nose out under the name. A summary and headline facts, then seven stops shown as laps 1 to 7, starting at the current role and going back in time, with a lap chart, a panel for each stop, start lamps that light up to the open stop, and seven numbered boards round the lap.
+- **Career**, the first view: the garage, with the car parked nose out under the name. A summary and headline facts, then seven stops shown as laps 1 to 7 in the order they happened, opening at lap 7, the current role, with a lap chart, a panel for each stop, start lamps that light up to the open stop, and seven numbered boards round the lap.
 - **Drive:** the panels close and the car can be driven anywhere, with only a key hint, a mini-map and the lap time on screen.
 - **Projects:** the six repositories pinned on GitHub, one per paddock bay, each with a small moving model and a panel with its screenshots and links.
 - **Contact:** the control tower, with links to GitHub and LinkedIn.
@@ -37,7 +37,7 @@ An interactive 3D resume for the browser. A small cartoon race circuit at blue h
 - **The resume is in the HTML.** It is rendered into the page at build time, so it shows before any script runs and the page is the whole resume with JavaScript off. The scene loads over it and they cross-fade.
 - **The address is the source of truth.** Controls change the route; the car is parked at the route's place and one camera follows: a chase camera while driving, a fixed station at each place, framed for any screen shape and kept clear of the panel.
 - **It degrades on purpose.** Without WebGL, or if the graphics context is lost, the plain resume stands in. With reduced motion the camera cuts and the scene holds still. Every place can be reached and read by keyboard alone, without driving.
-- **It is measured.** On a recent laptop a frame costs under 5 ms at the 95th percentile and the busiest moment is 81 draw calls; the scene is on screen 0.6 s after a cold load on a fast connection; all the JavaScript is 304 KB gzipped. See [performance](docs/performance.md).
+- **It is measured.** On a recent laptop a frame costs under 5 ms at the 95th percentile and the busiest moment is 81 draw calls; the scene is on screen 0.6 s after a cold load on a fast connection; all the JavaScript is 305 KB gzipped. See [performance](docs/performance.md).
 
 This is the same resume as the sibling project trail, with the same content and the same links, shown as a different world. Nothing in the scene copies a real racing series, team, circuit, car or sponsor.
 

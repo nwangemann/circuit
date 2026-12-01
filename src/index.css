@@ -890,6 +890,16 @@ html.scene-loading .scene-loader {
   background: var(--panel-edge);
 }
 
+/* Previous or Next at the first or last career stop: nowhere to go. */
+.panel-footer button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.panel-footer button:disabled:hover {
+  background: var(--edge-soft);
+}
+
 .panel-footer {
   display: flex;
   gap: 0.5rem;

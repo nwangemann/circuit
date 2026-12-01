@@ -6,9 +6,25 @@ import {
   NearestFilter,
   SRGBColorSpace,
 } from 'three';
-import { GANTRY, GRID_POSE, PAVED, PLACE_BOXES } from '../core/layout.ts';
+import {
+  APRON_ARROW,
+  ARROW,
+  GANTRY,
+  GRID_POSE,
+  PAVED,
+  PLACE_BOXES,
+  TRACK_ARROW_PATH,
+} from '../core/layout.ts';
 import { PALETTE } from '../core/palette.ts';
-import { band, pavedMesh, ribbon, boxOutlines, type FlatMesh } from '../core/ribbon.ts';
+import {
+  arrowMesh,
+  band,
+  boxOutlines,
+  pavedMesh,
+  ribbon,
+  turnPath,
+  type FlatMesh,
+} from '../core/ribbon.ts';
 import { TRACK, TRACK_HALF_WIDTH } from '../core/track.ts';
 
 /** The grass, 600 m square, centred on the origin. */
@@ -22,7 +38,7 @@ const PAVED_Y = 0.015;
 const TRACK_Y = 0.02;
 const PAVED_OFFSET = -2;
 const TRACK_OFFSET = -4;
-/** Paint on the tarmac: edge lines, the start line and the grid slot. */
+/** Paint on the tarmac: edge lines, the start line, the grid slot and the direction arrows. */
 const PAINT_Y = 0.03;
 const PAINT_OFFSET = -6;
 
@@ -74,13 +90,25 @@ function edgeLines(): FlatMesh {
   return merge(band(TRACK, outer, inner, PAINT_Y), band(TRACK, -inner, -outer, PAINT_Y));
 }
 
+/** How many pieces the apron arrow's turn is cut into. */
+const ARROW_TURN_STEPS = 10;
+
+/** The two direction arrows: the turn on the apron and the one on the main straight. */
+function directionArrows(): FlatMesh {
+  const { from, ...turn } = APRON_ARROW;
+  return merge(
+    arrowMesh(turnPath(from, turn, ARROW_TURN_STEPS), ARROW, PAINT_Y),
+    arrowMesh(TRACK_ARROW_PATH, ARROW, PAINT_Y),
+  );
+}
+
 function makeGround() {
   return {
     track: toGeometry(ribbon(TRACK, TRACK_HALF_WIDTH, TRACK_Y)),
     paved: toGeometry(pavedMesh(Object.values(PAVED), PAVED_Y)),
     lines: toGeometry(
       merge(
-        edgeLines(),
+        merge(edgeLines(), directionArrows()),
         boxOutlines(
           PLACE_BOXES,
           PLACE_BOX.halfAcross,
@@ -159,7 +187,8 @@ function StartAndGrid() {
 /**
  * The ground: grass, the tarmac ribbon round the lap, and the paved shapes beside it (the apron,
  * the paddock pad, the tower pad and their links), in flat colours; and the paint on it: white
- * edge lines round the lap and a box at every place (one mesh together), the chequered start
+ * edge lines round the lap, a box at every place and the two direction arrows that show which
+ * way the lap is driven as the car leaves the garage (one mesh together), the chequered start
  * line at the gantry and the grid slot.
  */
 export function Ground() {

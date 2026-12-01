@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react';
-import { DRIVE, stepRoute, type Route } from '../core/route.ts';
+import { DRIVE, sameRoute, stepRoute, type Route } from '../core/route.ts';
 import { lastInputWasKeyboard } from '../state/input.ts';
 import { KNOWN } from '../state/known.ts';
 import { go } from '../state/route.ts';
@@ -80,10 +80,21 @@ export function Panel({
         <footer className="panel-footer">
           {hasItems && (
             <>
-              <button type="button" aria-keyshortcuts="ArrowLeft" onClick={() => go(previous)}>
+              {/* Career stops at both ends, so at the first or last lap one of these is off. */}
+              <button
+                type="button"
+                aria-keyshortcuts="ArrowLeft"
+                disabled={sameRoute(previous, route)}
+                onClick={() => go(previous)}
+              >
                 Previous <KeyCap>←</KeyCap>
               </button>
-              <button type="button" aria-keyshortcuts="ArrowRight" onClick={() => go(next)}>
+              <button
+                type="button"
+                aria-keyshortcuts="ArrowRight"
+                disabled={sameRoute(next, route)}
+                onClick={() => go(next)}
+              >
                 Next <KeyCap>→</KeyCap>
               </button>
             </>

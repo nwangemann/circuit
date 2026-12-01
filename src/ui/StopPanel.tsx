@@ -1,21 +1,22 @@
 import { PROFILE, formatRange } from '../content/resume.ts';
-import { VISIT_ORDER } from '../state/known.ts';
+import { LAP_ORDER } from '../state/known.ts';
 import { formatRoute, type Route } from '../core/route.ts';
 import { Panel } from './Panel.tsx';
 import { LapChart } from './TrackMap.tsx';
 
 /**
  * One career stop: the lap, the role, where and when, and what was done and learned there. Laps
- * are counted in the order of the visit: lap 1 is the current role, and Next goes back in time.
+ * are counted in the order they happened: lap 1 is the first role and the last lap the current
+ * one. Career opens at the last lap, and Previous goes back in time.
  */
 export function StopPanel({ route, index }: { route: Route; index: number }) {
-  const stop = VISIT_ORDER[index];
+  const stop = LAP_ORDER[index];
   if (!stop) return null;
   return (
     <Panel
       route={route}
       label="Career stop"
-      eyebrow={`Lap ${index + 1} of ${VISIT_ORDER.length}`}
+      eyebrow={`Lap ${index + 1} of ${LAP_ORDER.length}`}
       heading={stop.role}
     >
       <p className="panel-lead">
@@ -54,13 +55,16 @@ export function StopPanel({ route, index }: { route: Route; index: number }) {
   );
 }
 
+/** The stops with their lap index, newest first, for the overview's list. */
+const NEWEST_FIRST = LAP_ORDER.map((stop, i) => ({ stop, i })).toReversed();
+
 /**
  * The career overview: the summary and the headline facts, then the seven stops as links, the
- * current role first, each a lap.
+ * current role (the last lap) first, as a written resume lists them.
  */
 export function CareerPanel({ route }: { route: Route }) {
   return (
-    <Panel route={route} label="Career" eyebrow={`${VISIT_ORDER.length} laps`} heading="Career">
+    <Panel route={route} label="Career" eyebrow={`${LAP_ORDER.length} laps`} heading="Career">
       <p className="panel-lead">{PROFILE.summary}</p>
       {/* A line of short facts, not a list: the stops below are the panel's one list. */}
       <p className="career-facts">
@@ -72,7 +76,7 @@ export function CareerPanel({ route }: { route: Route }) {
       </p>
       <LapChart reached={-1} large />
       <ol className="panel-list">
-        {VISIT_ORDER.map((stop, i) => (
+        {NEWEST_FIRST.map(({ stop, i }) => (
           <li key={stop.id}>
             <a href={formatRoute({ space: 'career', stop: stop.id })}>
               <span className="panel-list-eyebrow">Lap {i + 1}</span>

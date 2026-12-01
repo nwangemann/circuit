@@ -12,7 +12,7 @@ export interface ScreenSource {
   /** `PROFILE.title`. */
   title: string;
   /**
-   * The career stops in the order of the visit: the current role first, then back in time.
+   * The career stops in lap order: the first role first, the current role last.
    * `range` is `formatRange(stop)`.
    */
   stops: readonly {
@@ -49,7 +49,7 @@ export const SKILLS_SHOWN = 6;
 /**
  * The screens for a route. `page` moves the skills on one line at a time (0 under reduced
  * motion). At a career stop the centre screen names the lap and everything that counts laps
- * lights up to it (lap 1 is the current role); anywhere else all seven are lit and the centre
+ * lights up to it (the last lap is the current role); anywhere else all seven are lit and the centre
  * screen carries the title and the current role's organisation and dates, or at the career
  * overview the career's span.
  */
@@ -66,8 +66,8 @@ export function screensFor(route: Route, source: ScreenSource, page = 0): Screen
   if (stop) centre = [`Lap ${at + 1} of ${count}`, stop.organisation, stop.range];
   else if (route.space === 'career') centre = ['Career', source.span];
   else {
-    // Most recent first: away from Career the screen names the current role.
-    const now = source.stops[0];
+    // Most recent first: away from Career the screen names the current role, the last lap.
+    const now = source.stops.at(-1);
     centre = now ? [source.title, `${now.organisation} · ${now.range}`] : [source.title];
   }
 

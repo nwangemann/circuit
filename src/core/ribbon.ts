@@ -144,3 +144,97 @@ export function boxOutlines(
   }
   return { positions, indices };
 }
+
+/** A point on the ground, metres. */
+export interface GroundPoint {
+  x: number;
+  z: number;
+}
+
+/** The unit vector a heading faces along. */
+const ahead = (h: number) => ({ x: Math.sin(h), z: Math.cos(h) });
+
+/**
+ * The centre line of a path that starts at `from`, runs `before` metres along its heading,
+ * turns through `turn` radians on a circle of `radius` (negative turns right, as steering
+ * right makes the heading smaller), then runs `after` metres more. The arc is cut into `steps`
+ * pieces. Heading 0 faces +Z and grows toward +X.
+ */
+export function turnPath(
+  from: Placed,
+  { before, radius, turn, after }: { before: number; radius: number; turn: number; after: number },
+  steps: number,
+): GroundPoint[] {
+  const f = ahead(from.heading);
+  const start = { x: from.x + f.x * before, z: from.z + f.z * before };
+  const points: GroundPoint[] = [{ x: from.x, z: from.z }, start];
+  // The left of the heading is (cos h, −sin h); the turn's centre is on the side it turns to.
+  const side = Math.sign(turn);
+  const centre = {
+    x: start.x + side * Math.cos(from.heading) * radius,
+    z: start.z - side * Math.sin(from.heading) * radius,
+  };
+  for (let i = 1; i <= steps; i++) {
+    const h = from.heading + (turn * i) / steps;
+    points.push({
+      x: centre.x - side * Math.cos(h) * radius,
+      z: centre.z + side * Math.sin(h) * radius,
+    });
+  }
+  const end = points.at(-1)!;
+  const g = ahead(from.heading + turn);
+  points.push({ x: end.x + g.x * after, z: end.z + g.z * after });
+  return points;
+}
+
+/**
+ * A painted arrow along a path: a shaft `2 × halfWidth` wide along `path`, and a triangular
+ * head `2 × headHalfWidth` across and `headLength` long beyond its last point, at height `y`.
+ * Every triangle faces up.
+ */
+export function arrowMesh(
+  path: readonly GroundPoint[],
+  {
+    halfWidth,
+    headHalfWidth,
+    headLength,
+  }: { halfWidth: number; headHalfWidth: number; headLength: number },
+  y: number,
+): FlatMesh {
+  const n = path.length;
+  const positions: number[] = [];
+  const indices: number[] = [];
+  const direction = (i: number) => {
+    const a = path[Math.max(0, i - 1)]!;
+    const b = path[Math.min(n - 1, i + 1)]!;
+    const len = Math.hypot(b.x - a.x, b.z - a.z) || 1;
+    return { x: (b.x - a.x) / len, z: (b.z - a.z) / len };
+  };
+  for (let i = 0; i < n; i++) {
+    const p = path[i]!;
+    const d = direction(i);
+    // Left of the direction of travel: (d.z, −d.x) in x, z.
+    positions.push(p.x + d.z * halfWidth, y, p.z - d.x * halfWidth);
+    positions.push(p.x - d.z * halfWidth, y, p.z + d.x * halfWidth);
+    if (i > 0) {
+      const l0 = (i - 1) * 2;
+      indices.push(l0, l0 + 1, l0 + 2, l0 + 1, l0 + 3, l0 + 2);
+    }
+  }
+  const last = path[n - 1]!;
+  const d = direction(n - 1);
+  const base = positions.length / 3;
+  positions.push(last.x + d.z * headHalfWidth, y, last.z - d.x * headHalfWidth);
+  positions.push(last.x - d.z * headHalfWidth, y, last.z + d.x * headHalfWidth);
+  positions.push(last.x + d.x * headLength, y, last.z + d.z * headLength);
+  indices.push(base, base + 1, base + 2);
+  const mesh = { positions: new Float32Array(positions), indices: new Uint32Array(indices) };
+  // Wind every triangle anticlockwise seen from above, whichever way the path runs.
+  for (let t = 0; t < indices.length / 3; t++) {
+    if (faceUp(mesh, t) < 0) {
+      const k = t * 3;
+      [mesh.indices[k + 1], mesh.indices[k + 2]] = [mesh.indices[k + 2]!, mesh.indices[k + 1]!];
+    }
+  }
+  return mesh;
+}

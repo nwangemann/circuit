@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test';
 import { CAREER } from '../src/content/resume.ts';
 
-// The career is visited from the current role back in time: Career opens at the current role.
-const VISIT = CAREER.toReversed();
-const stopAt = (i: number) => new RegExp(`#/career/${VISIT[i]!.id}$`);
+// Laps run with time (lap 1 the first role); Career opens at the last lap, the current role.
+const LAST = CAREER.length - 1;
+const stopAt = (i: number) => new RegExp(`#/career/${CAREER[i]!.id}$`);
 
 test('the site opens on Career at the current role, adding nothing to history', async ({
   page,
@@ -12,10 +12,10 @@ test('the site opens on Career at the current role, adding nothing to history', 
   await page.goto('about:blank');
   await page.goto('/');
   await expect(page.getByRole('complementary', { name: 'Career stop' })).toBeVisible();
-  await expect(page.locator('p[role=status]')).toHaveText(/stop 1 of 7$/);
+  await expect(page.locator('p[role=status]')).toHaveText(/stop 7 of 7$/);
   await expect(
     page.getByRole('complementary', { name: 'Career stop' }).getByRole('heading', { level: 2 }),
-  ).toHaveText(VISIT[0]!.role);
+  ).toHaveText(CAREER[LAST]!.role);
   // The bare address is left as it is.
   expect(new URL(page.url()).hash).toBe('');
   await page.goBack();
@@ -28,14 +28,14 @@ test('the keys move through the sections, into Drive and back to the last place'
   await page.goto('/?perf');
   // The perf overlay's <output> is a status too: take the status line itself.
   const status = page.locator('p[role=status]');
-  await expect(status).toHaveText(/stop 1 of 7$/);
+  await expect(status).toHaveText(/stop 7 of 7$/);
   // The scene must be drawing first: a key pressed before it listens is lost.
   await expect(page.locator('output.perf')).toHaveAttribute('data-frames', /[1-9]/);
 
   const steps: [string, RegExp, RegExp][] = [
-    ['ArrowRight', stopAt(1), /stop 2 of 7$/],
-    ['ArrowRight', stopAt(2), /stop 3 of 7$/],
-    ['ArrowLeft', stopAt(1), /stop 2 of 7$/],
+    ['ArrowLeft', stopAt(LAST - 1), /stop 6 of 7$/],
+    ['ArrowLeft', stopAt(LAST - 2), /stop 5 of 7$/],
+    ['ArrowRight', stopAt(LAST - 1), /stop 6 of 7$/],
     ['Escape', /#\/career$/, /^Career: all 7 stops/],
     ['Escape', /#\/drive$/, /^Drive/],
     // Escape in Drive goes back to the last place.
@@ -53,7 +53,7 @@ test('the keys move through the sections, into Drive and back to the last place'
 
   // From a place, holding the brake (or the throttle) drives away: into Drive.
   await page.keyboard.press('2');
-  await expect(page).toHaveURL(stopAt(0));
+  await expect(page).toHaveURL(stopAt(LAST));
   await page.keyboard.down('KeyS');
   await expect(page).toHaveURL(/#\/drive$/, { timeout: 10_000 });
   await page.keyboard.up('KeyS');
@@ -66,7 +66,7 @@ test('keys are matched by position, and a focused control keeps Enter and Space'
   await page.goto('/?perf#/career');
   await expect(page.locator('output.perf')).toHaveAttribute('data-frames', /[1-9]/);
   // D steps on a visit (it steers only while driving).
-  // From the overview, onward opens the current role.
+  // From the overview, onward opens lap 1.
   await page.keyboard.press('KeyD');
   await expect(page).toHaveURL(stopAt(0));
   await page.keyboard.press('KeyA');

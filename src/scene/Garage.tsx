@@ -37,7 +37,7 @@ import { GARAGE, SIGN } from '../core/layout.ts';
 import { PALETTE } from '../core/palette.ts';
 import type { Route } from '../core/route.ts';
 import { lapChart, screensFor, type ScreenSource } from '../core/screens.ts';
-import { VISIT_ORDER, entryRoute } from '../state/known.ts';
+import { LAP_ORDER, entryRoute } from '../state/known.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
 import { currentRoute, subscribeRoute } from '../state/route.ts';
 import { opens } from './clickable.ts';
@@ -53,8 +53,8 @@ const CAREER_ROUTE: Route = entryRoute('career');
 /** Everything the screens may show, from the content. */
 const SOURCE: ScreenSource = {
   title: PROFILE.title,
-  // In the order of the visit: the current role first.
-  stops: VISIT_ORDER.map((s) => ({
+  // In lap order: the first role first, the current role last.
+  stops: LAP_ORDER.map((s) => ({
     id: s.id,
     role: s.role,
     organisation: s.organisation,
