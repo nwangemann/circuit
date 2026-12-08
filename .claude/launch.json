@@ -1,0 +1,23 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "circuit-web",
+      "runtimeExecutable": "/bin/zsh",
+      "runtimeArgs": [
+        "-c",
+        "export PATH=$HOME/.local/node/bin:$PATH && npx vite --port 5178 --strictPort"
+      ],
+      "port": 5178
+    },
+    {
+      "name": "circuit-build",
+      "runtimeExecutable": "/bin/zsh",
+      "runtimeArgs": [
+        "-c",
+        "export PATH=$HOME/.local/node/bin:$PATH && npm run build && npx vite preview --port 4183 --strictPort"
+      ],
+      "port": 4183
+    }
+  ]
+}

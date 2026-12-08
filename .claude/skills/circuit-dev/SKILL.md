@@ -26,10 +26,7 @@ Load the `web-stack` skill first (a user-level skill, kept outside this reposito
 
 ## Preview pane
 
-The workspace `.claude/launch.json` (in the folder above this repository) defines `circuit-web` on port 5178. The preview tool looks for `.claude/launch.json` in this repo, not the workspace's, so `preview_start` by name fails from here:
-
-- If something is already listening on 5178, open it by URL (`preview_start` with `url`).
-- Otherwise start the dev server from Bash in the background (`npx vite --port 5178 --strictPort`), open it by URL, and stop it when done.
+The repo's `.claude/launch.json` defines `circuit-web` on port 5178 and `circuit-build` (port 4183) for the production build. Start them with the preview tool, never with Bash. If something is already listening on the port, open it by URL (`preview_start` with `url`).
 
 Open a place directly by its link, for example `http://localhost:5178/#/projects/solar`.
 
