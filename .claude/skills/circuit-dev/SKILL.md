@@ -11,7 +11,7 @@ Node 24+ must be on PATH.
 
 ## Shared know-how
 
-Load the `web-stack` skill first (user-level, `~/.claude/skills/web-stack/SKILL.md`; it is not part of this repository). It covers Node on PATH, lint, formatting, commit hooks, Vite, the preview pane and Playwright. Its `three.md` covers three.js and React Three Fiber. This file holds only what is particular to circuit.
+Load the `web-stack` skill first (a user-level skill, kept outside this repository). It covers Node on PATH, lint, formatting, commit hooks, Vite, the preview pane and Playwright. Its `three.md` covers three.js and React Three Fiber. This file holds only what is particular to circuit.
 
 ## Commands
 
@@ -26,7 +26,7 @@ Load the `web-stack` skill first (user-level, `~/.claude/skills/web-stack/SKILL.
 
 ## Preview pane
 
-The workspace `.claude/launch.json` (in `/Users/nate/Code`) defines `circuit-web` on port 5178. The preview tool looks for `.claude/launch.json` in this repo, not the workspace's, so `preview_start` by name fails from here:
+The workspace `.claude/launch.json` (in the folder above this repository) defines `circuit-web` on port 5178. The preview tool looks for `.claude/launch.json` in this repo, not the workspace's, so `preview_start` by name fails from here:
 
 - If something is already listening on 5178, open it by URL (`preview_start` with `url`).
 - Otherwise start the dev server from Bash in the background (`npx vite --port 5178 --strictPort`), open it by URL, and stop it when done.
