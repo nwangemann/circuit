@@ -12,3 +12,7 @@ The routine and the plan layout come from the maintainer's workspace guidance, w
 
 - Check command: `npm run check`. Dev skill: `circuit-dev`.
 - Plan: `dev/plan.md`. Its "How to work this plan" section is the procedure, and `dev/specs.md` has every size and number.
+
+## Public text
+
+- Nothing that waits on the maintainer is ever committed: no "waiting on the person", "held for the person", "to confirm", "nobody has heard it", open questions, pending decisions or review points in code comments, docs, ADRs, the changelog or test names. Such notes live in `dev/`, or are reworded as a plain fact (a known limit in a user's words in the README, a design fact in an ADR).
