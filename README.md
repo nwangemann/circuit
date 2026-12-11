@@ -47,7 +47,6 @@ This is the same resume as the sibling project trail, with the same content and 
 - The props in the garage (cabinets, tyres, the table) and the trees are not solid: the car passes through them.
 - On a phone the lap chart's markers are smaller than a thumb; Previous and Next do the same job.
 - There is no sound.
-- There is no link preview image or content security policy yet.
 
 ## Stack
 
@@ -65,36 +64,7 @@ npm install
 npm run dev
 ```
 
-Then open http://localhost:5173. Add `?perf` for draw calls and frame times, `?quality=off` to pin the resolution, and `?plain` for the plain resume.
-
-## Check it
-
-```bash
-npm run check      # types, lint, formatting, unit tests, docs, bundle size
-npm run test:e2e   # the production build in headless Chromium
-npm run test:pages # the build under /circuit/, as GitHub Pages serves it
-npm run perf       # load times, frame work and draw calls on the GPU
-```
-
-## Deploy
-
-The site is served by GitHub Pages from `.github/workflows/deploy.yml` (ADR 9). Pushing a `v*` tag deploys that tag; a manual run of the workflow deploys the tag or commit it is given. Work on `main` does not go live by itself.
-
-## Refresh the pinned projects
-
-```bash
-GITHUB_TOKEN=$(gh auth token) npm run pinned
-```
-
-## Compare the content with trail
-
-The resume content is a copy of trail's. With trail checked out beside this repository:
-
-```bash
-npm run content:diff
-```
-
-No output means the two match.
+Then open http://localhost:5173.
 
 ## Docs
 
@@ -105,6 +75,7 @@ No output means the two match.
 - [Performance](docs/performance.md)
 - [Dependencies](docs/dependencies.md)
 - [Data sources](docs/data-sources.md)
+- [Development: checks, deploys and upkeep](docs/development.md)
 - [How it was built with an AI agent](docs/ai-workflow.md)
 
 ## Licence
