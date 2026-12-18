@@ -52,6 +52,19 @@ Budget: 8 ms at the 95th percentile and 150 draw calls, in any view. The median 
 
 The adaptive resolution stayed at the device's full pixel ratio throughout.
 
+### The lit look with all the tarmac wet
+
+Taken on 2026-12-17 in the development server with `?look`, at 1280 × 720 and 2×, before and after the wet ground grew from the main straight to the whole lap and every paved place. The mirror's picture is drawn once a frame either way; what grows is the share of the window the wet surface covers.
+
+| View              | Frame work before, median | After, median | 95th percentile after | Draw calls |
+| ----------------- | ------------------------- | ------------- | --------------------- | ---------- |
+| The grid          | 0.7 ms                    | 0.8 ms        | 2.6 ms                | 73         |
+| Career overview   | 1.3 ms                    | 0.9 ms        | 2.2 ms                | 97         |
+| Projects overview | 1.6 ms                    | 1.5 ms        | 1.9 to 4.6 ms         | 142        |
+| Contact           | 1.2 ms                    | 1.2 to 1.5 ms | 2.8 to 3.1 ms         | 85         |
+
+The medians did not move by more than the run-to-run spread. Draw calls count both pictures of the scene.
+
 ### Triangles and memory
 
 From `?perf` and the browser's own counters, after a forced garbage collection.

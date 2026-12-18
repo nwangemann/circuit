@@ -4,8 +4,10 @@ import {
   AdditiveBlending,
   HalfFloatType,
   Matrix4,
+  NotEqualStencilFunc,
   PerspectiveCamera,
   Plane,
+  ReplaceStencilOp,
   ShaderMaterial,
   Vector2,
   Vector3,
@@ -17,9 +19,9 @@ import {
   type Scene,
   type WebGLRenderer,
 } from 'three';
-import { WET, isWet } from '../core/layout.ts';
+import { WET } from '../core/layout.ts';
 import { WET_LOOK } from '../core/look.ts';
-import { joined, keepWhere, pavedMesh, ribbon } from '../core/ribbon.ts';
+import { joined, pavedMesh, ribbon } from '../core/ribbon.ts';
 import { FOG } from '../core/sky.ts';
 import { TRACK, TRACK_HALF_WIDTH } from '../core/track.ts';
 import { toGeometry } from './flatGeometry.ts';
@@ -30,13 +32,14 @@ const MIRROR_PRIORITY = 0.5;
 /** Above the tarmac's layers and below the paint's (`Ground.tsx`). */
 const WET_OFFSET = -5;
 
-/** The wet ground as one mesh: the main straight's part of the ribbon, the apron and the garage floor. */
+/**
+ * The wet ground as one mesh: the whole track and every paved shape. The shapes overlap, and
+ * the surface adds its light to the picture, so the material marks each pixel it draws and
+ * draws none twice (`ONCE`).
+ */
 function wetGeometry() {
   return toGeometry(
-    joined(
-      keepWhere(ribbon(TRACK, TRACK_HALF_WIDTH, WET_LOOK.y), isWet),
-      pavedMesh(WET.paved, WET_LOOK.y),
-    ),
+    joined(ribbon(TRACK, TRACK_HALF_WIDTH, WET_LOOK.y), pavedMesh(WET.paved, WET_LOOK.y)),
   );
 }
 
@@ -119,7 +122,19 @@ const SHARED_UNIFORMS = () => ({
   uFade: { value: new Vector2(FOG.near, FOG.far) },
 });
 
+/**
+ * Draw a pixel only where the wet ground has not been drawn this frame, and mark it. Needs a
+ * stencil buffer on what the frame is drawn into (`Look.tsx`).
+ */
+const ONCE = {
+  stencilWrite: true,
+  stencilRef: 1,
+  stencilFunc: NotEqualStencilFunc,
+  stencilZPass: ReplaceStencilOp,
+} as const;
+
 const SURFACE = {
+  ...ONCE,
   vertexShader: WET_VERTEX,
   transparent: true,
   blending: AdditiveBlending,

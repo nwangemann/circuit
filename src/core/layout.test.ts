@@ -68,7 +68,7 @@ import {
 } from './layout.ts';
 import { projectPoint } from './project.ts';
 import { turnPath } from './ribbon.ts';
-import { TRACK, TRACK_HALF_WIDTH, nearestOnTrack, poseAt } from './track.ts';
+import { TRACK, TRACK_HALF_WIDTH, nearestOnTrack, poseAt, trackLength } from './track.ts';
 
 const nearest = () => ({ index: 0, distance: 0, along: 0 });
 
@@ -875,19 +875,27 @@ describe('the wet ground', () => {
     expect(isWet(START_POSE.x, START_POSE.z)).toBe(true);
     expect(isWet(86, 0)).toBe(true);
   });
-  it('is not the far side of the lap, the paddock or the tower pad', () => {
-    expect(isWet(PAVED.pad.x, PAVED.pad.z)).toBe(false);
-    expect(isWet(PAVED.towerPad.x, PAVED.towerPad.z)).toBe(false);
-    expect(isWet(-80, 44)).toBe(false);
+  it('is every place and its link', () => {
+    expect(isWet(PAVED.pad.x, PAVED.pad.z)).toBe(true);
+    expect(isWet(PAVED.towerPad.x, PAVED.towerPad.z)).toBe(true);
+    expect(isWet(53, -28)).toBe(true);
+    expect(isWet(-85, 12)).toBe(true);
+    expect(WET.paved).toEqual(Object.values(PAVED));
   });
-  it('covers the whole width of the main straight, and only tarmac counts as wet track', () => {
-    const out = nearest();
-    for (let z = WET.straight.minZ + 2; z < WET.straight.maxZ - 12; z += 4) {
-      const { index } = nearestOnTrack(70, z, out);
-      const x = TRACK.xz[index * 2]!;
-      expect(x - TRACK_HALF_WIDTH).toBeGreaterThan(WET.straight.minX);
-      expect(x + TRACK_HALF_WIDTH).toBeLessThan(WET.straight.maxX);
+  it('is the whole lap, edge to edge, and no grass', () => {
+    const pose = { x: 0, z: 0, heading: 0 };
+    for (let s = 0; s < trackLength; s += 5) {
+      poseAt(s, pose);
+      // The car's left at heading h is (cos h, −sin h).
+      const lx = Math.cos(pose.heading);
+      const lz = -Math.sin(pose.heading);
+      for (const across of [-TRACK_HALF_WIDTH + 0.3, 0, TRACK_HALF_WIDTH - 0.3]) {
+        expect(isWet(pose.x + lx * across, pose.z + lz * across)).toBe(true);
+      }
     }
+    expect(isWet(0, 0)).toBe(false);
+    expect(isWet(-110, -90)).toBe(false);
+    expect(isWet(BOUNDS.maxX - 2, BOUNDS.maxZ - 2)).toBe(false);
   });
 });
 

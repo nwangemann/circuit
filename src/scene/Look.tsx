@@ -69,7 +69,12 @@ interface Pipeline {
 function createPipeline(): Pipeline {
   // Half floats, so a boosted lamp keeps its brightness for the bloom; multisampled, since the
   // canvas's own antialiasing does not reach a render target.
-  const target = new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: 4 });
+  const target = new WebGLRenderTarget(1, 1, {
+    type: HalfFloatType,
+    samples: 4,
+    // The wet ground draws each pixel once (`Wet.tsx`).
+    stencilBuffer: true,
+  });
   const bloom = new UnrealBloomPass(new Vector2(1, 1), LOOK.strength, LOOK.radius, LOOK.threshold);
   const highPass = bloom.highPassUniforms as { smoothWidth: { value: number } };
   highPass.smoothWidth.value = LOOK.thresholdSoft;
