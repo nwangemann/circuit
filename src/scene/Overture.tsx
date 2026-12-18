@@ -40,6 +40,9 @@ const HELD_PREVIEW = (() => {
   return SPACES.find((s) => s === v) ?? null;
 })();
 
+/** Whether the page was last told the show is playing (`data-show-playing` on the root). */
+let shown = false;
+
 function skip() {
   clock.time = OVERTURE.duration;
 }
@@ -82,6 +85,11 @@ export function Overture() {
     }
     if (clock.playing || !show.done) overtureAt(clock.time, rest, show);
     clock.playing = clock.playing && (!show.done || HELD_AT !== null);
+    // The page hides the corner's buttons, except the plain resume, while the show plays.
+    if (shown !== clock.playing) {
+      shown = clock.playing;
+      document.documentElement.toggleAttribute('data-show-playing', shown);
+    }
     if (!clock.playing) answerPreview(dt);
   }, SHOW_PRIORITY);
   return null;

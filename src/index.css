@@ -376,6 +376,11 @@ html.scene-loading .scene-loader {
   background: var(--panel-edge);
 }
 /* Top right: About and the plain resume. */
+/* While the opening show plays only the plain resume link shows in the corner (scene/Overture.tsx). */
+:root[data-show-playing] .corner-links > :not(.plain-link) {
+  visibility: hidden;
+}
+
 .corner-links {
   position: fixed;
   top: calc(0.5rem + env(safe-area-inset-top));
@@ -624,16 +629,7 @@ html.scene-loading .scene-loader {
   margin: 0;
 }
 
-.landing-label {
-  color: var(--accent);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
 .landing-name {
-  margin-top: 0.35rem !important;
   font-size: clamp(1.75rem, min(6vw, 9dvh), 3.25rem);
   font-weight: 800;
   line-height: 1.05;
@@ -651,7 +647,6 @@ html.scene-loading .scene-loader {
   align-items: center;
   gap: 0 0.5rem;
   min-height: 44px;
-  margin-top: 0.4rem;
   color: var(--text);
   font-size: 0.95rem;
   text-decoration: none;
@@ -659,11 +654,6 @@ html.scene-loading .scene-loader {
 
 .landing-now:hover span:last-child {
   text-decoration: underline;
-}
-
-.landing-now-label {
-  color: var(--text-muted);
-  white-space: nowrap;
 }
 
 /* The card holds the dock: in its flow, not fixed to the screen. */

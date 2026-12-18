@@ -11,6 +11,17 @@ import { Dock } from './Dock.tsx';
 /** The current role: the last lap (most recent first). */
 const CURRENT = LAP_ORDER.at(-1);
 
+/**
+ * The current role's titles besides the one the card already gives (`PROFILE.title`), so that
+ * title is said once: "Senior Software Engineer, Development Lead and AI Guild Lead" leaves
+ * "Development Lead and AI Guild Lead".
+ */
+const OTHER_TITLES = (() => {
+  const role = CURRENT?.role ?? '';
+  const lead = `${PROFILE.title}, `;
+  return role.startsWith(lead) ? role.slice(lead.length) : role;
+})();
+
 /** Whether the page opened on the landing with motion allowed: then the opening show plays. */
 const SHOW_PLAYS = currentRoute().space === 'landing' && !prefersReducedMotion();
 
@@ -47,8 +58,8 @@ function useArrival(waits: boolean) {
 }
 
 /**
- * The landing's title card, over the resting frame on the grid: who this is, the current role
- * one press away, and the four destinations (the dock, held by the card here). Bottom left on a
+ * The landing's title card, over the resting frame on the grid: who this is (the name, the
+ * title, and the current role's other titles, one press from that role in Career), and the four destinations (the dock, held by the card here). Bottom left on a
  * wide window, the lower third otherwise. While the opening show plays, it rises with the show.
  */
 export function Landing() {
@@ -58,7 +69,6 @@ export function Landing() {
   useEffect(() => () => setPreview(null), []);
   return (
     <section ref={ref} className="landing-card" aria-label="Introduction">
-      <p className="landing-label">Interactive resume</p>
       <p className="landing-name" aria-hidden>
         {PROFILE.name}
       </p>
@@ -74,9 +84,8 @@ export function Landing() {
           onFocus={() => setPreview('career')}
           onBlur={() => setPreview(null)}
         >
-          <span className="landing-now-label">Current role</span>
           <span>
-            {CURRENT.role}, {CURRENT.organisation}
+            {OTHER_TITLES}, {CURRENT.organisation}
           </span>
         </a>
       )}

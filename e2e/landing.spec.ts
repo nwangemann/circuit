@@ -3,6 +3,8 @@ import { CAREER, PROFILE } from '../src/content/resume.ts';
 import { contrastFailures } from './contrast.ts';
 
 const CURRENT = CAREER.at(-1)!;
+/** The current role's titles besides `PROFILE.title`, which the card gives once. */
+const OTHER_TITLES = CURRENT.role.replace(`${PROFILE.title}, `, '');
 
 // Reduced motion: the opening show does not play, so the card shows at once.
 test.use({ reducedMotion: 'reduce' });
@@ -11,12 +13,14 @@ test('the landing shows the title card, with the dock as its destinations', asyn
   await page.goto('/?landing&perf');
   const card = page.getByRole('region', { name: 'Introduction' });
   await expect(card).toBeVisible();
-  await expect(card).toContainText('Interactive resume');
+  await expect(card).not.toContainText('Interactive resume');
   await expect(card).toContainText(PROFILE.name);
   await expect(card).toContainText(PROFILE.title);
-  const now = card.getByRole('link', { name: /Current role/ });
+  // The title is said once; the role's other titles are the link to it.
+  await expect(card.getByText(PROFILE.title, { exact: true })).toHaveCount(1);
+  const now = card.getByRole('link', { name: OTHER_TITLES });
   await expect(now).toHaveAttribute('href', `#/career/${CURRENT.id}`);
-  await expect(now).toContainText(`${CURRENT.role}, ${CURRENT.organisation}`);
+  await expect(now).toHaveText(`${OTHER_TITLES}, ${CURRENT.organisation}`);
   const dock = card.getByRole('navigation', { name: 'Sections' });
   await expect(dock.getByRole('link')).toHaveText([/Drive/, /Career/, /Projects/, /Contact/]);
   // One dock on the page, and the corner title gives way to the card.
@@ -26,7 +30,7 @@ test('the landing shows the title card, with the dock as its destinations', asyn
 
   // Tab reaches the role line, then the four destinations, then the corner.
   await page.locator('body').focus();
-  const order = ['Current role', 'Drive', 'Career', 'Projects', 'Contact', 'Keys'];
+  const order = [OTHER_TITLES, 'Drive', 'Career', 'Projects', 'Contact', 'Keys'];
   for (const name of order) {
     await page.keyboard.press('Tab');
     await expect(page.locator(':focus')).toContainText(name);
@@ -46,4 +50,15 @@ test('a destination leaves the landing and the dock goes back to the foot', asyn
     await expect(page).toHaveURL(hash);
   }
   await expect(page.getByRole('region', { name: 'Introduction' })).toBeVisible();
+});
+
+test.describe('while the opening show plays', () => {
+  test.use({ reducedMotion: 'no-preference' });
+
+  test('only the plain resume link shows in the corner', async ({ page }) => {
+    await page.goto('/?landing&show=2');
+    await expect(page.locator('html')).toHaveAttribute('data-show-playing', '');
+    await expect(page.getByRole('link', { name: 'Plain resume' })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Keys/ })).toBeHidden();
+  });
 });
