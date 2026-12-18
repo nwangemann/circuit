@@ -6,91 +6,93 @@ import {
   type Group,
   type InstancedMesh,
   Matrix4,
-  type MeshBasicMaterial,
-  PlaneGeometry,
   Quaternion,
   Vector3,
 } from 'three';
-import { SIGN_STILL, signCubes, signHeight } from '../core/glyphs.ts';
-import {
-  SIGN,
-  YEAR_GATE,
-  YEAR_GATE_HALF_SPAN,
-  YEAR_GATE_OPENING,
-  yearGateSpots,
-} from '../core/layout.ts';
+import { SIGN_STILL } from '../core/glyphs.ts';
+import { GATE, GATE_HALF_SPAN, GATE_OPENING, gateLights, gateSpot } from '../core/layout.ts';
 import { PALETTE } from '../core/palette.ts';
-import { LAP_ORDER } from '../state/known.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
 import { currentRoute } from '../state/route.ts';
 import { box, mergeParts } from './mergeParts.ts';
-import { signAtlas } from './signTexture.ts';
 
-/** The gate that is built: the last lap's, the current role. */
-const STOP = LAP_ORDER.at(-1)!;
-const SPOT = yearGateSpots(LAP_ORDER.length).at(-1)!;
-const YEAR = [STOP.start.slice(0, 4)];
+const SPOT = gateSpot();
 
-/** The year's cubes at the name sign's size (`core/glyphs.ts`), and the scale that makes them `year` tall. */
-const CUBES = signCubes(YEAR);
-const CUBE_COUNT = CUBES.length / 3;
-const SCALE = YEAR_GATE.year / signHeight(YEAR);
-
-/** The strip of light round the opening, on the lettered face: its thickness and brightness. */
+/** The strip of light round the opening, on the lit face: its thickness and brightness. */
 const STRIP = { thick: 0.16, level: 0.55 } as const;
-/** The label's cell in its texture, pixels. */
-const LABEL_CELL = [1000, 100] as const;
 /** Seconds the gate takes to rise out of the ground, and its lights to come up with it. */
 const RISE = 1.5;
 /** The gate's scale while it is away: too small to draw, and still compiled with the scene. */
 const AWAY = 1e-4;
-/** How far the lettered face stands in front of the gate's middle. */
-const FACE_Z = YEAR_GATE.deep / 2;
+/** How far the lit face stands in front of the gate's middle. */
+const FACE_Z = GATE.deep / 2;
+/**
+ * The pulse: a soft band of light that leaves the spiral's middle every `every` seconds and
+ * reaches its edge in `travel`; `width` is the band's, as a share of the way out. A cube rests
+ * at `rest` of its colour and is at full in the band's middle.
+ */
+const PULSE = { every: 6, travel: 3.5, width: 0.22, rest: 0.6 } as const;
 
-const WARM = new Color(PALETTE.signWarm).multiplyScalar(SIGN_STILL);
+const WARM = new Color(PALETTE.signWarm);
+const TIP = new Color(PALETTE.signCool);
 const COOL = new Color(PALETTE.signCool).multiplyScalar(STRIP.level);
 
-/** Every lit box of the gate: where it is and its size, then its colour. The cubes come first. */
-const LIGHTS: readonly { at: Vector3; size: Vector3; colour: Color }[] = (() => {
+/**
+ * Every lit box of the gate: where it is, its size, its colour, and how far out of the spiral
+ * it is (−1 for the strip, which does not pulse). The spiral's cubes come first.
+ */
+const LIGHTS: readonly { at: Vector3; size: Vector3; colour: Color; reach: number }[] = (() => {
   const lights = [];
-  const side = SIGN.cube * SCALE;
-  for (let i = 0; i < CUBE_COUNT; i++) {
+  for (const cell of gateLights()) {
     lights.push({
-      at: new Vector3(
-        CUBES[i * 3]! * SCALE,
-        YEAR_GATE.yearY + CUBES[i * 3 + 1]! * SCALE,
-        FACE_Z + side / 2,
-      ),
-      size: new Vector3(side, side, side),
-      colour: WARM,
+      at: new Vector3(cell.x, cell.y, FACE_Z + cell.size / 2),
+      size: new Vector3(cell.size, cell.size, cell.size),
+      // The chain cools toward its small end, to the outline's colour.
+      colour: WARM.clone().lerp(TIP, cell.reach ** 2),
+      reach: cell.reach,
     });
   }
-  const { width, height } = YEAR_GATE_OPENING;
+  const { width, height } = GATE_OPENING;
   const z = FACE_Z + STRIP.thick / 2;
   for (const x of [-width / 2, width / 2]) {
     lights.push({
       at: new Vector3(x, height / 2, z),
       size: new Vector3(STRIP.thick, height, STRIP.thick),
       colour: COOL,
+      reach: -1,
     });
   }
   lights.push({
     at: new Vector3(0, height, z),
     size: new Vector3(width + STRIP.thick, STRIP.thick, STRIP.thick),
     colour: COOL,
+    reach: -1,
   });
   return lights;
 })();
 
+/** How bright a cube is with nothing moving: the name sign's resting level; the strip is as it is. */
+function stillLevel(reach: number): number {
+  return reach < 0 ? 1 : SIGN_STILL;
+}
+
+/** How bright a cube `reach` of the way out is, `t` seconds on. */
+function pulseAt(reach: number, t: number): number {
+  if (reach < 0) return 1;
+  const front = ((t % PULSE.every) / PULSE.travel) * (1 + 2 * PULSE.width) - PULSE.width;
+  const near = Math.max(0, 1 - Math.abs(reach - front) / PULSE.width);
+  return PULSE.rest + (1 - PULSE.rest) * near * near * (3 - 2 * near);
+}
+
 /** The legs and the lintel as one mesh, in the gate's own frame: x across the track, z along it. */
 function frameGeometry() {
-  const { height, lintel, leg, deep } = YEAR_GATE;
+  const { height, lintel, leg, deep } = GATE;
   const under = height - lintel;
   return mergeParts([
     ...[-1, 1].map((side) =>
-      box([leg, under, deep], [side * YEAR_GATE_HALF_SPAN, under / 2, 0], PALETTE.carDark),
+      box([leg, under, deep], [side * GATE_HALF_SPAN, under / 2, 0], PALETTE.carDark),
     ),
-    box([2 * YEAR_GATE_HALF_SPAN + leg, lintel, deep], [0, under + lintel / 2, 0], PALETTE.carDark),
+    box([2 * GATE_HALF_SPAN + leg, lintel, deep], [0, under + lintel / 2, 0], PALETTE.carDark),
   ]);
 }
 
@@ -100,11 +102,12 @@ const upright = new Quaternion();
 const colour = new Color();
 
 /**
- * A year gate (docs/world.md, "Around the lap"): a dark portal over the track with the year a
- * role began across its lintel in lit cubes, as the name sign's, the organisation under it as a
- * label, and a thin line of light round the opening. Only the current role's is built, before
- * the start line; where the gates stand is `yearGateSpots` in `core/layout.ts`. It is not
- * solid. Three draw calls: the frame, every lit box as one instanced mesh, and the label.
+ * The gate (docs/world.md, "Around the lap"): a dark portal over the track before the start
+ * line, crowned with a fractal spiral of lit cubes like the name's, and a thin line of light
+ * round the opening. A band of light runs out along the spiral every few seconds; under reduced
+ * motion the cubes hold one brightness. Where it stands is `gateSpot` in `core/layout.ts`, and
+ * the spiral is `gateLights`. It is not solid. Two draw calls: the frame, and every lit box as
+ * one instanced mesh.
  *
  * It stands over the grid slot, where the landing's camera would have a leg across its frame,
  * so it is away while the landing is up: it rises out of the ground over `RISE` seconds as the
@@ -115,42 +118,8 @@ export function Gates() {
   const gate = useRef<Group>(null);
   const lights = useRef<InstancedMesh>(null);
   const level = useRef(-1);
-  const label = useRef<MeshBasicMaterial>(null);
   const frame = useMemo(() => frameGeometry(), []);
-  const atlas = useMemo(
-    () =>
-      signAtlas([
-        {
-          text: STOP.organisation,
-          width: LABEL_CELL[0],
-          height: LABEL_CELL[1],
-          colour: PALETTE.text,
-          background: PALETTE.carDark,
-        },
-      ]),
-    [],
-  );
-  const face = useMemo(() => {
-    const g = new PlaneGeometry(YEAR_GATE.label.width, YEAR_GATE.label.height);
-    const cell = atlas.uvs[0]!;
-    const uv = g.getAttribute('uv');
-    for (let k = 0; k < uv.count; k++) {
-      uv.setXY(
-        k,
-        cell.u0 + uv.getX(k) * (cell.u1 - cell.u0),
-        cell.v0 + uv.getY(k) * (cell.v1 - cell.v0),
-      );
-    }
-    return g;
-  }, [atlas]);
-  useEffect(
-    () => () => {
-      frame.dispose();
-      face.dispose();
-      atlas.texture.dispose();
-    },
-    [frame, face, atlas],
-  );
+  useEffect(() => () => frame.dispose(), [frame]);
 
   useLayoutEffect(() => {
     const mesh = lights.current;
@@ -160,26 +129,33 @@ export function Gates() {
     mesh.computeBoundingSphere();
   }, []);
 
-  // Dimmed through the instance colours and the label's own colour: the lit look multiplies
-  // the lights' material colour once, and a material with a map is left alone.
-  useFrame((_, dt) => {
+  // Dimmed through the instance colours: the lit look multiplies the material's colour once.
+  useFrame(({ clock }, dt) => {
     const goal = currentRoute().space === 'landing' ? 0 : 1;
     const from = level.current;
+    const still = prefersReducedMotion();
     const next =
-      from < 0 || prefersReducedMotion()
+      from < 0 || still
         ? goal
         : Math.min(1, Math.max(0, from + ((goal > from ? 1 : -1) * dt) / RISE));
-    if (next === from) return;
-    level.current = next;
-    // Up quickly, then easing to its full height.
-    const up = 1 - (1 - next) ** 3;
-    gate.current?.scale.set(next > 0 ? 1 : AWAY, Math.max(AWAY, up), next > 0 ? 1 : AWAY);
-    const mesh = lights.current;
-    if (mesh) {
-      LIGHTS.forEach((l, i) => mesh.setColorAt(i, colour.copy(l.colour).multiplyScalar(next)));
-      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    if (next !== from) {
+      level.current = next;
+      // Up quickly, then easing to its full height.
+      const up = 1 - (1 - next) ** 3;
+      gate.current?.scale.set(next > 0 ? 1 : AWAY, Math.max(AWAY, up), next > 0 ? 1 : AWAY);
     }
-    label.current?.color.setScalar(next);
+    const mesh = lights.current;
+    if (!mesh || (next === from && (still || next === 0))) return;
+    const t = clock.elapsedTime;
+    LIGHTS.forEach((l, i) =>
+      mesh.setColorAt(
+        i,
+        colour
+          .copy(l.colour)
+          .multiplyScalar(next * (still ? stillLevel(l.reach) : pulseAt(l.reach, t))),
+      ),
+    );
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
   });
 
   return (
@@ -190,9 +166,6 @@ export function Gates() {
       <instancedMesh ref={lights} args={[UNIT, undefined, LIGHTS.length]}>
         <meshBasicMaterial />
       </instancedMesh>
-      <mesh geometry={face} position={[0, YEAR_GATE.labelY, FACE_Z + 0.02]}>
-        <meshBasicMaterial ref={label} map={atlas.texture} />
-      </mesh>
     </group>
   );
 }

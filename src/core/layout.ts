@@ -2,6 +2,7 @@ import type { AnamorphSetup } from './anamorph.ts';
 import type { Collider, Surface, World } from './car.ts';
 import { CHASE } from './chase.ts';
 import type { Known, Route, Space } from './route.ts';
+import { type SpiralCell, type SpiralSetup, fractalChain } from './spiral.ts';
 import { DESKTOP_VIEW, chaseCameraAt } from './sightline.ts';
 import {
   GRID,
@@ -229,44 +230,55 @@ export const COLLIDERS: readonly Collider[] = [
 ];
 
 /**
- * The year gates: a portal over the track for each career stop, with the year the role began
- * across its lintel. Metres. `clear` is the grass between the tarmac's edge and a leg, `leg` a
- * leg's width across the track and `deep` its depth along it; the lintel is the top `lintel`
- * metres, with the year's cubes `year` tall standing `yearY` up and the organisation's label
- * centred `labelY` up. `step` is how far along the lap a gate moves at a time to find grass
- * for both legs, and `beforeLine` how far before the start line the last gate stands. A gate is
- * not solid: the car cannot reach the legs' grass without leaving the
- * track, and nothing within 3 m of the tarmac stops it.
+ * The gate: a dark portal over the track before the start line, crowned with a fractal spiral
+ * of lit cubes like the name's (`core/spiral.ts`). Metres. `clear` is the grass between the
+ * tarmac's edge and a leg, `leg` a leg's width across the track and `deep` its depth along it;
+ * the lintel is the top `lintel` metres. The spiral's centre is `spiralY` up, on the face
+ * toward oncoming cars.
+ * `step` is how far along the lap a gate moves at a time to find grass for both legs, and
+ * `beforeLine` how far before the start line the last gate stands. It is not solid: the car
+ * cannot reach the legs' grass without leaving the track, and nothing within 3 m of the tarmac
+ * stops it.
  */
-export const YEAR_GATE = {
+export const GATE = {
   height: 14,
   clear: 2,
   leg: 1.2,
   deep: 1.2,
   lintel: 5,
-  year: 3,
-  yearY: 10.4,
-  label: { width: 9, height: 0.9 },
-  labelY: 9.7,
+  spiralY: 11.5,
+  spiral: {
+    radius: 2.4,
+    shrink: 0.74,
+    gap: 0.3,
+    turns: 1.25,
+    inner: 0.14,
+    halfWidth: 9.3,
+    legX: 8.5,
+    drop: 11,
+    grid: 7,
+    fill: 0.88,
+    least: 0.18,
+  },
   step: 2.5,
   beforeLine: 9,
+} as const satisfies Record<string, number | SpiralSetup>;
+
+/** How far the gate's legs stand from the centre line, to the middle of a leg. */
+export const GATE_HALF_SPAN = TRACK_HALF_WIDTH + GATE.clear + GATE.leg / 2;
+
+/** The clear opening under the gate: across the track, and up to the lintel. */
+export const GATE_OPENING = {
+  width: 2 * (TRACK_HALF_WIDTH + GATE.clear),
+  height: GATE.height - GATE.lintel,
 } as const;
 
-/** How far a year gate's legs stand from the centre line, to the middle of a leg. */
-export const YEAR_GATE_HALF_SPAN = TRACK_HALF_WIDTH + YEAR_GATE.clear + YEAR_GATE.leg / 2;
-
-/** The clear opening under a year gate: across the track, and up to the lintel. */
-export const YEAR_GATE_OPENING = {
-  width: 2 * (TRACK_HALF_WIDTH + YEAR_GATE.clear),
-  height: YEAR_GATE.height - YEAR_GATE.lintel,
-} as const;
-
-/** A year gate: its middle on the centre line, the track's heading there, and its two legs. */
+/** A gate: its middle on the centre line, the track's heading there, and its two legs. */
 export interface GateSpot {
   x: number;
   z: number;
   heading: number;
-  /** The heading its lettered face looks along: back at the cars coming toward it. */
+  /** The heading its lit face looks along: back at the cars coming toward it. */
   facing: number;
   legs: readonly [{ x: number; z: number }, { x: number; z: number }];
 }
@@ -275,8 +287,8 @@ const gatePose = { x: 0, z: 0, heading: 0 };
 
 /** Whether a leg may stand here: on grass, with its whole foot `clear` from the tarmac. */
 function legStands(x: number, z: number): boolean {
-  if (nearestOnTrack(x, z, nearestScratch).distance < YEAR_GATE_HALF_SPAN - 0.05) return false;
-  const reach = Math.hypot(YEAR_GATE.leg, YEAR_GATE.deep) / 2;
+  if (nearestOnTrack(x, z, nearestScratch).distance < GATE_HALF_SPAN - 0.05) return false;
+  const reach = Math.hypot(GATE.leg, GATE.deep) / 2;
   for (const [dx, dz] of [
     [0, 0],
     [reach, 0],
@@ -290,40 +302,47 @@ function legStands(x: number, z: number): boolean {
 }
 
 /**
- * Where the `count` year gates stand: square across the track at `(i + 0.5) / count` of the
- * lap, beside the lap boards, or a little further on where a leg would stand on paved ground.
- * The last one stands `beforeLine` metres before the start line instead. Where its seventh's
- * middle is, on the way out of the last corner, a leg crosses the road ahead and a phone's
- * chase camera holds the gate for 1.3 s; from the corner to here is the straight that camera
- * needs to hold it for 1.5 s (`core/sightline.ts`), and here it is over the grid slot, above
- * and beside what the camera shows from the grid.
+ * Where the gate stands: square across the track `beforeLine` metres before the start line, or
+ * a little further on if a leg would stand on paved ground. From the last corner to here is the
+ * straight a phone's chase camera needs to hold it for 1.5 s (`core/sightline.ts`), and here it
+ * is over the grid slot, above and beside what the camera shows from the grid.
  */
-export function yearGateSpots(count: number): GateSpot[] {
-  const spots: GateSpot[] = [];
-  for (let i = 0; i < count; i++) {
-    let spot: GateSpot | null = null;
-    for (let tries = 0; tries < 24 && !spot; tries++) {
-      const from =
-        i === count - 1 ? trackLength - YEAR_GATE.beforeLine : ((i + 0.5) / count) * trackLength;
-      poseAt((from + tries * YEAR_GATE.step) % trackLength, gatePose);
-      // The car's left at heading h is (cos h, −sin h).
-      const lx = Math.cos(gatePose.heading) * YEAR_GATE_HALF_SPAN;
-      const lz = -Math.sin(gatePose.heading) * YEAR_GATE_HALF_SPAN;
-      const left = { x: gatePose.x + lx, z: gatePose.z + lz };
-      const right = { x: gatePose.x - lx, z: gatePose.z - lz };
-      if (!legStands(left.x, left.z) || !legStands(right.x, right.z)) continue;
-      spot = {
-        x: gatePose.x,
-        z: gatePose.z,
-        heading: gatePose.heading,
-        facing: gatePose.heading + Math.PI,
-        legs: [left, right],
-      };
-    }
-    if (!spot) throw new Error(`yearGateSpots: no room for gate ${i + 1}`);
-    spots.push(spot);
+export function gateSpot(): GateSpot {
+  for (let tries = 0; tries < 24; tries++) {
+    poseAt((trackLength - GATE.beforeLine + tries * GATE.step) % trackLength, gatePose);
+    // The car's left at heading h is (cos h, −sin h).
+    const lx = Math.cos(gatePose.heading) * GATE_HALF_SPAN;
+    const lz = -Math.sin(gatePose.heading) * GATE_HALF_SPAN;
+    const left = { x: gatePose.x + lx, z: gatePose.z + lz };
+    const right = { x: gatePose.x - lx, z: gatePose.z - lz };
+    if (!legStands(left.x, left.z) || !legStands(right.x, right.z)) continue;
+    return {
+      x: gatePose.x,
+      z: gatePose.z,
+      heading: gatePose.heading,
+      facing: gatePose.heading + Math.PI,
+      legs: [left, right],
+    };
   }
-  return spots;
+  throw new Error('gateSpot: no room for the gate');
+}
+
+/**
+ * The gate's lit cubes, in its own frame: `x` across the track from its middle, `y` up from the
+ * ground. The spiral of `GATE.spiral` about `spiralY`, without the cells that would hang in the
+ * opening over the road or reach the ground.
+ */
+export function gateLights(): SpiralCell[] {
+  return fractalChain(GATE.spiral)
+    .map((cell) => ({ ...cell, y: cell.y + GATE.spiralY }))
+    .filter(
+      (cell) =>
+        cell.y - cell.size / 2 > 0 &&
+        !(
+          Math.abs(cell.x) - cell.size / 2 < GATE_OPENING.width / 2 &&
+          cell.y - cell.size / 2 < GATE_OPENING.height
+        ),
+    );
 }
 
 /**

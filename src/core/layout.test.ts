@@ -78,10 +78,11 @@ import {
   finSpots,
   MONOGRAM_WORK,
   monogramSetup,
-  YEAR_GATE,
-  YEAR_GATE_HALF_SPAN,
-  YEAR_GATE_OPENING,
-  yearGateSpots,
+  GATE,
+  GATE_HALF_SPAN,
+  GATE_OPENING,
+  gateLights,
+  gateSpot,
 } from './layout.ts';
 import { projectPoint } from './project.ts';
 import {
@@ -1004,97 +1005,91 @@ describe('arrivalDelay', () => {
   });
 });
 
-describe('the year gates', () => {
-  const gates = yearGateSpots(7);
+describe('the gate', () => {
+  const gate = gateSpot();
   const near = { index: 0, distance: 0, along: 0 };
 
-  it('stands one across the track in each seventh of the lap, in lap order', () => {
-    expect(gates).toHaveLength(7);
-    gates.forEach((g, i) => {
-      nearestOnTrack(g.x, g.z, near);
-      expect(near.distance).toBeLessThan(0.3);
-      expect(near.along).toBeGreaterThanOrEqual((i / 7) * trackLength);
-      expect(near.along).toBeLessThan(((i + 1) / 7) * trackLength);
-    });
-  });
-
-  it('puts the last gate 9 m before the start line, behind the grid slot', () => {
-    const last = gates[6]!;
-    nearestOnTrack(last.x, last.z, near);
-    expect(trackLength - near.along).toBeCloseTo(YEAR_GATE.beforeLine, 0);
+  it('stands across the track 9 m before the start line, behind the grid slot', () => {
+    nearestOnTrack(gate.x, gate.z, near);
+    expect(near.distance).toBeLessThan(0.3);
+    expect(trackLength - near.along).toBeCloseTo(GATE.beforeLine, 0);
     // The car on the grid faces −Z: the gate is behind its nose and ahead of the chase camera.
-    expect(last.z).toBeGreaterThan(GRID_POSE.z);
-    expect(last.z).toBeLessThan(GRID_POSE.z + 8.5);
+    expect(gate.z).toBeGreaterThan(GRID_POSE.z);
+    expect(gate.z).toBeLessThan(GRID_POSE.z + 8.5);
   });
 
-  it('keeps every leg on grass, 2 m clear of the tarmac', () => {
-    for (const g of gates) {
-      for (const leg of g.legs) {
-        nearestOnTrack(leg.x, leg.z, near);
-        // To the leg's nearest face, from the tarmac's edge.
-        const gap = near.distance - YEAR_GATE.leg / 2 - TRACK_HALF_WIDTH;
-        expect(gap).toBeGreaterThanOrEqual(YEAR_GATE.clear - 0.05);
-        expect(onPaved(leg.x, leg.z)).toBe(false);
-        expect(surfaceAt(leg.x, leg.z)).toBe('grass');
-      }
-      const [a, b] = g.legs;
-      expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeCloseTo(2 * YEAR_GATE_HALF_SPAN, 5);
+  it('keeps each leg on grass, 2 m clear of the tarmac', () => {
+    for (const leg of gate.legs) {
+      nearestOnTrack(leg.x, leg.z, near);
+      // To the leg's nearest face, from the tarmac's edge.
+      const gap = near.distance - GATE.leg / 2 - TRACK_HALF_WIDTH;
+      expect(gap).toBeGreaterThanOrEqual(GATE.clear - 0.05);
+      expect(onPaved(leg.x, leg.z)).toBe(false);
+      expect(surfaceAt(leg.x, leg.z)).toBe('grass');
     }
+    const [a, b] = gate.legs;
+    expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeCloseTo(2 * GATE_HALF_SPAN, 5);
   });
 
   it('stands its legs square to the track, the left one on the left', () => {
-    for (const g of gates) {
-      const [left, right] = g.legs;
-      // Along the track: (sin h, cos h). The legs' line has no part along it.
-      const along =
-        (left.x - right.x) * Math.sin(g.heading) + (left.z - right.z) * Math.cos(g.heading);
-      expect(along).toBeCloseTo(0, 5);
-      expect(
-        (left.x - g.x) * Math.cos(g.heading) - (left.z - g.z) * Math.sin(g.heading),
-      ).toBeGreaterThan(0);
-      expect(Math.cos(g.facing - g.heading)).toBeCloseTo(-1, 5);
-    }
+    const [left, right] = gate.legs;
+    // Along the track: (sin h, cos h). The legs' line has no part along it.
+    const along =
+      (left.x - right.x) * Math.sin(gate.heading) + (left.z - right.z) * Math.cos(gate.heading);
+    expect(along).toBeCloseTo(0, 5);
+    expect(
+      (left.x - gate.x) * Math.cos(gate.heading) - (left.z - gate.z) * Math.sin(gate.heading),
+    ).toBeGreaterThan(0);
+    expect(Math.cos(gate.facing - gate.heading)).toBeCloseTo(-1, 5);
   });
 
   it('is not solid, and no solid thing stands in a leg or in the opening', () => {
     expect(Object.keys(SOLIDS)).not.toContain('gates');
-    for (const g of gates) {
-      for (const p of [g, ...g.legs]) {
-        for (const c of COLLIDERS) {
-          const gap =
-            c.kind === 'circle'
-              ? Math.hypot(p.x - c.x, p.z - c.z) - c.r
-              : Math.hypot(
-                  Math.max(0, Math.abs(p.x - c.x) - c.halfX),
-                  Math.max(0, Math.abs(p.z - c.z) - c.halfZ),
-                );
-          expect(gap).toBeGreaterThan(3);
-        }
+    for (const p of [gate, ...gate.legs]) {
+      for (const c of COLLIDERS) {
+        const gap =
+          c.kind === 'circle'
+            ? Math.hypot(p.x - c.x, p.z - c.z) - c.r
+            : Math.hypot(
+                Math.max(0, Math.abs(p.x - c.x) - c.halfX),
+                Math.max(0, Math.abs(p.z - c.z) - c.halfZ),
+              );
+        expect(gap).toBeGreaterThan(3);
       }
     }
   });
 
-  it('leaves room over the road and for the year on the lintel', () => {
-    expect(YEAR_GATE_OPENING.width).toBe(15);
-    expect(YEAR_GATE_OPENING.height).toBe(9);
-    expect(YEAR_GATE_OPENING.height).toBeGreaterThan(GANTRY_LAMPS_Y);
-    const scale = YEAR_GATE.year / signHeight(['2024']);
-    expect(signWidth(['2024']) * scale).toBeLessThan(YEAR_GATE_OPENING.width - 2);
-    expect(YEAR_GATE.yearY + YEAR_GATE.year).toBeLessThan(YEAR_GATE.height);
-    expect(YEAR_GATE.labelY + YEAR_GATE.label.height / 2).toBeLessThan(YEAR_GATE.yearY);
-    expect(YEAR_GATE.labelY - YEAR_GATE.label.height / 2).toBeGreaterThan(YEAR_GATE_OPENING.height);
+  it('leaves room over the road, above the gantry lamps', () => {
+    expect(GATE_OPENING.width).toBe(15);
+    expect(GATE_OPENING.height).toBe(9);
+    expect(GATE_OPENING.height).toBeGreaterThan(GANTRY_LAMPS_Y);
   });
 
-  it("shows lap 7's gate long and large to the chase camera, with the road clear through it", () => {
-    const g = gates[6]!;
+  it('runs the spirals along the lintel and down the legs, clear of the opening and the ground', () => {
+    const lights = gateLights();
+    expect(lights.length).toBeGreaterThan(150);
+    expect(GATE.spiralY).toBeGreaterThan(GATE_OPENING.height);
+    expect(GATE.spiralY).toBeLessThan(GATE.height);
+    for (const cell of lights) {
+      expect(cell.y - cell.size / 2).toBeGreaterThan(0);
+      const overRoad = Math.abs(cell.x) - cell.size / 2 < GATE_OPENING.width / 2;
+      if (overRoad) expect(cell.y - cell.size / 2).toBeGreaterThanOrEqual(GATE_OPENING.height);
+    }
+    // Across the lintel and down both legs, inside the frame's height.
+    expect(Math.max(...lights.map((c) => c.y))).toBeLessThan(GATE.height + 0.5);
+    expect(Math.min(...lights.map((c) => c.y))).toBeLessThan(GATE_OPENING.height / 2);
+    expect(Math.max(...lights.map((c) => Math.abs(c.x)))).toBeGreaterThan(GATE_HALF_SPAN);
+  });
+
+  it('shows long and large to the chase camera, with the road clear through it', () => {
     const work: Work = {
-      x: g.x,
-      z: g.z,
+      x: gate.x,
+      z: gate.z,
       baseY: 0,
-      height: YEAR_GATE.height,
-      width: 2 * YEAR_GATE_HALF_SPAN + YEAR_GATE.leg,
-      facing: g.facing,
-      opening: YEAR_GATE_OPENING,
+      height: GATE.height,
+      width: 2 * GATE_HALF_SPAN + GATE.leg,
+      facing: gate.facing,
+      opening: GATE_OPENING,
     };
     for (const [view, minimum] of [
       [DESKTOP_VIEW, SIGHT_MINIMUM.desktop],

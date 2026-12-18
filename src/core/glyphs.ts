@@ -1,7 +1,7 @@
 import { SIGN } from './layout.ts';
 
 /**
- * The name sign's block letters, and the digits of the year gates: each a 5 × 7 grid, seven rows of five, top row first, `#` lit.
+ * The name sign's block letters, and the digits: each a 5 × 7 grid, seven rows of five, top row first, `#` lit.
  * Pure data and layout; `scene/NameSign.tsx` draws them as cubes.
  */
 export const GLYPHS: Readonly<Record<string, readonly string[]>> = {
