@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { BAY_COUNT, BOUNDS, COLLIDERS, landingStation, type Station } from './layout.ts';
-import { OVERTURE, createOverture, overtureAt, pulseReaches } from './overture.ts';
+import {
+  OVERTURE,
+  PREVIEW,
+  createOverture,
+  overtureAt,
+  previewAt,
+  pulseReaches,
+  stepPreviewStrength,
+} from './overture.ts';
+import type { Space } from './route.ts';
 import { MASTS, lapBoardSpots, mastSpots } from './scatter.ts';
 import { nearestOnTrack, trackLength } from './track.ts';
 
@@ -174,5 +183,147 @@ describe('overtureAt', () => {
     [o.masts, o.boards, o.bays, o.lamps, o.position, o.target].forEach((p, i) =>
       expect(p).toBe(parts[i]),
     );
+  });
+});
+
+describe('the pulse in the opening show', () => {
+  it('is hidden until it sets off, shows while it runs, and goes out once it is home', () => {
+    expect(at(0).pulseGlow).toBe(0);
+    expect(at(1.5).pulseGlow).toBe(1);
+    expect(at(OVERTURE.pulse.to + OVERTURE.pulse.fade / 2).pulseGlow).toBeCloseTo(0.5, 5);
+    expect(at(OVERTURE.duration).pulseGlow).toBe(0);
+    for (const t of times(0.1)) expect(at(t).pulseHold).toBe(1);
+  });
+});
+
+const preview = (t: number, space: Space | null, strength = 1, still = false) =>
+  previewAt(t, space, strength, still, make());
+const rests = (o: ReturnType<typeof make>) => {
+  for (const levels of [o.masts, o.boards, o.bays]) {
+    expect(Array.from(levels).every((v) => v === 1)).toBe(true);
+  }
+  expect([o.name, o.ring, o.garage, o.card, o.pulseGlow]).toEqual([1, 1, 1, 1, 0]);
+  expect(Array.from(o.lamps).every((v) => v === OVERTURE.lamps.rest)).toBe(true);
+};
+
+/** Which places are answering. */
+const lit = (o: ReturnType<typeof make>) => ({
+  garage: o.garage > 1,
+  bays: Array.from(o.bays).some((v) => v > 1),
+  ring: o.ring > 1,
+  pulse: o.pulseGlow > 0,
+});
+
+describe('previewAt', () => {
+  const SPACES: readonly Space[] = ['drive', 'career', 'projects', 'contact'];
+  it('is the end of the show with nothing pointed at, or at no strength', () => {
+    rests(preview(1, null));
+    for (const space of SPACES) rests(preview(1, space, 0));
+    // The same as the show's own end, apart from the camera, which it leaves alone.
+    const end = at(OVERTURE.duration);
+    const rest = preview(3, null);
+    expect([rest.name, rest.ring, rest.garage, rest.card, rest.pulseGlow, rest.done]).toEqual([
+      end.name,
+      end.ring,
+      end.garage,
+      end.card,
+      end.pulseGlow,
+      end.done,
+    ]);
+  });
+
+  it('answers each destination at its own place and leaves the others at rest', () => {
+    // A moment when each answer is up: the garage's flare, a crest on the bays, the ring's swell.
+    expect(lit(preview(0.1, 'career'))).toEqual({
+      garage: true,
+      bays: false,
+      ring: false,
+      pulse: false,
+    });
+    expect(lit(preview(0.1, 'projects'))).toEqual({
+      garage: false,
+      bays: true,
+      ring: false,
+      pulse: false,
+    });
+    expect(lit(preview(PREVIEW.ring.period / 2, 'contact'))).toEqual({
+      garage: false,
+      bays: false,
+      ring: true,
+      pulse: false,
+    });
+    expect(lit(preview(0.5, 'drive'))).toEqual({
+      garage: false,
+      bays: false,
+      ring: false,
+      pulse: true,
+    });
+  });
+
+  it('flares the garage, then holds it a little bright while Career is pointed at', () => {
+    const { rise, peak, settle, hold } = PREVIEW.garage;
+    expect(preview(0, 'career').garage).toBe(1);
+    expect(preview(rise, 'career').garage).toBeCloseTo(peak, 5);
+    expect(preview(rise + settle, 'career').garage).toBeCloseTo(hold, 5);
+    expect(preview(60, 'career').garage).toBeCloseTo(hold, 5);
+    expect(preview(60, 'career', 0.5).garage).toBeCloseTo(1 + (hold - 1) / 2, 5);
+  });
+
+  it('runs a crest along the bays in order, again every period', () => {
+    const { gap, period, lift } = PREVIEW.bays;
+    for (let i = 0; i < BAY_COUNT; i++) {
+      // Each bay is at its crest `gap` seconds after the one before, and again a period later.
+      const crest = i * gap + PREVIEW.bays.width / 2;
+      expect(preview(crest, 'projects').bays[i]).toBeCloseTo(1 + lift, 5);
+      expect(preview(crest + period, 'projects').bays[i]).toBeCloseTo(1 + lift, 5);
+      if (i > 0) expect(preview(crest, 'projects').bays[i - 1]).toBeLessThan(1 + lift);
+    }
+    for (const t of times(0.05)) {
+      for (const v of preview(t, 'projects').bays) {
+        expect(v).toBeGreaterThanOrEqual(1);
+        expect(v).toBeLessThanOrEqual(1 + lift + 1e-6);
+      }
+    }
+  });
+
+  it('swells the ring and lets it back, every period', () => {
+    const { period, lift } = PREVIEW.ring;
+    expect(preview(0, 'contact').ring).toBeCloseTo(1, 5);
+    expect(preview(period / 2, 'contact').ring).toBeCloseTo(1 + lift, 5);
+    expect(preview(period, 'contact').ring).toBeCloseTo(1, 5);
+  });
+
+  it('sends a short pulse round the track, a lap at a time, for Drive', () => {
+    const { lap, hold } = PREVIEW.drive;
+    expect(preview(lap / 4, 'drive').pulse).toBeCloseTo(0.25, 5);
+    expect(preview(lap * 1.5, 'drive').pulse).toBeCloseTo(0.5, 5);
+    expect(preview(1, 'drive').pulseHold).toBe(hold);
+    expect(preview(1, 'drive', 0.4).pulseGlow).toBeCloseTo(0.4, 5);
+  });
+
+  it('holds each answer steady under reduced motion', () => {
+    for (const space of SPACES) {
+      const a = preview(0.3, space, 1, true);
+      const b = preview(2.9, space, 1, true);
+      expect([a.garage, a.ring, a.pulse, a.pulseHold, ...a.bays]).toEqual([
+        b.garage,
+        b.ring,
+        b.pulse,
+        b.pulseHold,
+        ...b.bays,
+      ]);
+    }
+    expect(preview(0, 'career', 1, true).garage).toBe(PREVIEW.garage.hold);
+    expect(preview(0, 'drive', 1, true).pulseHold).toBe(1);
+  });
+
+  it('brings an answer up in a tenth of a second and lets it go a little slower', () => {
+    let k = 0;
+    for (let i = 0; i < 12; i++) k = stepPreviewStrength(k, true, 1 / 120);
+    expect(k).toBe(1);
+    for (let i = 0; i < 12; i++) k = stepPreviewStrength(k, false, 1 / 120);
+    expect(k).toBeGreaterThan(0);
+    for (let i = 0; i < 12; i++) k = stepPreviewStrength(k, false, 1 / 120);
+    expect(k).toBe(0);
   });
 });

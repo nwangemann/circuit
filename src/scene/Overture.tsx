@@ -1,9 +1,11 @@
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo } from 'react';
 import { landingStation } from '../core/layout.ts';
-import { OVERTURE, overtureAt } from '../core/overture.ts';
+import { OVERTURE, overtureAt, previewAt, stepPreviewStrength } from '../core/overture.ts';
+import { SPACES, type Space } from '../core/route.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
-import { clock, show } from '../state/overture.ts';
+import { answer, clock, show } from '../state/overture.ts';
+import { currentPreview, setPreview } from '../state/preview.ts';
 import { currentRoute } from '../state/route.ts';
 
 /** Before the `Driver` (−2) and the camera (−1), which read what this writes. */
@@ -18,6 +20,12 @@ const HELD_AT = (() => {
   return v !== null && Number.isFinite(Number(v)) ? Number(v) : null;
 })();
 
+/** `?preview=<space>` points at a destination from the start, to look at the scene's answer. */
+const HELD_PREVIEW = (() => {
+  const v = new URLSearchParams(window.location.search).get('preview');
+  return SPACES.find((s) => s === v) ?? null;
+})();
+
 function skip() {
   clock.time = OVERTURE.duration;
 }
@@ -26,7 +34,8 @@ function skip() {
  * Runs the opening show (`core/overture.ts`): once, when the page opens on the landing. Each
  * frame it moves the show's clock on and writes the show's values to `state/overture.ts`, where
  * the lights and the camera read them. Any key, press, touch or scroll skips to the end; with
- * reduced motion, or when the page opens anywhere else, the show starts at its end. Renders
+ * reduced motion, or when the page opens anywhere else, the show starts at its end. Once it is
+ * over, the destination pointed at on the title card lights its place (`previewAt`). Renders
  * nothing.
  */
 export function Overture() {
@@ -38,6 +47,7 @@ export function Overture() {
     const plays = currentRoute().space === 'landing' && !prefersReducedMotion();
     clock.time = plays ? (HELD_AT ?? 0) : OVERTURE.duration;
     clock.playing = plays;
+    if (HELD_PREVIEW) setPreview(HELD_PREVIEW);
     if (!plays || HELD_AT !== null) return;
     const events = ['keydown', 'pointerdown', 'wheel', 'touchstart'] as const;
     for (const e of events) window.addEventListener(e, skip, { passive: true });
@@ -54,6 +64,27 @@ export function Overture() {
     }
     if (clock.playing || !show.done) overtureAt(clock.time, rest, show);
     clock.playing = clock.playing && (!show.done || HELD_AT !== null);
+    if (!clock.playing) answerPreview(dt);
   }, SHOW_PRIORITY);
   return null;
+}
+
+/**
+ * After the show: brings the answer to the destination pointed at up, keeps it running while it
+ * is pointed at, and lets it go when nothing is. A different destination starts its own answer
+ * once the last one has faded.
+ */
+function answerPreview(dt: number): void {
+  const pointed: Space | null = currentRoute().space === 'landing' ? currentPreview() : null;
+  if (answer.strength === 0 && pointed !== answer.space) {
+    answer.space = pointed;
+    answer.time = 0;
+  }
+  const on = pointed !== null && pointed === answer.space;
+  answer.strength = stepPreviewStrength(answer.strength, on, Math.min(dt, LONGEST_STEP));
+  answer.time += Math.min(dt, LONGEST_STEP);
+  if (answer.strength > 0 || clock.previewing) {
+    previewAt(answer.time, answer.space, answer.strength, prefersReducedMotion(), show);
+  }
+  clock.previewing = answer.strength > 0;
 }

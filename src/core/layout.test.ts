@@ -28,6 +28,9 @@ import {
   TOWER,
   arrivalStation,
   landingStation,
+  landingLean,
+  landingCardInset,
+  LANDING_LEAN,
   LANDING,
   GANTRY_LAMPS_HALF,
   GANTRY_LAMPS_Y,
@@ -456,6 +459,13 @@ const inFree = (s: Station, aspect: number, p: Vec3, bottom = 0, right = 0): boo
   return v.ahead && v.x > -0.95 && v.x < 0.95 - 2 * right && v.y < 0.95 && v.y > -0.95 + 2 * bottom;
 };
 
+/** How far off the middle of a station's view a point on the ground is, radians. */
+const offView = (s: Station, x: number, z: number): number => {
+  const look = Math.atan2(s.target[0] - s.position[0], s.target[2] - s.position[2]);
+  const to = Math.atan2(x - s.position[0], z - s.position[2]);
+  return Math.abs(Math.atan2(Math.sin(to - look), Math.cos(to - look)));
+};
+
 describe('camera stations', () => {
   /** Sixteen windows, from a small phone to an ultra-wide monitor, as CSS pixels. */
   const WINDOWS: readonly (readonly [number, number])[] = [
@@ -672,6 +682,88 @@ describe('camera stations', () => {
     expect(wide.position[0]).toBeLessThan(GRID_POSE.x - 1);
     expect(phone.position[1]).toBeGreaterThan(wide.position[1]);
     expect(landingStation(ctxFor(812, 375)).position).toEqual(wide.position);
+  });
+
+  it('keeps the car above the title card on a tall window', () => {
+    // The card takes the lower third of a tall window; its soft edge reaches a little higher.
+    for (const [w, h] of WINDOWS.filter(([cw, ch]) => cw / ch <= LANDING.narrowAt)) {
+      const c = ctxFor(w, h);
+      const s = landingStation(c);
+      for (const sx of [-1, 1]) {
+        for (const sz of [-1, 1]) {
+          const p: Vec3 = [GRID_POSE.x + sx * 1, 0, GRID_POSE.z + sz * 2.2];
+          expect(inFree(s, c.aspect, p, 0.33), `${w} × ${h}`).toBe(true);
+        }
+      }
+    }
+  });
+
+  it('leans the landing toward each destination, with the eye within a metre', () => {
+    for (const [w, h] of [...WINDOWS, [460, 1000], [1600, 900]] as const) {
+      const c = ctxFor(w, h);
+      const rest = landingStation(c);
+      expect(landingLean(c, null)).toEqual(rest);
+      for (const space of ['drive', 'career', 'projects', 'contact'] as const) {
+        const s = landingLean(c, space);
+        const where = `${space} at ${w} × ${h}`;
+        const moved = Math.hypot(...s.position.map((v, i) => v - rest.position[i]!));
+        expect(moved, where).toBeGreaterThan(0.1);
+        expect(moved, where).toBeLessThanOrEqual(1);
+        expect(s.focus).toEqual(rest.focus);
+        // Still on the straight's tarmac, clear of solid things, and the car still in view.
+        const [x, , z] = s.position;
+        expect(nearestOnTrack(x, z, nearest()).distance).toBeLessThan(TRACK_HALF_WIDTH);
+        for (const col of COLLIDERS) expect(outside(col, x, z)).toBeGreaterThan(1.5);
+        for (const sx of [-1, 1]) {
+          for (const sz of [-1, 1]) {
+            const p: Vec3 = [GRID_POSE.x + sx * 1, 0, GRID_POSE.z + sz * 2.2];
+            expect(inFree(s, c.aspect, p), where).toBe(true);
+          }
+        }
+        if (space === 'drive') {
+          // It leans in: forward up the straight and a little lower, looking where it looked.
+          expect(s.position[2]).toBeLessThan(rest.position[2]);
+          expect(s.position[1]).toBeLessThan(rest.position[1]);
+          expect(s.target).toEqual(rest.target);
+          continue;
+        }
+        // It turns toward the place: the place is nearer the middle of the view than at rest.
+        const [ax, az] = LANDING_LEAN.toward[space];
+        expect(offView(s, ax, az), where).toBeLessThan(offView(rest, ax, az));
+      }
+    }
+    // On a wide window a lean toward the garage never takes the car further under the card.
+    for (const [w, h] of [
+      [1280, 720],
+      [812, 375],
+      [1024, 768],
+      [1920, 1080],
+    ] as const) {
+      const c = ctxFor(w, h);
+      const card = landingCardInset(w, h);
+      expect(card, `${w} × ${h}`).toBeGreaterThan(0);
+      const left = (s: Station) =>
+        Math.min(
+          ...[-1, 1].flatMap((sx) =>
+            [-1, 1].map(
+              (sz) =>
+                projectPoint(s.position, s.target, STATION_FOV_DEG, c.aspect, [
+                  GRID_POSE.x + sx,
+                  0,
+                  GRID_POSE.z + sz * 2.2,
+                ]).x,
+            ),
+          ),
+        );
+      const rest = left(landingStation(c));
+      const leaned = left(landingLean(c, 'career', card));
+      expect(leaned, `${w} × ${h}`).toBeGreaterThanOrEqual(Math.min(rest, -1 + 2 * card) - 0.12);
+    }
+    expect(landingCardInset(375, 812)).toBe(0);
+    // The garage and the paddock are on opposite sides of the straight.
+    const c = ctxFor(1280, 720);
+    expect(landingLean(c, 'career').position[0]).toBeGreaterThan(landingStation(c).position[0]);
+    expect(landingLean(c, 'projects').position[0]).toBeLessThan(landingStation(c).position[0]);
   });
 
   it('starts the arrival high over the apron, inside the boundary, with the garage in view', () => {

@@ -84,7 +84,9 @@ function lightBays(mesh: InstancedMesh | null, boards: BufferGeometry, focus: nu
     const on = lift(show.bays[i] ?? 1);
     const lit = focus < 0 || focus === i ? LIT : DIM;
     mesh.setColorAt(i, bayColour.copy(ROUTES[i] ? lit : DARK).multiplyScalar(on));
-    for (let v = i * each; v < (i + 1) * each; v++) faces.setXYZ(v, on, on, on);
+    // The title boards are pictures: lit at most fully, while the strips may run brighter.
+    const face = Math.min(on, 1);
+    for (let v = i * each; v < (i + 1) * each; v++) faces.setXYZ(v, face, face, face);
   }
   if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
   faces.needsUpdate = true;

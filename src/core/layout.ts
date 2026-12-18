@@ -1,6 +1,6 @@
 import type { Collider, Surface, World } from './car.ts';
 import { CHASE } from './chase.ts';
-import type { Known, Route } from './route.ts';
+import type { Known, Route, Space } from './route.ts';
 import { GRID, TRACK, TRACK_HALF_WIDTH, nearestOnTrack, type TrackNearest } from './track.ts';
 
 /**
@@ -751,7 +751,9 @@ export function stationFor(route: Route, ctx: StationContext): Station {
  */
 export const LANDING = {
   wide: { side: -1.8, back: 9.7, eye: 1.6, look: [70.6, 6.2, -60] },
-  narrow: { side: 0, back: 11.2, eye: 2.4, look: [70.4, 6.5, -60] },
+  // Low and further back, looking a little down the straight: the car sits above the title
+  // card, which takes the lower third of a tall window.
+  narrow: { side: 0, back: 13.5, eye: 1.8, look: [70.4, -2, -60] },
   narrowAt: 0.6,
   wideAt: 1.3,
 } as const;
@@ -776,6 +778,102 @@ export function landingStation(ctx: Pick<StationContext, 'aspect'>): Station {
     focus: [GANTRY.x, GANTRY_LAMPS_Y, GANTRY.z],
   };
 }
+
+/**
+ * The landing's lean toward a destination pointed at on the title card: the camera turns toward
+ * the place by `share` of half the window's width (never past the place itself) and its eye
+ * steps `step` metres that way, so the place comes in from the side. The turn stops short of
+ * taking the car past `carRoom` of the way to the edge of the view.
+ * Drive leans in instead: the eye moves `forward` metres up the straight and `down` lower.
+ */
+export const LANDING_LEAN = {
+  share: 0.3,
+  step: 0.4,
+  carRoom: 0.85,
+  /** The title card on a wide window (`.landing-card`): 1.5 rem in, up to 30 rem wide, 22 rem on a short window. */
+  card: { minWidthPx: 720, leftPx: 24, widthPx: 480, shortWidthPx: 352, shortPx: 480 },
+  forward: 0.9,
+  down: 0.15,
+  toward: {
+    career: [GARAGE.x, GARAGE.z],
+    projects: [PADDOCK.x, PADDOCK.z],
+    contact: [TOWER.x, TOWER.z],
+  },
+} as const;
+
+/** The share of a window's width, from the left, that the title card covers (0 when it is the lower third). */
+export function landingCardInset(width: number, height: number): number {
+  const c = LANDING_LEAN.card;
+  if (width < c.minWidthPx || width < height) return 0;
+  return Math.min(1, (c.leftPx + (height <= c.shortPx ? c.shortWidthPx : c.widthPx)) / width);
+}
+
+/**
+ * The landing's view leaning toward `space`; with `null`, the resting view itself. `card` is the
+ * share of the width the title card covers from the left: a lean never takes the car under it.
+ */
+export function landingLean(
+  ctx: Pick<StationContext, 'aspect'>,
+  space: Space | null,
+  card = 0,
+): Station {
+  const rest = landingStation(ctx);
+  if (space === null) return rest;
+  const [px, py, pz] = rest.position;
+  const [tx, ty, tz] = rest.target;
+  if (space === 'drive') {
+    // Up the straight, the way the view looks.
+    const dx = tx - px;
+    const dz = tz - pz;
+    const flat = Math.hypot(dx, dz) || 1;
+    const { forward, down } = LANDING_LEAN;
+    return {
+      position: [px + (dx / flat) * forward, py - down, pz + (dz / flat) * forward],
+      target: [tx, ty, tz],
+      focus: rest.focus,
+    };
+  }
+  const [ax, az] = LANDING_LEAN.toward[space];
+  const look = Math.atan2(tx - px, tz - pz);
+  const turn = wrap(Math.atan2(ax - px, az - pz) - look);
+  const dir = Math.sign(turn);
+  // The eye steps square to the view, toward the place.
+  const side = dir * LANDING_LEAN.step;
+  const ex = px + Math.sin(look + Math.PI / 2) * side;
+  const ez = pz + Math.cos(look + Math.PI / 2) * side;
+  // The view turns by a share of half its width, never past the place, and never so far that
+  // a corner of the car reaches `carRoom` of the way to the edge it is turning away from, or
+  // the title card's edge. A point to the left of the view is at a positive angle from its middle.
+  const halfWidth = Math.atan(HALF_FOV_TAN * ctx.aspect);
+  const tanHalf = Math.tan(halfWidth);
+  const room = Math.atan(Math.max(0, LANDING_LEAN.carRoom - (dir < 0 ? 2 * card : 0)) * tanHalf);
+  let yaw = Math.min(Math.abs(turn), LANDING_LEAN.share * halfWidth);
+  for (const cx of [-1, 1]) {
+    for (const cz of [-1, 1]) {
+      const corner = wrap(
+        Math.atan2(
+          GRID_POSE.x + cx * CAR_REACH.side - ex,
+          GRID_POSE.z + cz * CAR_REACH.ahead - ez,
+        ) - look,
+      );
+      yaw = Math.min(yaw, room + dir * corner);
+    }
+  }
+  yaw = dir * Math.max(0, yaw);
+  // The target turns round the eye, as far away as it was.
+  const reach = Math.hypot(tx - px, tz - pz);
+  return {
+    position: [ex, py, ez],
+    target: [ex + Math.sin(look + yaw) * reach, ty, ez + Math.cos(look + yaw) * reach],
+    focus: rest.focus,
+  };
+}
+
+/** An angle brought into −π to π. */
+const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
+
+/** How far the car reaches from its centre: to each side, and ahead and behind (metres). */
+const CAR_REACH = { side: 1, ahead: 2.2 } as const;
 
 /**
  * The arrival: where the camera starts when the site opens, before it comes down to the

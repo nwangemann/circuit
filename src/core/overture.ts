@@ -1,4 +1,5 @@
 import type { Station } from './layout.ts';
+import type { Space } from './route.ts';
 
 /**
  * The lights-on show that opens the landing, as one pure function of time: at any moment, which
@@ -12,8 +13,11 @@ import type { Station } from './layout.ts';
 export const OVERTURE = {
   /** The whole show. At and after this, everything rests. */
   duration: 7,
-  /** The pulse runs once round the lap; masts and lap boards light as it passes them. */
-  pulse: { from: 0.6, to: 2.6 },
+  /**
+   * The pulse runs once round the lap; masts and lap boards light as it passes them. Once it is
+   * home the circuit it drew goes out over `fade`.
+   */
+  pulse: { from: 0.6, to: 2.6, fade: 1.6 },
   /** How long a mast or a lap board takes to come up once the pulse reaches it. */
   strike: 0.18,
   /** The name lights letter by letter. */
@@ -53,6 +57,10 @@ export interface Overture {
   masts: Float32Array;
   /** How far round the lap the pulse's head is, 0 to 1. The track's edges are lit behind it. */
   pulse: number;
+  /** How bright the pulse is drawn: its head and what it has drawn. 0 hides it. */
+  pulseGlow: number;
+  /** How much of its brightness the drawn part behind the head keeps: 1 in the opening show. */
+  pulseHold: number;
   /** Each lap board, in order round the lap. */
   boards: Float32Array;
   /** The share of the name's letters that are lit, in reading order. */
@@ -79,6 +87,8 @@ export function createOverture(masts: number, boards: number, bays: number, lamp
   return {
     masts: new Float32Array(masts),
     pulse: 0,
+    pulseGlow: 0,
+    pulseHold: 1,
     boards: new Float32Array(boards),
     name: 0,
     bays: new Float32Array(bays),
@@ -135,6 +145,8 @@ export function overtureAt(time: number, rest: Station, out: Overture): Overture
   const { pulse, name, bays, ring, lamps, card, camera } = OVERTURE;
 
   out.pulse = ramp(t, pulse.from, pulse.to - pulse.from);
+  out.pulseGlow = out.pulse > 0 ? 1 - ramp(t, pulse.to, pulse.fade) : 0;
+  out.pulseHold = 1;
   strikes(out.masts, t);
   strikes(out.boards, t);
   out.name = ramp(t, name.from, name.to - name.from);
@@ -166,4 +178,85 @@ export function overtureAt(time: number, rest: Station, out: Overture): Overture
 
   out.done = time >= OVERTURE.duration;
   return out;
+}
+
+/**
+ * The scene's answer to a destination pointed at on the title card (`state/preview.ts`): the
+ * place it leads to lights up while it is pointed at. Career flares the garage, which then
+ * holds a little bright; Projects runs a ripple along the bays; Contact pulses the tower's
+ * ring; Drive sends a short pulse of light round the track's edges, a lap every `lap` seconds.
+ * Levels are the resting 1 plus the answer, so above 1 is brighter than lit.
+ */
+export const PREVIEW = {
+  garage: { rise: 0.15, peak: 1.5, settle: 0.6, hold: 1.25 },
+  /** A crest runs along the bays, `gap` seconds apart, every `period`; each rises to 1 + `lift`. */
+  bays: { gap: 0.1, period: 1.6, width: 0.3, lift: 0.6 },
+  /** The ring swells to 1 + `lift` and back every `period`. */
+  ring: { period: 1.2, lift: 0.7 },
+  /** The pulse's head goes round once a `lap`; the part behind it keeps `hold` of its level. */
+  drive: { lap: 2.4, hold: 0.08 },
+  /** How fast an answer comes up and goes, 1/s (`stepPreviewStrength`). */
+  rise: 10,
+  fall: 6,
+} as const;
+
+/**
+ * The resting scene, everything lit, with the answer to `space` on top at `strength` (0 none,
+ * 1 full) after `time` seconds of pointing. `still` (reduced motion) holds each answer steady:
+ * the garage at its hold, the bays and the ring at their crest, the whole track drawn. Leaves
+ * the camera alone. Allocates nothing.
+ */
+export function previewAt(
+  time: number,
+  space: Space | null,
+  strength: number,
+  still: boolean,
+  out: Overture,
+): Overture {
+  out.masts.fill(1);
+  out.boards.fill(1);
+  out.bays.fill(1);
+  out.lamps.fill(OVERTURE.lamps.rest);
+  out.name = 1;
+  out.ring = 1;
+  out.garage = 1;
+  out.card = 1;
+  out.pulse = 1;
+  out.pulseGlow = 0;
+  out.pulseHold = 1;
+  out.done = true;
+  const k = clamp01(strength);
+  if (k === 0 || space === null) return out;
+  const t = Math.max(time, 0);
+
+  if (space === 'career') {
+    const { rise, peak, settle, hold } = PREVIEW.garage;
+    const up = still ? 1 : ramp(t, 0, rise);
+    const level =
+      up < 1 ? 1 + (peak - 1) * up : peak + (hold - peak) * ease(still ? 1 : ramp(t, rise, settle));
+    out.garage = 1 + (level - 1) * k;
+  } else if (space === 'projects') {
+    const { gap, period, width, lift } = PREVIEW.bays;
+    for (let i = 0; i < out.bays.length; i++) {
+      // Where this bay is in its own cycle, 0 at the crest's middle.
+      const phase = ((((t - i * gap) % period) + period) % period) - width / 2;
+      const crest = still ? 1 : phase < width / 2 ? Math.cos((phase / width) * Math.PI) : 0;
+      out.bays[i] = 1 + lift * k * crest;
+    }
+  } else if (space === 'contact') {
+    const { period, lift } = PREVIEW.ring;
+    const swell = still ? 1 : 0.5 - 0.5 * Math.cos((t / period) * Math.PI * 2);
+    out.ring = 1 + lift * k * swell;
+  } else {
+    out.pulse = still ? 1 : (t / PREVIEW.drive.lap) % 1;
+    out.pulseGlow = k;
+    out.pulseHold = still ? 1 : PREVIEW.drive.hold;
+  }
+  return out;
+}
+
+/** Moves an answer's strength one frame toward 1 while it is pointed at, toward 0 after. */
+export function stepPreviewStrength(strength: number, on: boolean, dt: number): number {
+  const next = on ? strength + PREVIEW.rise * dt : strength - PREVIEW.fall * dt;
+  return clamp01(next);
 }

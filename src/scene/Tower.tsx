@@ -72,7 +72,8 @@ function towerGeometry() {
 
 /** In the opening show the cabin's glass and the board come up with the ring. */
 function lightCabin(glass: MeshBasicMaterial | null, face: MeshBasicMaterial | null): void {
-  const on = lift(show.ring);
+  // The glass and the board are lit at most fully, while the ring may swell brighter.
+  const on = Math.min(lift(show.ring), 1);
   if (glass) glass.opacity = T.glass.opacity * on;
   face?.color.setScalar(on);
 }

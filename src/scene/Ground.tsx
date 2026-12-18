@@ -29,10 +29,9 @@ import {
   turnPath,
   type FlatMesh,
 } from '../core/ribbon.ts';
-import { OVERTURE } from '../core/overture.ts';
 import { TRACK, TRACK_HALF_WIDTH, trackLength } from '../core/track.ts';
 import { LANDING_ON } from '../state/look.ts';
-import { clock, show } from '../state/overture.ts';
+import { show } from '../state/overture.ts';
 import { useShow } from './useShow.ts';
 import { toGeometry } from './flatGeometry.ts';
 
@@ -169,10 +168,10 @@ function StartAndGrid() {
  * The pulse of the opening show: a band of light along each edge of the track, pink on the
  * outside and teal on the inside, drawn round the lap behind a bright head. `width` is each
  * band's, metres; `trail` the level the drawn part holds (of the head's `peak`, above 1 so it
- * blooms); `head` how many laps⁻¹ the head's glow falls off over; `fade` the seconds the drawn
- * circuit takes to go out once the pulse is home.
+ * blooms); `head` how many laps⁻¹ the head's glow falls off over. How long the drawn circuit
+ * takes to go out once the pulse is home is `OVERTURE.pulse.fade`.
  */
-const PULSE = { width: 0.7, peak: 4, trail: 0.3, head: 28, fade: 1.6 } as const;
+const PULSE = { width: 0.7, peak: 4, trail: 0.3, head: 28 } as const;
 
 const PULSE_VERTEX = /* glsl */ `
 attribute float along;
@@ -237,16 +236,16 @@ function makePulse() {
   return { geometry, material };
 }
 
-/** Moves the pulse to where the show has it. Once it is home the drawn circuit fades out. */
+/** Moves the pulse to where the show (or the answer to Drive on the title card) has it. */
 function stepPulse(material: ShaderMaterial, mesh: Mesh | null): void {
-  const out = Math.min(1, Math.max(0, (clock.time - OVERTURE.pulse.to) / PULSE.fade));
   const uniform = material.uniforms.uPulse!.value as number[];
   uniform[0] = show.pulse;
-  uniform[1] = PULSE.peak * (1 - out);
-  if (mesh) mesh.visible = clock.playing && show.pulse > 0 && out < 1;
+  uniform[1] = PULSE.peak * show.pulseGlow;
+  uniform[2] = PULSE.trail * show.pulseHold;
+  if (mesh) mesh.visible = show.pulse > 0 && show.pulseGlow > 0;
 }
 
-/** The opening show's pulse round the track's edges. Drawn only while the show plays. */
+/** The pulse round the track's edges: in the opening show, and while Drive is pointed at. */
 function TrackPulse() {
   const pulse = useMemo(() => makePulse(), []);
   const mesh = useRef<Mesh>(null);

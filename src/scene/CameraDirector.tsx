@@ -5,7 +5,8 @@ import { createDirector, followPath, stepDirector } from '../core/director.ts';
 import {
   NO_INSET,
   arrivalStation,
-  landingStation,
+  landingCardInset,
+  landingLean,
   dockInset,
   panelInset,
   stationFor,
@@ -17,6 +18,7 @@ import { projectIndex } from '../state/known.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
 import { hasMoved, subscribeMoved } from '../state/moved.ts';
 import { clock, show } from '../state/overture.ts';
+import { currentPreview, subscribePreview } from '../state/preview.ts';
 import { currentRoute, subscribeRoute } from '../state/route.ts';
 
 /** Runs after the `Driver`, which writes the pose this reads, and before the frame is drawn. */
@@ -29,17 +31,21 @@ const CAMERA_PRIORITY = -1;
  * (the default) or Drive it arrives from high over the apron; between station and chase it swings round the car. The station is worked out when the route, the window's shape or the first
  * input changes it, never per frame, because the director starts a new move when the station
  * object changes. On the landing it rests behind the car on the grid, and while the opening
- * show plays it is on the show's path. Nothing else moves the camera. Renders nothing.
+ * show plays it is on the show's path; a destination pointed at on the title card leans it
+ * toward that place. Nothing else moves the camera. Renders nothing.
  */
 export function CameraDirector() {
   const route = useSyncExternalStore(subscribeRoute, currentRoute);
   const moved = useSyncExternalStore(subscribeMoved, hasMoved);
+  const preview = useSyncExternalStore(subscribePreview, currentPreview);
   const width = useThree((s) => s.size.width);
   const height = useThree((s) => Math.max(s.size.height, 1));
   const { station, arrival } = useMemo((): { station: Station | null; arrival: Station | null } => {
     // The landing rests behind the car on the grid; the opening show flies the camera there.
+    // A destination pointed at on the title card leans the view toward its place.
     if (route.space === 'landing') {
-      return { station: landingStation({ aspect: width / height }), arrival: null };
+      const card = landingCardInset(width, height);
+      return { station: landingLean({ aspect: width / height }, preview, card), arrival: null };
     }
     const drive = route.space === 'drive';
     // Driving: no station. Drive before the first input is the first view of the garage.
@@ -55,7 +61,7 @@ export function CameraDirector() {
     // from a link starts at its station.
     const arrives = drive || route.space === 'career';
     return { station: stationFor(route, ctx), arrival: arrives ? arrivalStation(ctx) : null };
-  }, [route, moved, width, height]);
+  }, [route, moved, width, height, preview]);
   const director = useMemo(() => createDirector(), []);
 
   useFrame(({ camera, size }, dt) => {
