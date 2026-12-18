@@ -3,6 +3,7 @@
 ## Unreleased
 
 - A Showcase button at the end of the dock plays the opening show again from anywhere and leaves the car on the grid. On a phone it shows as a play icon.
+- When the two cars touch they react like cartoon cars: both hop, squash and wobble, a star bursts where they met, and after a hard touch stars circle the drivers' helmets.
 
 ## 0.2.0 — 2026-12-18
 

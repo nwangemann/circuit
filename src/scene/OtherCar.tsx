@@ -8,6 +8,7 @@ import { PALETTE } from '../core/palette.ts';
 import { PACE, createPace, type Pace, paceCap, stepPace } from '../core/pace.ts';
 import { advance, createSim, placeSim, type Sim } from '../core/sim.ts';
 import { nearestOnTrack, poseAt, trackLength } from '../core/track.ts';
+import { otherBonk } from '../state/bonk.ts';
 import { carPose } from '../state/carPose.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
 import { OTHER_ON, otherBody, otherPose } from '../state/otherCar.ts';
@@ -166,7 +167,7 @@ function Lapping() {
 
   return (
     <group ref={group} visible={false}>
-      <Car pose={otherPose} colours={COLOURS} plate={false} />
+      <Car pose={otherPose} colours={COLOURS} plate={false} bonk={otherBonk} />
     </group>
   );
 }

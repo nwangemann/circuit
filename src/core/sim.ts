@@ -43,6 +43,8 @@ export interface Sim {
    * place and scrape of the last step that touched. `touching` is false after a clear frame.
    */
   contact: Contact;
+  /** The same for touches of the other car only (`bumpCar`), apart from walls: the reaction's feed. */
+  bump: Contact;
   /** The nearest place on the track to `state`, kept current by every step and `placeSim`. */
   nearest: TrackNearest;
   /** The surface under `state`, which the next step drives on. */
@@ -103,6 +105,7 @@ export function createSim(
     world,
     surfaceAt,
     contact: createContact(),
+    bump: createContact(),
     nearest,
     surface: surfaceAt(state.x, state.z, nearest),
     ramps,
@@ -129,6 +132,9 @@ export function placeSim(sim: Sim, pose: Readonly<Pose>): void {
   sim.contact.touching = false;
   sim.contact.impact = 0;
   sim.contact.scrape = 0;
+  sim.bump.touching = false;
+  sim.bump.impact = 0;
+  sim.bump.scrape = 0;
   sim.surface = sim.surfaceAt(sim.state.x, sim.state.z, sim.nearest);
   resetJump(sim.jump);
   sim.previousY = 0;
@@ -136,6 +142,7 @@ export function placeSim(sim: Sim, pose: Readonly<Pose>): void {
 }
 
 const stepContact = createContact();
+const stepBump = createContact();
 
 /** The ramp whose lip is nearest `along`, the short way round the lap. */
 function nearestRamp(ramps: readonly Readonly<Ramp>[], along: number): Readonly<Ramp> {
@@ -179,6 +186,10 @@ export function advance(sim: Sim, input: Readonly<CarInput>, frameDt: number): n
   contact.touching = false;
   contact.impact = 0;
   contact.scrape = 0;
+  const bump = sim.bump;
+  bump.touching = false;
+  bump.impact = 0;
+  bump.scrape = 0;
   // The small allowance keeps a frame of exactly n steps from running n − 1 through rounding.
   while (sim.accumulator >= STEP - 1e-9 && steps < MAX_STEPS) {
     copyState(sim.state, sim.previous);
@@ -186,7 +197,18 @@ export function advance(sim: Sim, input: Readonly<CarInput>, frameDt: number): n
     sim.previousY = sim.jump.y;
     if (sim.jump.airborne) stepInAir(sim);
     else stepCar(sim.state, input, STEP, sim.surface, sim.world, stepContact, tarmacTop(sim.boost));
-    if (sim.other?.on) bumpCar(sim.state, sim.other, stepContact);
+    if (sim.other?.on) {
+      stepBump.impact = 0;
+      if (bumpCar(sim.state, sim.other, stepBump)) {
+        stepContact.touching = true;
+        stepContact.x = bump.x = stepBump.x;
+        stepContact.z = bump.z = stepBump.z;
+        stepContact.scrape = bump.scrape = stepBump.scrape;
+        stepContact.impact = Math.max(stepContact.impact, stepBump.impact);
+        bump.touching = true;
+        bump.impact = Math.max(bump.impact, stepBump.impact);
+      }
+    }
     sim.surface = sim.surfaceAt(sim.state.x, sim.state.z, sim.nearest);
     if (sim.ramps.length > 0 && sim.jumpOn) {
       const { along, distance } = sim.nearest;

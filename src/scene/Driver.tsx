@@ -19,10 +19,11 @@ import { KNOWN, entryFor } from '../state/known.ts';
 import { lap } from '../state/lap.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
 import { markMoved } from '../state/moved.ts';
-import { otherBody } from '../state/otherCar.ts';
+import { OTHER_ON, otherBody } from '../state/otherCar.ts';
 import { currentRoute, go } from '../state/route.ts';
 import { currentZone, setZone } from '../state/zone.ts';
 import { Car } from './Car.tsx';
+import { BonkStars } from './BonkStars.tsx';
 import { ContactSmoke } from './ContactSmoke.tsx';
 import { useKeyboardInput } from './useKeyboardInput.ts';
 
@@ -73,7 +74,7 @@ function setReduced(ctx: { reduced: boolean }, reduced: boolean): void {
  * steps the session for the current route, writes `carPose` and the armed zone, places the car's
  * model (`Car`) at the pose, and forwards the session's events to the route: standing still in a
  * place's area opens it, and holding the throttle on a visit returns to driving. Its contacts feed the
- * smoke (`ContactSmoke`). The car starts in the garage, and `R` puts it back there while driving.
+ * smoke (`ContactSmoke`), and its touches of the other car the stars (`BonkStars`). The car starts in the garage, and `R` puts it back there while driving.
  */
 export function Driver({ stick = NO_STICK }: { stick?: Stick }) {
   const keys = useKeyboardInput();
@@ -135,6 +136,7 @@ export function Driver({ stick = NO_STICK }: { stick?: Stick }) {
       </group>
       <ContactSmoke contact={session.sim.contact} />
       <ContactSmoke contact={dust} params={DUST} colour={PALETTE.dust} />
+      {OTHER_ON && <BonkStars bump={session.sim.bump} />}
     </>
   );
 }

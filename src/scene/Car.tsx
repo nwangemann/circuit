@@ -12,9 +12,11 @@ import {
   type Group,
   type Mesh,
 } from 'three';
+import { bonkShape, createBonkShape, type Bonk } from '../core/bonk.ts';
 import { CAR_LOOK, createCarLook, stepCarLook } from '../core/carLook.ts';
 import { rearBreath } from '../core/motion.ts';
 import { PALETTE } from '../core/palette.ts';
+import { visitorBonk } from '../state/bonk.ts';
 import { carPose, type CarPose } from '../state/carPose.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
 import { environmentTexture } from './environmentTexture.ts';
@@ -177,16 +179,20 @@ function makeMaterials() {
  * the livery colours, built from boxes, cones, spheres and cylinders. The `Driver` places this
  * group at the car's pose; inside, the body leans and bobs and the wheels steer and spin by
  * `core/carLook.ts`, read from `carPose` each frame. The wheels are outside the leaning body so
- * they stay on the ground. Under reduced motion the body holds still.
+ * they stay on the ground. After a touch with the other car the whole car hops and the body
+ * squashes, springs and wobbles by `bonk` (`core/bonk.ts`). Under reduced motion the body holds
+ * still.
  */
 export function Car({
   pose = carPose,
   colours = LIVERY,
   plate = true,
+  bonk = visitorBonk,
 }: {
   pose?: CarPose;
   colours?: CarColours;
   plate?: boolean;
+  bonk?: Readonly<Bonk>;
 }) {
   const m = useMemo(() => makeMaterials(), []);
   const shadowAlpha = shadowDiscTexture();
@@ -201,6 +207,7 @@ export function Car({
     [m, bodyShape, wheelShapes],
   );
   const look = useMemo(() => createCarLook(), []);
+  const shape = useMemo(() => createBonkShape(), []);
   const body = useRef<Group>(null);
   const lift = useRef<Group>(null);
   const shadow = useRef<Mesh>(null);
@@ -208,12 +215,14 @@ export function Car({
   const spins = useRef<(Group | null)[]>([]);
 
   useFrame(({ clock }, dt) => {
-    stepCarLook(look, pose, dt, clock.elapsedTime, prefersReducedMotion());
-    // The ramp and the jump: everything but the shadow rises and tips; the shadow stays on the
-    // ground and draws in a little as the car leaves it.
-    const air = pose.y - pose.ground;
-    lift.current?.position.set(0, pose.y, 0);
-    lift.current?.rotation.set(-Math.atan(pose.climb), 0, 0);
+    const still = prefersReducedMotion();
+    stepCarLook(look, pose, dt, clock.elapsedTime, still);
+    bonkShape(bonk, shape, still);
+    // The ramp, the jump and a bonk's hop: everything but the shadow rises and tips; the shadow
+    // stays on the ground and draws in a little as the car leaves it.
+    const air = pose.y - pose.ground + shape.hop;
+    lift.current?.position.set(0, pose.y + shape.hop, 0);
+    lift.current?.rotation.set(-Math.atan(pose.climb), shape.yaw, 0);
     shadow.current?.position.set(0, SHADOW.y + pose.ground, 0);
     const drawn = 1 / (1 + air * SHADOW.shrink);
     shadow.current?.scale.set(
@@ -222,8 +231,8 @@ export function Car({
       1,
     );
     body.current?.position.set(0, look.bob, 0);
-    body.current?.rotation.set(look.pitch, 0, look.roll);
-    body.current?.scale.set(1, 1 - pose.squash, 1);
+    body.current?.rotation.set(look.pitch + shape.pitch, 0, look.roll + shape.roll);
+    body.current?.scale.set(1 + shape.widen, 1 - pose.squash - shape.squash, 1 + shape.widen);
     WHEELS.forEach((w, i) => {
       steers.current[i]?.rotation.set(0, w.front ? look.wheelYaw : 0, 0);
       spins.current[i]?.rotation.set(w.front ? look.frontSpin : look.rearSpin, 0, 0);

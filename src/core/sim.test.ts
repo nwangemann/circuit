@@ -135,4 +135,17 @@ describe('the other car', () => {
     const off: Body = { on: false, x: 0, z: 5, vx: 0, vz: 0, r: 1.1 };
     expect(runWith(off)).toEqual(runWith(null));
   });
+
+  it('reports a touch of the other car in `bump` as well as in `contact`', () => {
+    const sim = createSim(OPEN, tarmac, START);
+    sim.state.speed = 20;
+    sim.other = { on: true, x: 0, z: 2 * CAR.radius + 0.1, vx: 0, vz: 0, r: CAR.radius };
+    advance(sim, { throttle: 0, steer: 0 }, STEP);
+    expect(sim.bump.touching).toBe(true);
+    expect(sim.bump.impact).toBeGreaterThan(10);
+    expect(sim.contact.impact).toBeGreaterThanOrEqual(sim.bump.impact);
+    sim.other = null;
+    advance(sim, { throttle: 0, steer: 0 }, STEP);
+    expect(sim.bump.touching).toBe(false);
+  });
 });
