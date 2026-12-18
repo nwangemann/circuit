@@ -1,6 +1,8 @@
+import type { AnamorphSetup } from './anamorph.ts';
 import type { Collider, Surface, World } from './car.ts';
 import { CHASE } from './chase.ts';
 import type { Known, Route, Space } from './route.ts';
+import { DESKTOP_VIEW, chaseCameraAt } from './sightline.ts';
 import {
   GRID,
   TRACK,
@@ -322,6 +324,44 @@ export function yearGateSpots(count: number): GateSpot[] {
     spots.push(spot);
   }
   return spots;
+}
+
+/**
+ * The anamorphic monogram (docs/world.md, "Around the lap"): the initials as lit bars hung over
+ * the grass of the north-west corner, at different depths, so that they line up only from one
+ * stretch of the top straight (`core/anamorph.ts`). The eye is where a desktop's chase camera
+ * stands `at` of the way round the lap; the picture stands `distance` metres along that
+ * camera's aim, `height` tall with its bottom edge `baseY` up, and the bars are spread over
+ * `spread` metres of depth. `clear` is the least any bar or post keeps from the tarmac. Each bar
+ * hangs on a post `post` square. Not solid.
+ */
+export const MONOGRAM_WORK = {
+  at: 0.34,
+  distance: 105,
+  height: 12,
+  baseY: 3,
+  spread: 30,
+  seed: 5,
+  clear: 3,
+  post: 0.12,
+} as const;
+
+/** The monogram's eye, foot and spread, for `anamorphBars`. */
+export function monogramSetup(): AnamorphSetup {
+  const { position, target } = chaseCameraAt(MONOGRAM_WORK.at * trackLength, DESKTOP_VIEW.aspect);
+  const dx = target[0] - position[0];
+  const dz = target[2] - position[2];
+  const aim = Math.hypot(dx, dz);
+  return {
+    eye: position,
+    foot: {
+      x: position[0] + (dx / aim) * MONOGRAM_WORK.distance,
+      z: position[2] + (dz / aim) * MONOGRAM_WORK.distance,
+    },
+    baseY: MONOGRAM_WORK.baseY,
+    spread: MONOGRAM_WORK.spread,
+    seed: MONOGRAM_WORK.seed,
+  };
 }
 
 /** What the car's motion needs to know about the world. */

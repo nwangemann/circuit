@@ -191,6 +191,40 @@ function within(r: Readonly<ViewRect>, x: number, y: number): boolean {
 
 const clamp1 = (v: number): number => Math.max(-1, Math.min(1, v));
 
+/** Where the chase camera stands and what it looks at, as two points. */
+export interface ChaseView {
+  position: [x: number, y: number, z: number];
+  target: [x: number, y: number, z: number];
+}
+
+/**
+ * The chase camera `along` metres round the lap, on a window of `aspect`, with the car driven
+ * along the centre line at `speed`: the same camera `sightline` looks through, its lag settled
+ * over the same run-in. A work that is read from one point takes its eye from here.
+ */
+export function chaseCameraAt(
+  along: number,
+  aspect: number,
+  speed: number = CAR.maxSpeed,
+): ChaseView {
+  const chase = createChase();
+  const pose: TrackPose = { x: 0, z: 0, heading: 0 };
+  const subject = { x: 0, z: 0, heading: 0, speed };
+  const dt = SIGHT.step / speed;
+  const steps = Math.round(SIGHT.runIn / SIGHT.step);
+  for (let i = -steps; i <= 0; i++) {
+    poseAt((((along + i * SIGHT.step) % trackLength) + trackLength) % trackLength, pose);
+    subject.x = pose.x;
+    subject.z = pose.z;
+    subject.heading = pose.heading;
+    stepChase(chase, subject, aspect, dt, false, CAR.maxSpeed);
+  }
+  return {
+    position: [chase.x, chase.y, chase.z],
+    target: [chase.targetX, chase.targetY, chase.targetZ],
+  };
+}
+
 /**
  * Drives one lap along the centre line at `speed` with the chase camera following, and reports
  * what `view` shows of `work`.

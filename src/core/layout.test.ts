@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { anamorphBars, anamorphFacing, monogramSlats, monogramWidth } from './anamorph.ts';
 import { CAR } from './car.ts';
 import { DRIVE, LANDING as LANDING_ROUTE, formatRoute, type Known, type Route } from './route.ts';
 import { SIGN } from './layout.ts';
@@ -65,6 +66,8 @@ import {
   arrivalDelay,
   moveBetween,
   rollStart,
+  MONOGRAM_WORK,
+  monogramSetup,
   YEAR_GATE,
   YEAR_GATE_HALF_SPAN,
   YEAR_GATE_OPENING,
@@ -1090,5 +1093,58 @@ describe('the year gates', () => {
       const sight = sightline(work, view);
       expect(earnsItsPlace(sight, minimum)).toBe(true);
     }
+  });
+});
+
+describe('the anamorphic monogram', () => {
+  const setup = monogramSetup();
+  const slats = monogramSlats('NW', MONOGRAM_WORK.height);
+  const bars = anamorphBars(slats, setup);
+  const near = { index: 0, distance: 0, along: 0 };
+
+  it('is read from the chase camera on the top straight, looking at the north-west corner', () => {
+    nearestOnTrack(setup.eye[0], setup.eye[2], near);
+    // The camera trails the car, so it is a little before `at` and near the centre line.
+    expect(near.along / trackLength).toBeGreaterThan(MONOGRAM_WORK.at - 0.03);
+    expect(near.along / trackLength).toBeLessThan(MONOGRAM_WORK.at);
+    expect(setup.foot.x).toBeLessThan(-60);
+    expect(setup.foot.z).toBeLessThan(-20);
+    expect(Math.hypot(setup.foot.x - setup.eye[0], setup.foot.z - setup.eye[2])).toBeCloseTo(
+      MONOGRAM_WORK.distance,
+      5,
+    );
+  });
+
+  it('hangs every bar over grass, clear of the tarmac, the ground and the boundary', () => {
+    expect(bars.length).toBeGreaterThan(50);
+    for (const bar of bars) {
+      const gap = nearestOnTrack(bar.x, bar.z, near).distance - TRACK_HALF_WIDTH;
+      expect(gap).toBeGreaterThanOrEqual(MONOGRAM_WORK.clear);
+      expect(onPaved(bar.x, bar.z)).toBe(false);
+      expect(bar.y - bar.height / 2).toBeGreaterThan(2);
+      expect(bar.x).toBeGreaterThan(BOUNDS.minX + 3);
+      expect(bar.x).toBeLessThan(BOUNDS.maxX - 3);
+      expect(bar.z).toBeGreaterThan(BOUNDS.minZ + 3);
+      expect(bar.z).toBeLessThan(BOUNDS.maxZ - 3);
+    }
+  });
+
+  it('spreads the bars over its depth', () => {
+    const reach = bars.map((b) => Math.hypot(b.x - setup.eye[0], b.z - setup.eye[2]));
+    expect(Math.max(...reach) - Math.min(...reach)).toBeGreaterThan(MONOGRAM_WORK.spread * 0.9);
+  });
+
+  it('shows long and large on a desktop and a phone on its side, off the road', () => {
+    const work: Work = {
+      x: setup.foot.x,
+      z: setup.foot.z,
+      baseY: MONOGRAM_WORK.baseY,
+      height: MONOGRAM_WORK.height,
+      width: monogramWidth(2, MONOGRAM_WORK.height),
+      facing: anamorphFacing(setup),
+    };
+    expect(earnsItsPlace(sightline(work, DESKTOP_VIEW), SIGHT_MINIMUM.desktop)).toBe(true);
+    expect(earnsItsPlace(sightline(work, LANDSCAPE_VIEW), SIGHT_MINIMUM.landscape)).toBe(true);
+    expect(sightline(work, PHONE_VIEW).road).toBe(0);
   });
 });
