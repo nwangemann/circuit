@@ -10,9 +10,10 @@ import {
 import { CAR, wrapAngle } from './car.ts';
 import { DRIVE, LANDING as LANDING_ROUTE, formatRoute, type Known, type Route } from './route.ts';
 import { SIGN } from './layout.ts';
-import { CAREER } from '../content/resume.ts';
+import { CAREER, SKILLS } from '../content/resume.ts';
 import { CHASE } from './chase.ts';
 import { GLYPH_ROWS, signHeight, signWidth } from './glyphs.ts';
+import { boardSkills, wallLines } from './signs.ts';
 import { advance, createSim } from './sim.ts';
 import {
   BAY_COUNT,
@@ -94,6 +95,10 @@ import {
   CAREER_TOWER,
   CAREER_TOWER_HEIGHT,
   towerSlabs,
+  SKILL_WALL,
+  SKILL_WALL_COLUMNS,
+  SKILL_WALL_HEIGHT,
+  skillWallSpot,
 } from './layout.ts';
 import { projectPoint } from './project.ts';
 import {
@@ -1519,6 +1524,72 @@ describe('the career tower', () => {
       [LANDSCAPE_VIEW, SIGHT_MINIMUM.landscape],
     ] as const) {
       expect(earnsItsPlace(sightline(work, view), minimum)).toBe(true);
+    }
+  });
+});
+
+describe('the skill wall', () => {
+  const wall = skillWallSpot();
+  const near = { index: 0, distance: 0, along: 0 };
+  const work: Work = {
+    x: wall.x,
+    z: wall.z,
+    baseY: SKILL_WALL.baseY,
+    height: SKILL_WALL_HEIGHT,
+    width: SKILL_WALL.width,
+    facing: wall.facing,
+  };
+
+  it('faces the track: a step along its facing brings it nearer the tarmac', () => {
+    const before = nearestOnTrack(wall.x, wall.z, near).distance;
+    const after = nearestOnTrack(
+      wall.x + Math.sin(wall.facing) * 3,
+      wall.z + Math.cos(wall.facing) * 3,
+      near,
+    ).distance;
+    expect(after).toBeLessThan(before);
+    expect(SKILL_WALL_HEIGHT).toBeCloseTo(13.5, 9);
+  });
+
+  it('stands on grass inside the boundary by 3 m and 8 m from the tarmac’s edge, with its posts', () => {
+    for (const end of [wall.ends[0], wall.ends[1], { x: wall.x, z: wall.z }]) {
+      expect(nearestOnTrack(end.x, end.z, near).distance - TRACK_HALF_WIDTH).toBeGreaterThanOrEqual(
+        8,
+      );
+      expect(onPaved(end.x, end.z)).toBe(false);
+      expect(end.x).toBeGreaterThan(BOUNDS.minX + 3);
+      expect(end.x).toBeLessThan(BOUNDS.maxX - 3);
+      expect(end.z).toBeGreaterThan(BOUNDS.minZ + 3);
+      expect(end.z).toBeLessThan(BOUNDS.maxZ - 3);
+    }
+  });
+
+  it('is seen long and large from the lap on a desktop and a phone on its side, and for over a second on a phone, off the road', () => {
+    expect(earnsItsPlace(sightline(work, DESKTOP_VIEW), SIGHT_MINIMUM.desktop)).toBe(true);
+    expect(earnsItsPlace(sightline(work, LANDSCAPE_VIEW), SIGHT_MINIMUM.landscape)).toBe(true);
+    const phone = sightline(work, PHONE_VIEW);
+    expect(phone.seconds).toBeGreaterThanOrEqual(1.2);
+    expect(phone.road).toBe(0);
+  });
+
+  it('carries the skills whole and in order, in at most five lines that fit its width', () => {
+    const names = boardSkills(SKILLS, Infinity);
+    const lines = wallLines(names, SKILL_WALL_COLUMNS, SKILL_WALL.gap, SKILL_WALL.lines);
+    const placed = lines.flat().map((n) => n.name);
+    expect(lines.length).toBeGreaterThanOrEqual(3);
+    expect(lines.length).toBeLessThanOrEqual(SKILL_WALL.lines);
+    // A subsequence of the names, in order (names wider than the wall are left out).
+    let from = 0;
+    for (const name of placed) {
+      from = names.indexOf(name, from) + 1;
+      expect(from).toBeGreaterThan(0);
+    }
+    for (const line of lines) {
+      for (const n of line) {
+        expect(n.letters).toBe(n.name.length);
+        expect(n.column).toBeGreaterThanOrEqual(0);
+        expect(n.column + n.letters).toBeLessThanOrEqual(SKILL_WALL_COLUMNS + 1e-9);
+      }
     }
   });
 });

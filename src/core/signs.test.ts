@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { SIGN_TEXT, cellUv, fitLabel, packCells, powerOfTwo } from './signs.ts';
+import {
+  SIGN_TEXT,
+  boardSkills,
+  cellUv,
+  fitLabel,
+  packCells,
+  powerOfTwo,
+  wallLines,
+} from './signs.ts';
 
 describe('fitLabel', () => {
   it('is as large as the height allows for short text', () => {
@@ -75,5 +83,40 @@ describe('cellUv and powerOfTwo', () => {
 
   it('rounds up to a power of two', () => {
     expect([1, 2, 3, 300, 512, 513].map(powerOfTwo)).toEqual([1, 2, 4, 512, 512, 1024]);
+  });
+});
+
+describe('boardSkills', () => {
+  it('chooses the first skill of each group, then the rest in order, with no repeats', () => {
+    const groups = [{ skills: ['a', 'b', 'c'] }, { skills: ['d', 'a'] }, { skills: [] }];
+    expect(boardSkills(groups, 12)).toEqual(['a', 'd', 'b', 'c']);
+    expect(boardSkills(groups, 2)).toEqual(['a', 'd']);
+  });
+});
+
+describe('wallLines', () => {
+  it('sets names left to right, wraps at the width, and centres each line', () => {
+    const lines = wallLines(['aaaa', 'bbbb', 'cccccc', 'dd'], 12, 2, 5);
+    expect(lines.map((l) => l.map((n) => n.name))).toEqual([
+      ['aaaa', 'bbbb'],
+      ['cccccc', 'dd'],
+    ]);
+    // 4 + 2 + 4 = 10 letters of 12: one letter each side.
+    expect(lines[0]!.map((n) => n.column)).toEqual([1, 7]);
+    expect(lines[1]![0]!.column).toBeCloseTo((12 - 10) / 2, 9);
+  });
+
+  it('leaves out a name longer than a line, and keeps the order of the rest', () => {
+    const lines = wallLines(['aa', 'x'.repeat(13), 'bb'], 12, 2, 5);
+    expect(lines.flat().map((n) => n.name)).toEqual(['aa', 'bb']);
+  });
+
+  it('leaves off from the end the names that do not fit the last line', () => {
+    const lines = wallLines(['aaaaaa', 'bbbbbb', 'cccccc', 'dddddd'], 6, 2, 2);
+    expect(lines.flat().map((n) => n.name)).toEqual(['aaaaaa', 'bbbbbb']);
+  });
+
+  it('gives nothing for no names', () => {
+    expect(wallLines([], 12, 2, 5)).toEqual([]);
   });
 });

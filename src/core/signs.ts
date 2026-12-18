@@ -1,7 +1,7 @@
 /**
  * Labels drawn into one canvas (an atlas), as maths: how big a label's text can be in its box,
  * and where each label's cell goes. `scene/signTexture.ts` does the drawing. Used for the name
- * boards on the bays, the skill boards and anything else that carries a short label.
+ * boards on the bays, the skill wall and anything else that carries a short label.
  */
 
 /** A cell of the atlas, in pixels from its top-left corner. */
@@ -87,4 +87,64 @@ export function cellUv(cell: Cell, width: number, height: number): CellUv {
     v0: 1 - (cell.y + cell.height) / height,
     v1: 1 - cell.y / height,
   };
+}
+
+/**
+ * Which skills the wall carries, in order: the first of each group, then the rest in order,
+ * without repeats, up to `max`.
+ */
+export function boardSkills(
+  groups: readonly { skills: readonly string[] }[],
+  max: number,
+): string[] {
+  const firsts = groups.map((g) => g.skills[0]).filter((s): s is string => s !== undefined);
+  const rest = groups.flatMap((g) => g.skills.slice(1));
+  return [...new Set([...firsts, ...rest])].slice(0, max);
+}
+
+/** One name on a line of the wall: where it starts, in letters from the line's left edge, and how many letters it is. */
+export interface WallName {
+  name: string;
+  column: number;
+  letters: number;
+}
+
+/**
+ * Sets names left to right in lines `columns` letters wide, `gap` letters between two on a line,
+ * at most `lines` lines, each line centred. A name longer than a whole line cannot be whole
+ * anywhere and is left out; when the next name will not fit the last line, it and every name
+ * after it are left off, so the names kept stay in the order given.
+ */
+export function wallLines(
+  names: readonly string[],
+  columns: number,
+  gap: number,
+  lines: number,
+): WallName[][] {
+  const rows: { name: string; letters: number }[][] = [[]];
+  let used = 0;
+  for (const name of names) {
+    const letters = name.length;
+    if (letters > columns) continue;
+    let row = rows[rows.length - 1]!;
+    if (row.length > 0 && used + gap + letters > columns) {
+      if (rows.length === lines) break;
+      rows.push([]);
+      row = rows[rows.length - 1]!;
+      used = 0;
+    }
+    used += (row.length > 0 ? gap : 0) + letters;
+    row.push({ name, letters });
+  }
+  return rows
+    .filter((row) => row.length > 0)
+    .map((row) => {
+      const total = row.reduce((sum, n) => sum + n.letters, 0) + gap * (row.length - 1);
+      let column = (columns - total) / 2;
+      return row.map((n): WallName => {
+        const placed = { name: n.name, column, letters: n.letters };
+        column += n.letters + gap;
+        return placed;
+      });
+    });
 }

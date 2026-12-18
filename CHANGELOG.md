@@ -18,6 +18,7 @@
 - A jump on the short straight of the south loop: a low ramp with lit arrowheads. Above 14 m/s the car leaves its lip and flies for up to about 0.7 seconds; slower, it rolls across. Flat paint under reduced motion.
 - A boost strip where the top straight begins: three pink arrowheads on the road. Driving over them lifts the top speed by 30% for two seconds, and the view widens a little while it lasts.
 - Each career role's start year is painted across the road, seven in all in lap order, in white digits 8 m wide that read the right way up to a car driving the lap; a click on one opens the role. They replace the seven numbered lap boards.
+- The skills are one poster outside the last corner, 30 m wide, in 2 m letters on thin posts facing the track, in place of the low skill boards along the straights.
 - A career tower in the south-west corner: seven dark slabs, one for each role, stacked and twisting up to about 25 m, each with a line of light round its edges and its start year in lit cubes facing the run in. It is solid.
 
 ## 0.1.0 — 2026-12-17

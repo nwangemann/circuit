@@ -12,7 +12,7 @@ import {
   setSceneDrawn,
   subscribeVisibility,
 } from '../state/visibility.ts';
-import { Boards } from './Boards.tsx';
+import { SkillWall } from './SkillWall.tsx';
 import { CareerTower } from './CareerTower.tsx';
 import { YearMarks } from './YearMarks.tsx';
 import { BoostStrip } from './BoostStrip.tsx';
@@ -101,7 +101,7 @@ export default function Scene({ stick }: { stick: Stick }) {
         <Tower />
         <NameSign />
         <Trackside />
-        <Boards />
+        <SkillWall />
         <Gates />
         <CareerTower />
         <Monogram />

@@ -1,6 +1,15 @@
 import type { Collider } from './car.ts';
-import { curvatureAt } from './kerbs.ts';
-import { BOUNDS, COLLIDERS, FIELD, PAVED, PLACE_BOXES, type PavedShape } from './layout.ts';
+import {
+  BOUNDS,
+  COLLIDERS,
+  FIELD,
+  PAVED,
+  PLACE_BOXES,
+  SOLIDS,
+  skillWallSpot,
+  tunnelFrames,
+  type PavedShape,
+} from './layout.ts';
 import { seededRandom } from './sky.ts';
 import {
   TRACK,
@@ -148,8 +157,47 @@ export interface Tree extends Spot {
   scale: number;
 }
 
-/** Seeded spots on the grass, clear of the track, paved ground, solids, place boxes and masts. */
+/** How far a tree keeps from the field, the career tower, the skill wall and the tunnel's legs. */
+export const TREES_FROM_WORKS = 6;
+
+/** Whether a spot is within `TREES_FROM_WORKS` of one of the works that stand on the grass. */
+function nearWorks(x: number, z: number, works: WorkFootprint): boolean {
+  const clear = TREES_FROM_WORKS;
+  if (Math.hypot(x - FIELD.x, z - FIELD.z) < FIELD.radius + clear) return true;
+  if (colliderDistance(SOLIDS.careerTower, x, z) < clear) return true;
+  const [a, b] = works.wall;
+  const ex = b.x - a.x;
+  const ez = b.z - a.z;
+  const t = Math.max(0, Math.min(1, ((x - a.x) * ex + (z - a.z) * ez) / (ex * ex + ez * ez)));
+  if (Math.hypot(x - (a.x + ex * t), z - (a.z + ez * t)) < clear) return true;
+  return works.legs.some((leg) => Math.hypot(x - leg.x, z - leg.z) < clear);
+}
+
+interface WorkFootprint {
+  wall: readonly [Spot, Spot];
+  legs: readonly Spot[];
+}
+
+/**
+ * Seeded spots on the grass, clear of the track, paved ground, solids, place boxes and masts,
+ * and then 6 m clear of the field, the career tower, the skill wall and the tunnel's legs: those
+ * are dropped from the seeded set without choosing others, so the rest stay where they were
+ * and the count may fall below 60.
+ */
 export function treeSpots(seed: number = TREES.seed): Tree[] {
+  const works: WorkFootprint = {
+    wall: skillWallSpot().ends,
+    legs: tunnelFrames().flatMap((f) =>
+      [-1, 1].map((side) => ({
+        x: f.x - Math.cos(f.heading) * f.half * side,
+        z: f.z + Math.sin(f.heading) * f.half * side,
+      })),
+    ),
+  };
+  return seededTrees(seed).filter((t) => !nearWorks(t.x, t.z, works));
+}
+
+function seededTrees(seed: number): Tree[] {
   const random = seededRandom(seed);
   const masts = mastSpots();
   const trees: Tree[] = [];
@@ -196,72 +244,4 @@ export function fieldSpots(count: number): Stalk[] {
     stalks.push({ x, z, height, phase });
   }
   return stalks;
-}
-
-/** A board beside the track: where it stands and the heading its face looks along. */
-export interface BoardSpot extends Spot {
-  facing: number;
-}
-
-/** The masts and trees, worked out once: boards keep clear of both. */
-let obstacles: Spot[] | null = null;
-function boardObstacles(): Spot[] {
-  obstacles ??= [...mastSpots(), ...treeSpots()];
-  return obstacles;
-}
-
-/** Whether a spot is clear of the things boards must not stand in or against. */
-function clearForBoard(x: number, z: number, offset: number, clear: number): boolean {
-  nearestOnTrack(x, z, nearest);
-  if (nearest.distance < offset - 0.5) return false;
-  if (!clearOfThings(x, z, clear) || !insideBounds(x, z, 2)) return false;
-  for (const o of boardObstacles()) if (Math.hypot(x - o.x, z - o.z) < clear + 1) return false;
-  return true;
-}
-
-/**
- * The skill boards: low boards on the outside of the straights, facing the track. `every` is
- * the spacing tried along the lap and `straighter` the largest curvature (1/m) that counts as
- * straight.
- */
-export const SKILL_BOARDS = {
-  max: 12,
-  outside: 4.5,
-  clear: 2,
-  every: 9,
-  straighter: 1 / 150,
-} as const;
-
-/** Up to `SKILL_BOARDS.max` spots on the straights, spread evenly over those that are free. */
-export function skillBoardSpots(count: number): BoardSpot[] {
-  const outward = -loopTurn();
-  const offset = TRACK_HALF_WIDTH + SKILL_BOARDS.outside;
-  const free: BoardSpot[] = [];
-  for (let d = 0; d < trackLength; d += SKILL_BOARDS.every) {
-    if (Math.abs(curvatureAt(d)) > SKILL_BOARDS.straighter) continue;
-    poseAt(d, pose);
-    const nx = outward * Math.cos(pose.heading);
-    const nz = outward * -Math.sin(pose.heading);
-    const x = pose.x + nx * offset;
-    const z = pose.z + nz * offset;
-    if (!clearForBoard(x, z, offset, SKILL_BOARDS.clear)) continue;
-    free.push({ x, z, facing: Math.atan2(-nx, -nz) });
-  }
-  const want = Math.min(count, SKILL_BOARDS.max, free.length);
-  return Array.from(
-    { length: want },
-    (_, i) => free[Math.floor(((i + 0.5) * free.length) / want)]!,
-  );
-}
-
-/**
- * Which skills go on the boards: the first of each group, then the rest in order, up to `max`.
- */
-export function boardSkills(
-  groups: readonly { skills: readonly string[] }[],
-  max: number,
-): string[] {
-  const firsts = groups.map((g) => g.skills[0]).filter((s): s is string => s !== undefined);
-  const rest = groups.flatMap((g) => g.skills.slice(1));
-  return [...new Set([...firsts, ...rest])].slice(0, max);
 }

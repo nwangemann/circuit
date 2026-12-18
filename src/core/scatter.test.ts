@@ -1,14 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { BOUNDS, COLLIDERS, FIELD, onPaved, surfaceAt } from './layout.ts';
+import {
+  BOUNDS,
+  COLLIDERS,
+  FIELD,
+  SOLIDS,
+  onPaved,
+  skillWallSpot,
+  tunnelFrames,
+} from './layout.ts';
 import {
   MASTS,
-  SKILL_BOARDS,
   TREES,
+  TREES_FROM_WORKS,
   TYRE_WALL,
-  boardSkills,
   fieldSpots,
   mastSpots,
-  skillBoardSpots,
   treeSpots,
   tyreWall,
 } from './scatter.ts';
@@ -80,8 +86,9 @@ describe('mastSpots', () => {
 describe('treeSpots', () => {
   const trees = treeSpots();
 
-  it('places 60 on grass, 9 m from the centre line and clear of the solids', () => {
-    expect(trees).toHaveLength(TREES.count);
+  it('places up to 60 on grass, 9 m from the centre line and clear of the solids', () => {
+    expect(trees.length).toBeLessThanOrEqual(TREES.count);
+    expect(trees.length).toBeGreaterThan(40);
     for (const t of trees) {
       expect(nearestOnTrack(t.x, t.z, near).distance).toBeGreaterThanOrEqual(TREES.fromTrack);
       expect(onPaved(t.x, t.z)).toBe(false);
@@ -95,6 +102,37 @@ describe('treeSpots', () => {
     }
   });
 
+  it('keeps 6 m clear of the field, the career tower, the skill wall and the tunnel legs', () => {
+    const clear = TREES_FROM_WORKS - 1e-9;
+    const [a, b] = skillWallSpot().ends;
+    const legs = tunnelFrames().flatMap((f) =>
+      [-1, 1].map((side) => ({
+        x: f.x - Math.cos(f.heading) * f.half * side,
+        z: f.z + Math.sin(f.heading) * f.half * side,
+      })),
+    );
+    for (const t of treeSpots()) {
+      expect(Math.hypot(t.x - FIELD.x, t.z - FIELD.z)).toBeGreaterThanOrEqual(FIELD.radius + clear);
+      const tower = SOLIDS.careerTower;
+      expect(
+        Math.hypot(
+          Math.max(Math.abs(t.x - tower.x) - tower.halfX, 0),
+          Math.max(Math.abs(t.z - tower.z) - tower.halfZ, 0),
+        ),
+      ).toBeGreaterThanOrEqual(clear);
+      // Along the wall's width: the nearest point of the segment.
+      const ex = b.x - a.x;
+      const ez = b.z - a.z;
+      const u = Math.max(
+        0,
+        Math.min(1, ((t.x - a.x) * ex + (t.z - a.z) * ez) / (ex * ex + ez * ez)),
+      );
+      expect(Math.hypot(t.x - (a.x + ex * u), t.z - (a.z + ez * u))).toBeGreaterThanOrEqual(clear);
+      for (const leg of legs)
+        expect(Math.hypot(t.x - leg.x, t.z - leg.z)).toBeGreaterThanOrEqual(clear);
+    }
+  });
+
   it('gives the same trees for the same seed, and others for another', () => {
     expect(treeSpots(3)).toEqual(treeSpots(3));
     expect(treeSpots(3)).not.toEqual(treeSpots(4));
@@ -103,43 +141,6 @@ describe('treeSpots', () => {
   it('uses both greens', () => {
     expect(trees.some((t) => t.dark)).toBe(true);
     expect(trees.some((t) => !t.dark)).toBe(true);
-  });
-});
-
-describe('the boards', () => {
-  const skills = skillBoardSpots(12);
-
-  it('puts the skill boards on the straights, facing the track', () => {
-    expect(skills.length).toBeGreaterThanOrEqual(8);
-    expect(skills.length).toBeLessThanOrEqual(SKILL_BOARDS.max);
-    for (const b of skills) {
-      nearestOnTrack(b.x, b.z, near);
-      expect(near.distance).toBeGreaterThan(TRACK_HALF_WIDTH + SKILL_BOARDS.outside - 0.6);
-      expect(surfaceAt(b.x, b.z)).toBe('grass');
-      // One step along its facing brings it nearer the track.
-      const fx = b.x + Math.sin(b.facing);
-      const fz = b.z + Math.cos(b.facing);
-      const before = near.distance;
-      expect(nearestOnTrack(fx, fz, near).distance).toBeLessThan(before);
-    }
-    for (const a of skills) {
-      for (const b of skills) {
-        if (a !== b) expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeGreaterThan(5);
-      }
-    }
-  });
-
-  it('keeps every board off the masts and the trees', () => {
-    const things = [...mastSpots(), ...treeSpots()];
-    for (const b of skills) {
-      for (const t of things) expect(Math.hypot(b.x - t.x, b.z - t.z)).toBeGreaterThan(2);
-    }
-  });
-
-  it('chooses the first skill of each group, then the rest in order, with no repeats', () => {
-    const groups = [{ skills: ['a', 'b', 'c'] }, { skills: ['d', 'a'] }, { skills: [] }];
-    expect(boardSkills(groups, 12)).toEqual(['a', 'd', 'b', 'c']);
-    expect(boardSkills(groups, 2)).toEqual(['a', 'd']);
   });
 });
 

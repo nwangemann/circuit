@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CAR } from './car.ts';
 import { SIGN } from './layout.ts';
-import { skillBoardSpots } from './scatter.ts';
 import {
   DESKTOP_VIEW,
   PHONE_VIEW,
@@ -10,7 +9,7 @@ import {
   sightline,
   type Work,
 } from './sightline.ts';
-import { TRACK, trackLength } from './track.ts';
+import { TRACK, TRACK_HALF_WIDTH, poseAt, trackLength } from './track.ts';
 
 /** The name sign's whole slab (`dev/specs.md`, "The name sign"). */
 const SIGN_WORK: Work = {
@@ -22,15 +21,20 @@ const SIGN_WORK: Work = {
   facing: 0,
 };
 
-/** A skill board as built (`dev/specs.md`, "Boards"). */
-const skillBoards: Work[] = skillBoardSpots(12).map((b) => ({
-  x: b.x,
-  z: b.z,
-  baseY: 0.2,
-  height: 0.8,
-  width: 3.4,
-  facing: b.facing,
-}));
+/** A low board of the kind that used to stand beside the straights: 3.4 × 0.8 m, 4.5 m outside the tarmac, facing the track. */
+const lowSigns: Work[] = [0.1, 0.3, 0.7].map((fraction) => {
+  const p = poseAt(fraction * trackLength, { x: 0, z: 0, heading: 0 });
+  const out = TRACK_HALF_WIDTH + 4.5;
+  return {
+    // The car's left at heading h is (cos h, −sin h); the board stands on the outside of the lap.
+    x: p.x + Math.cos(p.heading) * out,
+    z: p.z - Math.sin(p.heading) * out,
+    baseY: 0.2,
+    height: 0.8,
+    width: 3.4,
+    facing: p.heading - Math.PI / 2,
+  };
+});
 /** Something across the main straight, 60 m past the start line. */
 const across = {
   x: TRACK.xz[0]!,
@@ -55,11 +59,10 @@ describe('sightline', () => {
     expect(desktop.bestAt).toBeLessThan(trackLength * 0.2);
   });
 
-  it('finds a skill board for under a second on a desktop and never on a phone', () => {
-    expect(skillBoards.length).toBeGreaterThan(0);
-    for (const board of skillBoards) {
-      expect(sightline(board, DESKTOP_VIEW).seconds).toBeLessThan(1);
-      expect(sightline(board, PHONE_VIEW).seconds).toBe(0);
+  it('finds a low board for under a second on a desktop and never on a phone', () => {
+    for (const sign of lowSigns) {
+      expect(sightline(sign, DESKTOP_VIEW).seconds).toBeLessThan(1);
+      expect(sightline(sign, PHONE_VIEW).seconds).toBe(0);
     }
   });
 

@@ -600,6 +600,61 @@ export function towerSlabs(years: readonly string[]): TowerSlab[] {
 }
 
 /**
+ * The wall of skills (docs/world.md, "Around the lap"): one tall poster of lettered names outside
+ * the last corner, standing `baseY` up on `posts` thin dark posts and facing the track (the
+ * lap's heading `at` of the way round, a quarter-turn on). `width` is its width, `letter` the
+ * height of a capital and `lineGap` the space under a line, for at most `lines` lines; its
+ * height is `lines` × (`letter` + `lineGap`). Names are set in `advance` metres a letter, with
+ * `gap` letters between two on a line. Not solid: it is more than 8 m from the tarmac.
+ */
+export const SKILL_WALL = {
+  x: 46,
+  z: 95,
+  at: 0.89,
+  width: 30,
+  baseY: 1.5,
+  letter: 2,
+  lineGap: 0.7,
+  lines: 5,
+  advance: 1.5,
+  gap: 2,
+  posts: 4,
+  post: 0.3,
+} as const;
+
+/** The wall's height, metres. */
+export const SKILL_WALL_HEIGHT = SKILL_WALL.lines * (SKILL_WALL.letter + SKILL_WALL.lineGap);
+
+/** How many letters fit across the wall. */
+export const SKILL_WALL_COLUMNS = Math.floor(SKILL_WALL.width / SKILL_WALL.advance);
+
+/** The wall: its middle on the ground, the heading its lettered face looks along, and its two ends. */
+export interface SkillWallSpot {
+  x: number;
+  z: number;
+  facing: number;
+  ends: readonly [{ x: number; z: number }, { x: number; z: number }];
+}
+
+/** Where the wall stands and which way it faces: toward the track, square to the lap's heading at `at`. */
+export function skillWallSpot(): SkillWallSpot {
+  const { heading } = poseAt(SKILL_WALL.at * trackLength, { x: 0, z: 0, heading: 0 });
+  const facing = heading + Math.PI / 2;
+  // The face's right, seen from in front, is (cos facing, −sin facing).
+  const rx = (Math.cos(facing) * SKILL_WALL.width) / 2;
+  const rz = (-Math.sin(facing) * SKILL_WALL.width) / 2;
+  return {
+    x: SKILL_WALL.x,
+    z: SKILL_WALL.z,
+    facing,
+    ends: [
+      { x: SKILL_WALL.x - rx, z: SKILL_WALL.z - rz },
+      { x: SKILL_WALL.x + rx, z: SKILL_WALL.z + rz },
+    ],
+  };
+}
+
+/**
  * The field: a circle of grass in the infield, the largest clear one on the map (6 m and more
  * from the tarmac, off every paved shape and place area), full of thin upright lit stalks
  * `minHeight` to `maxHeight` metres tall and `thick` across, none within `fromTrees` metres of
