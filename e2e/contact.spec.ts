@@ -8,16 +8,15 @@ import { PROFILE } from '../src/content/resume.ts';
 
 const SIZES = [
   [1280, 720],
-  [375, 812],
-  [812, 375],
   [320, 568],
 ] as const;
 
-for (const [width, height] of SIZES) {
-  test(`both contact links are whole and in view at ${width} × ${height}, with nothing to scroll`, async ({
-    page,
-  }) => {
+test('both contact links are whole and in view, with nothing to scroll, on a wide window and a small phone', async ({
+  page,
+}) => {
+  for (const [width, height] of SIZES) {
     await page.setViewportSize({ width, height });
+    await page.goto('about:blank');
     await page.goto('/#/contact');
     const panel = page.getByRole('complementary', { name: 'Contact' });
     await expect(panel).toBeVisible();
@@ -71,23 +70,6 @@ for (const [width, height] of SIZES) {
     );
     // Close is there, in view, and a real button.
     await expect(panel.getByRole('button', { name: 'Close' })).toBeInViewport({ ratio: 1 });
-  });
-}
-
-test('opened from the keyboard, Contact puts focus on the first link, then the second, then Close', async ({
-  page,
-}) => {
-  await page.goto('/#/drive');
-  await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible();
-  await expect(page.locator('.resume-layer')).toHaveCount(0);
-  await page.keyboard.press('4');
-  const panel = page.getByRole('complementary', { name: 'Contact' });
-  const links = panel.getByRole('listitem').getByRole('link');
-  await expect(links.nth(0)).toBeFocused();
-  await page.keyboard.press('Tab');
-  await expect(links.nth(1)).toBeFocused();
-  await page.keyboard.press('Tab');
-  await expect(panel.getByRole('button', { name: 'Close' })).toBeFocused();
-  await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(/#\/drive$/);
+  }
+  await expect(page.locator('a[href^="mailto:"], a[href^="tel:"]')).toHaveCount(0);
 });

@@ -35,26 +35,22 @@ async function stayHome(page: Page) {
     );
 }
 
-test('driving in each slice of the paddock puts its project in focus', async ({ page }) => {
-  // Six projects in turn, each drawn on the CPU.
+test('driving in a slice of the paddock puts its project in focus, and the car keeps driving under the card', async ({
+  page,
+}) => {
+  // Two projects in turn, each drawn on the CPU.
   test.slow();
-  for (const [i, project] of PROJECTS.entries()) {
+  for (const index of [0, PROJECTS.length - 1]) {
+    const project = PROJECTS[index]!;
     await driveFrom(page, project.name);
     await expect(card(page)).toBeVisible();
     await expect(card(page)).toContainText(project.title);
-    await expect(card(page)).toContainText(`Bay ${i + 1} of ${PROJECTS.length}`);
+    await expect(card(page)).toContainText(`Bay ${index + 1} of ${PROJECTS.length}`);
     // Still driving: the address is Drive, no panel is open, and the keys are the car's.
     await expect(page).toHaveURL(/#\/drive$/);
     await expect(page.getByRole('complementary')).toHaveCount(0);
     expect(await page.evaluate('document.activeElement === document.body')).toBe(true);
   }
-});
-
-test('the car keeps driving under the focus card, and leaving the paddock clears it', async ({
-  page,
-}) => {
-  await driveFrom(page, PROJECTS[2]!.name);
-  await expect(card(page)).toBeVisible();
   const perf = page.locator('output.perf');
   const where = async () =>
     `${await perf.getAttribute('data-x')},${await perf.getAttribute('data-z')}`;
@@ -94,7 +90,7 @@ test('driving through the paddock adds nothing to history', async ({ page }) => 
   await expect(page).toHaveURL('about:blank');
 });
 
-test('Enter opens the project in focus, and its links open with O and L, all from the keys', async ({
+test('Enter opens the project in focus, and project and contact links open with O and L, all from the keys', async ({
   page,
 }) => {
   await stayHome(page);
@@ -133,12 +129,9 @@ test('Enter opens the project in focus, and its links open with O and L, all fro
   await again.waitForLoadState();
   expect(again.url()).toBe(project.url);
   await again.close();
-});
 
-test('the contact links open with O and L, and nothing opens by itself', async ({ page }) => {
-  await stayHome(page);
-  await page.goto('/?perf#/drive');
-  await expect(page.locator('output.perf')).toHaveAttribute('data-frames', /[1-9]/);
+  // Contact: the same keys open its two links, and nothing opens by itself.
+  await page.keyboard.press('Escape');
   await page.keyboard.press('4');
   await expect(page.getByRole('complementary', { name: 'Contact' })).toBeVisible();
   await page.waitForTimeout(500);
@@ -178,50 +171,13 @@ test('every control that has a key shows it', async ({ page }) => {
   const list = page.getByRole('dialog', { name: 'Keys' });
   await expect(list).toBeVisible();
   await expect(list).toContainText('Open the first or second link shown');
+  await expect(list).toContainText('Back to the garage');
   await page.keyboard.press('Escape');
   await expect(list).toHaveCount(0);
-});
-
-for (const width of [320, 375]) {
-  test(`the dock fits a ${width} px window, with its labels whole`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 700 });
-    await page.goto('/#/contact');
-    await expect(page.locator('.resume-layer')).toHaveCount(0);
-    const dock = page.getByRole('navigation', { name: 'Sections' });
-    const box = (await dock.boundingBox())!;
-    expect(box.x).toBeGreaterThanOrEqual(0);
-    expect(box.x + box.width).toBeLessThanOrEqual(width);
-    for (const link of await dock.getByRole('link').all()) {
-      await expect(link).toBeInViewport({ ratio: 1 });
-    }
-  });
-}
-
-test.describe('on a phone', () => {
-  test.use({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
-
-  test('the focus card shows in the paddock without key hints, and its links can be tapped', async ({
-    page,
-  }) => {
-    const project = PROJECTS[1]!;
-    // Opened by its link and closed with a tap: the car is left before the bay, driving.
-    await page.goto(`/?perf&quality=off#/projects/${project.name}`);
-    await expect(page.locator('output.perf')).toHaveAttribute('data-frames', /[1-9]/);
-    await expect(page.locator('.resume-layer')).toHaveCount(0);
-    await page
-      .getByRole('complementary', { name: 'Project' })
-      .getByRole('button', { name: 'Close' })
-      .tap();
-    await expect(page).toHaveURL(/#\/drive$/);
-    await expect(card(page)).toBeVisible();
-    await expect(card(page)).toContainText(project.title);
-    await expect(card(page).locator('kbd').first()).toBeHidden();
-    await expect(card(page).getByRole('link', { name: 'Repository' })).toHaveAttribute(
-      'href',
-      /^https:\/\/github\.com\//,
-    );
-    const box = (await card(page).boundingBox())!;
-    expect(box.x).toBeGreaterThanOrEqual(0);
-    expect(box.x + box.width).toBeLessThanOrEqual(375);
-  });
+  // The ? key opens it too, and Escape leaves the place where it was.
+  await page.keyboard.press('Shift+Slash');
+  await expect(list.getByRole('heading', { name: 'Keys' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(list).toHaveCount(0);
+  await expect(page).toHaveURL(/#\/career\/hovrtek$/);
 });

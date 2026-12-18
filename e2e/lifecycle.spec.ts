@@ -7,7 +7,7 @@ const RESTORE_CONTEXT = `window.__lose.restoreContext();`;
 const SET_HIDDEN = (hidden: boolean) => `Object.defineProperty(document, 'hidden',
   { configurable: true, get: () => ${hidden} }); document.dispatchEvent(new Event('visibilitychange'));`;
 
-test('a lost WebGL context shows the plain resume, and the scene returns with it', async ({
+test('a lost WebGL context shows the plain resume and the scene returns with it; a hidden page stops drawing', async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -33,9 +33,8 @@ test('a lost WebGL context shows the plain resume, and the scene returns with it
   await expect(resumeHeading).toHaveCount(0);
   await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible();
   expect(errors).toEqual([]);
-});
 
-test('a hidden page stops drawing frames, and drawing resumes when it shows', async ({ page }) => {
+  // A hidden page stops drawing frames, and drawing resumes when it shows.
   await page.goto('/?perf&quality=off#/drive');
   const perf = page.locator('output.perf');
   await expect(perf).toHaveAttribute('data-frames', /\d+/);

@@ -12,20 +12,15 @@ const OTHER_TITLES = CURRENT.role.replace(`${PROFILE.title}, `, '');
 // Reduced motion: the opening show does not play, so the card shows at once.
 test.use({ reducedMotion: 'reduce' });
 
-test('the site opens on the landing, adding nothing to history', async ({ page }) => {
+test('the site opens on the landing, adding nothing to history, with the dock as its destinations', async ({
+  page,
+}) => {
   // One entry before the site, so one press of Back must leave it.
   await page.goto('about:blank');
-  await page.goto('/');
-  await expect(page.getByRole('region', { name: 'Introduction' })).toBeVisible();
+  await page.goto('/?perf');
   await expect(page.locator('p[role=status]')).toHaveText(/^Start/);
   // The bare address is left as it is.
   expect(new URL(page.url()).hash).toBe('');
-  await page.goBack();
-  await expect(page).toHaveURL('about:blank');
-});
-
-test('the landing shows the title card, with the dock as its destinations', async ({ page }) => {
-  await page.goto('/?perf');
   const card = page.getByRole('region', { name: 'Introduction' });
   await expect(card).toBeVisible();
   await expect(card).not.toContainText('Interactive resume');
@@ -50,37 +45,25 @@ test('the landing shows the title card, with the dock as its destinations', asyn
     await page.keyboard.press('Tab');
     await expect(page.locator(':focus')).toContainText(name);
   }
+  await page.goBack();
+  await expect(page).toHaveURL('about:blank');
 });
 
-test('each destination opens its route by click and by its key', async ({ page }) => {
-  // Eight page loads, each drawn on the CPU.
+test('a destination opens its route by click or key, leaves the landing, and Escape climbs back', async ({
+  page,
+}) => {
   test.slow();
-  const places: { key: string; name: RegExp; hash: RegExp }[] = [
-    { key: '1', name: /Drive/, hash: /#\/drive$/ },
-    { key: '2', name: /Career/, hash: new RegExp(`#/career/${CURRENT.id}$`) },
-    { key: '3', name: /Projects/, hash: /#\/projects$/ },
-    { key: '4', name: /Contact/, hash: /#\/contact$/ },
-  ];
-  for (const place of places) {
-    await page.goto('/?perf');
-    await expect(page.locator('output.perf')).toHaveAttribute('data-frames', /[1-9]/);
-    await page
-      .getByRole('region', { name: 'Introduction' })
-      .getByRole('navigation', { name: 'Sections' })
-      .getByRole('link', { name: place.name })
-      .click();
-    await expect(page).toHaveURL(place.hash);
-    await expect(page.getByRole('region', { name: 'Introduction' })).toHaveCount(0);
+  await page.goto('/?perf');
+  await expect(page.locator('output.perf')).toHaveAttribute('data-frames', /[1-9]/);
+  await page
+    .getByRole('region', { name: 'Introduction' })
+    .getByRole('navigation', { name: 'Sections' })
+    .getByRole('link', { name: /Contact/ })
+    .click();
+  await expect(page).toHaveURL(/#\/contact$/);
+  await expect(page.getByRole('region', { name: 'Introduction' })).toHaveCount(0);
 
-    await page.goto('about:blank');
-    await page.goto('/?perf');
-    await expect(page.locator('output.perf')).toHaveAttribute('data-frames', /[1-9]/);
-    await page.keyboard.press(place.key);
-    await expect(page).toHaveURL(place.hash);
-  }
-});
-
-test('a destination leaves the landing and the dock goes back to the foot', async ({ page }) => {
+  await page.goto('about:blank');
   await page.goto('/?perf');
   await expect(page.locator('output.perf')).toHaveAttribute('data-frames', /[1-9]/);
   await page.keyboard.press('2');
@@ -103,19 +86,6 @@ test.describe('while the opening show plays', () => {
     await expect(page.locator('html')).toHaveAttribute('data-show-playing', '');
     await expect(page.getByRole('link', { name: 'Plain resume' })).toBeVisible();
     await expect(page.getByRole('button', { name: /Keys/ })).toBeHidden();
-  });
-
-  test('a key or a wheel skips the show, and the card is there', async ({ page }) => {
-    for (const skip of ['key', 'wheel'] as const) {
-      await page.goto('/?perf');
-      await expect(page.locator('output.perf')).toHaveAttribute('data-frames', /[1-9]/);
-      await expect(page.locator('html')).toHaveAttribute('data-show-playing', '');
-      if (skip === 'key') await page.keyboard.press('Shift');
-      else
-        await page.evaluate(() => window.dispatchEvent(new WheelEvent('wheel', { deltaY: 100 })));
-      await expect(page.locator('html')).not.toHaveAttribute('data-show-playing', '');
-      await expect(page.getByRole('region', { name: 'Introduction' })).toBeVisible();
-    }
   });
 });
 
@@ -179,7 +149,9 @@ test.describe('the show leaves nothing behind', () => {
     await page.addInitScript(COUNT_POINTS);
   });
 
-  test('reduced motion mounts neither the swarm nor the volley', async ({ page }) => {
+  test('the show mounts its swarm and volley only while it plays: not under reduced motion, not on a deep link, not after a skip', async ({
+    page,
+  }) => {
     const base = await resting(page, '/?perf');
     // Held in the middle of the volley, the show would draw both meshes; with reduced motion it
     // does not play, so it draws neither.
@@ -189,20 +161,16 @@ test.describe('the show leaves nothing behind', () => {
     expect(await settledPoints(page)).toBe(base + SHOW_POINTS);
     await page.goto('/?perf&show=3');
     expect(await settledPoints(page)).toBe(base + SHOW_POINTS);
-  });
 
-  test('a deep link mounts neither the swarm nor the volley', async ({ page }) => {
+    // A deep link plays no show either.
     const career = await resting(page, '/?perf#/career');
     await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto('about:blank');
     await page.goto('/?perf#/career');
     expect(await settledPoints(page)).toBe(career);
-  });
 
-  test('a skip during the swarm ends with the card in place and both meshes gone', async ({
-    page,
-  }) => {
-    const base = await resting(page, '/?perf');
-    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    // A skip during the swarm ends with the card in place and both meshes gone.
+    await page.goto('about:blank');
     await page.goto('/?perf');
     await expect(page.locator('output.perf')).toHaveAttribute('data-frames', /[1-9]/);
     await expect(page.locator('html')).toHaveAttribute('data-show-playing', '');

@@ -74,6 +74,35 @@ test('every route is reachable with the keys alone, without driving', async ({ p
   await press('Escape', /#\/$/);
   await press('3', /#\/projects$/);
   await press('1', /#\/drive$/);
+
+  // Landmarks: one main heading, a labelled scene, a language.
+  await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+  await expect(page.getByRole('img', { name: /3D view of a small race circuit/ })).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+
+  // Enter on a focused link moves the scene: the whole tour needs no pointer.
+  const dock = page.getByRole('navigation', { name: 'Sections' });
+  await dock.getByRole('link', { name: 'Career' }).focus();
+  await page.keyboard.press('Enter');
+  // Career opens at the current role; the list of all seven is one level up.
+  await expect(page).toHaveURL(new RegExp(`#/career/${CAREER.at(-1)!.id}$`));
+  await expect(
+    page.getByRole('complementary', { name: 'Career stop' }).getByRole('heading', { level: 2 }),
+  ).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page).toHaveURL(/#\/career$/);
+  const list = page
+    .getByRole('complementary', { name: 'Career', exact: true })
+    .getByRole('listitem');
+  await list.nth(3).getByRole('link').focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(new RegExp(`#/career/${NEWEST[3]!.id}$`));
+  const panel = page.getByRole('complementary', { name: 'Career stop' });
+  await expect(panel.getByRole('heading', { level: 2 })).toBeFocused();
+  await panel.getByRole('button', { name: 'Close' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/#\/drive$/);
+  await expect(dock.getByRole('link', { name: 'Drive' })).toBeFocused();
 });
 
 test('Tab reaches every control, in a sensible order, and each shows its focus', async ({
@@ -134,35 +163,10 @@ test('Tab reaches every control, in a sensible order, and each shows its focus',
   }
 });
 
-test('Enter on a focused link moves the scene: the whole tour needs no pointer', async ({
+test('under reduced motion the camera cuts and the scene holds still; otherwise it travels', async ({
   page,
 }) => {
-  await ready(page, '/#/drive');
-  const dock = page.getByRole('navigation', { name: 'Sections' });
-  await dock.getByRole('link', { name: 'Career' }).focus();
-  await page.keyboard.press('Enter');
-  // Career opens at the current role; the list of all seven is one level up.
-  await expect(page).toHaveURL(new RegExp(`#/career/${CAREER.at(-1)!.id}$`));
-  await expect(
-    page.getByRole('complementary', { name: 'Career stop' }).getByRole('heading', { level: 2 }),
-  ).toBeFocused();
-  await page.keyboard.press('Escape');
-  await expect(page).toHaveURL(/#\/career$/);
-  const list = page
-    .getByRole('complementary', { name: 'Career', exact: true })
-    .getByRole('listitem');
-  await list.nth(3).getByRole('link').focus();
-  await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(new RegExp(`#/career/${NEWEST[3]!.id}$`));
-  const panel = page.getByRole('complementary', { name: 'Career stop' });
-  await expect(panel.getByRole('heading', { level: 2 })).toBeFocused();
-  await panel.getByRole('button', { name: 'Close' }).focus();
-  await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(/#\/drive$/);
-  await expect(dock.getByRole('link', { name: 'Drive' })).toBeFocused();
-});
-
-test('under reduced motion the camera cuts and the scene holds still', async ({ page }) => {
+  test.slow();
   await page.emulateMedia({ reducedMotion: 'reduce' });
   // The resolution is pinned: on a slow test machine the governor would lower it mid-test.
   await ready(page, '/?quality=off');
@@ -176,21 +180,21 @@ test('under reduced motion the camera cuts and the scene holds still', async ({ 
   await page.waitForTimeout(1500);
   const late = await canvas.screenshot();
   expect(early.equals(late)).toBe(true);
-});
 
-test('without reduced motion the camera travels', async ({ page }) => {
-  await ready(page, '/');
-  const canvas = page.locator('canvas');
+  // The same move without reduced motion travels.
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await ready(page, '/?quality=off');
   await page.waitForTimeout(2500);
   await page.keyboard.press('3');
   await page.waitForTimeout(250);
-  const early = await canvas.screenshot();
+  const moving = await canvas.screenshot();
   await page.waitForTimeout(2500);
-  const late = await canvas.screenshot();
-  expect(early.equals(late)).toBe(false);
+  expect(moving.equals(await canvas.screenshot())).toBe(false);
 });
 
-test('text over the scene meets AA contrast in every kind of view', async ({ page }) => {
+test('text over the scene meets AA contrast in every kind of view, and while driving', async ({
+  page,
+}) => {
   // Several pages or many moves, each drawn on the CPU.
   test.slow();
   for (const path of [
@@ -207,13 +211,8 @@ test('text over the scene meets AA contrast in every kind of view', async ({ pag
     await page.waitForTimeout(2500);
     expect(await contrastFailures(page), path).toEqual([]);
   }
-});
 
-test('the Drive hint, the mini-map and the key list meet AA contrast while driving', async ({
-  page,
-}) => {
-  // Several pages or many moves, each drawn on the CPU.
-  test.slow();
+  // The Drive hint, the mini-map and the key list.
   await ready(page, '/#/drive');
   await page.keyboard.down('ArrowUp');
   await expect(page.getByRole('navigation', { name: 'Map' })).toBeVisible();
@@ -224,46 +223,4 @@ test('the Drive hint, the mini-map and the key list meet AA contrast while drivi
   await page.keyboard.press('Shift+Slash');
   await expect(page.getByRole('dialog', { name: 'Keys' })).toBeVisible();
   expect(await contrastFailures(page)).toEqual([]);
-});
-
-test('the About dialog meets AA contrast and holds focus', async ({ page }) => {
-  await ready(page, '/');
-  await page.waitForTimeout(1000);
-  await page.getByRole('button', { name: 'About' }).click();
-  const dialog = page.getByRole('dialog', { name: 'About this site' });
-  await expect(dialog).toBeVisible();
-  expect(await contrastFailures(page)).toEqual([]);
-  // Tab never reaches the page behind the dialog.
-  for (let i = 0; i < 4; i++) {
-    await page.keyboard.press('Tab');
-    const where = await dialog.evaluate((d) =>
-      d.contains(document.activeElement) || document.activeElement === document.body
-        ? 'dialog'
-        : (document.activeElement?.textContent ?? 'elsewhere'),
-    );
-    expect(where).toBe('dialog');
-  }
-});
-
-test('the page has one main heading, named landmarks and a labelled scene', async ({ page }) => {
-  await ready(page, '/#/career/hovrtek');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
-  await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible();
-  await expect(page.getByRole('complementary', { name: 'Career stop' })).toBeVisible();
-  await expect(page.getByRole('img', { name: /3D view of a small race circuit/ })).toBeVisible();
-  await expect(page.locator('p[role=status]')).toHaveText(/^Career: /);
-  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-});
-
-test('the bare address opens the landing, whose card and destinations the keys reach', async ({
-  page,
-}) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/');
-  const card = page.getByRole('region', { name: 'Introduction' });
-  await expect(card).toBeVisible();
-  await page.locator('body').focus();
-  for (let i = 0; i < 5; i++) await page.keyboard.press('Tab');
-  await expect(card.getByRole('link', { name: /Contact/ })).toBeFocused();
-  expect((await focused(page)).ring).toBe(true);
 });

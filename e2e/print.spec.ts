@@ -7,9 +7,10 @@ import { PROFILE } from '../src/content/resume.ts';
 const BLACK = 'rgb(0, 0, 0)';
 const WHITE = 'rgb(255, 255, 255)';
 
-test('the plain resume prints in black on white, with readable links and no navigation', async ({
+test('the plain resume prints in black on white, with readable links and no navigation, and its button asks the browser to print', async ({
   page,
 }) => {
+  await page.addInitScript('window.print = () => { window.printed = true; }');
   await page.goto('/?plain');
   const print = page.getByRole('button', { name: 'Print or save as PDF' });
   await expect(print).toBeVisible();
@@ -27,12 +28,9 @@ test('the plain resume prints in black on white, with readable links and no navi
   await expect(page.locator('#projects')).toHaveCount(0);
   // The contact links already read as addresses.
   await expect(page.getByRole('link', { name: PROFILE.links[0]!.text, exact: true })).toBeVisible();
-});
 
-test('the button asks the browser to print', async ({ page }) => {
-  await page.addInitScript('window.print = () => { window.printed = true; }');
-  await page.goto('/?plain');
-  await page.getByRole('button', { name: 'Print or save as PDF' }).click();
+  await page.emulateMedia({ media: 'screen' });
+  await print.click();
   expect(await page.evaluate('window.printed')).toBe(true);
 });
 

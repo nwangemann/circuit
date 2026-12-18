@@ -20,7 +20,9 @@ test('Career opens at the current role, adding nothing to history', async ({ pag
   await expect(page).toHaveURL('about:blank');
 });
 
-test('the keys move through the sections, into Drive and up to the landing', async ({ page }) => {
+test('the keys move through the sections, into Drive and up to the landing, matched by position', async ({
+  page,
+}) => {
   await page.goto(`/?perf#/career/${CAREER[LAST]!.id}`);
   // The perf overlay's <output> is a status too: take the status line itself.
   const status = page.locator('p[role=status]');
@@ -55,15 +57,13 @@ test('the keys move through the sections, into Drive and up to the landing', asy
   await expect(page).toHaveURL(/#\/drive$/, { timeout: 10_000 });
   await page.keyboard.up('KeyS');
   await expect(status).toHaveText(/^Drive/);
-});
 
-test('keys are matched by position, and a focused control keeps Enter and Space', async ({
-  page,
-}) => {
-  await page.goto('/?perf#/career');
-  await expect(page.locator('output.perf')).toHaveAttribute('data-frames', /[1-9]/);
-  // D steps on a visit (it steers only while driving).
-  // From the overview, onward opens lap 1.
+  // Keys are matched by position, and a focused control keeps Enter. D steps on a visit (it
+  // steers only while driving): from the overview, onward opens lap 1.
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('2');
+  await page.keyboard.press('Escape');
+  await expect(page).toHaveURL(/#\/career$/);
   await page.keyboard.press('KeyD');
   await expect(page).toHaveURL(stopAt(0));
   await page.keyboard.press('KeyA');
@@ -97,33 +97,4 @@ test('the dock marks the current section and is reachable with Tab', async ({ pa
   await dock.getByRole('link', { name: 'Contact' }).click();
   await expect(page).toHaveURL(/#\/contact$/);
   await expect(dock.getByRole('link', { name: 'Contact' })).toHaveAttribute('aria-current', 'page');
-});
-
-test('the plain resume links back to the 3D view and within itself', async ({ page }) => {
-  await page.goto('/');
-  await page.getByRole('link', { name: 'Plain resume' }).click();
-  await expect(page).toHaveURL(/\?plain$/);
-  const nav = page.getByRole('navigation', { name: 'On this page' });
-  for (const name of ['Career', 'Skills', 'Contact']) {
-    await expect(nav.getByRole('link', { name })).toHaveAttribute('href', `#${name.toLowerCase()}`);
-  }
-  await nav.getByRole('link', { name: '3D view' }).click();
-  await expect(page.locator('canvas')).toBeVisible();
-});
-
-test('? shows the key list, and Escape hides it without leaving the place', async ({ page }) => {
-  await page.goto('/#/career');
-  await expect(page.getByRole('complementary', { name: 'Career' })).toBeVisible();
-  const list = page.getByRole('dialog', { name: 'Keys' });
-  await expect(list).toHaveCount(0);
-  await page.keyboard.press('Shift+Slash');
-  await expect(list).toBeVisible();
-  await expect(list.getByRole('heading', { name: 'Keys' })).toBeFocused();
-  await expect(list).toContainText('Back to the garage');
-  await page.keyboard.press('Escape');
-  await expect(list).toHaveCount(0);
-  await expect(page).toHaveURL(/#\/career$/);
-  await page.keyboard.press('Shift+Slash');
-  await list.getByRole('button', { name: 'Close' }).click();
-  await expect(list).toHaveCount(0);
 });

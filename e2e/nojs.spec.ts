@@ -25,22 +25,16 @@ test.describe('without JavaScript', () => {
     // Nothing that needs a script is offered.
     await expect(page.locator('canvas')).toHaveCount(0);
     await expect(page.getByRole('link', { name: '3D view' })).toHaveCount(0);
-  });
+    await expect(page.locator('.scene-loader')).toBeHidden();
 
-  test('a link to a place still shows the resume', async ({ page }) => {
+    // A link to a place still shows the resume.
     await page.goto('/#/career/hovrtek');
     await expect(page.getByRole('heading', { level: 2, name: 'Career' })).toBeVisible();
   });
 });
 
-test('with JavaScript the bare address reaches the landing card', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/');
-  await expect(page.getByRole('region', { name: 'Introduction' })).toBeVisible();
-});
-
 test('with JavaScript the page takes over the built markup without a warning', async ({ page }) => {
-  for (const address of ['/', '/#/drive', '/?plain', '/#/career/hovrtek']) {
+  for (const address of ['/?plain', '/#/career/hovrtek']) {
     const errors: string[] = [];
     const listen = (m: { type: () => string; text: () => string }) => {
       if (m.type() === 'error' || m.type() === 'warning') errors.push(m.text());

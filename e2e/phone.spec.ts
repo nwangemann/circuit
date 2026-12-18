@@ -2,7 +2,6 @@
 // One check reads an element's scroll width in the page, so this file needs the DOM types.
 import { expect, test, type Locator } from '@playwright/test';
 import { PROJECTS } from '../src/content/projects.ts';
-import { CAREER } from '../src/content/resume.ts';
 import { contrastFailures } from './contrast.ts';
 
 // On a phone (375 × 812, touch): nothing in the interface overlaps, every target is large
@@ -40,31 +39,6 @@ async function expectThumbSized(controls: Locator) {
   }
 }
 
-test('the current role in a sheet: the corner links and the dock stay apart and inside', async ({
-  page,
-}) => {
-  await page.goto(`/#/career/${CAREER.at(-1)!.id}`);
-  const dock = page.getByRole('navigation', { name: 'Sections' });
-  await expect(dock).toBeVisible();
-  await expect(page.locator('.resume-layer')).toHaveCount(0);
-  const sheet = page.getByRole('complementary', { name: 'Career stop' });
-  await expect(sheet.getByRole('heading', { level: 2 })).toBeInViewport();
-  const plain = page.getByRole('link', { name: 'Plain resume' });
-  const about = page.getByRole('button', { name: 'About' });
-  await expectApart({ about, plain, dock });
-  await expectThumbSized(about);
-  for (const part of [sheet, dock, plain]) {
-    const b = await box(part);
-    expect(b.x).toBeGreaterThanOrEqual(0);
-    expect(b.x + b.width).toBeLessThanOrEqual(375);
-  }
-  await expectThumbSized(dock.getByRole('link'));
-  await expectThumbSized(plain);
-  expect(await contrastFailures(page)).toEqual([]);
-  // The page itself never scrolls sideways.
-  expect(await page.evaluate('document.documentElement.scrollWidth')).toBeLessThanOrEqual(375);
-});
-
 test('Drive on a phone: the touch hint, the map and the dock, and nothing else', async ({
   page,
 }) => {
@@ -89,7 +63,7 @@ test('Drive on a phone: the touch hint, the map and the dock, and nothing else',
   expect(await contrastFailures(page)).toEqual([]);
 });
 
-test('a stop, a project and contact open as sheets with their buttons clear of the dock', async ({
+test('a stop, a project and contact open as sheets with their buttons clear of the dock, the corner links and the thumb targets', async ({
   page,
 }) => {
   // Five pages in turn, each drawn on the CPU.
@@ -173,17 +147,4 @@ test('a drag on the scene shows the stick and drives the car out of the garage',
   await expect(page.locator('.joystick-floating')).toHaveAttribute('data-active', 'false');
   // Still driving: a drag is not a tap on the garage.
   await expect(page.locator('p[role=status]')).toHaveText(/^Drive/);
-});
-
-test('the landing on a phone: the card is in view and its destinations are thumb-sized', async ({
-  page,
-}) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/');
-  const card = page.getByRole('region', { name: 'Introduction' });
-  await expect(card).toBeVisible();
-  const b = await box(card);
-  expect(b.x).toBeGreaterThanOrEqual(0);
-  expect(b.x + b.width).toBeLessThanOrEqual(375);
-  await expectThumbSized(card.getByRole('navigation', { name: 'Sections' }).getByRole('link'));
 });

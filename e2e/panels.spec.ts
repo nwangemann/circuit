@@ -1,12 +1,13 @@
 import { expect, test } from '@playwright/test';
 import { PROJECTS } from '../src/content/projects.ts';
-import { CAREER, PROFILE } from '../src/content/resume.ts';
+import { CAREER } from '../src/content/resume.ts';
+import { contrastFailures } from './contrast.ts';
 
 // Laps run with time: lap 1 is the first role and the last lap the current one, where Career
 // opens. The overview lists the stops newest first.
 const NEWEST = CAREER.toReversed();
 
-test('a career stop shows its panel, and Next and Previous step through the laps', async ({
+test('a career stop shows its panel, Next and Previous step through the laps, and the overview and lap chart link every stop', async ({
   page,
 }) => {
   await page.goto('/#/career/hovrtek');
@@ -18,6 +19,18 @@ test('a career stop shows its panel, and Next and Previous step through the laps
   await expect(panel).toContainText(stop.organisation);
   await expect(panel).toContainText(stop.growth);
 
+  // The lap chart links every stop by name, and marks the open one.
+  const chart = page.getByRole('group', { name: /^Lap chart/ });
+  const chartLinks = chart.getByRole('link');
+  await expect(chartLinks).toHaveCount(CAREER.length);
+  for (const [i, s] of CAREER.entries()) {
+    await expect(chartLinks.nth(i)).toHaveAttribute('href', `#/career/${s.id}`);
+    await expect(chartLinks.nth(i)).toHaveAccessibleName(
+      `Lap ${i + 1}: ${s.role}, ${s.organisation}`,
+    );
+  }
+  await expect(chartLinks.nth(at)).toHaveAttribute('aria-current', 'page');
+
   await panel.getByRole('button', { name: 'Next' }).click();
   await expect(page).toHaveURL(new RegExp(`#/career/${CAREER[at + 1]!.id}$`));
   await expect(panel.getByRole('heading', { name: CAREER[at + 1]!.role })).toBeVisible();
@@ -28,16 +41,15 @@ test('a career stop shows its panel, and Next and Previous step through the laps
   await panel.getByRole('button', { name: 'Close' }).click();
   await expect(page).toHaveURL(/#\/drive$/);
   await expect(panel).toHaveCount(0);
-});
 
-test('the career overview lists every stop as a link to its lap', async ({ page }) => {
+  // The overview lists every stop as a link to its lap, newest first.
   await page.goto('/#/career');
-  const panel = page.getByRole('complementary', { name: 'Career' });
-  const links = panel.getByRole('listitem').getByRole('link');
+  const overview = page.getByRole('complementary', { name: 'Career' });
+  const links = overview.getByRole('listitem').getByRole('link');
   await expect(links).toHaveCount(CAREER.length);
-  for (const [i, stop] of NEWEST.entries()) {
-    await expect(links.nth(i)).toHaveAttribute('href', `#/career/${stop.id}`);
-    await expect(links.nth(i)).toContainText(stop.role);
+  for (const [i, s] of NEWEST.entries()) {
+    await expect(links.nth(i)).toHaveAttribute('href', `#/career/${s.id}`);
+    await expect(links.nth(i)).toContainText(s.role);
     await expect(links.nth(i)).toContainText(`Lap ${CAREER.length - i}`);
   }
   await links.nth(2).click();
@@ -71,11 +83,33 @@ test('opened from the keyboard, focus moves to the panel heading and Close retur
   await expect(
     page.getByRole('navigation', { name: 'Sections' }).getByRole('link', { name: 'Drive' }),
   ).toBeFocused();
+
+  // Contact opened by its key: focus goes to the first link, then the second, then Close.
+  await page.keyboard.press('4');
+  const contact = page.getByRole('complementary', { name: 'Contact' });
+  const contactLinks = contact.getByRole('listitem').getByRole('link');
+  await expect(contactLinks.nth(0)).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(contactLinks.nth(1)).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(contact.getByRole('button', { name: 'Close' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/#\/drive$/);
 });
 
-test('every project panel links to its repository and live page, in a new tab', async ({
+test('every project panel links to its repository and live page, in a new tab, and the overview links every bay', async ({
   page,
 }) => {
+  await page.goto('/#/projects');
+  const overview = page
+    .getByRole('complementary', { name: 'Projects' })
+    .getByRole('listitem')
+    .getByRole('link');
+  await expect(overview).toHaveCount(PROJECTS.length);
+  for (const [i, project] of PROJECTS.entries()) {
+    await expect(overview.nth(i)).toHaveAttribute('href', `#/projects/${project.name}`);
+    await expect(overview.nth(i)).toContainText(project.title);
+  }
   for (const project of PROJECTS) {
     await page.goto(`/#/projects/${project.name}`);
     const panel = page.getByRole('complementary', { name: 'Project' });
@@ -93,53 +127,6 @@ test('every project panel links to its repository and live page, in a new tab', 
       await expect(live).toHaveCount(0);
     }
   }
-});
-
-test('the projects overview lists the six projects as links to their bays', async ({ page }) => {
-  await page.goto('/#/projects');
-  const links = page
-    .getByRole('complementary', { name: 'Projects' })
-    .getByRole('listitem')
-    .getByRole('link');
-  await expect(links).toHaveCount(PROJECTS.length);
-  for (const [i, project] of PROJECTS.entries()) {
-    await expect(links.nth(i)).toHaveAttribute('href', `#/projects/${project.name}`);
-    await expect(links.nth(i)).toContainText(project.title);
-  }
-});
-
-test('the contact card has the name, the title and the two links, and nothing else to reach', async ({
-  page,
-}) => {
-  await page.goto('/#/contact');
-  const panel = page.getByRole('complementary', { name: 'Contact' });
-  await expect(panel.getByRole('heading', { name: PROFILE.name })).toBeVisible();
-  await expect(panel).toContainText(PROFILE.title);
-  const links = panel.getByRole('listitem').getByRole('link');
-  await expect(links).toHaveCount(PROFILE.links.length);
-  for (const [i, link] of PROFILE.links.entries()) {
-    await expect(links.nth(i)).toHaveAttribute('href', link.href);
-    // The link shows its service and its address (its name says both: `contact.spec.ts`).
-    await expect(links.nth(i)).toContainText(link.text);
-  }
-  await expect(panel.locator('a[href^="mailto:"], a[href^="tel:"]')).toHaveCount(0);
-});
-
-test('the lap chart links every stop by name, and marks the open one', async ({ page }) => {
-  await page.goto('/#/career/hovrtek');
-  const chart = page.getByRole('group', { name: /^Lap chart/ });
-  const links = chart.getByRole('link');
-  await expect(links).toHaveCount(CAREER.length);
-  for (const [i, stop] of CAREER.entries()) {
-    await expect(links.nth(i)).toHaveAttribute('href', `#/career/${stop.id}`);
-    await expect(links.nth(i)).toHaveAccessibleName(
-      `Lap ${i + 1}: ${stop.role}, ${stop.organisation}`,
-    );
-  }
-  const at = CAREER.findIndex((s) => s.id === 'hovrtek');
-  await expect(links.nth(at)).toHaveAttribute('aria-current', 'page');
-  await links.nth(at + 2).click();
-  await expect(page).toHaveURL(new RegExp(`#/career/${CAREER[at + 2]!.id}$`));
 });
 
 test('the mini-map shows in Drive, with the car and links to the three places', async ({
@@ -189,4 +176,18 @@ test('About opens a dialog that holds the keyboard, and Escape closes it without
   await expect(dialog).toBeHidden();
   await expect(page).toHaveURL(/#\/career\/hovrtek$/);
   await expect(about).toBeFocused();
+
+  // The dialog meets AA contrast and holds focus: Tab never reaches the page behind it.
+  await about.click();
+  await expect(dialog).toBeVisible();
+  expect(await contrastFailures(page)).toEqual([]);
+  for (let i = 0; i < 4; i++) {
+    await page.keyboard.press('Tab');
+    const where = await dialog.evaluate((d) =>
+      d.contains(document.activeElement) || document.activeElement === document.body
+        ? 'dialog'
+        : (document.activeElement?.textContent ?? 'elsewhere'),
+    );
+    expect(where).toBe('dialog');
+  }
 });
