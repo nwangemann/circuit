@@ -16,6 +16,7 @@ import { Boards } from './Boards.tsx';
 import { CameraDirector } from './CameraDirector.tsx';
 import { Driver } from './Driver.tsx';
 import { Garage } from './Garage.tsx';
+import { Gates } from './Gates.tsx';
 import { NameSign } from './NameSign.tsx';
 import { Overture } from './Overture.tsx';
 import { Paddock } from './Paddock.tsx';
@@ -91,6 +92,7 @@ export default function Scene({ stick }: { stick: Stick }) {
         <NameSign />
         <Trackside />
         <Boards />
+        {LOOK_ON && <Gates />}
         <Overture />
         <Driver stick={stick} />
         <CameraDirector />

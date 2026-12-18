@@ -52,6 +52,20 @@ export const PHONE_VIEW: SightView = {
   ],
 };
 
+/**
+ * The same, measured at 812 × 375, a phone on its side. The lap time's box under the mini-map
+ * is taken to be as tall as it is on a desktop.
+ */
+export const LANDSCAPE_VIEW: SightView = {
+  aspect: 812 / 375,
+  covered: [
+    { minX: -1, maxX: 0.02, minY: 0.78, maxY: 1 },
+    { minX: 0.3, maxX: 1, minY: 0.72, maxY: 1 },
+    { minX: 0.71, maxX: 1, minY: -0.22, maxY: 0.64 },
+    { minX: -0.54, maxX: 0.54, minY: -1, maxY: -0.65 },
+  ],
+};
+
 /** Something standing beside or over the track, as an upright rectangle. */
 export interface Work {
   x: number;
@@ -99,6 +113,7 @@ export interface SightMinimum {
 export const SIGHT_MINIMUM = {
   desktop: { seconds: 2.5, tall: 0.2 },
   phone: { seconds: 1.5, tall: 0.2 },
+  landscape: { seconds: 2.5, tall: 0.2 },
 } as const satisfies Record<string, SightMinimum>;
 
 /** Whether a lap shows enough of a work, clear of the interface, and leaves the road in view. */

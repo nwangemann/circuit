@@ -28,6 +28,27 @@ describe('GLYPHS', () => {
     }
   });
 
+  it('has the digits 0 to 9, each seven rows of five and no two alike', () => {
+    const seen = new Set<string>();
+    for (const c of '0123456789') {
+      const g = GLYPHS[c]!;
+      expect(g).toHaveLength(GLYPH_ROWS);
+      for (const row of g) expect(row).toMatch(/^[.#]{5}$/);
+      seen.add(g.join(''));
+    }
+    expect(seen.size).toBe(10);
+    // A digit is never drawn as the letter it could be mistaken for.
+    expect(GLYPHS['0']).not.toEqual(GLYPHS.O);
+    expect(GLYPHS['1']).not.toEqual(GLYPHS.I);
+    expect(GLYPHS['5']).not.toEqual(GLYPHS.S);
+    expect(GLYPHS['8']).not.toEqual(GLYPHS.B);
+  });
+
+  it("lays a year out as one line about 20.6 m wide at the sign's size", () => {
+    expect(signWidth(['2024'])).toBeCloseTo(20.6, 5);
+    expect(signCubes(['2024']).length % 3).toBe(0);
+  });
+
   it('has a glyph for every character of the name', () => {
     for (const c of PROFILE.name.toUpperCase()) expect(GLYPHS[c]).toBeDefined();
   });
@@ -93,7 +114,7 @@ describe('signCubes', () => {
   });
 
   it('refuses a character it has no glyph for', () => {
-    expect(() => signCubes(['A1'])).toThrow();
+    expect(() => signCubes(['A!'])).toThrow();
   });
 });
 
