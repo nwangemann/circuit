@@ -15,6 +15,7 @@ import { PALETTE } from '../core/palette.ts';
 import { fieldSpots } from '../core/scatter.ts';
 import { carPose } from '../state/carPose.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
+import { otherBody, otherPose } from '../state/otherCar.ts';
 import { QUALITY_OF } from '../state/tier.ts';
 import { stepWorks, works } from '../state/works.ts';
 
@@ -37,6 +38,7 @@ const LEVEL = 0.35;
 
 const COLOUR_PARS = /* glsl */ `
 uniform vec2 uCar;
+uniform vec2 uCar2;
 uniform float uTime;
 uniform float uMotion;
 uniform float uAwake;
@@ -45,7 +47,9 @@ uniform float uAwake;
 // After the colour attribute is read: where the stalk's foot is, and the travelling ring's lift.
 const COLOUR_VERTEX = /* glsl */ `
 vec4 fieldFoot = instanceMatrix * vec4(0.0, -0.5, 0.0, 1.0);
-float fieldDist = length(fieldFoot.xz - uCar);
+float fieldDist1 = length(fieldFoot.xz - uCar);
+float fieldDist2 = length(fieldFoot.xz - uCar2);
+float fieldDist = min(fieldDist1, fieldDist2);
 float fieldRing = fract(uTime / ${MOVE.period.toFixed(1)}) * ${MOVE.reach.toFixed(1)};
 float fieldBand = (fieldDist - fieldRing) / ${MOVE.width.toFixed(1)};
 vColor.rgb *= uAwake * (1.0 + uMotion * ${MOVE.gain.toFixed(2)} * exp(-fieldBand * fieldBand)
@@ -56,7 +60,7 @@ vColor.rgb *= uAwake * (1.0 + uMotion * ${MOVE.gain.toFixed(2)} * exp(-fieldBand
 const PROJECT_VERTEX = /* glsl */ `
 vec4 fieldWorld = instanceMatrix * vec4(transformed, 1.0);
 float fieldUp = fieldWorld.y - fieldFoot.y;
-vec2 fieldAway = fieldFoot.xz - uCar;
+vec2 fieldAway = fieldFoot.xz - (fieldDist1 <= fieldDist2 ? uCar : uCar2);
 float fieldPush = (1.0 - smoothstep(0.0, ${MOVE.leanReach.toFixed(1)}, fieldDist)) * uMotion;
 float fieldAngle = fieldPush * ${MOVE.lean.toFixed(4)};
 fieldWorld.xz += normalize(fieldAway + vec2(1e-4)) * sin(fieldAngle) * fieldUp;
@@ -83,6 +87,7 @@ function stalkMaterial(
   time: { value: number },
   awake: { value: number },
   car: Vector2,
+  car2: Vector2,
 ) {
   const material = new MeshBasicMaterial({
     color: new Color(PALETTE.signCool).multiplyScalar(LEVEL),
@@ -90,6 +95,7 @@ function stalkMaterial(
   });
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uCar = { value: car };
+    shader.uniforms.uCar2 = { value: car2 };
     shader.uniforms.uTime = time;
     shader.uniforms.uMotion = motion;
     shader.uniforms.uAwake = awake;
@@ -104,6 +110,7 @@ function stalkMaterial(
 
 interface Uniforms {
   car: Vector2;
+  car2: Vector2;
   time: { value: number };
   motion: { value: number };
   awake: { value: number };
@@ -112,6 +119,8 @@ interface Uniforms {
 /** Sets the shader's uniforms for this frame: the car's place, the time, and whether it may move. */
 function follow(u: Uniforms, time: number): void {
   u.car.set(carPose.x, carPose.z);
+  if (otherBody.on) u.car2.set(otherPose.x, otherPose.z);
+  else u.car2.set(1e5, 1e5);
   u.time.value = time;
   u.motion.value = prefersReducedMotion() ? 0 : 1;
   u.awake.value = works.field;
@@ -129,11 +138,18 @@ export function Field() {
   const spots = useMemo(() => fieldSpots(QUALITY_OF.stalks), []);
   const geometry = useMemo(() => stalkGeometry(), []);
   const uniforms = useMemo(
-    () => ({ car: new Vector2(), time: { value: 0 }, motion: { value: 1 }, awake: { value: 1 } }),
+    () => ({
+      car: new Vector2(),
+      car2: new Vector2(1e5, 1e5),
+      time: { value: 0 },
+      motion: { value: 1 },
+      awake: { value: 1 },
+    }),
     [],
   );
   const material = useMemo(
-    () => stalkMaterial(uniforms.motion, uniforms.time, uniforms.awake, uniforms.car),
+    () =>
+      stalkMaterial(uniforms.motion, uniforms.time, uniforms.awake, uniforms.car, uniforms.car2),
     [uniforms],
   );
   useEffect(
