@@ -148,7 +148,7 @@ DOM elements, so they are sharp, selectable and readable by a screen reader:
 - **Keys on the controls:** every control that has a key shows it (the dock's `1` to `4`, Previous and Next, the links' `O` and `L`, `Enter` on the place button), and each panel says how to drive away. A touch-only screen shows none.
 - **Panel:** an `<aside>` styled as a pit-wall display. A career stop shows "Lap n of 7", role, organisation, dates, the growth sentence, highlights, milestones and skills, and a **lap chart**: the outline of the circuit with seven markers, the reached ones lit; each marker is a link to its stop. A project shows title, description, up to three screenshots from its README, tags, and "Repository" and "Live page" links. Previous, Next and Close buttons.
 - **Contact card:** name, title and the two links from `PROFILE.links` as buttons side by side, always both in view with nothing to scroll.
-- **Mini-map:** in Drive, the circuit's outline in a corner with the car as a dot and the three places as links.
+- **Mini-map:** in Drive, the circuit's outline in a corner with the car as a dot, the other car as a second, orange dot while it is in the scene, and the three places as links.
 - **Lap time:** under the mini-map once the car has crossed the start line: the lap in hand and the best of this visit. A lap counts only if it is driven round the circuit; opening a place or returning to the garage ends the lap in hand. Nothing is stored.
 - **About:** a button beside the plain resume link that opens a dialog about the site itself: what it is built with, how, and what it measures.
 - **Plain resume link:** always available (`?plain`).

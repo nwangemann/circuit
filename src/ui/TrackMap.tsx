@@ -3,8 +3,10 @@ import { SPACE_LABELS } from '../core/describe.ts';
 import { formatRoute } from '../core/route.ts';
 import { trackOutline } from '../core/track.ts';
 import { MAP_VIEW_BOX, lapMarkers, placeMarkers } from '../core/trackMap.ts';
+import { PALETTE } from '../core/palette.ts';
 import { carPose } from '../state/carPose.ts';
 import { LAP_ORDER, entryRoute } from '../state/known.ts';
+import { otherBody, otherPose } from '../state/otherCar.ts';
 
 const OUTLINE = trackOutline();
 const LAPS = lapMarkers(LAP_ORDER.length);
@@ -50,12 +52,13 @@ export function LapChart({ reached, large = false }: { reached: number; large?: 
 }
 
 /**
- * The mini-map while driving: the outline, the three places as links, and the car as a dot. The
+ * The mini-map while driving: the outline, the three places as links, and the car as a dot, and the other car as a second dot when it is in the scene. The
  * dot follows `carPose` in its own animation-frame loop, by setting one attribute: no React
  * state changes while the car moves.
  */
 export function MiniMap() {
   const dot = useRef<SVGCircleElement>(null);
+  const other = useRef<SVGCircleElement>(null);
   useEffect(() => {
     let frame = 0;
     const tick = () => {
@@ -63,6 +66,14 @@ export function MiniMap() {
         'transform',
         `translate(${carPose.x.toFixed(1)} ${carPose.z.toFixed(1)})`,
       );
+      const second = other.current;
+      if (second) {
+        second.style.display = otherBody.on ? '' : 'none';
+        second.setAttribute(
+          'transform',
+          `translate(${otherPose.x.toFixed(1)} ${otherPose.z.toFixed(1)})`,
+        );
+      }
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
@@ -89,6 +100,14 @@ export function MiniMap() {
             />
           </a>
         ))}
+        <circle
+          ref={other}
+          className="track-map-other"
+          r={5}
+          fill={PALETTE.otherLivery}
+          style={{ display: 'none' }}
+          aria-hidden="true"
+        />
         <circle ref={dot} className="track-map-car" r={6} aria-hidden="true" />
       </svg>
     </nav>

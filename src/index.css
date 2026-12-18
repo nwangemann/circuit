@@ -1372,6 +1372,11 @@ html.scene-loading .scene-loader {
   stroke-width: 2;
 }
 
+.track-map-other {
+  stroke: var(--text);
+  stroke-width: 2;
+}
+
 /* While driving: the mini-map and the lap time under it, in the top right corner. */
 .drive-hud {
   position: fixed;
