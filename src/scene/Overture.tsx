@@ -1,5 +1,5 @@
 import { useFrame, useThree } from '@react-three/fiber';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { landingStation } from '../core/layout.ts';
 import { OVERTURE, overtureAt, previewAt, stepPreviewStrength } from '../core/overture.ts';
 import { SPACES, type Space } from '../core/route.ts';
@@ -8,6 +8,7 @@ import { answer, clock, show } from '../state/overture.ts';
 import { currentPreview, setPreview } from '../state/preview.ts';
 import { currentRoute } from '../state/route.ts';
 import { drawnAt } from '../state/visibility.ts';
+import { Swarm } from './Swarm.tsx';
 
 /** Before the `Driver` (−2) and the camera (−1), which read what this writes. */
 const SHOW_PRIORITY = -3;
@@ -54,12 +55,18 @@ function skip() {
  * the resume. Any key, press, touch or scroll skips to the end; with
  * reduced motion, or when the page opens anywhere else, the show starts at its end. Once it is
  * over, the destination pointed at on the title card lights its place (`previewAt`). Renders
- * nothing.
+ * the show's swarm (`Swarm.tsx`) while the show plays, and nothing once it has ended, or at all
+ * when it never plays: the swarm's mesh and geometry go with it.
  */
 export function Overture() {
   const width = useThree((s) => s.size.width);
   const height = useThree((s) => Math.max(s.size.height, 1));
   const rest = useMemo(() => landingStation({ aspect: width / height }), [width, height]);
+  // Whether the swarm is mounted: only for a show that plays, and only until it ends.
+  const [swarming, setSwarming] = useState(
+    () => currentRoute().space === 'landing' && !prefersReducedMotion(),
+  );
+  const swarmed = useRef(swarming);
 
   useEffect(() => {
     const plays = currentRoute().space === 'landing' && !prefersReducedMotion();
@@ -85,6 +92,10 @@ export function Overture() {
     }
     if (clock.playing || !show.done) overtureAt(clock.time, rest, show);
     clock.playing = clock.playing && (!show.done || HELD_AT !== null);
+    if (swarmed.current && !clock.playing) {
+      swarmed.current = false;
+      setSwarming(false);
+    }
     // The page hides the corner's buttons, except the plain resume, while the show plays.
     if (shown !== clock.playing) {
       shown = clock.playing;
@@ -92,7 +103,7 @@ export function Overture() {
     }
     if (!clock.playing) answerPreview(dt);
   }, SHOW_PRIORITY);
-  return null;
+  return swarming ? <Swarm /> : null;
 }
 
 /**

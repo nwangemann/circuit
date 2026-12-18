@@ -11,7 +11,7 @@
 
 ### The landing
 
-- The bare address opens the starting grid with a short show: the circuit's lights come on as a pulse of light runs round it, the name lights letter by letter, the bays, the tower's ring and the garage come on, the gantry's lamps count down, and the camera comes down to rest behind the car. A title card then offers the four places. Any key or a scroll skips it; with reduced motion it does not play.
+- The bare address opens the starting grid with a short show: the circuit's lights come on as a pulse of light runs round it, a swarm of lights lifts off the circuit behind it, hangs over it as a ribbon, gathers over the hill as the initials and drops into the name, lighting each cube as it lands, the bays, the tower's ring and the garage come on, the gantry's lamps count down, and the camera comes down to rest behind the car. A title card then offers the four places. Any key or a scroll skips it; with reduced motion it does not play.
 
 ### On the track
 
