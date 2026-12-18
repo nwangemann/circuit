@@ -364,6 +364,54 @@ export function monogramSetup(): AnamorphSetup {
   };
 }
 
+/**
+ * The fins (docs/world.md, "Around the lap"): two rows of tall thin blades on the grass outside
+ * the far sweep, on arcs about the sweep's own centre, each blade square to the line from that
+ * centre. Both rows have a blade on every `pitch` of bearing, `fill` of it wide, so from the
+ * centre each back blade stands exactly behind a front one; from the road, which is off the
+ * centre, they fall in and out of step along the rows, and those bands travel with the car.
+ * Bearings are from the centre: 0 toward +Z, growing toward +X. Not solid.
+ */
+export const FINS = {
+  centre: { x: -46.3, z: 11 },
+  radii: [66, 71],
+  from: -1.95,
+  to: -0.7,
+  pitch: 0.0226,
+  fill: 0.5,
+  height: 12,
+  thick: 0.08,
+  clear: 3,
+} as const;
+
+/** One blade: its foot, the heading its face looks along (at the centre), its width and its row. */
+export interface FinSpot {
+  x: number;
+  z: number;
+  facing: number;
+  width: number;
+  row: number;
+}
+
+/** Every blade of the fins, the front row (nearest the road) first. */
+export function finSpots(): FinSpot[] {
+  const count = Math.floor((FINS.to - FINS.from) / FINS.pitch) + 1;
+  const spots: FinSpot[] = [];
+  FINS.radii.forEach((radius, row) => {
+    for (let i = 0; i < count; i++) {
+      const bearing = FINS.from + i * FINS.pitch;
+      spots.push({
+        x: FINS.centre.x + Math.sin(bearing) * radius,
+        z: FINS.centre.z + Math.cos(bearing) * radius,
+        facing: bearing + Math.PI,
+        width: radius * FINS.pitch * FINS.fill,
+        row,
+      });
+    }
+  });
+  return spots;
+}
+
 /** What the car's motion needs to know about the world. */
 export const WORLD: World = { colliders: COLLIDERS, bounds: BOUNDS };
 

@@ -7,7 +7,7 @@ import {
   monogramSlats,
   monogramWidth,
 } from './anamorph.ts';
-import { CAR } from './car.ts';
+import { CAR, wrapAngle } from './car.ts';
 import { DRIVE, LANDING as LANDING_ROUTE, formatRoute, type Known, type Route } from './route.ts';
 import { SIGN } from './layout.ts';
 import { CHASE } from './chase.ts';
@@ -74,6 +74,8 @@ import {
   arrivalDelay,
   moveBetween,
   rollStart,
+  FINS,
+  finSpots,
   MONOGRAM_WORK,
   monogramSetup,
   YEAR_GATE,
@@ -1206,5 +1208,79 @@ describe('the anamorphic monogram', () => {
     // whole picture for most of a second.
     expect(phone.whole).toBeGreaterThan(0.75);
     expect(phone.whole).toBeLessThan(phone.seconds);
+  });
+});
+
+/** The bearing of one place from another: 0 toward +Z, growing toward +X. */
+const bearing = (f: { x: number; z: number }, from: { x: number; z: number }): number =>
+  Math.atan2(f.x - from.x, f.z - from.z);
+
+describe('the fins', () => {
+  const fins = finSpots();
+  const front = fins.filter((f) => f.row === 0);
+  const back = fins.filter((f) => f.row === 1);
+  const near = { index: 0, distance: 0, along: 0 };
+
+  it('stands two equal rows on grass outside the far sweep, clear of the tarmac and the boundary', () => {
+    expect(front.length).toBeGreaterThan(40);
+    expect(back).toHaveLength(front.length);
+    for (const fin of fins) {
+      nearestOnTrack(fin.x, fin.z, near);
+      expect(near.distance - TRACK_HALF_WIDTH).toBeGreaterThanOrEqual(FINS.clear);
+      expect(near.along / trackLength).toBeGreaterThan(0.45);
+      expect(near.along / trackLength).toBeLessThan(0.68);
+      expect(onPaved(fin.x, fin.z)).toBe(false);
+      expect(fin.x).toBeGreaterThan(BOUNDS.minX + 3);
+      expect(fin.z).toBeLessThan(BOUNDS.maxZ - 3);
+      // Outside: further from the sweep's centre than the road is.
+      const road = poseAt(near.along, { x: 0, z: 0, heading: 0 });
+      expect(Math.hypot(fin.x - FINS.centre.x, fin.z - FINS.centre.z)).toBeGreaterThan(
+        Math.hypot(road.x - FINS.centre.x, road.z - FINS.centre.z),
+      );
+    }
+  });
+
+  it('keeps away from the monogram', () => {
+    const bars = anamorphBars(monogramSlats('NW', MONOGRAM_WORK.height), monogramSetup());
+    for (const fin of fins) {
+      for (const bar of bars) {
+        expect(Math.hypot(bar.x - fin.x, bar.z - fin.z)).toBeGreaterThan(10);
+      }
+    }
+  });
+
+  it('puts each back blade behind a front one as seen from the centre, facing it', () => {
+    front.forEach((f, i) => {
+      const b = back[i]!;
+      expect(bearing(b, FINS.centre)).toBeCloseTo(bearing(f, FINS.centre), 9);
+      expect(Math.abs(wrapAngle(f.facing - bearing(f, FINS.centre)))).toBeCloseTo(Math.PI, 9);
+      expect(b.width / FINS.radii[1]).toBeCloseTo(f.width / FINS.radii[0], 9);
+    });
+  });
+
+  /** Which back blades the chase camera sees through the gaps of the front row, from a place on the lap. */
+  function shown(along: number): boolean[] {
+    const { position } = chaseCameraAt(along, DESKTOP_VIEW.aspect);
+    const eye = { x: position[0], z: position[2] };
+    return back.map((b) => {
+      const at = bearing(b, eye);
+      return !front.some((f) => {
+        const half = (f.width / 2 / Math.hypot(f.x - eye.x, f.z - eye.z)) * 0.999;
+        return Math.abs(wrapAngle(bearing(f, eye) - at)) < half;
+      });
+    });
+  }
+
+  it('shows the back row in bands from the road, and the bands move as the car does', () => {
+    const along = 0.53 * trackLength;
+    const here = shown(along);
+    let edges = 0;
+    for (let i = 1; i < here.length; i++) if (here[i] !== here[i - 1]) edges++;
+    expect(edges).toBeGreaterThanOrEqual(4);
+    expect(here.filter(Boolean).length).toBeGreaterThan(5);
+    expect(here.filter((v) => !v).length).toBeGreaterThan(5);
+    expect(shown(along + 3)).not.toEqual(here);
+    // The same place gives the same bands: nothing moves on its own.
+    expect(shown(along)).toEqual(here);
   });
 });
