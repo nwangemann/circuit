@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CAR } from './car.ts';
+import { CAR, wrapAngle } from './car.ts';
 import { CHASE, type ChaseSubject } from './chase.ts';
 import {
   DIRECTOR,
@@ -324,6 +324,12 @@ const gap = (c: (typeof COLLIDERS)[number], x: number, z: number) =>
         Math.max(Math.abs(z - c.z) - c.halfZ, 0),
       );
 
+/** The view's bearing and pitch, radians. */
+const view = (d: Director) => {
+  const [dx, dy, dz] = d.target.map((v, i) => v - d.position[i]!) as [number, number, number];
+  return [Math.atan2(dx, dz), Math.atan2(dy, Math.hypot(dx, dz))] as const;
+};
+
 describe('leaving and returning to the landing', () => {
   const grid: ChaseSubject = { ...GRID_POSE, speed: 0 };
   const rest = landingStation({ aspect: WIDE });
@@ -348,18 +354,29 @@ describe('leaving and returning to the landing', () => {
         const d = restingAt(a);
         startMove(d, move);
         let before = [...d.position];
+        let [yaw, pitch] = view(d);
         let t = 0;
         while (d.move.active) {
           stepDirector(d, grid, b, WIDE, DT, false, CAR.maxSpeed);
           t += DT;
           const [x, y, z] = d.position;
-          // The longest move, 120 m across the infield and 22 m up, peaks near 2 m a frame.
-          expect(Math.hypot(...d.position.map((v, i) => v - before[i]!))).toBeLessThan(2.5);
+          const at = `${space} at ${t.toFixed(2)} s`;
+          // The longest move, 120 m across the infield and 22 m up, peaks near 1.6 m a frame.
+          expect(Math.hypot(...d.position.map((v, i) => v - before[i]!))).toBeLessThan(2);
           expect(y).toBeGreaterThan(0.5);
           for (const c of COLLIDERS) {
-            if (y < tall(c) + 1)
-              expect(gap(c, x, z), `${space} at ${t.toFixed(2)} s`).toBeGreaterThan(1);
+            if (y < tall(c) + 1) expect(gap(c, x, z), at).toBeGreaterThan(1);
           }
+          // Never low over the car on the grid.
+          expect(Math.hypot(x - grid.x, y - 0.5, z - grid.z), at).toBeGreaterThan(5.5);
+          // The view turns at an even, easy rate: at most 1.5° a frame at 60 frames a second.
+          const [nextYaw, nextPitch] = view(d);
+          const turn = Math.hypot(
+            wrapAngle(nextYaw - yaw) * Math.cos(nextPitch),
+            nextPitch - pitch,
+          );
+          expect(turn, at).toBeLessThan((1.5 * Math.PI) / 180);
+          [yaw, pitch] = [nextYaw, nextPitch];
           before = [...d.position];
         }
         expect(t).toBeCloseTo(move.seconds, 1);
@@ -369,11 +386,11 @@ describe('leaving and returning to the landing', () => {
     });
   }
 
-  it('lifts into the chase camera behind the car when Drive is chosen, in 0.8 s', () => {
+  it('lifts into the chase camera behind the car when Drive is chosen, in 1.2 s', () => {
     const d = createDirector();
     run(d, grid, rest, 0.1);
     startMove(d, moveBetween('landing', 'drive')!);
-    run(d, grid, null, 0.8);
+    run(d, grid, null, 1.2);
     expect(d.move.active).toBe(false);
     const chase = createDirector();
     run(chase, grid, null, 0.1);

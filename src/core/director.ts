@@ -52,6 +52,8 @@ export interface TimedMove {
   active: boolean;
   seconds: number;
   arc: number;
+  /** How far the middle of the path bends to the left of its way, metres. */
+  side: number;
   elapsed: number;
   position: Triple;
   target: Triple;
@@ -68,6 +70,7 @@ export function createDirector(): Director {
       active: false,
       seconds: 0,
       arc: 0,
+      side: 0,
       elapsed: 0,
       position: [0, 0, 0],
       target: [0, 0, 0],
@@ -90,6 +93,7 @@ export function startMove(d: Director, move: Readonly<Move>): void {
   m.active = true;
   m.seconds = move.seconds;
   m.arc = move.arc;
+  m.side = move.side ?? 0;
   m.elapsed = 0;
   for (let i = 0; i < 3; i++) {
     m.position[i] = d.position[i]!;
@@ -98,9 +102,13 @@ export function startMove(d: Director, move: Readonly<Move>): void {
 }
 
 /**
- * The pose `t` (0 to 1) of the way along a move from `from` to `to`: over the ground and in the
- * target, eased in and out (smoothstep); in height, the same plus `arc` × 16t²(1 − t)², which is
- * `arc` at the middle and leaves and lands level. Writes `out`.
+ * The pose `t` (0 to 1) of the way along a move from `from` to `to`. The eye moves over the
+ * ground eased in and out (smoothstep); in height, the same plus `arc` × 16t²(1 − t)², which is
+ * `arc` at the middle and leaves and lands level; and it bends `side` × 4e(1 − e) metres to the
+ * left of its way (e the eased fraction), to pass beside something rather than over it. The view
+ * turns at an even rate: its bearing (the short way round), its pitch and its distance to the
+ * target are eased the same way, not the target point, which would swing the view fastest where
+ * the target passes close by. Writes `out`.
  */
 export function movePose(
   fromPosition: Readonly<Triple>,
@@ -110,14 +118,42 @@ export function movePose(
   arc: number,
   t: number,
   out: { position: Triple; target: Triple },
+  side = 0,
 ): void {
   const u = clamp(t, 0, 1);
   const e = smoothstep(u);
   const rise = arc * 16 * u * u * (1 - u) * (1 - u);
-  for (let i = 0; i < 3; i++) {
-    out.position[i] = lerp(fromPosition[i]!, toPosition[i]!, e) + (i === 1 ? rise : 0);
-    out.target[i] = lerp(fromTarget[i]!, toTarget[i]!, e);
-  }
+  const gx = toPosition[0] - fromPosition[0];
+  const gz = toPosition[2] - fromPosition[2];
+  const ground = Math.hypot(gx, gz);
+  // Left of the way, looking along it: (dz, −dx) normalised (heading 0 faces +Z, its left +X).
+  const bend = ground > 1e-6 ? (side * 4 * e * (1 - e)) / ground : 0;
+  out.position[0] = lerp(fromPosition[0], toPosition[0], e) + gz * bend;
+  out.position[1] = lerp(fromPosition[1], toPosition[1], e) + rise;
+  out.position[2] = lerp(fromPosition[2], toPosition[2], e) - gx * bend;
+  look(fromPosition, fromTarget, lookFrom);
+  look(toPosition, toTarget, lookTo);
+  const yaw = lookFrom[0] + wrapAngle(lookTo[0] - lookFrom[0]) * e;
+  const pitch = lerp(lookFrom[1], lookTo[1], e);
+  const reach = lerp(lookFrom[2], lookTo[2], e);
+  const flat = Math.cos(pitch) * reach;
+  out.target[0] = out.position[0] + Math.sin(yaw) * flat;
+  out.target[1] = out.position[1] + Math.sin(pitch) * reach;
+  out.target[2] = out.position[2] + Math.cos(yaw) * flat;
+}
+
+const lookFrom: Triple = [0, 0, 0];
+const lookTo: Triple = [0, 0, 0];
+
+/** The view from `position` to `target` as a bearing, a pitch and a distance. Writes `out`. */
+function look(position: Readonly<Triple>, target: Readonly<Triple>, out: Triple): void {
+  const dx = target[0] - position[0];
+  const dy = target[1] - position[1];
+  const dz = target[2] - position[2];
+  const flat = Math.hypot(dx, dz);
+  out[0] = Math.atan2(dx, dz);
+  out[1] = Math.atan2(dy, flat);
+  out[2] = Math.hypot(flat, dy);
 }
 
 /**
@@ -236,7 +272,7 @@ export function stepDirector(
     m.active = false;
     return;
   }
-  movePose(m.position, m.target, d.position, d.target, m.arc, m.elapsed / m.seconds, d);
+  movePose(m.position, m.target, d.position, d.target, m.arc, m.elapsed / m.seconds, d, m.side);
 }
 
 /** Writes the director's own pose: the chase camera, the station, or the swing between them. */

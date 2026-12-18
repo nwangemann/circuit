@@ -783,8 +783,11 @@ export function landingStation(ctx: Pick<StationContext, 'aspect'>): Station {
  * The landing's lean toward a destination pointed at on the title card: the camera turns toward
  * the place by `share` of half the window's width (never past the place itself) and its eye
  * steps `step` metres that way, so the place comes in from the side. The turn stops short of
- * taking the car past `carRoom` of the way to the edge of the view.
- * Drive leans in instead: the eye moves `forward` metres up the straight and `down` lower.
+ * taking the car past `carRoom` of the way to the edge of the view. Only Career turns: the
+ * paddock and the tower lie behind the grandstand from the grid, so a turn toward them only
+ * filled the view with the stand. Projects and Contact lift the eye `rise` metres instead,
+ * looking where it looked, and their lights answer. Drive leans in: the eye moves `forward`
+ * metres up the straight and `down` lower.
  */
 export const LANDING_LEAN = {
   share: 0.3,
@@ -794,11 +797,8 @@ export const LANDING_LEAN = {
   card: { minWidthPx: 720, leftPx: 24, widthPx: 480, shortWidthPx: 352, shortPx: 480 },
   forward: 0.9,
   down: 0.15,
-  toward: {
-    career: [GARAGE.x, GARAGE.z],
-    projects: [PADDOCK.x, PADDOCK.z],
-    contact: [TOWER.x, TOWER.z],
-  },
+  rise: 0.6,
+  toward: { career: [GARAGE.x, GARAGE.z] },
 } as const;
 
 /** The share of a window's width, from the left, that the title card covers (0 when it is the lower third). */
@@ -832,6 +832,9 @@ export function landingLean(
       target: [tx, ty, tz],
       focus: rest.focus,
     };
+  }
+  if (space !== 'career') {
+    return { position: [px, py + LANDING_LEAN.rise, pz], target: [tx, ty, tz], focus: rest.focus };
   }
   const [ax, az] = LANDING_LEAN.toward[space];
   const look = Math.atan2(tx - px, tz - pz);
@@ -873,18 +876,19 @@ export function landingLean(
  * Leaving the landing and coming back to it: each is one timed move of the camera, from wherever
  * it is to where it is going (`core/director.ts`, `startMove`). `seconds` is how long the move
  * takes, and `arc` how far above the straight line between the two poses its middle passes, in
- * metres, so it clears what stands between them: low for the crane to the garage, over the
- * grandstand to the paddock, high across the infield to the tower. Coming back takes `back`
- * seconds on the arc of the place left; from driving, anywhere on the circuit, on `driveArc`.
- * `roll` is how far out on the apron, in metres, the car starts before it rolls back into the
- * garage's box while the camera cranes round.
+ * metres, as low as clears what stands between them: low for the crane to the garage, over the
+ * grandstand to the paddock, high across the infield to the tower. `side` bends the crane to the
+ * garage to the left of its way, so it passes beside the car on the grid, not over it. Coming
+ * back takes `back` seconds on the arc and bend of the place left; from driving, anywhere on the
+ * circuit, on `driveArc`. `roll` is how far out on the apron, in metres, the car starts before
+ * it rolls back into the garage's box while the camera cranes round.
  */
 export const LEAVE = {
-  drive: { seconds: 0.8, arc: 0 },
-  career: { seconds: 2.2, arc: 4 },
-  projects: { seconds: 2.0, arc: 12 },
-  contact: { seconds: 2.6, arc: 22 },
-  back: 1.5,
+  drive: { seconds: 1.2, arc: 0 },
+  career: { seconds: 2.6, arc: 6, side: 4 },
+  projects: { seconds: 2.6, arc: 10 },
+  contact: { seconds: 3.0, arc: 22 },
+  back: 2.0,
   driveArc: 18,
   roll: 10,
 } as const;
@@ -893,6 +897,8 @@ export const LEAVE = {
 export interface Move {
   seconds: number;
   arc: number;
+  /** How far the middle of the path bends to the left of its way, metres (0 when left out). */
+  side?: number;
 }
 
 /**
@@ -903,8 +909,9 @@ export function moveBetween(from: Route['space'], to: Route['space']): Move | nu
   if (from === to) return null;
   if (from === 'landing' && to !== 'landing') return LEAVE[to];
   if (to !== 'landing') return null;
-  const arc = from === 'drive' || from === 'landing' ? LEAVE.driveArc : LEAVE[from].arc;
-  return { seconds: LEAVE.back, arc };
+  if (from === 'drive' || from === 'landing') return { seconds: LEAVE.back, arc: LEAVE.driveArc };
+  const { arc, side } = LEAVE[from] as Move;
+  return { seconds: LEAVE.back, arc, side: side === undefined ? 0 : -side };
 }
 
 /**

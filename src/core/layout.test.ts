@@ -730,6 +730,14 @@ describe('camera stations', () => {
           expect(s.target).toEqual(rest.target);
           continue;
         }
+        if (space !== 'career') {
+          // Projects and Contact do not turn: the eye only rises, looking where it looked.
+          expect(s.position[0]).toBe(rest.position[0]);
+          expect(s.position[2]).toBe(rest.position[2]);
+          expect(s.position[1]).toBeCloseTo(rest.position[1] + LANDING_LEAN.rise, 9);
+          expect(s.target).toEqual(rest.target);
+          continue;
+        }
         // It turns toward the place: the place is nearer the middle of the view than at rest.
         const [ax, az] = LANDING_LEAN.toward[space];
         expect(offView(s, ax, az), where).toBeLessThan(offView(rest, ax, az));
@@ -763,10 +771,9 @@ describe('camera stations', () => {
       expect(leaned, `${w} × ${h}`).toBeGreaterThanOrEqual(Math.min(rest, -1 + 2 * card) - 0.12);
     }
     expect(landingCardInset(375, 812)).toBe(0);
-    // The garage and the paddock are on opposite sides of the straight.
+    // The garage is to the right of the straight: the lean steps that way.
     const c = ctxFor(1280, 720);
     expect(landingLean(c, 'career').position[0]).toBeGreaterThan(landingStation(c).position[0]);
-    expect(landingLean(c, 'projects').position[0]).toBeLessThan(landingStation(c).position[0]);
   });
 
   it('starts the arrival high over the apron, inside the boundary, with the garage in view', () => {
@@ -892,17 +899,20 @@ describe("the garage's light on the apron", () => {
 });
 
 describe('leaving and returning', () => {
-  it('times each move off the landing as the proposal does, and each move back in 1.5 s', () => {
-    expect(moveBetween('landing', 'drive')).toEqual({ seconds: 0.8, arc: 0 });
-    expect(moveBetween('landing', 'career')?.seconds).toBe(2.2);
-    expect(moveBetween('landing', 'projects')?.seconds).toBe(2);
-    expect(moveBetween('landing', 'contact')?.seconds).toBe(2.6);
+  it('times each move off the landing calmly, and each move back in 2 s', () => {
+    expect(moveBetween('landing', 'drive')).toEqual({ seconds: 1.2, arc: 0 });
+    expect(moveBetween('landing', 'career')?.seconds).toBe(2.6);
+    expect(moveBetween('landing', 'projects')?.seconds).toBe(2.6);
+    expect(moveBetween('landing', 'contact')?.seconds).toBe(3);
     for (const from of ['drive', 'career', 'projects', 'contact'] as const) {
       expect(moveBetween(from, 'landing')?.seconds).toBe(LEAVE.back);
     }
     // Coming back from a place arcs as going there did; from driving, high.
     expect(moveBetween('contact', 'landing')?.arc).toBe(LEAVE.contact.arc);
     expect(moveBetween('drive', 'landing')?.arc).toBe(LEAVE.driveArc);
+    // Coming back from the garage bends the same way round: to the other side of its own way.
+    expect(moveBetween('career', 'landing')?.side).toBe(-LEAVE.career.side);
+    expect(moveBetween('contact', 'landing')?.side).toBe(0);
   });
 
   it('arcs higher the further the move crosses: garage, then paddock, then tower', () => {
