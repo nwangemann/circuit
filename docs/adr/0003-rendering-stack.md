@@ -2,6 +2,7 @@
 
 - Status: accepted
 - Date: 2026-11-27
+- Amended by [ADR 12](0012-lit-look-and-tiers.md): a bloom pass, a tone curve and a mirror render are used on the lit tiers.
 
 ## Context
 
