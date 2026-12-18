@@ -24,6 +24,8 @@ import { PALETTE } from '../core/palette.ts';
 import { MASTS, mastSpots } from '../core/scatter.ts';
 import { seededRandom } from '../core/sky.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
+import { show } from '../state/overture.ts';
+import { useShow } from './useShow.ts';
 
 const MAST_SPOTS = mastSpots();
 const DOWN = new Vector3(0, -1, 0);
@@ -290,6 +292,20 @@ function dispose(air: ReturnType<typeof makeAir>): void {
   }
 }
 
+/** In the opening show the lit air comes up with the masts, and the garage's spill with it. */
+function lightAir(air: ReturnType<typeof makeAir>): void {
+  let lit = 0;
+  for (const mast of show.masts) lit += mast / show.masts.length;
+  const cones = (air.cones.material as ShaderMaterial).uniforms;
+  (cones.uCone!.value as Vector3).x = AIR.cone.strength * lit;
+  air.cones.visible = lit > 0;
+  air.motes.visible = lit > 0;
+  air.spill.material.visible = show.garage > 0;
+  (air.spill.material.uniforms.uColour!.value as Color)
+    .set(PALETTE.lampOn)
+    .multiplyScalar(AIR.spill * show.garage);
+}
+
 /**
  * Light in the air, for the lit look: a cone of lit air under each floodlight with motes turning
  * in it, the garage's light spilling in a wedge across the apron, and low mist drifting over the
@@ -300,6 +316,7 @@ export function Atmosphere() {
   const air = useMemo(() => makeAir(), []);
   useEffect(() => () => dispose(air), [air]);
   useFrame(({ gl }, dt) => step(air, gl, dt));
+  useShow(() => lightAir(air));
   return (
     <>
       <primitive object={air.cones} />

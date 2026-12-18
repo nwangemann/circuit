@@ -1,10 +1,19 @@
 import { useFrame } from '@react-three/fiber';
 import { useLayoutEffect, useRef } from 'react';
-import { AdditiveBlending, BoxGeometry, type InstancedMesh, Matrix4 } from 'three';
+import {
+  AdditiveBlending,
+  BoxGeometry,
+  type Group,
+  type InstancedMesh,
+  Matrix4,
+  type Mesh,
+  type MeshBasicMaterial,
+} from 'three';
 import { GLYPH_ROWS, letterCentres } from '../core/glyphs.ts';
 import { SIGN, SIGN_HILL } from '../core/layout.ts';
 import { PALETTE } from '../core/palette.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
+import { clock as showClock, show } from '../state/overture.ts';
 import { glowTexture } from './glowTexture.ts';
 import {
   NAME_CUBE_COUNT,
@@ -13,6 +22,7 @@ import {
   placeNameCubes,
   sweepNameCubes,
 } from './nameCubes.ts';
+import { useShow } from './useShow.ts';
 
 const LINES = NAME_LINES;
 const COUNT = NAME_CUBE_COUNT;
@@ -50,6 +60,7 @@ export function NameSign() {
   const posts = useRef<InstancedMesh>(null);
   const glow = glowTexture();
   const resting = useRef(false);
+  const halos = useRef<Group>(null);
 
   useLayoutEffect(() => {
     const mesh = cubes.current;
@@ -67,7 +78,17 @@ export function NameSign() {
 
   useFrame(({ clock }) => {
     const mesh = cubes.current;
-    if (mesh) sweepNameCubes(mesh, clock.elapsedTime, prefersReducedMotion(), resting);
+    if (!mesh) return;
+    // During the opening show the name lights letter by letter; the sweep starts after it.
+    if (showClock.playing) {
+      paintNameCubes(mesh, null, false, show.name);
+      resting.current = false;
+    } else sweepNameCubes(mesh, clock.elapsedTime, prefersReducedMotion(), resting);
+  });
+  useShow(() => {
+    for (const halo of halos.current?.children ?? []) {
+      ((halo as Mesh).material as MeshBasicMaterial).opacity = HALO.opacity * show.name;
+    }
   });
 
   return (
@@ -76,20 +97,22 @@ export function NameSign() {
         <instancedMesh ref={cubes} args={[CUBE, undefined, COUNT]}>
           <meshBasicMaterial fog={false} />
         </instancedMesh>
-        {HALOS.map((halo) => (
-          <mesh key={halo.key} position={halo.position} scale={halo.scale}>
-            <planeGeometry />
-            <meshBasicMaterial
-              map={glow}
-              color={PALETTE.signCool}
-              transparent
-              opacity={HALO.opacity}
-              blending={AdditiveBlending}
-              depthWrite={false}
-              fog={false}
-            />
-          </mesh>
-        ))}
+        <group ref={halos}>
+          {HALOS.map((halo) => (
+            <mesh key={halo.key} position={halo.position} scale={halo.scale}>
+              <planeGeometry />
+              <meshBasicMaterial
+                map={glow}
+                color={PALETTE.signCool}
+                transparent
+                opacity={HALO.opacity}
+                blending={AdditiveBlending}
+                depthWrite={false}
+                fog={false}
+              />
+            </mesh>
+          ))}
+        </group>
         <instancedMesh ref={posts} args={[POST, undefined, POSTS.length]}>
           <meshLambertMaterial color={PALETTE.carDark} />
         </instancedMesh>

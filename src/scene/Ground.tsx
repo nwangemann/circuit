@@ -1,5 +1,14 @@
-import { useEffect, useMemo } from 'react';
-import { CanvasTexture, NearestFilter, SRGBColorSpace } from 'three';
+import { useEffect, useMemo, useRef } from 'react';
+import {
+  AdditiveBlending,
+  BufferAttribute,
+  CanvasTexture,
+  Color,
+  type Mesh,
+  NearestFilter,
+  SRGBColorSpace,
+  ShaderMaterial,
+} from 'three';
 import {
   APRON_ARROW,
   ARROW,
@@ -20,7 +29,11 @@ import {
   turnPath,
   type FlatMesh,
 } from '../core/ribbon.ts';
-import { TRACK, TRACK_HALF_WIDTH } from '../core/track.ts';
+import { OVERTURE } from '../core/overture.ts';
+import { TRACK, TRACK_HALF_WIDTH, trackLength } from '../core/track.ts';
+import { LANDING_ON } from '../state/look.ts';
+import { clock, show } from '../state/overture.ts';
+import { useShow } from './useShow.ts';
 import { toGeometry } from './flatGeometry.ts';
 
 /** The grass, 600 m square, centred on the origin. */
@@ -153,6 +166,102 @@ function StartAndGrid() {
 }
 
 /**
+ * The pulse of the opening show: a band of light along each edge of the track, pink on the
+ * outside and teal on the inside, drawn round the lap behind a bright head. `width` is each
+ * band's, metres; `trail` the level the drawn part holds (of the head's `peak`, above 1 so it
+ * blooms); `head` how many laps⁻¹ the head's glow falls off over; `fade` the seconds the drawn
+ * circuit takes to go out once the pulse is home.
+ */
+const PULSE = { width: 0.7, peak: 4, trail: 0.3, head: 28, fade: 1.6 } as const;
+
+const PULSE_VERTEX = /* glsl */ `
+attribute float along;
+attribute float side;
+varying float vAlong;
+varying float vSide;
+void main() {
+  vAlong = along;
+  vSide = side;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}`;
+
+const PULSE_FRAGMENT = /* glsl */ `
+uniform vec3 uOuter;
+uniform vec3 uInner;
+uniform vec4 uPulse;
+varying float vAlong;
+varying float vSide;
+void main() {
+  float behind = uPulse.x - vAlong;
+  if (behind < 0.0) discard;
+  float level = uPulse.y * (uPulse.z + exp(-behind * ${PULSE.head}.0));
+  gl_FragColor = vec4(mix(uInner, uOuter, vSide) * level, 1.0);
+}`;
+
+function makePulse() {
+  const outer = TRACK_HALF_WIDTH;
+  const geometry = toGeometry(
+    joined(
+      band(TRACK, outer, outer - PULSE.width, PAINT_Y),
+      band(TRACK, -outer + PULSE.width, -outer, PAINT_Y),
+    ),
+  );
+  // Two vertices a sample, band after band: how far round the lap each is, and which band.
+  const along = new Float32Array(TRACK.count * 4);
+  const side = new Float32Array(TRACK.count * 4);
+  for (let i = 0; i < TRACK.count; i++) {
+    const at = TRACK.cumulative[i]! / trackLength;
+    along.fill(at, i * 2, i * 2 + 2);
+    along.fill(at, TRACK.count * 2 + i * 2, TRACK.count * 2 + i * 2 + 2);
+  }
+  side.fill(1, 0, TRACK.count * 2);
+  geometry.setAttribute('along', new BufferAttribute(along, 1));
+  geometry.setAttribute('side', new BufferAttribute(side, 1));
+  const material = new ShaderMaterial({
+    uniforms: {
+      uOuter: { value: new Color(PALETTE.liveryAccent) },
+      uInner: { value: new Color(PALETTE.livery) },
+      // How far round the pulse is, its brightness and the level the drawn part holds.
+      uPulse: { value: [0, PULSE.peak, PULSE.trail, 0] },
+    },
+    vertexShader: PULSE_VERTEX,
+    fragmentShader: PULSE_FRAGMENT,
+    transparent: true,
+    blending: AdditiveBlending,
+    depthWrite: false,
+    fog: false,
+    polygonOffset: true,
+    polygonOffsetFactor: PAINT_OFFSET - 2,
+    polygonOffsetUnits: PAINT_OFFSET - 2,
+  });
+  return { geometry, material };
+}
+
+/** Moves the pulse to where the show has it. Once it is home the drawn circuit fades out. */
+function stepPulse(material: ShaderMaterial, mesh: Mesh | null): void {
+  const out = Math.min(1, Math.max(0, (clock.time - OVERTURE.pulse.to) / PULSE.fade));
+  const uniform = material.uniforms.uPulse!.value as number[];
+  uniform[0] = show.pulse;
+  uniform[1] = PULSE.peak * (1 - out);
+  if (mesh) mesh.visible = clock.playing && show.pulse > 0 && out < 1;
+}
+
+/** The opening show's pulse round the track's edges. Drawn only while the show plays. */
+function TrackPulse() {
+  const pulse = useMemo(() => makePulse(), []);
+  const mesh = useRef<Mesh>(null);
+  useEffect(
+    () => () => {
+      pulse.geometry.dispose();
+      pulse.material.dispose();
+    },
+    [pulse],
+  );
+  useShow(() => stepPulse(pulse.material, mesh.current));
+  return <mesh ref={mesh} geometry={pulse.geometry} material={pulse.material} visible={false} />;
+}
+
+/**
  * The ground: grass, the tarmac ribbon round the lap, and the paved shapes beside it (the apron,
  * the paddock pad, the tower pad and their links), in flat colours; and the paint on it: white
  * edge lines round the lap, the outline of each round place area and the two direction arrows that show which
@@ -200,6 +309,7 @@ export function Ground() {
         />
       </mesh>
       <StartAndGrid />
+      {LANDING_ON && <TrackPulse />}
     </>
   );
 }

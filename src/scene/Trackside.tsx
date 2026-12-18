@@ -23,7 +23,9 @@ import { TWINKLE, flagWave, flashLevel } from '../core/motion.ts';
 import { PALETTE } from '../core/palette.ts';
 import { MASTS, TYRE_WALL, mastSpots, treeSpots, tyreWall, type Spot } from '../core/scatter.ts';
 import { seededRandom } from '../core/sky.ts';
-import { LOOK_ON } from '../state/look.ts';
+import { LANDING_ON, LOOK_ON } from '../state/look.ts';
+import { show } from '../state/overture.ts';
+import { useShow } from './useShow.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
 import { glowTexture } from './glowTexture.ts';
 import { box, mergeParts, type Part, type V3 } from './mergeParts.ts';
@@ -159,6 +161,29 @@ function gantryLamps() {
   return mergeParts([...top, ...start]);
 }
 
+/**
+ * Lights the seven start lamps to their levels in the opening show. They are the last seven of
+ * the twelve spheres in the lamps' mesh, each with the same number of vertices; `lit` holds the
+ * mesh's colours with every lamp on.
+ */
+function lightStartLamps(lamps: BufferGeometry, lit: Float32Array): void {
+  if (!LANDING_ON || !LOOK_ON) return;
+  const colours = lamps.getAttribute('color');
+  const top = GANTRY_PARTS.lampXs.length;
+  const each = colours.count / (top + show.lamps.length);
+  for (let k = 0; k < show.lamps.length; k++) {
+    const on = START_LAMP_OFF + (1 - START_LAMP_OFF) * show.lamps[k]!;
+    const first = (top + k) * each;
+    for (let v = first; v < first + each; v++) {
+      colours.setXYZ(v, lit[v * 3]! * on, lit[v * 3 + 1]! * on, lit[v * 3 + 2]! * on);
+    }
+  }
+  colours.needsUpdate = true;
+}
+
+/** A start lamp that is off still shows this share of its red. */
+const START_LAMP_OFF = 0.04;
+
 /** The flags are cloth, not lamps: the lit look leaves their colours as they are. */
 const PAINT = { boosted: true } as const;
 
@@ -174,6 +199,9 @@ function Gantry() {
   // One flag shape for both staffs, waved in place each frame.
   const flag = useMemo(() => flagGeometry(), []);
   useEffect(() => () => flag.dispose(), [flag]);
+  // The opening show lights the seven start lamps one by one.
+  const lampColours = useMemo(() => Float32Array.from(lamps.getAttribute('color').array), [lamps]);
+  useShow(() => lightStartLamps(lamps, lampColours));
   useFrame(({ clock }) => {
     const still = prefersReducedMotion();
     const position = flag.getAttribute('position');
@@ -414,7 +442,26 @@ function haloGeometry(): BufferGeometry {
   MAST_SPOTS.forEach((m, i) => headAt(m, where).toArray(xyz, i * 3));
   const g = new BufferGeometry();
   g.setAttribute('position', new BufferAttribute(xyz, 3));
+  // Each halo's own level, for the opening show; 1 is fully lit.
+  g.setAttribute('color', new BufferAttribute(new Float32Array(xyz.length).fill(1), 3));
   return g;
+}
+
+/** A lamp that is off still shows this share of its colour, so it reads as a lamp. */
+const LAMP_OFF = 0.04;
+const lampLevel = new Color();
+
+/** Lights each mast's head and halo to its level in the opening show. */
+function lightMasts(heads: InstancedMesh | null, halos: BufferGeometry): void {
+  if (!heads) return;
+  const haloLevels = halos.getAttribute('color');
+  for (let i = 0; i < MAST_SPOTS.length; i++) {
+    const on = show.masts[i] ?? 1;
+    heads.setColorAt(i, lampLevel.setScalar(LAMP_OFF + (1 - LAMP_OFF) * on));
+    haloLevels.setXYZ(i, on, on, on);
+  }
+  if (heads.instanceColor) heads.instanceColor.needsUpdate = true;
+  haloLevels.needsUpdate = true;
 }
 
 /** Ten floodlight masts round the lap: poles, warm lamp heads and their halos, instanced. */
@@ -436,6 +483,7 @@ function Masts() {
     mesh.instanceMatrix.needsUpdate = true;
     mesh.computeBoundingSphere();
   }, []);
+  useShow(() => lightMasts(heads.current, halos));
   return (
     <>
       <instancedMesh ref={poles} args={[POLE, undefined, MAST_SPOTS.length]}>
@@ -449,6 +497,7 @@ function Masts() {
           map={glow}
           color={PALETTE.signWarm}
           size={MAST.halo}
+          vertexColors
           sizeAttenuation
           transparent
           opacity={0.5}
