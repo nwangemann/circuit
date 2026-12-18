@@ -19,6 +19,7 @@ import { CameraDirector } from './CameraDirector.tsx';
 import { Driver } from './Driver.tsx';
 import { Garage } from './Garage.tsx';
 import { Fins } from './Fins.tsx';
+import { Tunnel } from './Tunnel.tsx';
 import { Gates } from './Gates.tsx';
 import { Monogram } from './Monogram.tsx';
 import { NameSign } from './NameSign.tsx';
@@ -102,6 +103,7 @@ export default function Scene({ stick }: { stick: Stick }) {
         <Gates />
         <Monogram />
         <Fins />
+        <Tunnel />
         <Ramp />
         <BoostStrip />
         <YearMarks />

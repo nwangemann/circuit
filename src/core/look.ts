@@ -250,3 +250,21 @@ export function kerbGlow(previous: number, distance: number, speed: number, dt: 
   const level = Math.max(lit, faded);
   return level < 0.004 ? 0 : level;
 }
+
+/**
+ * The tunnel's frames (`TUNNEL` in `core/layout.ts`): each idles at `idle` of its colour, goes
+ * to full when the car is within `near` metres along the lap, and falls back in `fade` seconds.
+ * Under reduced motion every frame holds `still`.
+ */
+export const TUNNEL_LIGHT = { idle: 0.25, near: 3, fade: 0.6, still: 0.6 } as const;
+
+/**
+ * How lit a tunnel frame is this frame, from how lit it was, its distance from the car along the
+ * lap in metres and the seconds since the last frame: full beside the car, then a straight fall
+ * back to idle.
+ */
+export function tunnelGlow(previous: number, metresFromCar: number, dt: number): number {
+  const { idle, near, fade } = TUNNEL_LIGHT;
+  if (Math.abs(metresFromCar) <= near) return 1;
+  return Math.max(idle, previous - (dt * (1 - idle)) / fade);
+}

@@ -11,6 +11,8 @@ import {
   shoulder,
   streakLevel,
   streaksPerLap,
+  TUNNEL_LIGHT,
+  tunnelGlow,
   vignetteAt,
   wetMirror,
 } from './look.ts';
@@ -166,5 +168,26 @@ describe('the kerbs answering the car', () => {
 
   it('never dims a block the car is still beside', () => {
     expect(kerbGlow(1, near, fullSpeed, 10)).toBe(1);
+  });
+});
+
+describe('the tunnel answering the car', () => {
+  const { idle, near, fade } = TUNNEL_LIGHT;
+
+  it('is full within reach of the car, either side of it', () => {
+    expect(tunnelGlow(idle, 0, 1 / 60)).toBe(1);
+    expect(tunnelGlow(idle, near, 1 / 60)).toBe(1);
+    expect(tunnelGlow(idle, -near, 1 / 60)).toBe(1);
+  });
+
+  it('falls from full to idle in the fade time, whatever the frame rate, and never below idle', () => {
+    let slow = 1;
+    for (let i = 0; i < 30; i++) slow = tunnelGlow(slow, 50, fade / 30);
+    let fast = 1;
+    for (let i = 0; i < 120; i++) fast = tunnelGlow(fast, 50, fade / 120);
+    expect(slow).toBeCloseTo(idle, 6);
+    expect(fast).toBeCloseTo(idle, 6);
+    expect(tunnelGlow(1, 50, fade / 2)).toBeCloseTo((1 + idle) / 2, 10);
+    expect(tunnelGlow(idle, 50, 10)).toBe(idle);
   });
 });

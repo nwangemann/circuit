@@ -459,6 +459,46 @@ export const BOOST_STRIP: Readonly<Strip> = {
 };
 
 /**
+ * The tunnel: `frames` square frames over the top straight, evenly spaced by distance along the
+ * lap from `from` to `to` (fractions of the lap, both ends included). Each is square to the
+ * track at its place: two legs `clear` metres outside the tarmac's edges and a lintel `height`
+ * up, every bar `bar` thick. Not solid. It ends at 0.30 so the monogram's read, from 0.31, is
+ * clear of it.
+ */
+export const TUNNEL = {
+  from: 0.225,
+  to: 0.3,
+  frames: 26,
+  clear: 2,
+  height: 7.5,
+  bar: 0.14,
+} as const;
+
+/** One tunnel frame: its centre on the road, the road's heading there, and half its span. */
+export interface TunnelFrame {
+  /** Metres along the lap. */
+  along: number;
+  x: number;
+  z: number;
+  heading: number;
+  /** Metres from the centre line to the middle of a leg. */
+  half: number;
+}
+
+/** The tunnel's frames in lap order. */
+export function tunnelFrames(): TunnelFrame[] {
+  const half = TRACK_HALF_WIDTH + TUNNEL.clear + TUNNEL.bar / 2;
+  const first = TUNNEL.from * trackLength;
+  const step = ((TUNNEL.to - TUNNEL.from) * trackLength) / (TUNNEL.frames - 1);
+  const at = { x: 0, z: 0, heading: 0 };
+  return Array.from({ length: TUNNEL.frames }, (_, i) => {
+    const along = first + i * step;
+    poseAt(along, at);
+    return { along, x: at.x, z: at.z, heading: at.heading, half };
+  });
+}
+
+/**
  * The year marks: each career role's start year, four digits of paint lying flat across the
  * road, read by a car driving the lap's way. `from` is where each mark starts, as a fraction of
  * the lap: the places the lap boards stood, moved forward in 2 m steps until the whole mark is

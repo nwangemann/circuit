@@ -82,6 +82,8 @@ import {
   rollStart,
   FINS,
   finSpots,
+  TUNNEL,
+  tunnelFrames,
   MONOGRAM_WORK,
   monogramSetup,
   GATE,
@@ -1379,5 +1381,44 @@ describe('the year marks', () => {
     // A digit's cells are 3.5 times as long along the road as wide.
     const cell = yearMarkSize().cell;
     expect(cell / (YEAR_MARKS.across / 23)).toBeCloseTo(YEAR_MARKS.stretch);
+  });
+});
+
+describe('the tunnel', () => {
+  const frames = tunnelFrames();
+  const near = { index: 0, distance: 0, along: 0 };
+
+  it('has its frames evenly spaced along the top straight, none past 0.30 of the lap', () => {
+    expect(frames).toHaveLength(TUNNEL.frames);
+    const gap = frames[1]!.along - frames[0]!.along;
+    frames.forEach((f, i) => {
+      if (i > 0) expect(f.along - frames[i - 1]!.along).toBeCloseTo(gap, 6);
+      expect(f.along / trackLength).toBeGreaterThanOrEqual(TUNNEL.from - 1e-9);
+      expect(f.along / trackLength).toBeLessThanOrEqual(0.3 + 1e-9);
+    });
+    // Close enough to read as a tunnel: nearer than 4 m a frame.
+    expect(gap).toBeLessThan(4);
+  });
+
+  it('stands every leg on grass, at least 2 m from the tarmac and off every paved shape', () => {
+    for (const f of frames) {
+      for (const side of [-1, 1]) {
+        // The car's right at heading h is (−cos h, sin h).
+        const x = f.x - Math.cos(f.heading) * f.half * side;
+        const z = f.z + Math.sin(f.heading) * f.half * side;
+        nearestOnTrack(x, z, near);
+        expect(near.distance - TRACK_HALF_WIDTH).toBeGreaterThanOrEqual(TUNNEL.clear - 0.05);
+        expect(onPaved(x, z)).toBe(false);
+      }
+    }
+  });
+
+  it('is square to the road and clear of the monogram’s bars', () => {
+    const bars = anamorphBars(monogramSlats('NW', MONOGRAM_WORK.height), monogramSetup());
+    for (const f of frames) {
+      nearestOnTrack(f.x, f.z, near);
+      expect(near.distance).toBeLessThan(0.05);
+      for (const bar of bars) expect(Math.hypot(bar.x - f.x, bar.z - f.z)).toBeGreaterThan(8);
+    }
   });
 });
