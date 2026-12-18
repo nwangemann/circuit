@@ -1,11 +1,12 @@
 import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
+import { glslStrip } from './scripts/glsl-strip.ts';
 import { prerender } from './scripts/prerender.ts';
 import { threeCatalogue } from './scripts/three-catalogue.ts';
 
 export default defineConfig({
-  plugins: [react(), threeCatalogue(), prerender()],
+  plugins: [react(), threeCatalogue(), glslStrip(), prerender()],
   build: {
     // Every browser that can draw the scene supports <link rel="modulepreload">; without it the
     // lazy chunks are only fetched a little later, so the shell does not carry the polyfill.
