@@ -1,8 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { wrapAngle, type CarInput } from './car.ts';
 import { steerToward } from './driver.ts';
-import { PADDOCK, PLACE_BOXES, START_POSE, TOWER, boxFor, zoneIndexAt } from './layout.ts';
-import { DRIVE, formatRoute, type Known, type Route } from './route.ts';
+import {
+  GRID_POSE,
+  PADDOCK,
+  PLACE_BOXES,
+  START_POSE,
+  TOWER,
+  areaIndexAt,
+  boxFor,
+  zoneIndexAt,
+} from './layout.ts';
+import { DRIVE, LANDING, formatRoute, type Known, type Route } from './route.ts';
 import {
   SESSION,
   createSession,
@@ -357,5 +366,74 @@ describe('the session', () => {
     expect(sim.contact).toBe(contact);
     expect(s.springs).toBe(springs);
     expect(s.target).toBe(target);
+  });
+});
+
+function onGrid(s: Session): void {
+  expect(s.sim.state.x).toBe(GRID_POSE.x);
+  expect(s.sim.state.z).toBe(GRID_POSE.z);
+  expect(s.sim.state.heading).toBe(GRID_POSE.heading);
+  expect(s.sim.state.speed).toBe(0);
+}
+
+describe('the landing', () => {
+  it('starts the car on the grid, at rest, from the first frame', () => {
+    const s = createSession();
+    stepSession(s, LANDING, IDLE, DT, CTX);
+    onGrid(s);
+    expect(areaIndexAt(GRID_POSE.x, GRID_POSE.z)).toBe(-1);
+    expect(s.zone).toBe(-1);
+  });
+
+  it('holds the car there against steering, and opens nothing however long it waits', () => {
+    const s = createSession();
+    const log = run(s, LANDING, { throttle: 0, steer: 1 }, 3);
+    onGrid(s);
+    expect(log).toEqual({ opened: [], left: 0 });
+  });
+
+  it('sends leave once after 0.25 s of throttle, and the car then drives off from the grid', () => {
+    const s = createSession();
+    expect(run(s, LANDING, GO, SESSION.leaveHold - 2 * DT).left).toBe(0);
+    expect(run(s, LANDING, GO, 1).left).toBe(1);
+    onGrid(s);
+    run(s, DRIVE, GO, 2);
+    // Heading π is toward −Z, up the main straight.
+    expect(s.sim.state.z).toBeLessThan(GRID_POSE.z - 5);
+    expect(Math.abs(s.sim.state.x - GRID_POSE.x)).toBeLessThan(1);
+    expect(s.disarmed).toBe(-1);
+  });
+
+  it('still puts the car back in the garage on a reset', () => {
+    const s = createSession();
+    run(s, LANDING, IDLE, 0.5);
+    run(s, DRIVE, GO, 1);
+    resetSession(s);
+    expect(s.sim.state.x).toBe(START_POSE.x);
+    expect(s.sim.state.z).toBe(START_POSE.z);
+    // The garage does not open under the car it was just put in.
+    expect(run(s, DRIVE, IDLE, 2).opened).toEqual([]);
+  });
+
+  it('hands the car to the valet when a place is opened from the grid, and takes it back', () => {
+    const s = createSession();
+    run(s, LANDING, IDLE, 0.5);
+    run(s, PROJECTS, IDLE, 3);
+    expect(Math.hypot(s.sim.state.x - PROJECTS_BOX.x, s.sim.state.z - PROJECTS_BOX.z)).toBeLessThan(
+      0.1,
+    );
+    stepSession(s, LANDING, IDLE, DT, CTX);
+    onGrid(s);
+  });
+
+  it('allocates nothing while it waits', () => {
+    const s = createSession();
+    const { sim, event } = s;
+    const { state } = sim;
+    const first = stepSession(s, LANDING, GO, DT, CTX);
+    run(s, LANDING, GO, 1);
+    expect(stepSession(s, LANDING, IDLE, DT, CTX)).toBe(first);
+    expect(first).toBe(event);
+    expect(s.sim.state).toBe(state);
   });
 });

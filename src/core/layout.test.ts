@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { CAR } from './car.ts';
-import { DRIVE, formatRoute, type Known, type Route } from './route.ts';
+import { DRIVE, LANDING as LANDING_ROUTE, formatRoute, type Known, type Route } from './route.ts';
+import { SIGN } from './layout.ts';
+import { signHeight, signWidth } from './glyphs.ts';
 import { advance, createSim } from './sim.ts';
 import {
   BAY_COUNT,
@@ -25,6 +27,10 @@ import {
   STATION_FOV_DEG,
   TOWER,
   arrivalStation,
+  landingStation,
+  LANDING,
+  GANTRY_LAMPS_HALF,
+  GANTRY_LAMPS_Y,
   dockInset,
   panelInset,
   stationFor,
@@ -233,6 +239,8 @@ describe('places and routes', () => {
   it('parks Drive on the grid and every other route in a box', () => {
     expect(boxFor(DRIVE, KNOWN)).toBe(GRID_POSE);
     expect(boxIndexFor(DRIVE, KNOWN)).toBe(-1);
+    expect(boxFor(LANDING_ROUTE, KNOWN)).toBe(GRID_POSE);
+    expect(boxIndexFor(LANDING_ROUTE, KNOWN)).toBe(-1);
     for (const route of ROUTES) expect(PLACE_BOXES).toContain(boxFor(route, KNOWN));
   });
 
@@ -594,6 +602,76 @@ describe('camera stations', () => {
       expect(s.position[0]).toBeLessThan(GARAGE.x - GARAGE.deep / 2);
       expect(s.position[2]).toBe(GARAGE.z);
     }
+  });
+
+  it('rests the landing behind the car on the grid: finite, in bounds, clear of solid things', () => {
+    for (const [w, h] of WINDOWS) {
+      const s = landingStation(ctxFor(w, h));
+      const [x, y, z] = s.position;
+      for (const v of [...s.position, ...s.target, ...s.focus]) {
+        expect(Number.isFinite(v)).toBe(true);
+      }
+      expect(y, `${w} × ${h}`).toBeGreaterThan(1);
+      expect(x).toBeGreaterThan(BOUNDS.minX);
+      expect(x).toBeLessThan(BOUNDS.maxX);
+      expect(z).toBeGreaterThan(BOUNDS.minZ);
+      expect(z).toBeLessThan(BOUNDS.maxZ);
+      for (const c of COLLIDERS) expect(outside(c, x, z), `${w} × ${h}`).toBeGreaterThan(1.5);
+      // On the tarmac of the straight, behind the car, looking the way the car faces.
+      expect(nearestOnTrack(x, z, nearest()).distance).toBeLessThan(TRACK_HALF_WIDTH);
+      expect(z - GRID_POSE.z).toBeGreaterThan(4.4);
+      expect(s.target[2]).toBeLessThan(GANTRY.z);
+      // Its line to the lamps passes between the posts.
+      for (let i = 0; i <= 200; i++) {
+        const t = i / 200;
+        const px = x + (s.focus[0] - x) * t;
+        const pz = z + (s.focus[2] - z) * t;
+        for (const c of COLLIDERS) expect(outside(c, px, pz)).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it('shows the car, the seven lamps and the whole name on the landing, at every window', () => {
+    // The widest name the sign is checked for: two lines, the longer of nine letters.
+    const lines = ['XXXXXX', 'XXXXXXXXX'];
+    const halfName = signWidth(lines) / 2;
+    const nameTop = SIGN.baseY + signHeight(lines);
+    const across = [Math.cos(GANTRY.heading), -Math.sin(GANTRY.heading)] as const;
+    for (const [w, h] of [...WINDOWS, [460, 1000], [1600, 900]] as const) {
+      const c = ctxFor(w, h);
+      const s = landingStation(c);
+      const seen = (p: Vec3) => expect(inFree(s, c.aspect, p), `${w} × ${h}: ${p}`).toBe(true);
+      // The car (it reaches about 2.2 m from its centre and 1 m to each side): its corners and top.
+      for (const sx of [-1, 1]) {
+        for (const sz of [-1, 1]) {
+          seen([GRID_POSE.x + sx * 1, 0, GRID_POSE.z + sz * 2.2]);
+        }
+      }
+      seen([GRID_POSE.x, 1.1, GRID_POSE.z]);
+      // The row of lamps, end to end.
+      for (const side of [-1, 1]) {
+        seen([
+          GANTRY.x + side * across[0] * (GANTRY_LAMPS_HALF + 0.3),
+          GANTRY_LAMPS_Y,
+          GANTRY.z + side * across[1] * (GANTRY_LAMPS_HALF + 0.3),
+        ]);
+      }
+      // The name: the four corners of its box.
+      for (const sx of [-1, 1]) {
+        seen([SIGN.x + sx * halfName, SIGN.baseY, SIGN.z]);
+        seen([SIGN.x + sx * halfName, nameTop, SIGN.z]);
+      }
+    }
+  });
+
+  it('stands square behind the car on a phone, and to its left on a wide window', () => {
+    const phone = landingStation(ctxFor(375, 812));
+    const wide = landingStation(ctxFor(1280, 720));
+    expect(phone.position[0]).toBe(GRID_POSE.x + LANDING.narrow.side);
+    expect(LANDING.narrow.side).toBe(0);
+    expect(wide.position[0]).toBeLessThan(GRID_POSE.x - 1);
+    expect(phone.position[1]).toBeGreaterThan(wide.position[1]);
+    expect(landingStation(ctxFor(812, 375)).position).toEqual(wide.position);
   });
 
   it('starts the arrival high over the apron, inside the boundary, with the garage in view', () => {

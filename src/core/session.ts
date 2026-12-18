@@ -1,6 +1,7 @@
 import { wrapAngle, type CarInput } from './car.ts';
 import { stepSpring, type Spring } from './damp.ts';
 import {
+  GRID_POSE,
   PLACE_BOXES,
   START_POSE,
   WORLD,
@@ -16,7 +17,7 @@ import { stepSector } from './sectors.ts';
 import { advance, createSim, placeSim, type Pose, type Sim } from './sim.ts';
 
 /**
- * The car's session: driving on the Drive route, stopping in a place's area to open it, and on any other route
+ * The car's session: waiting on the grid on the landing, driving on the Drive route, stopping in a place's area to open it, and on any other route
  * the valet that holds the car in that place's box until the visitor drives away. One pure
  * machine, so the hand-overs between driving and visiting are tested without a browser. The
  * Driver calls `stepSession` once a frame and acts on the event it returns.
@@ -55,7 +56,7 @@ export interface Session {
   sim: Sim;
   /** False until the first `stepSession`; the first visit frame places the car, never glides. */
   started: boolean;
-  /** The box being visited (an index into `PLACE_BOXES`), or −1 on the Drive route. */
+  /** The box being visited (an index into `PLACE_BOXES`), −1 on the Drive route, or −2 on the landing's grid. */
   visiting: number;
   /** The area (an index into `PLACE_AREAS`) that is disarmed, or −1. */
   disarmed: number;
@@ -79,6 +80,22 @@ export interface Session {
 }
 
 const CAREER_AREA = areaIndexAt(START_POSE.x, START_POSE.z);
+
+/** Counts a held throttle or brake, and says once per hold when it has been held long enough. */
+function heldToLeave(session: Session, input: Readonly<CarInput>, dt: number): boolean {
+  if (input.throttle === 0) {
+    session.leaveHeld = 0;
+    session.leaveSent = false;
+    return false;
+  }
+  session.leaveHeld += dt;
+  if (session.leaveSent || session.leaveHeld < SESSION.leaveHold) return false;
+  session.leaveSent = true;
+  return true;
+}
+
+/** `Session.visiting` while the car waits on the landing's grid. */
+const ON_GRID = -2;
 
 const spring = (): Spring => ({ value: 0, velocity: 0 });
 
@@ -146,10 +163,10 @@ function stepDrive(
   known: Known,
 ): SessionEvent {
   const { sim } = session;
-  if (session.visiting >= 0) {
+  if (session.visiting !== -1) {
     // The visit ended (by driving off, Escape or the dock): the area the car sits in stays shut
-    // until the car has moved off or left it.
-    disarmHere(session);
+    // until the car has moved off or left it. The grid is in no area.
+    if (session.visiting >= 0) disarmHere(session);
     session.visiting = -1;
     session.leaveHeld = 0;
     session.leaveSent = false;
@@ -237,20 +254,31 @@ function stepVisit(
   session.dwell = 0;
   session.sector = -1;
 
-  if (input.throttle === 0) {
-    session.leaveHeld = 0;
-    session.leaveSent = false;
-    return none(session);
-  }
-  session.leaveHeld += dt;
-  if (session.leaveSent || session.leaveHeld < SESSION.leaveHold) return none(session);
-  session.leaveSent = true;
-  return emit(session, 'leave');
+  return heldToLeave(session, input, dt) ? emit(session, 'leave') : none(session);
 }
 
 /**
- * One frame of the session for the current route. In Drive it drives and parks; on any other
- * route the valet holds the car in that route's box. Returns the session's event object: `open`
+ * The landing: the car stands on the grid, at rest, and takes no steering. Holding the throttle
+ * or brake sends `leave`, as on a visit, and the car drives off from the grid.
+ */
+function stepLanding(session: Session, input: Readonly<CarInput>, dt: number): SessionEvent {
+  if (session.visiting !== ON_GRID) {
+    session.visiting = ON_GRID;
+    session.leaveHeld = 0;
+    session.leaveSent = false;
+    // Nothing is shut when the car leaves the grid: it is in no place's area.
+    session.disarmed = -1;
+  }
+  placeSim(session.sim, GRID_POSE);
+  session.zone = -1;
+  session.dwell = 0;
+  session.sector = -1;
+  return heldToLeave(session, input, dt) ? emit(session, 'leave') : none(session);
+}
+
+/**
+ * One frame of the session for the current route. In Drive it drives and parks; on the landing
+ * the car waits on the grid; on any other route the valet holds the car in that route's box. Returns the session's event object: `open`
  * when the car has stood still in an armed area, `leave` when the visitor has held the throttle or
  * brake on a visit, or `none`. At most one a frame. Allocates nothing except the route of `open`.
  */
@@ -263,9 +291,11 @@ export function stepSession(
 ): SessionEvent {
   const index = boxIndexFor(route, ctx.known);
   const event =
-    index < 0
-      ? stepDrive(session, input, dt, ctx.known)
-      : stepVisit(session, index, input, dt, ctx.reduced);
+    route.space === 'landing'
+      ? stepLanding(session, input, dt)
+      : index < 0
+        ? stepDrive(session, input, dt, ctx.known)
+        : stepVisit(session, index, input, dt, ctx.reduced);
   session.started = true;
   return event;
 }

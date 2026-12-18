@@ -22,6 +22,8 @@ export const SPACE_LABELS: Record<Space, string> = {
  */
 export function describeRoute(route: Route, names: RouteNames): string {
   switch (route.space) {
+    case 'landing':
+      return 'Start: the car on the starting grid';
     case 'drive':
       return 'Drive: driving on the circuit';
     case 'contact':
@@ -52,5 +54,6 @@ export function openLabel(route: Route, names: RouteNames): string {
     const project = names.projects.find((p) => p.name === route.project);
     if (project) return `Open ${project.title}`;
   }
+  if (route.space === 'landing') return 'Open the start';
   return `Open ${SPACE_LABELS[route.space]}`;
 }

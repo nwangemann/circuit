@@ -1,22 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { BAY_COUNT, BOUNDS, COLLIDERS, type Station } from './layout.ts';
+import { BAY_COUNT, BOUNDS, COLLIDERS, landingStation, type Station } from './layout.ts';
 import { OVERTURE, createOverture, overtureAt, pulseReaches } from './overture.ts';
 import { MASTS, lapBoardSpots, mastSpots } from './scatter.ts';
 import { nearestOnTrack, trackLength } from './track.ts';
 
 const BOARDS = 7;
 
-/** The grid view on a wide window and on a phone: the resting views the show ends at. */
-const WIDE: Station = {
-  position: [68.4, 1.6, 47.5],
-  target: [70.6, 6.2, -60],
-  focus: [70.6, 6.2, -60],
-};
-const PHONE: Station = {
-  position: [70.2, 2.4, 49],
-  target: [70.4, 6.5, -60],
-  focus: [70.4, 6.5, -60],
-};
+/** The landing's resting view on a wide window and on a phone: where the show ends. */
+const WIDE = landingStation({ aspect: 16 / 9 });
+const PHONE = landingStation({ aspect: 0.46 });
 
 const make = () => createOverture(MASTS.count, BOARDS, BAY_COUNT);
 const at = (t: number, rest: Station = WIDE) => overtureAt(t, rest, make());

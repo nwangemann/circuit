@@ -53,6 +53,13 @@ describe('describeRoute', () => {
   });
 });
 
+describe('the landing', () => {
+  it('is described as the start', () => {
+    expect(describeRoute({ space: 'landing' }, names)).toBe('Start: the car on the starting grid');
+    expect(openLabel({ space: 'landing' }, names)).toBe('Open the start');
+  });
+});
+
 describe('openLabel', () => {
   it('names a space by its dock label', () => {
     expect(openLabel({ space: 'career', stop: null }, names)).toBe('Open Career');

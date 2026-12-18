@@ -3,7 +3,8 @@
  * for navigation: every control (dock, keys, clicks in the scene) changes the route, and the
  * car, the camera and the panels follow the route. Pure: no `window` here, the state module reads the address.
  *
- *   (bare), #/            the default view: Career, open at the current role
+ *   (bare), #/            the default view: Career, open at the current role; or, where the
+ *                         landing is switched on, the landing: the car on the grid and a title card
  *   #/drive               Drive: driving on the circuit, no panel open
  *   #/career              the garage, the whole timeline
  *   #/career/<stop id>    one stop, shown as a lap
@@ -15,6 +16,7 @@ export const SPACES = ['drive', 'career', 'projects', 'contact'] as const;
 export type Space = (typeof SPACES)[number];
 
 export type Route =
+  | { space: 'landing' }
   | { space: 'drive' }
   | { space: 'career'; stop: string | null }
   | { space: 'projects'; project: string | null }
@@ -30,11 +32,15 @@ export interface Known {
 
 export const DRIVE: Route = { space: 'drive' };
 
+/** The landing: the first view, with the car on the grid. Its link is the bare address, `#/`. */
+export const LANDING: Route = { space: 'landing' };
+
 /**
  * Where a bare address lands, and an unknown one: Career, open at the current role (the last
- * lap). With no stops, the Career overview.
+ * lap); with no stops, the Career overview. With `landing`, the landing instead.
  */
-export function defaultRoute(known: Known): Route {
+export function defaultRoute(known: Known, landing = false): Route {
+  if (landing) return LANDING;
   return { space: 'career', stop: known.stops.at(-1) ?? null };
 }
 
@@ -47,26 +53,28 @@ const match = (ids: readonly string[], raw: string | undefined): string | null =
 /**
  * Reads a `location.hash`. Never throws: a bare or unknown address is the default view
  * (`defaultRoute`), and an unknown stop or project is that space's overview. Case and a
- * trailing slash do not matter.
+ * trailing slash do not matter. `landing` says whether the landing is the default view.
  */
-export function parseRoute(hash: string, known: Known): Route {
+export function parseRoute(hash: string, known: Known, landing = false): Route {
   let parts: string[];
   try {
     parts = decodeURIComponent(hash.replace(/^#\/?/, '')).split('/').filter(Boolean);
   } catch {
-    return defaultRoute(known);
+    return defaultRoute(known, landing);
   }
   const space = parts[0]?.toLowerCase();
   if (space === 'career') return { space, stop: match(known.stops, parts[1]) };
   if (space === 'projects') return { space, project: match(known.projects, parts[1]) };
   if (space === 'contact') return { space };
   if (space === 'drive') return DRIVE;
-  return defaultRoute(known);
+  return defaultRoute(known, landing);
 }
 
 /** The canonical link for a route, for example `#/career/hovrtek`. */
 export function formatRoute(route: Route): string {
   switch (route.space) {
+    case 'landing':
+      return '#/';
     case 'drive':
       return '#/drive';
     case 'career':
@@ -85,10 +93,14 @@ export function spaceRoute(space: Space): Route {
   return { space };
 }
 
-/** One level up, for Escape at a place: an item goes to its overview, an overview to Drive. */
-export function parentRoute(route: Route): Route {
+/**
+ * One level up, for Escape: an item goes to its overview, an overview to Drive. With `landing`,
+ * the landing is the top: Drive goes up to it, and it stays where it is.
+ */
+export function parentRoute(route: Route, landing = false): Route {
   if (route.space === 'career' && route.stop) return { space: 'career', stop: null };
   if (route.space === 'projects' && route.project) return { space: 'projects', project: null };
+  if (route.space === 'landing' || (landing && route.space === 'drive')) return LANDING;
   return DRIVE;
 }
 
@@ -98,7 +110,7 @@ export function parentRoute(route: Route): Route {
  *   and back opens the latest one.
  * - Projects are a circle: it wraps. From the overview either direction opens the first or
  *   last bay.
- * - Drive and contact have no items: the route is returned unchanged.
+ * - The landing, Drive and contact have no items: the route is returned unchanged.
  */
 export function stepRoute(route: Route, dir: 1 | -1, known: Known): Route {
   if (route.space === 'career') {

@@ -187,6 +187,10 @@ export const GANTRY = {
   ],
 } as const;
 
+/** The height of the middle of the gantry's row of start lamps, and half the row's length. */
+export const GANTRY_LAMPS_Y = 8.3;
+export const GANTRY_LAMPS_HALF = 3;
+
 /** The solid things, by what they are. `COLLIDERS` is all of them in one list. */
 export const SOLIDS = {
   /** The garage's back wall and two side walls. The −X side is open: the car drives in. */
@@ -340,9 +344,13 @@ function trackArrowPath(): { x: number; z: number }[] {
  */
 export const TRACK_ARROW_PATH: readonly { x: number; z: number }[] = trackArrowPath();
 
-/** Which of `PLACE_BOXES` a route parks in, or −1 for Drive. An unknown project is the overview. */
+/**
+ * Which of `PLACE_BOXES` a route parks in, or −1 for Drive and the landing. An unknown project
+ * is the overview.
+ */
 export function boxIndexFor(route: Route, known: Known): number {
   switch (route.space) {
+    case 'landing':
     case 'drive':
       return -1;
     case 'career':
@@ -356,7 +364,7 @@ export function boxIndexFor(route: Route, known: Known): number {
   }
 }
 
-/** Where the car is for a route: its place's box, or the grid for Drive. */
+/** Where the car is for a route: its place's box, or the grid for Drive and the landing. */
 export function boxFor(
   route: Route,
   known: Known,
@@ -731,6 +739,42 @@ export function stationFor(route: Route, ctx: StationContext): Station {
     },
     ctx.aspect,
   );
+}
+
+/**
+ * The landing's resting view: low behind the car on the grid, looking up the main straight
+ * through the gantry to the name on its hill. The camera stands `back` metres behind the grid
+ * slot, `side` metres to the car's right (negative: its left) and `eye` metres up, and looks at
+ * `look`. A tall window stands square behind the car, further back and higher, or the car
+ * leaves the frame; between the aspects `narrowAt` and `wideAt` the view moves evenly from one
+ * to the other.
+ */
+export const LANDING = {
+  wide: { side: -1.8, back: 9.7, eye: 1.6, look: [70.6, 6.2, -60] },
+  narrow: { side: 0, back: 11.2, eye: 2.4, look: [70.4, 6.5, -60] },
+  narrowAt: 0.6,
+  wideAt: 1.3,
+} as const;
+
+/** Where the camera rests on the landing. Its focus is the middle of the gantry's row of lamps. */
+export function landingStation(ctx: Pick<StationContext, 'aspect'>): Station {
+  const { narrow, wide, narrowAt, wideAt } = LANDING;
+  const u = clamp((ctx.aspect - narrowAt) / (wideAt - narrowAt), 0, 1);
+  const mix = (a: number, b: number) => a + (b - a) * u;
+  // The grid slot faces −Z (heading π): behind the car is +Z, and its right is +X.
+  return {
+    position: [
+      GRID_POSE.x + mix(narrow.side, wide.side),
+      mix(narrow.eye, wide.eye),
+      GRID_POSE.z + mix(narrow.back, wide.back),
+    ],
+    target: [
+      mix(narrow.look[0], wide.look[0]),
+      mix(narrow.look[1], wide.look[1]),
+      mix(narrow.look[2], wide.look[2]),
+    ],
+    focus: [GANTRY.x, GANTRY_LAMPS_Y, GANTRY.z],
+  };
 }
 
 /**

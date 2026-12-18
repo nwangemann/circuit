@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   DRIVE,
+  LANDING,
   SPACES,
   defaultRoute,
   formatRoute,
@@ -48,6 +49,53 @@ describe('parseRoute', () => {
 
   it('opens the Career overview by default when there are no stops', () => {
     expect(defaultRoute({ stops: [], projects: [] })).toEqual({ space: 'career', stop: null });
+  });
+});
+
+describe('the landing', () => {
+  it('is the default view only where it is switched on', () => {
+    for (const hash of ['', '#', '#/', '#/nowhere', '#/%E0%A4%A']) {
+      expect(parseRoute(hash, known, true)).toBe(LANDING);
+      expect(parseRoute(hash, known)).toEqual({ space: 'career', stop: 'lead' });
+    }
+    expect(defaultRoute(known, true)).toBe(LANDING);
+    expect(defaultRoute(known).space).toBe('career');
+  });
+
+  it('leaves every other link as it is', () => {
+    for (const hash of [
+      '#/drive',
+      '#/career',
+      '#/career/hovrtek',
+      '#/projects/fore',
+      '#/contact',
+    ]) {
+      expect(parseRoute(hash, known, true)).toEqual(parseRoute(hash, known));
+    }
+  });
+
+  it('has the bare address as its link, and reads back from it', () => {
+    expect(formatRoute(LANDING)).toBe('#/');
+    expect(parseRoute(formatRoute(LANDING), known, true)).toBe(LANDING);
+    expect(sameRoute(LANDING, { space: 'landing' })).toBe(true);
+    expect(sameRoute(LANDING, DRIVE)).toBe(false);
+  });
+
+  it('is the top: Escape goes place, Drive, landing, and stays there', () => {
+    expect(parentRoute({ space: 'career', stop: 'lead' }, true)).toEqual({
+      space: 'career',
+      stop: null,
+    });
+    expect(parentRoute({ space: 'contact' }, true)).toEqual(DRIVE);
+    expect(parentRoute(DRIVE, true)).toBe(LANDING);
+    expect(parentRoute(LANDING, true)).toBe(LANDING);
+    // Where it is switched off, Drive is still the top.
+    expect(parentRoute(DRIVE)).toEqual(DRIVE);
+  });
+
+  it('has no items to step through', () => {
+    expect(stepRoute(LANDING, 1, known)).toBe(LANDING);
+    expect(stepRoute(LANDING, -1, known)).toBe(LANDING);
   });
 });
 
