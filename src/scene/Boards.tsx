@@ -11,9 +11,12 @@ import {
   type BoardSpot,
 } from '../core/scatter.ts';
 import { LAP_ORDER, stopIndex } from '../state/known.ts';
+import { show } from '../state/overture.ts';
 import { currentRoute, go, subscribeRoute } from '../state/route.ts';
 import { mergeParts, type Part } from './mergeParts.ts';
 import { signAtlas, type SignLabel } from './signTexture.ts';
+import { lift } from './dim.ts';
+import { useShow } from './useShow.ts';
 
 /** A lap board: a panel on two posts. A skill board: a low board on the ground. Metres. */
 const LAP = {
@@ -123,11 +126,27 @@ function faceGeometry(uvs: ReturnType<typeof signAtlas>['uvs']): BufferGeometry 
 /** Vertices to a face: two triangles, not indexed. */
 const FACE_VERTICES = 6;
 
-/** Brightens the lap boards up to `reached` and dims the rest (all bright when −1). */
+/** The lap board nearest each skill board: in the opening show it comes on with that one. */
+const NEAREST_LAP = SKILL_SPOTS.map((s) => {
+  let nearest = 0;
+  LAP_SPOTS.forEach((b, i) => {
+    const than = LAP_SPOTS[nearest]!;
+    if (Math.hypot(b.x - s.x, b.z - s.z) < Math.hypot(than.x - s.x, than.z - s.z)) nearest = i;
+  });
+  return nearest;
+});
+
+/**
+ * Brightens the lap boards up to `reached` and dims the rest (all bright when −1). In the
+ * opening show every board is dark until the pulse of light passes it.
+ */
 function light(faces: BufferGeometry, reached: number): void {
   const colour = faces.getAttribute('color');
-  for (let i = 0; i < LAP_SPOTS.length; i++) {
-    const v = reached < 0 || i <= reached ? 1 : UNLIT;
+  const laps = LAP_SPOTS.length;
+  for (let i = 0; i < laps + SKILL_SPOTS.length; i++) {
+    const lap = i < laps ? i : NEAREST_LAP[i - laps]!;
+    const base = i >= laps || reached < 0 || i <= reached ? 1 : UNLIT;
+    const v = base * lift(show.boards[lap] ?? 1);
     for (let k = 0; k < FACE_VERTICES; k++) colour.setXYZ(i * FACE_VERTICES + k, v, v, v);
   }
   colour.needsUpdate = true;
@@ -180,6 +199,7 @@ export function Boards() {
     if (route.space === 'career' && route.stop) reached.current = stopIndex(route.stop);
     light(faces, reached.current);
   }, [faces, route]);
+  useShow(() => light(faces, reached.current));
 
   return (
     <>

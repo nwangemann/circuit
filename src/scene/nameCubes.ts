@@ -56,19 +56,24 @@ const READING_ORDER = (() => {
 
 /**
  * Sets every cube's colour for a sweep centred at `centre` (null: none), or the still level.
- * `lit` is the share of the name that is lit, in reading order (1: all of it).
+ * `lit` is the share of the name that is lit, in reading order (1: all of it), and `level`
+ * dims the whole name (1: as it is).
  */
 export function paintNameCubes(
   mesh: InstancedMesh,
   centre: number | null,
   still: boolean,
   lit = 1,
+  level = 1,
 ): void {
   for (let i = 0; i < NAME_CUBE_COUNT; i++) {
     const sweep = still ? 0 : sweepAt(NAME_CUBES[i * 3 + 2]!, centre);
     const on = Math.min(1, Math.max(0, (lit * (1 + LIT_EDGE) - READING_ORDER[i]!) / LIT_EDGE));
     const brightness = (still ? SIGN_STILL : cubeBrightness(sweep)) * (UNLIT + (1 - UNLIT) * on);
-    colour.copy(WARM).lerp(COOL, sweep).multiplyScalar(brightness);
+    colour
+      .copy(WARM)
+      .lerp(COOL, sweep)
+      .multiplyScalar(brightness * level);
     mesh.setColorAt(i, colour);
   }
   if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;

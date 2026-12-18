@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import {
+  type BufferGeometry,
   Color,
   CylinderGeometry,
   Euler,
@@ -16,10 +17,13 @@ import { BAY_COUNT, bayPlacement } from '../core/layout.ts';
 import { PALETTE } from '../core/palette.ts';
 import type { Route } from '../core/route.ts';
 import { currentFocus, subscribeFocus } from '../state/focus.ts';
+import { show } from '../state/overture.ts';
 import { opensEach } from './clickable.ts';
 import { Diorama } from './dioramas/Diorama.tsx';
 import { boxFrom, mergeParts, type Part } from './mergeParts.ts';
 import { signAtlas } from './signTexture.ts';
+import { lift } from './dim.ts';
+import { useShow } from './useShow.ts';
 
 const BAYS = Array.from({ length: BAY_COUNT }, (_, i) => bayPlacement(i));
 
@@ -64,6 +68,27 @@ const LIT = new Color('#ffffff');
 const DIM = new Color('#8c8c8c');
 /** An empty bay's lights are nearly off. */
 const DARK = new Color('#1a1d2b');
+
+const bayColour = new Color();
+
+/**
+ * Lights each bay: its strips and ring, and the face of its title board. The bay in focus keeps
+ * its lights at full and the rest step back (with none in focus all are full); in the opening
+ * show each bay comes on at its own moment.
+ */
+function lightBays(mesh: InstancedMesh | null, boards: BufferGeometry, focus: number): void {
+  if (!mesh) return;
+  const faces = boards.getAttribute('color');
+  const each = faces.count / BAY_COUNT;
+  for (let i = 0; i < BAY_COUNT; i++) {
+    const on = lift(show.bays[i] ?? 1);
+    const lit = focus < 0 || focus === i ? LIT : DIM;
+    mesh.setColorAt(i, bayColour.copy(ROUTES[i] ? lit : DARK).multiplyScalar(on));
+    for (let v = i * each; v < (i + 1) * each; v++) faces.setXYZ(v, on, on, on);
+  }
+  if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+  faces.needsUpdate = true;
+}
 
 /** Stands one instance per bay. */
 function placeBays(mesh: InstancedMesh): void {
@@ -154,17 +179,9 @@ export function Paddock() {
     if (!mesh) return;
     placeBays(mesh);
   }, []);
-  // The bay in focus keeps its lights at full; the rest step back. With none in focus all are full.
   const focus = useSyncExternalStore(subscribeFocus, currentFocus);
-  useLayoutEffect(() => {
-    const mesh = lights.current;
-    if (!mesh) return;
-    BAYS.forEach((_, i) => {
-      const lit = focus < 0 || focus === i ? LIT : DIM;
-      mesh.setColorAt(i, ROUTES[i] ? lit : DARK);
-    });
-    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-  }, [focus]);
+  useLayoutEffect(() => lightBays(lights.current, boards, focus), [boards, focus]);
+  useShow(() => lightBays(lights.current, boards, currentFocus()));
 
   return (
     <>
@@ -175,7 +192,7 @@ export function Paddock() {
         <meshBasicMaterial vertexColors />
       </instancedMesh>
       <mesh geometry={boards}>
-        <meshBasicMaterial map={atlas.texture} />
+        <meshBasicMaterial map={atlas.texture} vertexColors />
       </mesh>
       {BAYS.map((bay, i) => {
         const project = PROJECTS[i];

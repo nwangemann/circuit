@@ -16,10 +16,13 @@ import { PALETTE } from '../core/palette.ts';
 import type { Route } from '../core/route.ts';
 import { TOWER_PARTS as T, TOWER_ROOF_Y, aerialLit } from '../core/tower.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
+import { show } from '../state/overture.ts';
 import { opens } from './clickable.ts';
 import { glowTexture } from './glowTexture.ts';
 import { mergeParts } from './mergeParts.ts';
 import { signAtlas } from './signTexture.ts';
+import { lift } from './dim.ts';
+import { useShow } from './useShow.ts';
 
 const CONTACT: Route = { space: 'contact' };
 const RING = new Color(PALETTE.accent);
@@ -67,6 +70,13 @@ function towerGeometry() {
   ]);
 }
 
+/** In the opening show the cabin's glass and the board come up with the ring. */
+function lightCabin(glass: MeshBasicMaterial | null, face: MeshBasicMaterial | null): void {
+  const on = lift(show.ring);
+  if (glass) glass.opacity = T.glass.opacity * on;
+  face?.color.setScalar(on);
+}
+
 /**
  * The control tower (docs/world.md, "The control tower"): a slim shaft with a glazed cabin, a
  * ring of light under the cabin that pulses slowly, an aerial whose lamp blinks every two seconds (steady under
@@ -76,6 +86,8 @@ function towerGeometry() {
 export function Tower() {
   const lamp = useRef<Group>(null);
   const ring = useRef<MeshBasicMaterial>(null);
+  const glass = useRef<MeshBasicMaterial>(null);
+  const face = useRef<MeshBasicMaterial>(null);
   const solid = useMemo(() => towerGeometry(), []);
   const glow = glowTexture();
   const board = useMemo(
@@ -110,10 +122,16 @@ export function Tower() {
   );
   useFrame(({ clock }) => {
     const still = prefersReducedMotion();
-    if (lamp.current) lamp.current.visible = aerialLit(clock.elapsedTime, still);
+    // The opening show switches the tower on: until then the lamp is out and the ring dark.
+    if (lamp.current) {
+      lamp.current.visible = show.ring > 0 && aerialLit(clock.elapsedTime, still);
+    }
     // The ring of light breathes slowly.
-    ring.current?.color.copy(RING).multiplyScalar(ringPulse(clock.elapsedTime, still));
+    ring.current?.color
+      .copy(RING)
+      .multiplyScalar(ringPulse(clock.elapsedTime, still) * lift(show.ring));
   });
+  useShow(() => lightCabin(glass.current, face.current));
 
   const b = T.board;
   return (
@@ -126,6 +144,7 @@ export function Tower() {
           args={[T.glass.top, T.glass.bottom, T.glass.height, T.cabin.sides, 1, true]}
         />
         <meshBasicMaterial
+          ref={glass}
           color={PALETTE.glass}
           transparent
           opacity={T.glass.opacity}
@@ -160,7 +179,7 @@ export function Tower() {
       {/* The board's face: looks east, toward the parked car and the contact station. */}
       <mesh position={[b.east + b.depth / 2 + 0.01, b.y, 0]} rotation={[0, Math.PI / 2, 0]}>
         <planeGeometry args={[b.width - 0.2, b.height - 0.2]} />
-        <meshBasicMaterial map={board.texture} />
+        <meshBasicMaterial ref={face} map={board.texture} />
       </mesh>
     </group>
   );

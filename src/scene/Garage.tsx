@@ -10,7 +10,9 @@ import {
   type Group,
   type InstancedMesh,
   Matrix4,
+  type MeshBasicMaterial,
   PlaneGeometry,
+  type PointLight,
   SphereGeometry,
 } from 'three';
 import { PROJECTS } from '../content/projects.ts';
@@ -39,6 +41,7 @@ import type { Route } from '../core/route.ts';
 import { lapChart, screensFor, type ScreenSource } from '../core/screens.ts';
 import { LAP_ORDER, entryRoute } from '../state/known.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
+import { clock as showClock, show } from '../state/overture.ts';
 import { currentRoute, subscribeRoute } from '../state/route.ts';
 import { opens } from './clickable.ts';
 import { glowTexture } from './glowTexture.ts';
@@ -46,6 +49,8 @@ import { boxFrom, mergeParts, type Part } from './mergeParts.ts';
 import { monogramTexture } from './monogramTexture.ts';
 import { NAME_CUBE_COUNT, paintNameCubes, placeNameCubes, sweepNameCubes } from './nameCubes.ts';
 import { createScreenAtlas } from './screenTexture.ts';
+import { dimColours, lift } from './dim.ts';
+import { useShow } from './useShow.ts';
 
 /** A click on the garage opens Career where Career opens: at the current role. */
 const CAREER_ROUTE: Route = entryRoute('career');
@@ -114,7 +119,12 @@ function WallName() {
   }, []);
   useFrame(({ clock }) => {
     const mesh = cubes.current;
-    if (mesh) sweepNameCubes(mesh, clock.elapsedTime, prefersReducedMotion(), resting);
+    if (!mesh) return;
+    // During the opening show the name comes up with the garage's lights; the sweep starts after.
+    if (showClock.playing) {
+      paintNameCubes(mesh, null, false, 1, lift(Math.min(1, show.garage)));
+      resting.current = false;
+    } else sweepNameCubes(mesh, clock.elapsedTime, prefersReducedMotion(), resting);
   });
   return (
     <group position={[0, WALL_NAME.baseY, WALL_NAME.z]} scale={NAME_SCALE}>
@@ -131,6 +141,20 @@ const LAMP_ON = new Color(PALETTE.lampOn);
 const LAMP_OFF = new Color(PALETTE.lampOff);
 const BLACK = new Color('#000000');
 const matrix = new Matrix4();
+const lampColour = new Color();
+
+/** Colours the fascia's lamps: the first `lit` on, all of them at the garage's level. */
+function paintLamps(a: InstancedMesh | null, b: InstancedMesh | null, lit: number): void {
+  if (!a || !b) return;
+  const on = Math.min(1, show.garage);
+  for (let i = 0; i < LAMPS.count; i++) {
+    a.setColorAt(i, lampColour.copy(i < lit ? LAMP_ON : LAMP_OFF).multiplyScalar(lift(on)));
+    // An additive halo in black adds nothing: that is an unlit lamp.
+    b.setColorAt(i, lampColour.copy(i < lit ? LAMP_ON : BLACK).multiplyScalar(on));
+  }
+  if (a.instanceColor) a.instanceColor.needsUpdate = true;
+  if (b.instanceColor) b.instanceColor.needsUpdate = true;
+}
 
 /** The seven start lamps on the fascia: the first `lit` are on, each with a halo. */
 function StartLamps({ lit, glow }: { lit: number; glow: ReturnType<typeof glowTexture> }) {
@@ -143,17 +167,14 @@ function StartLamps({ lit, glow }: { lit: number; glow: ReturnType<typeof glowTe
     LAMPS.x.forEach((x, i) => {
       a.setMatrixAt(i, matrix.makeTranslation(x, LAMPS.y, LAMPS.z));
       b.setMatrixAt(i, matrix.makeTranslation(x, LAMPS.y, LAMPS.z + LAMPS.radius + 0.02));
-      a.setColorAt(i, i < lit ? LAMP_ON : LAMP_OFF);
-      // An additive halo in black adds nothing: that is an unlit lamp.
-      b.setColorAt(i, i < lit ? LAMP_ON : BLACK);
     });
     a.instanceMatrix.needsUpdate = true;
     b.instanceMatrix.needsUpdate = true;
-    if (a.instanceColor) a.instanceColor.needsUpdate = true;
-    if (b.instanceColor) b.instanceColor.needsUpdate = true;
     a.computeBoundingSphere();
     b.computeBoundingSphere();
-  }, [lit]);
+  }, []);
+  useLayoutEffect(() => paintLamps(lamps.current, halos.current, lit), [lit]);
+  useShow(() => paintLamps(lamps.current, halos.current, lit));
   return (
     <>
       <instancedMesh ref={lamps} args={[LAMP, undefined, LAMPS.count]}>
@@ -213,6 +234,10 @@ function TurningCircuit() {
     if (!loop.current || prefersReducedMotion()) return;
     loop.current.rotation.y = (clock.elapsedTime / TABLE.outline.period) * Math.PI * 2;
   });
+  // The outline is a light: it is off until the opening show switches the garage on.
+  useShow(() => {
+    if (loop.current) loop.current.visible = show.garage > 0;
+  });
   return (
     <group ref={loop} position={[TABLE.x, TABLE.outline.y, TABLE.z]} rotation={[0.35, 0, 0]}>
       <lineLoop geometry={geometry}>
@@ -220,6 +245,28 @@ function TurningCircuit() {
       </lineLoop>
     </group>
   );
+}
+
+/** What the opening show dims in the garage, beside the strips. */
+interface GarageLights {
+  halos: MeshBasicMaterial | null;
+  lamp: PointLight | null;
+  screens: MeshBasicMaterial | null;
+  monograms: MeshBasicMaterial | null;
+}
+
+/**
+ * The garage at its level in the opening show: the strips, their halos and the room's lamp
+ * flare with it; the screens and the monograms come up with it and stop at their own colours.
+ */
+function lightGarage(strips: BufferGeometry, lit: Float32Array, lights: GarageLights): void {
+  const level = show.garage;
+  const picture = lift(Math.min(1, level));
+  dimColours(strips, lit, lift(level));
+  lights.halos?.color.setScalar(level);
+  if (lights.lamp) lights.lamp.intensity = ROOM_LIGHT.intensity * level;
+  lights.screens?.color.setScalar(picture);
+  lights.monograms?.color.setScalar(picture);
 }
 
 /**
@@ -241,6 +288,22 @@ export function Garage() {
     [],
   );
   const strips = useMemo(() => mergeParts(lightStrips().map(boxFrom)), []);
+  const stripColours = useMemo(
+    () => Float32Array.from(strips.getAttribute('color').array),
+    [strips],
+  );
+  const haloMaterial = useRef<MeshBasicMaterial>(null);
+  const lamp = useRef<PointLight>(null);
+  const screenMaterial = useRef<MeshBasicMaterial>(null);
+  const monogramMaterial = useRef<MeshBasicMaterial>(null);
+  useShow(() =>
+    lightGarage(strips, stripColours, {
+      halos: haloMaterial.current,
+      lamp: lamp.current,
+      screens: screenMaterial.current,
+      monograms: monogramMaterial.current,
+    }),
+  );
   // The halos are flat sheets that face the opening, not points: a point sprite has no upper
   // size, and the camera comes within a metre or two of these when the car is indoors.
   const halos = useMemo(
@@ -294,6 +357,7 @@ export function Garage() {
       </mesh>
       <mesh geometry={halos} renderOrder={1}>
         <meshBasicMaterial
+          ref={haloMaterial}
           map={glow}
           vertexColors
           transparent
@@ -303,6 +367,7 @@ export function Garage() {
         />
       </mesh>
       <pointLight
+        ref={lamp}
         position={ROOM_LIGHT.at}
         color={PALETTE.signWarm}
         intensity={ROOM_LIGHT.intensity}
@@ -310,10 +375,10 @@ export function Garage() {
         decay={ROOM_LIGHT.decay}
       />
       <mesh geometry={screens}>
-        <meshBasicMaterial map={atlas.texture} />
+        <meshBasicMaterial ref={screenMaterial} map={atlas.texture} />
       </mesh>
       <mesh geometry={monograms}>
-        <meshBasicMaterial map={monogram} transparent />
+        <meshBasicMaterial ref={monogramMaterial} map={monogram} transparent />
       </mesh>
       <TurningCircuit />
       <WallName />
