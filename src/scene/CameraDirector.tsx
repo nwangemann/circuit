@@ -1,12 +1,13 @@
 import { useFrame, useThree } from '@react-three/fiber';
-import { useMemo, useSyncExternalStore } from 'react';
+import { useLayoutEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import { CAR } from '../core/car.ts';
-import { createDirector, followPath, stepDirector } from '../core/director.ts';
+import { createDirector, followPath, startMove, stepDirector } from '../core/director.ts';
 import {
   NO_INSET,
   arrivalStation,
   landingCardInset,
   landingLean,
+  moveBetween,
   dockInset,
   panelInset,
   stationFor,
@@ -32,7 +33,8 @@ const CAMERA_PRIORITY = -1;
  * input changes it, never per frame, because the director starts a new move when the station
  * object changes. On the landing it rests behind the car on the grid, and while the opening
  * show plays it is on the show's path; a destination pointed at on the title card leans it
- * toward that place. Nothing else moves the camera. Renders nothing.
+ * toward that place. Leaving the landing, and coming back to it, is one timed move
+ * (`moveBetween`), not under reduced motion. Nothing else moves the camera. Renders nothing.
  */
 export function CameraDirector() {
   const route = useSyncExternalStore(subscribeRoute, currentRoute);
@@ -63,6 +65,15 @@ export function CameraDirector() {
     return { station: stationFor(route, ctx), arrival: arrives ? arrivalStation(ctx) : null };
   }, [route, moved, width, height, preview]);
   const director = useMemo(() => createDirector(), []);
+  // Before the first frame draws with the new station: a route that leaves or reaches the
+  // landing starts a timed move from where the camera is now.
+  const last = useRef(route.space);
+  useLayoutEffect(() => {
+    const from = last.current;
+    last.current = route.space;
+    const move = moveBetween(from, route.space);
+    if (move && !prefersReducedMotion()) startMove(director, move);
+  }, [route, director]);
 
   useFrame(({ camera, size }, dt) => {
     const aspect = size.width / Math.max(size.height, 1);

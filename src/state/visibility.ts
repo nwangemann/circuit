@@ -45,11 +45,25 @@ export function setContextLost(lost: boolean): void {
   set({ contextLost: lost });
 }
 
+/** When the scene's first frames were on screen (`performance.now()`), or null before then. */
+let drawnTime: number | null = null;
+
 /** Called once, when the scene's first frames are on screen. */
 export function setSceneDrawn(): void {
   // A mark for the load measurements (`npm run perf`).
-  if (!state.drawn) performance.mark('circuit:scene-drawn');
+  if (!state.drawn) {
+    performance.mark('circuit:scene-drawn');
+    drawnTime = performance.now();
+  }
   set({ drawn: true });
+}
+
+/**
+ * When the scene's first frames were on screen, in `performance.now()` milliseconds, or null
+ * before then. The page fades the scene in from then (`index.css`, `.world.ready`).
+ */
+export function drawnAt(): number | null {
+  return drawnTime;
 }
 
 export function subscribeVisibility(onChange: () => void): () => void {

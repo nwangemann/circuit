@@ -256,13 +256,48 @@ html.scene-loading .scene-loader {
 
 .world.ready {
   opacity: 1;
-  transition: opacity 0.4s ease;
+  /* After the resume has faded (0.4 s), so the two never show through each other. */
+  transition: opacity 0.4s ease 0.4s;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .resume-layer.leaving,
   .world.ready {
     transition: none;
+  }
+}
+
+/*
+ * Leaving the landing and coming back (state/route.ts wraps the change in a view transition):
+ * the title card drops away or rises, and the dock slides between the card and the bottom of
+ * the screen. The rest of the page is not animated, and the old picture of it is hidden, so the
+ * scene stays live underneath while the camera moves.
+ */
+::view-transition-old(root) {
+  display: none;
+}
+
+::view-transition-new(root) {
+  animation: none;
+}
+
+::view-transition-group(dock) {
+  animation-duration: 0.6s;
+  animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1);
+}
+
+::view-transition-old(landing-card) {
+  animation: landing-card-drop 0.45s ease-in both;
+}
+
+::view-transition-new(landing-card) {
+  animation: landing-card-drop 0.5s ease-out 0.25s reverse both;
+}
+
+@keyframes landing-card-drop {
+  to {
+    opacity: 0;
+    transform: translateY(2rem);
   }
 }
 
@@ -551,9 +586,27 @@ html.scene-loading .scene-loader {
   font-weight: 600;
 }
 
+/* With the landing, the name and title are one link back to it. */
+.title-link {
+  display: block;
+  color: var(--text);
+  text-decoration: none;
+  pointer-events: auto;
+}
+
+.title-link > span {
+  display: block;
+}
+
+.title-link:hover .title-name {
+  text-decoration: underline;
+}
+
 /* The landing's title card: bottom left on a wide window, the lower third otherwise
    (dev/specs.md, "Title card"). Its opacity follows the opening show (ui/Landing.tsx). */
 .landing-card {
+  /* Its own element in a view transition, so it can drop away as the dock leaves it. */
+  view-transition-name: landing-card;
   position: fixed;
   left: 0;
   right: 0;

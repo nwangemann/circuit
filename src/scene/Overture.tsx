@@ -7,12 +7,26 @@ import { prefersReducedMotion } from '../state/motion.ts';
 import { answer, clock, show } from '../state/overture.ts';
 import { currentPreview, setPreview } from '../state/preview.ts';
 import { currentRoute } from '../state/route.ts';
+import { drawnAt } from '../state/visibility.ts';
 
 /** Before the `Driver` (−2) and the camera (−1), which read what this writes. */
 const SHOW_PRIORITY = -3;
 
 /** A frame longer than this (a stall while the scene compiles) moves the show on by only this. */
 const LONGEST_STEP = 1 / 20;
+
+/**
+ * How long the show waits at its start after the scene's first frames, in milliseconds: the
+ * resume fades out (0.4 s) and then the scene fades in (0.4 s, `index.css`), so the show begins
+ * as the scene is fully there.
+ */
+const HAND_OVER_MS = 800;
+
+/** Whether the page is still handing over from the resume to the scene. */
+function handingOver(): boolean {
+  const drawn = drawnAt();
+  return drawn === null || performance.now() - drawn < HAND_OVER_MS;
+}
 
 /** `?show=<seconds>` holds the show at that moment, to look at it (only on the landing). */
 const HELD_AT = (() => {
@@ -33,7 +47,8 @@ function skip() {
 /**
  * Runs the opening show (`core/overture.ts`): once, when the page opens on the landing. Each
  * frame it moves the show's clock on and writes the show's values to `state/overture.ts`, where
- * the lights and the camera read them. Any key, press, touch or scroll skips to the end; with
+ * the lights and the camera read them. It waits at its start until the scene has faded in over
+ * the resume. Any key, press, touch or scroll skips to the end; with
  * reduced motion, or when the page opens anywhere else, the show starts at its end. Once it is
  * over, the destination pointed at on the title card lights its place (`previewAt`). Renders
  * nothing.
@@ -60,7 +75,10 @@ export function Overture() {
     if (clock.playing) {
       // Leaving the landing by a link ends the show too.
       if (currentRoute().space !== 'landing') skip();
-      else if (HELD_AT === null) clock.time += Math.min(dt, LONGEST_STEP);
+      // Held at its start while the page hands over from the resume to the scene.
+      else if (HELD_AT === null && !(clock.time === 0 && handingOver())) {
+        clock.time += Math.min(dt, LONGEST_STEP);
+      }
     }
     if (clock.playing || !show.done) overtureAt(clock.time, rest, show);
     clock.playing = clock.playing && (!show.done || HELD_AT !== null);

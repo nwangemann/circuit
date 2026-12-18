@@ -1,6 +1,8 @@
+import { flushSync } from 'react-dom';
 import { defaultRoute, formatRoute, parseRoute, sameRoute, type Route } from '../core/route.ts';
 import { KNOWN } from './known.ts';
 import { LANDING_ON } from './look.ts';
+import { prefersReducedMotion } from './motion.ts';
 
 /**
  * The current route, mirrored from the address (ADR 4). The address is the source of truth:
@@ -28,13 +30,31 @@ function remember(next: Route) {
   if (next.space !== 'drive' && next.space !== 'landing') place = next;
 }
 
+/** Tells everything that reads the route, at once. */
+function notify() {
+  for (const l of listeners) l();
+}
+
+/**
+ * Moves the store to `next` and tells its readers. A change that leaves the landing or comes
+ * back to it is drawn as a view transition: the title card drops away (or rises) and the dock
+ * slides between the card and the bottom of the screen (`index.css`). The page renders the new
+ * route inside the transition's callback, at once (`flushSync`), so the browser's picture of
+ * the new page is the new route. Not under reduced motion, and not where the browser has no
+ * view transitions.
+ */
+function change(next: Route) {
+  const crosses = (route.space === 'landing') !== (next.space === 'landing');
+  route = next;
+  remember(next);
+  if (crosses && !prefersReducedMotion() && 'startViewTransition' in document) {
+    document.startViewTransition(() => flushSync(notify));
+  } else notify();
+}
+
 function onHashChange() {
   const next = parseRoute(window.location.hash, KNOWN, LANDING_ON);
-  if (!sameRoute(next, route)) {
-    route = next;
-    remember(next);
-    for (const l of listeners) l();
-  }
+  if (!sameRoute(next, route)) change(next);
   canonicalise();
 }
 
@@ -60,12 +80,10 @@ export function currentRoute(): Route {
 export function go(next: Route, options?: { replace?: boolean }): void {
   start();
   if (sameRoute(next, route)) return;
-  route = next;
-  remember(next);
   const link = formatRoute(next);
   if (options?.replace) window.history.replaceState(window.history.state, '', link);
   else window.history.pushState(window.history.state, '', link);
-  for (const l of listeners) l();
+  change(next);
 }
 
 /**
