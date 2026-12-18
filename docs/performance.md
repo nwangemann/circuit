@@ -130,3 +130,27 @@ Measured, and too small to change:
 ## Not yet measured
 
 - A mid-range phone and Safari on an iPhone: the budget there is 30 frames a second, by lowering resolution first. It needs real devices.
+
+## The tiers
+
+The lit look comes in three tiers (`core/quality.ts`), chosen once when the page loads. `TIER=high npm run perf` (or `medium`, `low`) measures a tier: it adds `look&tier=<tier>` to every address the spec opens. Taken on 2026-12-18 on the same machine and settings as above. Budgets: 8 ms at the 95th percentile in every view; draw calls 280 on high and medium (the mirror's second picture is counted), 150 on low. Every view of every tier passed, so no setting was lowered.
+
+### Stations, 95th percentile frame work and draw calls
+
+| View                      | High             | Medium          | Low            |
+| ------------------------- | ---------------- | --------------- | -------------- |
+| Drive, before first input | 3.9 ms, 97       | 3.6 ms, 91      | 3.2 ms, 36     |
+| Career overview and stops | 3.5–4.2, 101     | 2.6–3.9, 95     | 2.1–3.2, 37    |
+| Projects overview         | 3.8 ms, 157      | 3.8 ms, 151     | 3.4 ms, 66     |
+| A project (six)           | 1.1–4.1, 103–139 | 3.5–4.2, 97–133 | 2.7–4.4, 39–57 |
+| Contact                   | 2.5 ms, 98       | 3.6 ms, 92      | 3.7 ms, 39     |
+
+### Moves, the driven lap and the arrival
+
+| Run                    | High        | Medium      | Low        |
+| ---------------------- | ----------- | ----------- | ---------- |
+| Moves (worst of six)   | 5.5 ms, 203 | 4.4 ms, 197 | 5.0 ms, 89 |
+| Driven lap             | 3.9 ms, 185 | 4.0 ms, 181 | 4.1 ms, 80 |
+| Arrival, after warm-up | 3.7 ms, 99  | 3.8 ms, 93  | 3.6 ms, 36 |
+
+Each cell is the 95th percentile and the most draw calls in any frame. The first frame of the arrival takes 20 to 23 ms on every tier (shaders compile); the slowest frame there is about 108 ms on the lit tiers and 20 ms on low.

@@ -13,7 +13,14 @@ const RESUME_PAINT_BUDGET_MS = 1000;
 const SCENE_DRAWN_BUDGET_MS = 2000;
 /** Frame work, GPU included: it must leave most of a 60 Hz frame (16.7 ms) free. */
 const FRAME_WORK_BUDGET_MS = 8;
-const DRAW_CALL_BUDGET = 150;
+/** `TIER=high|medium|low` measures the lit look at that tier; without it, the plain scene. */
+const TIER = process.env.TIER ?? '';
+const TIER_QUERY = TIER ? `look&tier=${TIER}` : '';
+/** Per tier: both pictures of the scene (the mirror's too) count on the lit tiers. */
+const DRAW_CALL_BUDGET = TIER === 'high' || TIER === 'medium' ? 280 : 150;
+/** An address with the tier's parameters added to its query. */
+const url = (query: string, hash = '') =>
+  `/?${[query, TIER_QUERY].filter(Boolean).join('&')}${hash}`;
 /** Cold-cache loads per run; the report gives each and the medians. */
 const RUNS = 3;
 /** Fast connection: 20 Mbps down, 5 Mbps up, 40 ms round trip. Held to the budget. */
@@ -115,7 +122,7 @@ async function measureLoad(page: Page, network: typeof FAST, label: string) {
   await client.send('Network.emulateNetworkConditions', { offline: false, ...network });
   const runs: LoadNumbers[] = [];
   for (let i = 0; i < RUNS; i++) {
-    await page.goto('/');
+    await page.goto(url(''));
     runs.push(await loadNumbers(page));
   }
   const result = {
@@ -159,7 +166,7 @@ async function timeFrames(page: Page, label: string, act: () => Promise<void>) {
 /** Opens a place with the pixel ratio pinned, and waits for the scene and the camera. */
 async function open(page: Page, hash: string) {
   await page.addInitScript(INIT);
-  await page.goto(`/?quality=off${hash}`);
+  await page.goto(url('quality=off', hash));
   await page.locator('.world.ready').waitFor({ state: 'attached', timeout: 60_000 });
   await page.waitForTimeout(2500);
 }
@@ -287,7 +294,7 @@ const DRIVE_LAP = (points: readonly (readonly [number, number])[]) =>
 test('frame work during a driven lap', async ({ page }) => {
   test.setTimeout(180_000);
   await page.addInitScript(INIT);
-  await page.goto('/?perf&quality=off#/drive');
+  await page.goto(url('perf&quality=off', '#/drive'));
   await page.locator('.world.ready').waitFor({ state: 'attached', timeout: 60_000 });
   await page.waitForTimeout(2500);
   let lap = 0;
@@ -308,7 +315,7 @@ test('frame work during the arrival', async ({ page }) => {
     w.perfFrames = [];
     w.perfCalls = [];
   });
-  await page.goto('/?quality=off#/drive');
+  await page.goto(url('quality=off', '#/drive'));
   await page.locator('.world.ready').waitFor({ state: 'attached', timeout: 60_000 });
   await page.waitForTimeout(2500);
   const { frames, calls } = await page.evaluate(() => {
@@ -331,7 +338,7 @@ test('frame work during the arrival', async ({ page }) => {
 });
 
 test('the quality governor keeps full resolution where frames are fast', async ({ page }) => {
-  await page.goto('/?perf#/drive');
+  await page.goto(url('perf', '#/drive'));
   await page.locator('.world.ready').waitFor({ state: 'attached', timeout: 60_000 });
   // Past the warm-up, several one-second windows, with a move among them.
   await page.waitForTimeout(3000);
