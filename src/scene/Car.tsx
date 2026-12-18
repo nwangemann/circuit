@@ -10,6 +10,7 @@ import {
   TorusGeometry,
   type BufferGeometry,
   type Group,
+  type Mesh,
 } from 'three';
 import { CAR_LOOK, createCarLook, stepCarLook } from '../core/carLook.ts';
 import { rearBreath } from '../core/motion.ts';
@@ -64,7 +65,15 @@ const HUB: { r: number; thickness: number; bar: V3 } = {
 };
 
 /** The blob shadow: soft, dark and the car's footprint. */
-const SHADOW = { r: 1.6, width: 1.9, length: 3.6, opacity: 0.35, y: 0.04, offset: -8 } as const;
+const SHADOW = {
+  r: 1.6,
+  width: 1.9,
+  length: 3.6,
+  opacity: 0.35,
+  y: 0.04,
+  offset: -8,
+  shrink: 0.25,
+} as const;
 
 /**
  * The body's fixed parts, merged into one mesh (one draw call). The monogram (a texture) and
@@ -176,13 +185,28 @@ export function Car() {
   );
   const look = useMemo(() => createCarLook(), []);
   const body = useRef<Group>(null);
+  const lift = useRef<Group>(null);
+  const shadow = useRef<Mesh>(null);
   const steers = useRef<(Group | null)[]>([]);
   const spins = useRef<(Group | null)[]>([]);
 
   useFrame(({ clock }, dt) => {
     stepCarLook(look, carPose, dt, clock.elapsedTime, prefersReducedMotion());
+    // The ramp and the jump: everything but the shadow rises and tips; the shadow stays on the
+    // ground and draws in a little as the car leaves it.
+    const air = carPose.y - carPose.ground;
+    lift.current?.position.set(0, carPose.y, 0);
+    lift.current?.rotation.set(-Math.atan(carPose.climb), 0, 0);
+    shadow.current?.position.set(0, SHADOW.y + carPose.ground, 0);
+    const drawn = 1 / (1 + air * SHADOW.shrink);
+    shadow.current?.scale.set(
+      (SHADOW.width / (2 * SHADOW.r)) * drawn,
+      (SHADOW.length / (2 * SHADOW.r)) * drawn,
+      1,
+    );
     body.current?.position.set(0, look.bob, 0);
     body.current?.rotation.set(look.pitch, 0, look.roll);
+    body.current?.scale.set(1, 1 - carPose.squash, 1);
     WHEELS.forEach((w, i) => {
       steers.current[i]?.rotation.set(0, w.front ? look.wheelYaw : 0, 0);
       spins.current[i]?.rotation.set(w.front ? look.frontSpin : look.rearSpin, 0, 0);
@@ -194,6 +218,7 @@ export function Car() {
   return (
     <group>
       <mesh
+        ref={shadow}
         position={[0, SHADOW.y, 0]}
         rotation={[-Math.PI / 2, 0, 0]}
         scale={[SHADOW.width / (2 * SHADOW.r), SHADOW.length / (2 * SHADOW.r), 1]}
@@ -212,29 +237,31 @@ export function Car() {
         />
       </mesh>
 
-      <group ref={body}>
-        <mesh geometry={bodyShape} material={m.body} />
-        <mesh
-          position={MONOGRAM_PLATE.at}
-          rotation={[-Math.PI / 2 + MONOGRAM_PLATE.slope, 0, 0]}
-          material={m.monogram}
-        >
-          <planeGeometry args={[MONOGRAM_PLATE.side, MONOGRAM_PLATE.side]} />
-        </mesh>
-        <mesh position={[0, 0.5, -1.72]} material={m.brake}>
-          <boxGeometry args={[0.16, 0.1, 0.04]} />
-        </mesh>
-      </group>
+      <group ref={lift}>
+        <group ref={body}>
+          <mesh geometry={bodyShape} material={m.body} />
+          <mesh
+            position={MONOGRAM_PLATE.at}
+            rotation={[-Math.PI / 2 + MONOGRAM_PLATE.slope, 0, 0]}
+            material={m.monogram}
+          >
+            <planeGeometry args={[MONOGRAM_PLATE.side, MONOGRAM_PLATE.side]} />
+          </mesh>
+          <mesh position={[0, 0.5, -1.72]} material={m.brake}>
+            <boxGeometry args={[0.16, 0.1, 0.04]} />
+          </mesh>
+        </group>
 
-      {WHEELS.map((w, i) => (
-        <group key={i} position={[w.x, w.r, w.z]}>
-          <group ref={(g) => void (steers.current[i] = g)}>
-            <group ref={(g) => void (spins.current[i] = g)}>
-              <mesh geometry={wheelShapes[i]!} material={m.parts} />
+        {WHEELS.map((w, i) => (
+          <group key={i} position={[w.x, w.r, w.z]}>
+            <group ref={(g) => void (steers.current[i] = g)}>
+              <group ref={(g) => void (spins.current[i] = g)}>
+                <mesh geometry={wheelShapes[i]!} material={m.parts} />
+              </group>
             </group>
           </group>
-        </group>
-      ))}
+        ))}
+      </group>
     </group>
   );
 }

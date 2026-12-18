@@ -116,4 +116,23 @@ describe('chase camera', () => {
       }
     }
   });
+
+  it('rises with a car in the air by a share of its height, and keeps it in the frame', () => {
+    const ground = stepChase(createChase(), at(0, 0, 0, 20), 16 / 9, DT, false, CAR.maxSpeed);
+    const up = stepChase(
+      createChase(),
+      { ...at(0, 0, 0, 20), y: 1.3 },
+      16 / 9,
+      DT,
+      false,
+      CAR.maxSpeed,
+    );
+    expect(up.y - ground.y).toBeCloseTo(1.3 * CHASE.liftCamera, 6);
+    expect(up.targetY - ground.targetY).toBeCloseTo(1.3 * CHASE.liftTarget, 6);
+    expect(up.x).toBe(ground.x);
+    expect(up.z).toBe(ground.z);
+    // The car's roof, 1.2 m over its wheels, is still inside the view at the top of the arc.
+    const roof = project(up, 16 / 9, 0, 1.3 + 1.2, 0);
+    expect(Math.abs(roof.y)).toBeLessThan(0.8);
+  });
 });

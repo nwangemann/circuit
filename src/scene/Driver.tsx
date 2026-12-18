@@ -6,7 +6,8 @@ import { cancelLap, stepLap } from '../core/lap.ts';
 import { routeForBox } from '../core/layout.ts';
 import { DRIVE } from '../core/route.ts';
 import { createSession, resetSession, stepSession, type Session } from '../core/session.ts';
-import { poseForRender } from '../core/sim.ts';
+import { squashAt } from '../core/jump.ts';
+import { heightForRender, poseForRender } from '../core/sim.ts';
 import { DUST, dustSource } from '../core/smoke.ts';
 import { createContact } from '../core/car.ts';
 import { PALETTE } from '../core/palette.ts';
@@ -16,6 +17,7 @@ import { setFocus } from '../state/focus.ts';
 import { setResetHandler } from '../state/commands.ts';
 import { KNOWN, entryFor } from '../state/known.ts';
 import { lap } from '../state/lap.ts';
+import { LOOK_ON } from '../state/look.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
 import { markMoved } from '../state/moved.ts';
 import { currentRoute, go } from '../state/route.ts';
@@ -41,6 +43,11 @@ function writePose(session: Session, throttle: number): void {
   carPose.speed = sim.state.speed;
   carPose.steer = sim.state.steer;
   carPose.throttle = throttle;
+  const { jump } = sim;
+  carPose.y = heightForRender(sim);
+  carPose.ground = Math.min(jump.ground, carPose.y);
+  carPose.climb = jump.climb;
+  carPose.squash = squashAt(jump.sinceLanding, jump.impact);
 }
 
 function makeSession(): Session {
@@ -51,7 +58,8 @@ function makeSession(): Session {
 
 /** The session's context, one object reused every frame. */
 function makeContext() {
-  return { known: KNOWN, reduced: false };
+  // The ramp stands with the lit look only (`Scene.tsx`).
+  return { known: KNOWN, reduced: false, ramp: LOOK_ON };
 }
 
 function setReduced(ctx: { reduced: boolean }, reduced: boolean): void {

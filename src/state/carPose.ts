@@ -13,6 +13,25 @@ export interface CarPose {
   steer: number;
   /** What the driver asks for, −1 to 1. */
   throttle: number;
+  /** The wheels' height over flat ground, metres: on the ramp, or in the air after it. */
+  y: number;
+  /** The height of the ground under the car: the ramp's surface, or 0. */
+  ground: number;
+  /** How steeply the car climbs (positive) or falls, as rise over run. */
+  climb: number;
+  /** The body's squash after a landing, as a share of its height. */
+  squash: number;
 }
 
-export const carPose: CarPose = { x: 0, z: 0, heading: 0, speed: 0, steer: 0, throttle: 0 };
+export const carPose: CarPose = {
+  x: 0,
+  z: 0,
+  heading: 0,
+  speed: 0,
+  steer: 0,
+  throttle: 0,
+  y: 0,
+  ground: 0,
+  climb: 0,
+  squash: 0,
+};

@@ -2,6 +2,7 @@ import { wrapAngle, type CarInput } from './car.ts';
 import { stepSpring, type Spring } from './damp.ts';
 import {
   GRID_POSE,
+  JUMP_RAMP,
   LEAVE,
   PLACE_BOXES,
   START_POSE,
@@ -50,8 +51,10 @@ export interface SessionEvent {
 
 export interface SessionContext {
   known: Known;
-  /** Reduced motion: the valet places the car instead of gliding it. */
+  /** Reduced motion: the valet places the car instead of gliding it, and the ramp is flat. */
   reduced: boolean;
+  /** False when the ramp is not in the scene; taken as true when left out. */
+  ramp?: boolean;
 }
 
 export interface Session {
@@ -114,7 +117,7 @@ const spring = (): Spring => ({ value: 0, velocity: 0 });
 
 export function createSession(): Session {
   return {
-    sim: createSim(WORLD, surfaceAt, START_POSE),
+    sim: createSim(WORLD, surfaceAt, START_POSE, JUMP_RAMP),
     started: false,
     visiting: -1,
     disarmed: CAREER_AREA,
@@ -334,6 +337,7 @@ export function stepSession(
   ctx: Readonly<SessionContext>,
 ): SessionEvent {
   const index = boxIndexFor(route, ctx.known);
+  session.sim.jumpOn = !ctx.reduced && ctx.ramp !== false;
   const event =
     route.space === 'landing'
       ? stepLanding(session, input, dt)

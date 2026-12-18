@@ -18,10 +18,11 @@ The car has to be enjoyable in the first five seconds for someone who did not co
 - State is position, heading, speed and steering angle. Each step: the steering eases toward the input; the throttle accelerates, brakes or reverses; grass lowers the top speed gradually; the car turns on a circle whose radius grows with speed; then it is pushed out of any obstacle or boundary it overlaps. What that costs depends on the angle: a glancing touch turns the car along the surface and takes almost no speed, a square hit takes most of it.
 - No damage, no spin, no way to get stuck. `R` puts the car back on the grid.
 - The simulation advances in fixed steps of 1/120 s whatever the frame rate (`src/core/sim.ts`), with at most twelve steps in one frame, and the picture is interpolated between the last two steps.
+- The jump (added 2026-12-18) keeps to this model: the world stays flat and the car's motion over it stays two-dimensional. `src/core/jump.ts` adds only a height for the picture (the ramp's surface, then a ballistic arc from its lip) and the fact that the car is in the air, during which a step takes no steering, throttle or brake and keeps the heading and speed. Collisions do not know about the height.
 - A test driver (`src/core/driver.ts`) steers along the centre line at full throttle. A unit test requires it to finish a lap in 22 to 25 seconds without straying more than 3.5 m from the centre line.
 
 ## Consequences
 
 - The same inputs give the same motion at any frame rate, and the whole model is unit-tested in Node.
 - Handling is tuned by a few numbers in one object (`CAR`). The drivability test fails if a change to those numbers or to the track makes the circuit undrivable at full throttle; the fix is then to the numbers, not the test.
-- Collisions only know circles and boxes on flat ground. A hill, a banked corner or a second car would need more than this model.
+- Collisions only know circles and boxes on flat ground. A hill, a banked corner or a second car would need more than this model. The jump's height is not one of these: nothing in the motion depends on it, so the car cannot clear anything by jumping.

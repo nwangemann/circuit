@@ -9,6 +9,7 @@ import {
   type Surface,
   type World,
 } from './car.ts';
+import { createJump, resetJump, stepJump, type Jump, type Ramp } from './jump.ts';
 import type { TrackNearest } from './track.ts';
 
 /**
@@ -40,6 +41,14 @@ export interface Sim {
   nearest: TrackNearest;
   /** The surface under `state`, which the next step drives on. */
   surface: Surface;
+  /** The ramp on the lap, if there is one. */
+  ramp: Readonly<Ramp> | null;
+  /** Whether the ramp throws the car. Off (reduced motion), the ramp is flat paint. */
+  jumpOn: boolean;
+  /** The car's height over the ground after the latest step (`core/jump.ts`). */
+  jump: Jump;
+  /** That height one step earlier. */
+  previousY: number;
 }
 
 export interface Pose {
@@ -62,7 +71,12 @@ function copyState(from: Readonly<CarState>, to: CarState): void {
   to.steer = from.steer;
 }
 
-export function createSim(world: World, surfaceAt: SurfaceAt, start: Readonly<Pose>): Sim {
+export function createSim(
+  world: World,
+  surfaceAt: SurfaceAt,
+  start: Readonly<Pose>,
+  ramp: Readonly<Ramp> | null = null,
+): Sim {
   const state: CarState = { x: start.x, z: start.z, heading: start.heading, speed: 0, steer: 0 };
   const nearest: TrackNearest = { index: 0, distance: 0, along: 0 };
   return {
@@ -74,6 +88,10 @@ export function createSim(world: World, surfaceAt: SurfaceAt, start: Readonly<Po
     contact: createContact(),
     nearest,
     surface: surfaceAt(state.x, state.z, nearest),
+    ramp,
+    jumpOn: true,
+    jump: createJump(),
+    previousY: 0,
   };
 }
 
@@ -90,9 +108,28 @@ export function placeSim(sim: Sim, pose: Readonly<Pose>): void {
   sim.contact.impact = 0;
   sim.contact.scrape = 0;
   sim.surface = sim.surfaceAt(sim.state.x, sim.state.z, sim.nearest);
+  resetJump(sim.jump);
+  sim.previousY = 0;
 }
 
 const stepContact = createContact();
+
+/** What the driver can do in the air: nothing. */
+const NO_INPUT: Readonly<CarInput> = { throttle: 0, steer: 0 };
+
+/**
+ * One step in the air: the car carries on over the ground in a straight line at the speed it
+ * left with. The wheel keeps its angle for the picture and takes effect again on landing.
+ * Touching something solid still slows and turns the car as on the ground.
+ */
+function stepInAir(sim: Sim): void {
+  const { state } = sim;
+  const { speed, steer } = state;
+  state.steer = 0;
+  stepCar(state, NO_INPUT, STEP, 'tarmac', sim.world, stepContact);
+  state.steer = steer;
+  if (!stepContact.touching) state.speed = speed;
+}
 
 /**
  * Advances the simulation by one frame of `frameDt` seconds: as many whole steps as fit, with
@@ -108,8 +145,15 @@ export function advance(sim: Sim, input: Readonly<CarInput>, frameDt: number): n
   // The small allowance keeps a frame of exactly n steps from running n − 1 through rounding.
   while (sim.accumulator >= STEP - 1e-9 && steps < MAX_STEPS) {
     copyState(sim.state, sim.previous);
-    stepCar(sim.state, input, STEP, sim.surface, sim.world, stepContact);
+    const alongBefore = sim.nearest.along;
+    sim.previousY = sim.jump.y;
+    if (sim.jump.airborne) stepInAir(sim);
+    else stepCar(sim.state, input, STEP, sim.surface, sim.world, stepContact);
     sim.surface = sim.surfaceAt(sim.state.x, sim.state.z, sim.nearest);
+    if (sim.ramp && sim.jumpOn) {
+      const { along, distance } = sim.nearest;
+      stepJump(sim.jump, sim.ramp, alongBefore, along, distance, sim.state.speed, STEP);
+    } else if (sim.jump.y !== 0 || sim.jump.airborne) resetJump(sim.jump);
     if (stepContact.touching) {
       contact.touching = true;
       contact.x = stepContact.x;
@@ -137,4 +181,10 @@ export function poseForRender<T extends Pose>(sim: Readonly<Sim>, out: T): T {
   out.z = a.z + (b.z - a.z) * f;
   out.heading = wrapAngle(a.heading + wrapAngle(b.heading - a.heading) * f);
   return out;
+}
+
+/** The height to draw the car at this frame, between the last two steps like the pose. */
+export function heightForRender(sim: Readonly<Sim>): number {
+  const f = Math.min(1, sim.accumulator * CAR.stepHz);
+  return sim.previousY + (sim.jump.y - sim.previousY) * f;
 }

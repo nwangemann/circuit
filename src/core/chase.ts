@@ -17,6 +17,9 @@ export const CHASE = {
   portraitAspect: 0.7,
   portraitBack: 1.25,
   portraitUp: 1.2,
+  /** The share of the car's height off the ground (a jump) the camera and its aim rise by. */
+  liftCamera: 0.35,
+  liftTarget: 0.6,
 } as const;
 
 /** The chase camera's own state: its lazy yaw, where it stands and what it looks at. */
@@ -38,6 +41,8 @@ export interface ChaseSubject {
   z: number;
   heading: number;
   speed: number;
+  /** Height off the ground, metres; 0 when left out. */
+  y?: number;
 }
 
 export function createChase(): Chase {
@@ -48,7 +53,8 @@ export function createChase(): Chase {
  * Moves the camera one frame of `dt` seconds after `car`. The yaw follows the car's heading the
  * short way round, a little lazily, so reversing does not swing it; the camera stands behind
  * along that yaw, further back the faster the car goes, and higher and further back on a portrait
- * window (`aspect` below `portraitAspect`). It looks a little ahead of the car. The first step,
+ * window (`aspect` below `portraitAspect`). It looks a little ahead of the car, and rises with it
+ * by a share of a jump's height, so the car climbs in the frame without leaving it. The first step,
  * and every step under reduced motion, places it outright. Writes into `c` and returns it.
  */
 export function stepChase(
@@ -67,7 +73,9 @@ export function stepChase(
   const back =
     (CHASE.back + (CHASE.backPerSpeed * Math.abs(car.speed)) / maxSpeed) *
     (portrait ? CHASE.portraitBack : 1);
-  const up = CHASE.up * (portrait ? CHASE.portraitUp : 1);
+  // Under reduced motion there is no jump, so the height is always 0 there.
+  const lift = car.y ?? 0;
+  const up = CHASE.up * (portrait ? CHASE.portraitUp : 1) + lift * CHASE.liftCamera;
   const wantX = car.x - Math.sin(c.yaw) * back;
   const wantZ = car.z - Math.cos(c.yaw) * back;
   if (snap) {
@@ -80,7 +88,7 @@ export function stepChase(
     c.z = damp(c.z, wantZ, CHASE.positionLambda, dt);
   }
   c.targetX = car.x + Math.sin(car.heading) * CHASE.ahead;
-  c.targetY = CHASE.targetY;
+  c.targetY = CHASE.targetY + lift * CHASE.liftTarget;
   c.targetZ = car.z + Math.cos(car.heading) * CHASE.ahead;
   c.ready = true;
   return c;

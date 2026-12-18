@@ -1,5 +1,6 @@
 import type { AnamorphSetup } from './anamorph.ts';
 import type { Collider, Surface, World } from './car.ts';
+import type { Ramp } from './jump.ts';
 import { CHASE } from './chase.ts';
 import type { Known, Route, Space } from './route.ts';
 import { type SpiralCell, type SpiralSetup, fractalChain } from './spiral.ts';
@@ -430,6 +431,18 @@ export function finSpots(): FinSpot[] {
   });
   return spots;
 }
+
+/**
+ * The jump (`core/jump.ts`): a low ramp right across the road on the short straight of the south
+ * loop. Its lip is at `at` of the lap, where the straight still has room for the flight and the
+ * landing before the last corner begins.
+ */
+export const JUMP_AT = 0.81;
+export const JUMP_RAMP: Readonly<Ramp> = {
+  lip: JUMP_AT * trackLength,
+  halfWidth: TRACK_HALF_WIDTH,
+  lapLength: trackLength,
+};
 
 /** What the car's motion needs to know about the world. */
 export const WORLD: World = { colliders: COLLIDERS, bounds: BOUNDS };

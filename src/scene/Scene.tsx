@@ -29,6 +29,7 @@ import { Kerbs } from './Kerbs.tsx';
 import { Lights } from './Lights.tsx';
 import { PerfProbe, type PerfReport } from './PerfProbe.tsx';
 import { QualityGovernor } from './QualityGovernor.tsx';
+import { Ramp } from './Ramp.tsx';
 import { Sky } from './Sky.tsx';
 import { Tower } from './Tower.tsx';
 
@@ -97,6 +98,7 @@ export default function Scene({ stick }: { stick: Stick }) {
         {LOOK_ON && <Gates />}
         {LOOK_ON && <Monogram />}
         {LOOK_ON && <Fins />}
+        {LOOK_ON && <Ramp />}
         <Overture />
         <Driver stick={stick} />
         <CameraDirector />
