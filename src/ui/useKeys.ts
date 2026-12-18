@@ -7,6 +7,7 @@ import { currentFocus } from '../state/focus.ts';
 import { helpOpen, setHelpOpen } from '../state/help.ts';
 import { markInput } from '../state/input.ts';
 import { KNOWN, entryRoute } from '../state/known.ts';
+import { LANDING_ON } from '../state/look.ts';
 import { currentRoute, go, lastPlace } from '../state/route.ts';
 import { currentZoneRoute } from '../state/zone.ts';
 import { keyFocus } from './keyFocus.ts';
@@ -25,7 +26,8 @@ function act(action: KeyAction): boolean {
       go(parentRoute(route));
       return true;
     case 'back':
-      go(lastPlace());
+      // With the landing, Escape in Drive goes up to it; without, back to the last place open.
+      go(LANDING_ON ? parentRoute(route, true) : lastPlace());
       return true;
     case 'reset':
       requestReset();

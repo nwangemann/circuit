@@ -38,7 +38,7 @@ export const OVERTURE = {
     start: 0.6,
     settle: 6.2,
     from: [-95, 110, 92],
-    lookFrom: [10, 0, -25],
+    lookFrom: [5, 0, 5],
     swing: [20, 80, 96],
     back: 45,
     up: 9,

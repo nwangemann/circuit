@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { CAR } from './car.ts';
 import { CHASE, type ChaseSubject } from './chase.ts';
-import { DIRECTOR, createDirector, indoors, stepDirector, type Director } from './director.ts';
+import {
+  DIRECTOR,
+  createDirector,
+  followPath,
+  indoors,
+  stepDirector,
+  type Director,
+} from './director.ts';
+import { GRID_POSE, landingStation } from './layout.ts';
+import { OVERTURE, createOverture, overtureAt } from './overture.ts';
 import {
   GARAGE,
   NO_INSET,
@@ -266,5 +275,31 @@ describe('the camera director', () => {
     run(d, garageCar(), null, 0.2);
     expect(d.position).toBe(position);
     expect(d.target).toBe(target);
+  });
+});
+
+describe('the opening show', () => {
+  it("holds the camera on the show's path, and leaves it at rest at the station when it ends", () => {
+    const d = createDirector();
+    const rest = landingStation({ aspect: WIDE });
+    const car: ChaseSubject = { ...GRID_POSE, speed: 0 };
+    const show = createOverture(10, 7, 6);
+    let before: number[] | null = null;
+    for (let t = 0; t <= OVERTURE.duration + 1; t += DT) {
+      stepDirector(d, car, rest, WIDE, DT, false, CAR.maxSpeed);
+      if (t < OVERTURE.duration) {
+        followPath(d, overtureAt(t, rest, show).position, show.target);
+        near(d.position, show.position, 9);
+        near(d.target, show.target, 9);
+      }
+      // No jump anywhere, the hand-over at the end included.
+      if (before) {
+        expect(Math.hypot(...d.position.map((v, i) => v - before![i]!))).toBeLessThan(1.5);
+      }
+      before = [...d.position];
+    }
+    near(d.position, rest.position, 6);
+    near(d.target, rest.target, 6);
+    expect(d.blend).toBe(1);
   });
 });

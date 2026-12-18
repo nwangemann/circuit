@@ -57,6 +57,22 @@ export function createDirector(): Director {
   };
 }
 
+/**
+ * Puts the camera on a timed path for this frame, after `stepDirector` has run: the director's
+ * own pose is replaced by the path's. The director keeps stepping underneath, so when the path
+ * ends at the station it was given, the camera is already at rest there and nothing jumps.
+ */
+export function followPath(
+  d: Director,
+  position: Readonly<Triple>,
+  target: Readonly<Triple>,
+): void {
+  for (let i = 0; i < 3; i++) {
+    d.position[i] = position[i]!;
+    d.target[i] = target[i]!;
+  }
+}
+
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const smoothstep = (t: number) => t * t * (3 - 2 * t);

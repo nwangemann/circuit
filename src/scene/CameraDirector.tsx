@@ -1,10 +1,11 @@
 import { useFrame, useThree } from '@react-three/fiber';
 import { useMemo, useSyncExternalStore } from 'react';
 import { CAR } from '../core/car.ts';
-import { createDirector, stepDirector } from '../core/director.ts';
+import { createDirector, followPath, stepDirector } from '../core/director.ts';
 import {
   NO_INSET,
   arrivalStation,
+  landingStation,
   dockInset,
   panelInset,
   stationFor,
@@ -15,6 +16,7 @@ import { carPose } from '../state/carPose.ts';
 import { projectIndex } from '../state/known.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
 import { hasMoved, subscribeMoved } from '../state/moved.ts';
+import { clock, show } from '../state/overture.ts';
 import { currentRoute, subscribeRoute } from '../state/route.ts';
 
 /** Runs after the `Driver`, which writes the pose this reads, and before the frame is drawn. */
@@ -26,7 +28,8 @@ const CAMERA_PRIORITY = -1;
  * first drives in Drive it rests at the first view of the garage. When the site opens on Career
  * (the default) or Drive it arrives from high over the apron; between station and chase it swings round the car. The station is worked out when the route, the window's shape or the first
  * input changes it, never per frame, because the director starts a new move when the station
- * object changes. Nothing else moves the camera. Renders nothing.
+ * object changes. On the landing it rests behind the car on the grid, and while the opening
+ * show plays it is on the show's path. Nothing else moves the camera. Renders nothing.
  */
 export function CameraDirector() {
   const route = useSyncExternalStore(subscribeRoute, currentRoute);
@@ -34,6 +37,10 @@ export function CameraDirector() {
   const width = useThree((s) => s.size.width);
   const height = useThree((s) => Math.max(s.size.height, 1));
   const { station, arrival } = useMemo((): { station: Station | null; arrival: Station | null } => {
+    // The landing rests behind the car on the grid; the opening show flies the camera there.
+    if (route.space === 'landing') {
+      return { station: landingStation({ aspect: width / height }), arrival: null };
+    }
     const drive = route.space === 'drive';
     // Driving: no station. Drive before the first input is the first view of the garage.
     if (drive && moved) return { station: null, arrival: null };
@@ -63,6 +70,7 @@ export function CameraDirector() {
       CAR.maxSpeed,
       arrival,
     );
+    if (clock.playing) followPath(director, show.position, show.target);
     const { position, target } = director;
     camera.position.set(position[0], position[1], position[2]);
     camera.lookAt(target[0], target[1], target[2]);
