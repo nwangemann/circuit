@@ -6,10 +6,11 @@ import {
   createDirector,
   followPath,
   indoors,
+  startMove,
   stepDirector,
   type Director,
 } from './director.ts';
-import { GRID_POSE, landingStation } from './layout.ts';
+import { COLLIDERS, GRID_POSE, SOLIDS, landingStation, moveBetween } from './layout.ts';
 import { OVERTURE, createOverture, overtureAt } from './overture.ts';
 import {
   GARAGE,
@@ -301,5 +302,107 @@ describe('the opening show', () => {
     near(d.position, rest.position, 6);
     near(d.target, rest.target, 6);
     expect(d.blend).toBe(1);
+  });
+});
+
+// How tall each solid thing is, metres (dev/specs.md, "Trackside" and the objects' entries).
+const tall = (c: (typeof COLLIDERS)[number]): number =>
+  (SOLIDS.garageWalls as readonly unknown[]).includes(c)
+    ? 6
+    : (SOLIDS.bays as readonly unknown[]).includes(c)
+      ? 4
+      : c === SOLIDS.tower
+        ? 12.4
+        : c === SOLIDS.grandstand
+          ? 7.5
+          : 9.5;
+const gap = (c: (typeof COLLIDERS)[number], x: number, z: number) =>
+  c.kind === 'circle'
+    ? Math.hypot(x - c.x, z - c.z) - c.r
+    : Math.hypot(
+        Math.max(Math.abs(x - c.x) - c.halfX, 0),
+        Math.max(Math.abs(z - c.z) - c.halfZ, 0),
+      );
+
+describe('leaving and returning to the landing', () => {
+  const grid: ChaseSubject = { ...GRID_POSE, speed: 0 };
+  const rest = landingStation({ aspect: WIDE });
+  const places = [
+    ['career', station({ space: 'career', stop: null })],
+    ['projects', station({ space: 'projects', project: null })],
+    ['contact', station({ space: 'contact' })],
+  ] as const;
+  /** A director at rest at `from`. */
+  const restingAt = (from: Station) => {
+    const d = createDirector();
+    run(d, grid, from, 0.1);
+    return d;
+  };
+
+  for (const [space, place] of places) {
+    it(`flies from the landing to ${space} in its time, clear of everything, and back`, () => {
+      for (const [a, b, move] of [
+        [rest, place, moveBetween('landing', space)!],
+        [place, rest, moveBetween(space, 'landing')!],
+      ] as const) {
+        const d = restingAt(a);
+        startMove(d, move);
+        let before = [...d.position];
+        let t = 0;
+        while (d.move.active) {
+          stepDirector(d, grid, b, WIDE, DT, false, CAR.maxSpeed);
+          t += DT;
+          const [x, y, z] = d.position;
+          // The longest move, 120 m across the infield and 22 m up, peaks near 2 m a frame.
+          expect(Math.hypot(...d.position.map((v, i) => v - before[i]!))).toBeLessThan(2.5);
+          expect(y).toBeGreaterThan(0.5);
+          for (const c of COLLIDERS) {
+            if (y < tall(c) + 1)
+              expect(gap(c, x, z), `${space} at ${t.toFixed(2)} s`).toBeGreaterThan(1);
+          }
+          before = [...d.position];
+        }
+        expect(t).toBeCloseTo(move.seconds, 1);
+        near(d.position, b.position, 6);
+        near(d.target, b.target, 6);
+      }
+    });
+  }
+
+  it('lifts into the chase camera behind the car when Drive is chosen, in 0.8 s', () => {
+    const d = createDirector();
+    run(d, grid, rest, 0.1);
+    startMove(d, moveBetween('landing', 'drive')!);
+    run(d, grid, null, 0.8);
+    expect(d.move.active).toBe(false);
+    const chase = createDirector();
+    run(chase, grid, null, 0.1);
+    near(d.position, chase.position, 2);
+  });
+
+  it('bends from where it is when the destination changes mid-way: nothing jumps', () => {
+    const d = createDirector();
+    run(d, grid, rest, 0.1);
+    startMove(d, moveBetween('landing', 'contact')!);
+    run(d, grid, places[2][1], 1);
+    let before = [...d.position];
+    startMove(d, moveBetween('landing', 'career')!);
+    for (let i = 0; i < 200; i++) {
+      stepDirector(d, grid, places[0][1], WIDE, DT, false, CAR.maxSpeed);
+      expect(Math.hypot(...d.position.map((v, k) => v - before[k]!))).toBeLessThan(1.5);
+      before = [...d.position];
+    }
+    near(d.position, places[0][1].position, 6);
+  });
+
+  it('cuts under reduced motion, and does nothing before the first step', () => {
+    const d = createDirector();
+    startMove(d, moveBetween('landing', 'career')!);
+    expect(d.move.active).toBe(false);
+    run(d, grid, rest, 0.1);
+    startMove(d, moveBetween('landing', 'career')!);
+    stepDirector(d, grid, places[0][1], WIDE, DT, true, CAR.maxSpeed);
+    expect(d.move.active).toBe(false);
+    near(d.position, places[0][1].position, 6);
   });
 });

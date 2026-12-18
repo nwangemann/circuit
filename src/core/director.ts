@@ -1,7 +1,7 @@
 import { wrapAngle } from './car.ts';
 import { createChase, stepChase, type Chase, type ChaseSubject } from './chase.ts';
 import { damp } from './damp.ts';
-import { GARAGE, type Station } from './layout.ts';
+import { GARAGE, type Move, type Station } from './layout.ts';
 import { createRig, snapRig, stepRig, type Rig } from './rig.ts';
 
 /**
@@ -40,7 +40,19 @@ export interface Director {
    * kept continuous from frame to frame so the swing never changes side halfway.
    */
   sweep: number;
+  /** A timed move in progress (`startMove`): leaving the landing, or coming back to it. */
+  move: TimedMove;
   /** Where the camera is and what it looks at this frame. The same arrays every frame. */
+  position: Triple;
+  target: Triple;
+}
+
+/** A timed move of the camera: where it began, how long it takes, and how far along it is. */
+export interface TimedMove {
+  active: boolean;
+  seconds: number;
+  arc: number;
+  elapsed: number;
   position: Triple;
   target: Triple;
 }
@@ -52,9 +64,60 @@ export function createDirector(): Director {
     blend: 0,
     started: false,
     sweep: 0,
+    move: {
+      active: false,
+      seconds: 0,
+      arc: 0,
+      elapsed: 0,
+      position: [0, 0, 0],
+      target: [0, 0, 0],
+    },
     position: [0, 0, 0],
     target: [0, 0, 0],
   };
+}
+
+/**
+ * Starts a timed move from where the camera is now (leaving the landing, or coming back). While
+ * it runs, the director underneath goes straight to its goal (the station at rest, or the chase
+ * pose as it moves) and the camera travels from its start to that goal in `move.seconds`, its
+ * middle `move.arc` metres above the straight line. A new move, or a new station, mid-way bends
+ * the path from where the camera is: nothing jumps. Does nothing before the first step.
+ */
+export function startMove(d: Director, move: Readonly<Move>): void {
+  if (!d.started || move.seconds <= 0) return;
+  const m = d.move;
+  m.active = true;
+  m.seconds = move.seconds;
+  m.arc = move.arc;
+  m.elapsed = 0;
+  for (let i = 0; i < 3; i++) {
+    m.position[i] = d.position[i]!;
+    m.target[i] = d.target[i]!;
+  }
+}
+
+/**
+ * The pose `t` (0 to 1) of the way along a move from `from` to `to`: over the ground and in the
+ * target, eased in and out (smoothstep); in height, the same plus `arc` × 16t²(1 − t)², which is
+ * `arc` at the middle and leaves and lands level. Writes `out`.
+ */
+export function movePose(
+  fromPosition: Readonly<Triple>,
+  fromTarget: Readonly<Triple>,
+  toPosition: Readonly<Triple>,
+  toTarget: Readonly<Triple>,
+  arc: number,
+  t: number,
+  out: { position: Triple; target: Triple },
+): void {
+  const u = clamp(t, 0, 1);
+  const e = smoothstep(u);
+  const rise = arc * 16 * u * u * (1 - u) * (1 - u);
+  for (let i = 0; i < 3; i++) {
+    out.position[i] = lerp(fromPosition[i]!, toPosition[i]!, e) + (i === 1 ? rise : 0);
+    out.target[i] = lerp(fromTarget[i]!, toTarget[i]!, e);
+  }
 }
 
 /**
@@ -131,7 +194,9 @@ export function stepDirector(
   // travel to its station on the rig's springs. Reduced motion starts at the station.
   const arriving = !d.started && !reduced && station !== null && from !== null;
   if (arriving) snapRig(d.rig, from);
-  const cut = reduced || !d.started;
+  // Under a timed move the director goes straight to its goal; the move carries the camera there.
+  if (reduced) d.move.active = false;
+  const cut = reduced || !d.started || d.move.active;
   stepChase(d.chase, car, aspect, dt, reduced, maxSpeed);
   chaseIndoors(d.chase, car, chasePosition);
 
@@ -144,7 +209,6 @@ export function stepDirector(
   }
   // Both poses as a bearing and a distance from the car, and a height.
   const rp = d.rig.position;
-  const rt = d.rig.target;
   const sx = rp[0].value;
   const sy = rp[1].value + d.rig.lift;
   const sz = rp[2].value;
@@ -164,6 +228,30 @@ export function stepDirector(
   if (Math.abs(d.blend - goal) < 0.01) d.blend = goal;
   d.started = true;
 
+  poseDirector(d, car, sx, sy, sz);
+  if (!d.move.active) return;
+  const m = d.move;
+  m.elapsed += dt;
+  if (m.elapsed >= m.seconds) {
+    m.active = false;
+    return;
+  }
+  movePose(m.position, m.target, d.position, d.target, m.arc, m.elapsed / m.seconds, d);
+}
+
+/** Writes the director's own pose: the chase camera, the station, or the swing between them. */
+function poseDirector(
+  d: Director,
+  car: Readonly<ChaseSubject>,
+  sx: number,
+  sy: number,
+  sz: number,
+): void {
+  const rt = d.rig.target;
+  const a0 = Math.atan2(chasePosition[0] - car.x, chasePosition[2] - car.z);
+  const r0 = Math.hypot(chasePosition[0] - car.x, chasePosition[2] - car.z);
+  const a1 = Math.atan2(sx - car.x, sz - car.z);
+  const r1 = Math.hypot(sx - car.x, sz - car.z);
   const s = smoothstep(d.blend);
   const { position, target } = d;
   if (s === 0) {

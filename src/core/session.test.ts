@@ -10,6 +10,8 @@ import {
   areaIndexAt,
   boxFor,
   zoneIndexAt,
+  LEAVE,
+  rollStart,
 } from './layout.ts';
 import { DRIVE, LANDING, formatRoute, type Known, type Route } from './route.ts';
 import {
@@ -424,6 +426,56 @@ describe('the landing', () => {
     );
     stepSession(s, LANDING, IDLE, DT, CTX);
     onGrid(s);
+  });
+
+  it('rolls the car back into the garage when Career is chosen, stopping as the camera arrives', () => {
+    const s = createSession();
+    const CAREER: Route = { space: 'career', stop: null };
+    const box = PLACE_BOXES[0]!;
+    run(s, LANDING, IDLE, 0.5);
+    stepSession(s, CAREER, IDLE, DT, CTX);
+    const from = rollStart();
+    expect(Math.hypot(s.sim.state.x - from.x, s.sim.state.z - from.z)).toBeLessThan(0.1);
+    let x = s.sim.state.x;
+    for (let t = DT; t < LEAVE.career.seconds - DT; t += DT) {
+      stepSession(s, CAREER, IDLE, DT, CTX);
+      // Always toward the box, never past it, nose out.
+      expect(s.sim.state.x).toBeGreaterThanOrEqual(x);
+      expect(s.sim.state.x).toBeLessThanOrEqual(box.x);
+      expect(s.sim.state.heading).toBeCloseTo(box.heading, 9);
+      x = s.sim.state.x;
+    }
+    run(s, CAREER, IDLE, 2 * DT);
+    expect(s.sim.state.x).toBeCloseTo(box.x, 6);
+    expect(s.roll).toBe(-1);
+  });
+
+  it('puts the car straight in the box under reduced motion, from a link, or for another place', () => {
+    const CAREER: Route = { space: 'career', stop: null };
+    const box = PLACE_BOXES[0]!;
+    const reduced = createSession();
+    run(reduced, LANDING, IDLE, 0.5, REDUCED);
+    stepSession(reduced, CAREER, IDLE, DT, REDUCED);
+    expect(reduced.sim.state.x).toBeCloseTo(box.x, 6);
+    const linked = createSession();
+    stepSession(linked, CAREER, IDLE, DT, CTX);
+    expect(linked.sim.state.x).toBeCloseTo(box.x, 6);
+    const driving = createSession();
+    run(driving, DRIVE, IDLE, 0.5);
+    stepSession(driving, CAREER, IDLE, DT, CTX);
+    expect(driving.roll).toBe(-1);
+  });
+
+  it('lets the visitor drive off mid-roll, from where the car is', () => {
+    const s = createSession();
+    const CAREER: Route = { space: 'career', stop: null };
+    run(s, LANDING, IDLE, 0.5);
+    const log = run(s, CAREER, GO, 1);
+    expect(log.left).toBe(1);
+    const x = s.sim.state.x;
+    expect(x).toBeLessThan(PLACE_BOXES[0]!.x - 0.5);
+    run(s, DRIVE, IDLE, DT);
+    expect(s.sim.state.x).toBeCloseTo(x, 1);
   });
 
   it('allocates nothing while it waits', () => {

@@ -13,12 +13,12 @@
 
 ## Budgets
 
-`npm run size:check` (part of `npm run check`) builds the app and fails when the gzipped JavaScript passes a ceiling set just above today's sizes: 72 KB to paint the resume (ceiling 75) and 305 KB in all, or 320 KB with the optional lit look and landing (`?look`, `?landing`: bloom, a tone curve, wet tarmac and an opening show, in a chunk of its own that loads only when asked for); the ceiling for all of it is 320. A ceiling is raised on purpose, in the change that needs it, and never past the budget below. The script also prints where the bytes go: three.js is 134 KB, React and React DOM 67 KB, React Three Fiber 51 KB and this project's own code 48 KB.
+`npm run size:check` (part of `npm run check`) builds the app and fails when the gzipped JavaScript passes a ceiling set just above today's sizes: 72 KB to paint the resume (ceiling 75) and 305 KB in all, or 321 KB with the optional lit look and landing (`?look`, `?landing`: bloom, a tone curve, wet tarmac and an opening show, in a chunk of its own that loads only when asked for); the ceiling for all of it is 330, raised from 320 for the landing's moves (LX.10). A ceiling is raised on purpose, in the change that needs it, and never past the budget below. The script also prints where the bytes go: three.js is 134 KB, React and React DOM 67 KB, React Three Fiber 51 KB and this project's own code 48 KB.
 
 | What                                                        | Budget                                         | Checked by                  |
 | ----------------------------------------------------------- | ---------------------------------------------- | --------------------------- |
 | JavaScript needed to paint the plain resume (gzipped)       | 80 kB                                          | `npm run size:check`        |
-| All JavaScript, including the lazily loaded scene (gzipped) | 320 kB                                         | `npm run size:check`        |
+| All JavaScript, including the lazily loaded scene (gzipped) | 330 kB                                         | `npm run size:check`        |
 | Models, textures and fonts downloaded at start-up           | none                                           | design (ADR 3)              |
 | Plain resume painted, fast connection                       | 1 s                                            | `npm run perf`              |
 | Scene's first frame, fast connection                        | 2 s                                            | `npm run perf`              |

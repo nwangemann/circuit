@@ -2,6 +2,7 @@ import { wrapAngle, type CarInput } from './car.ts';
 import { stepSpring, type Spring } from './damp.ts';
 import {
   GRID_POSE,
+  LEAVE,
   PLACE_BOXES,
   START_POSE,
   WORLD,
@@ -9,6 +10,7 @@ import {
   areaOfBox,
   boxIndexFor,
   openingBoxAt,
+  rollStart,
   routeForBox,
   surfaceAt,
 } from './layout.ts';
@@ -75,11 +77,22 @@ export interface Session {
   springs: { x: Spring; z: Spring; heading: Spring };
   /** Where the valet is taking the car on this visit. */
   target: Pose;
+  /**
+   * Seconds into the car's roll from the apron back into the garage's box (Career chosen on the
+   * landing), or −1 when it is not rolling.
+   */
+  roll: number;
   /** What the latest `stepSession` returned; one object, reused. */
   event: SessionEvent;
 }
 
 const CAREER_AREA = areaIndexAt(START_POSE.x, START_POSE.z);
+
+/** Where the car starts its roll into the garage. */
+const ROLL_FROM = rollStart();
+
+/** The career box's index in `PLACE_BOXES`: the box `START_POSE` is. */
+const CAREER_BOX = PLACE_BOXES.indexOf(START_POSE as (typeof PLACE_BOXES)[number]);
 
 /** Counts a held throttle or brake, and says once per hold when it has been held long enough. */
 function heldToLeave(session: Session, input: Readonly<CarInput>, dt: number): boolean {
@@ -113,6 +126,7 @@ export function createSession(): Session {
     leaveSent: false,
     springs: { x: spring(), z: spring(), heading: spring() },
     target: { x: 0, z: 0, heading: 0 },
+    roll: -1,
     event: { kind: 'none', route: null },
   };
 }
@@ -211,7 +225,17 @@ function beginVisit(session: Session, index: number, reduced: boolean): void {
 
   const far = Math.hypot(car.x - box.x, car.z - box.z) > SESSION.placeBeyond;
   const fromDriving = session.visiting < 0;
-  if (!session.started || reduced || far) {
+  // Career chosen on the landing: the car is put out on the apron and rolls back into its box
+  // while the camera cranes round to the garage.
+  const rolls = session.started && !reduced && session.visiting === ON_GRID && index === CAREER_BOX;
+  session.roll = rolls ? 0 : -1;
+  if (rolls) {
+    const from = ROLL_FROM;
+    springs.x.value = from.x;
+    springs.z.value = from.z;
+    springs.heading.value = from.heading;
+    springs.x.velocity = springs.z.velocity = springs.heading.velocity = 0;
+  } else if (!session.started || reduced || far) {
     springs.x.value = target.x;
     springs.z.value = target.z;
     springs.heading.value = target.heading;
@@ -229,6 +253,23 @@ function beginVisit(session: Session, index: number, reduced: boolean): void {
   session.leaveSent = false;
 }
 
+/**
+ * The roll into the garage: from `rollStart` to the box in the career move's time, eased in and
+ * out, written into the valet's springs so a new visit mid-roll carries on from where the car is.
+ */
+function roll(session: Session, dt: number): void {
+  session.roll += dt;
+  const u = Math.min(1, session.roll / LEAVE.career.seconds);
+  const e = u * u * (3 - 2 * u);
+  const from = ROLL_FROM;
+  const { springs, target } = session;
+  springs.x.value = from.x + (target.x - from.x) * e;
+  springs.z.value = from.z + (target.z - from.z) * e;
+  springs.heading.value = target.heading;
+  springs.x.velocity = springs.z.velocity = springs.heading.velocity = 0;
+  if (u === 1) session.roll = -1;
+}
+
 /** Holds the car in the visited box, and sees whether the visitor wants to drive away. */
 function stepVisit(
   session: Session,
@@ -239,13 +280,16 @@ function stepVisit(
 ): SessionEvent {
   if (index !== session.visiting) beginVisit(session, index, reduced);
   const { springs, target } = session;
-  const omega = SESSION.valetOmega;
-  stepSpring(springs.x, target.x, omega, dt);
-  stepSpring(springs.z, target.z, omega, dt);
-  // Turn the short way round: aim at the target heading nearest the spring's own value.
   const h = springs.heading;
-  stepSpring(h, h.value + wrapAngle(target.heading - h.value), omega, dt);
-  h.value = wrapAngle(h.value);
+  if (session.roll >= 0) roll(session, dt);
+  else {
+    const omega = SESSION.valetOmega;
+    stepSpring(springs.x, target.x, omega, dt);
+    stepSpring(springs.z, target.z, omega, dt);
+    // Turn the short way round: aim at the target heading nearest the spring's own value.
+    stepSpring(h, h.value + wrapAngle(target.heading - h.value), omega, dt);
+    h.value = wrapAngle(h.value);
+  }
   scratch.x = springs.x.value;
   scratch.z = springs.z.value;
   scratch.heading = h.value;

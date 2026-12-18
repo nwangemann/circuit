@@ -869,6 +869,57 @@ export function landingLean(
   };
 }
 
+/**
+ * Leaving the landing and coming back to it: each is one timed move of the camera, from wherever
+ * it is to where it is going (`core/director.ts`, `startMove`). `seconds` is how long the move
+ * takes, and `arc` how far above the straight line between the two poses its middle passes, in
+ * metres, so it clears what stands between them: low for the crane to the garage, over the
+ * grandstand to the paddock, high across the infield to the tower. Coming back takes `back`
+ * seconds on the arc of the place left; from driving, anywhere on the circuit, on `driveArc`.
+ * `roll` is how far out on the apron, in metres, the car starts before it rolls back into the
+ * garage's box while the camera cranes round.
+ */
+export const LEAVE = {
+  drive: { seconds: 0.8, arc: 0 },
+  career: { seconds: 2.2, arc: 4 },
+  projects: { seconds: 2.0, arc: 12 },
+  contact: { seconds: 2.6, arc: 22 },
+  back: 1.5,
+  driveArc: 18,
+  roll: 10,
+} as const;
+
+/** A timed move of the camera: how long it takes and how high its middle arcs. */
+export interface Move {
+  seconds: number;
+  arc: number;
+}
+
+/**
+ * The camera's move from one space to another, or `null` when the two are not the landing and
+ * a destination (moves between places glide on the director's springs, as before).
+ */
+export function moveBetween(from: Route['space'], to: Route['space']): Move | null {
+  if (from === to) return null;
+  if (from === 'landing' && to !== 'landing') return LEAVE[to];
+  if (to !== 'landing') return null;
+  const arc = from === 'drive' || from === 'landing' ? LEAVE.driveArc : LEAVE[from].arc;
+  return { seconds: LEAVE.back, arc };
+}
+
+/**
+ * Where the car starts its roll into the garage when Career is chosen on the landing: `roll`
+ * metres out of the box along the way it faces (out of the opening), so it rolls back in.
+ */
+export function rollStart(): { x: number; z: number; heading: number } {
+  const box = PLACE_BOXES[CAREER_BOX]!;
+  return {
+    x: box.x + Math.sin(box.heading) * LEAVE.roll,
+    z: box.z + Math.cos(box.heading) * LEAVE.roll,
+    heading: box.heading,
+  };
+}
+
 /** An angle brought into −π to π. */
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 

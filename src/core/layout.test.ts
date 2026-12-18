@@ -60,6 +60,9 @@ import {
   APRON_ARROW,
   ARROW,
   TRACK_ARROW_PATH,
+  LEAVE,
+  moveBetween,
+  rollStart,
 } from './layout.ts';
 import { projectPoint } from './project.ts';
 import { turnPath } from './ribbon.ts';
@@ -885,5 +888,44 @@ describe("the garage's light on the apron", () => {
     expect(SPILL.x - SPILL.reach).toBeGreaterThan(PAVED.apron.minX);
     expect(SPILL.minZ - SPILL.spread).toBeGreaterThan(PAVED.apron.minZ);
     expect(SPILL.maxZ + SPILL.spread).toBeLessThan(PAVED.apron.maxZ);
+  });
+});
+
+describe('leaving and returning', () => {
+  it('times each move off the landing as the proposal does, and each move back in 1.5 s', () => {
+    expect(moveBetween('landing', 'drive')).toEqual({ seconds: 0.8, arc: 0 });
+    expect(moveBetween('landing', 'career')?.seconds).toBe(2.2);
+    expect(moveBetween('landing', 'projects')?.seconds).toBe(2);
+    expect(moveBetween('landing', 'contact')?.seconds).toBe(2.6);
+    for (const from of ['drive', 'career', 'projects', 'contact'] as const) {
+      expect(moveBetween(from, 'landing')?.seconds).toBe(LEAVE.back);
+    }
+    // Coming back from a place arcs as going there did; from driving, high.
+    expect(moveBetween('contact', 'landing')?.arc).toBe(LEAVE.contact.arc);
+    expect(moveBetween('drive', 'landing')?.arc).toBe(LEAVE.driveArc);
+  });
+
+  it('arcs higher the further the move crosses: garage, then paddock, then tower', () => {
+    expect(LEAVE.career.arc).toBeLessThan(LEAVE.projects.arc);
+    expect(LEAVE.projects.arc).toBeLessThan(LEAVE.contact.arc);
+  });
+
+  it('leaves moves between places, and staying put, to the springs', () => {
+    expect(moveBetween('career', 'projects')).toBeNull();
+    expect(moveBetween('drive', 'contact')).toBeNull();
+    expect(moveBetween('landing', 'landing')).toBeNull();
+    expect(moveBetween('career', 'career')).toBeNull();
+  });
+
+  it('starts the roll out on the apron, in front of the opening, facing out of the garage', () => {
+    const box = PLACE_BOXES[0]!;
+    const from = rollStart();
+    expect(Math.hypot(from.x - box.x, from.z - box.z)).toBeCloseTo(LEAVE.roll, 9);
+    expect(from.heading).toBe(box.heading);
+    // Outside the opening, straight out from the box, on the apron.
+    expect(from.x).toBeLessThan(GARAGE.x - GARAGE.deep / 2);
+    expect(from.z).toBeCloseTo(box.z, 9);
+    expect(surfaceAt(from.x, from.z)).not.toBe('grass');
+    for (const c of COLLIDERS) expect(outside(c, from.x, from.z)).toBeGreaterThan(1.5);
   });
 });
