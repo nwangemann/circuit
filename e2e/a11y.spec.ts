@@ -2,7 +2,7 @@
 // `focused` reads the page's active element, so this file needs the DOM types.
 import { expect, test, type Page } from '@playwright/test';
 import { PROJECTS } from '../src/content/projects.ts';
-import { CAREER } from '../src/content/resume.ts';
+import { CAREER, PROFILE } from '../src/content/resume.ts';
 import { contrastFailures } from './contrast.ts';
 
 // The Career overview lists the stops newest first; the laps themselves run with time.
@@ -70,8 +70,8 @@ test('every route is reachable with the keys alone, without driving', async ({ p
   await press('4', /#\/contact$/);
   await expect(page.getByRole('complementary', { name: 'Contact' })).toBeVisible();
   await press('1', /#\/drive$/);
-  // Escape in Drive goes back to the last place.
-  await press('Escape', /#\/contact$/);
+  // Escape in Drive goes up to the landing.
+  await press('Escape', /#\/$/);
   await press('3', /#\/projects$/);
   await press('1', /#\/drive$/);
 });
@@ -82,20 +82,27 @@ test('Tab reaches every control, in a sensible order, and each shows its focus',
   // Several pages or many moves, each drawn on the CPU.
   test.slow();
   const dock = ['Drive', 'Career', 'Projects', 'Contact'];
+  // At a place the corner's name and title come first: a link back to the landing.
+  const name = PROFILE.name;
   const laps = CAREER.map((s, i) => `Lap ${i + 1}: ${s.role}, ${s.organisation}`.slice(0, 40));
   for (const [path, expected] of [
-    // The default view is Career, open at the current role, the last lap: Next is off.
-    ['/', ['Keys', 'About', 'Plain resume', ...dock, ...laps, 'Previous', 'Close']],
+    // Career open at the current role, the last lap: Next is off. The landing's own order is
+    // in landing.spec.ts.
+    [
+      `/#/career/${CAREER.at(-1)!.id}`,
+      [name, 'Keys', 'About', 'Plain resume', ...dock, ...laps, 'Previous', 'Close'],
+    ],
     // Drive: the dock, then the mini-map's three places.
     ['/#/drive', ['Keys', 'About', 'Plain resume', ...dock, 'Career', 'Projects', 'Contact']],
     [
       '/#/career/hovrtek',
-      ['Keys', 'About', 'Plain resume', ...dock, ...laps, 'Previous', 'Next', 'Close'],
+      [name, 'Keys', 'About', 'Plain resume', ...dock, ...laps, 'Previous', 'Next', 'Close'],
     ],
-    ['/#/projects', ['Keys', 'About', 'Plain resume', ...dock, PROJECTS[0]!.title]],
+    ['/#/projects', [name, 'Keys', 'About', 'Plain resume', ...dock, PROJECTS[0]!.title]],
     [
       '/#/contact',
       [
+        name,
         'Keys',
         'About',
         'Plain resume',

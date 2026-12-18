@@ -4,7 +4,7 @@ import { Suspense, lazy, useCallback, useEffect, useRef, useSyncExternalStore } 
 import { CHASE } from '../core/chase.ts';
 import { PALETTE } from '../core/palette.ts';
 import { FOG } from '../core/sky.ts';
-import { LIT, LOOK_ON } from '../state/look.ts';
+import { LIT } from '../state/look.ts';
 import type { Stick } from '../core/steering.ts';
 import {
   sceneVisibility,
@@ -47,8 +47,9 @@ function announceFirstFrames() {
   requestAnimationFrame(() => requestAnimationFrame(setSceneDrawn));
 }
 
-/** The lit look under trial (`?look`): its own chunk, so the page as shipped does not carry it. */
 import { CameraHold } from './CameraHold.tsx';
+
+/** The lit look's post-processing: its own chunk, loaded only on a tier that draws it. */
 const Look = lazy(() => import('./Look.tsx'));
 
 /** `?perf` shows draw calls and frame times over the scene. */
@@ -97,18 +98,18 @@ export default function Scene({ stick }: { stick: Stick }) {
         <NameSign />
         <Trackside />
         <Boards />
-        {LOOK_ON && <Gates />}
-        {LOOK_ON && <Monogram />}
-        {LOOK_ON && <Fins />}
-        {LOOK_ON && <Ramp />}
-        {LOOK_ON && <BoostStrip />}
+        <Gates />
+        <Monogram />
+        <Fins />
+        <Ramp />
+        <BoostStrip />
         <Overture />
         <Driver stick={stick} />
         <CameraDirector />
         <ContextWatch />
         <QualityGovernor />
         <CompileAhead />
-        {LOOK_ON && <CameraHold />}
+        <CameraHold />
         {LIT && (
           <Suspense>
             <Look />

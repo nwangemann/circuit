@@ -23,7 +23,6 @@ import { TWINKLE, flagWave, flashLevel } from '../core/motion.ts';
 import { PALETTE } from '../core/palette.ts';
 import { MASTS, TYRE_WALL, mastSpots, treeSpots, tyreWall, type Spot } from '../core/scatter.ts';
 import { seededRandom } from '../core/sky.ts';
-import { LANDING_ON, LOOK_ON } from '../state/look.ts';
 import { show } from '../state/overture.ts';
 import { useShow } from './useShow.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
@@ -95,7 +94,7 @@ const GANTRY_PARTS = {
   flag: [1.5, 0.9] as readonly [number, number],
   flagSegments: 8,
   /**
-   * The start lamps of the lit look: a dark bar hung under the beam, flush with the face the
+   * The start lamps: a dark bar hung under the beam, flush with the face the
    * grid sees, and seven red lamps along it.
    */
   lampBar: [7, 0.7, 0.15] as V3,
@@ -119,15 +118,10 @@ function gantryFrame() {
   const bar = lampBarAt();
   const hangerY = g.beamY - g.beam[1] / 2 - g.lampBarDrop / 2;
   const hangerX = g.lampBar[0] / 2 - 0.4;
-  const startLamps: Part[] = LOOK_ON
-    ? [
-        box(g.lampBar, bar, PALETTE.carDark),
-        box([0.12, g.lampBarDrop, 0.12], [hangerX, hangerY, bar[2]], PALETTE.carDark),
-        box([0.12, g.lampBarDrop, 0.12], [-hangerX, hangerY, bar[2]], PALETTE.carDark),
-      ]
-    : [];
   return mergeParts([
-    ...startLamps,
+    box(g.lampBar, bar, PALETTE.carDark),
+    box([0.12, g.lampBarDrop, 0.12], [hangerX, hangerY, bar[2]], PALETTE.carDark),
+    box([0.12, g.lampBarDrop, 0.12], [-hangerX, hangerY, bar[2]], PALETTE.carDark),
     box(g.post, [g.span, g.post[1] / 2, 0], PALETTE.carDark),
     box(g.post, [-g.span, g.post[1] / 2, 0], PALETTE.carDark),
     box(g.beam, [0, g.beamY, 0], PALETTE.carDark),
@@ -151,7 +145,6 @@ function gantryLamps() {
     colour: PALETTE.lampOn,
     at: [x, g.beamY + g.beam[1] / 2 + g.lampR, 0],
   }));
-  if (!LOOK_ON) return mergeParts(top);
   const bar = lampBarAt();
   const start = g.startLampXs.map((x): Part => ({
     geometry: new SphereGeometry(g.startLampR, 12, 8),
@@ -167,7 +160,6 @@ function gantryLamps() {
  * mesh's colours with every lamp on.
  */
 function lightStartLamps(lamps: BufferGeometry, lit: Float32Array): void {
-  if (!LANDING_ON || !LOOK_ON) return;
   const colours = lamps.getAttribute('color');
   const top = GANTRY_PARTS.lampXs.length;
   const each = colours.count / (top + show.lamps.length);
@@ -190,7 +182,7 @@ const PAINT = { boosted: true } as const;
 /**
  * The start gantry over the start line (`GANTRY`): two posts and a beam, five lamps along the
  * top, the monogram on the face the cars drive toward, and a flag waving on a staff on each
- * post (still under reduced motion). With the lit look, seven red start lamps hang under the beam.
+ * post (still under reduced motion). Seven red start lamps hang under the beam.
  */
 function Gantry() {
   const g = GANTRY_PARTS;
@@ -337,7 +329,7 @@ function seatCrowd(mesh: InstancedMesh, t: number | null): void {
   mesh.instanceMatrix.needsUpdate = true;
 }
 
-/** The spectators who hold up a light, in the lit look. */
+/** The spectators who hold up a light. */
 const FLASHERS = SEATS.filter((_, i) => i % TWINKLE.every === 3);
 const flash = new Color();
 
@@ -363,7 +355,7 @@ function flashCrowd(geometry: BufferGeometry, t: number, still: boolean): void {
 }
 
 /**
- * The crowd's twinkle, in the lit look: small lights that flash here and there in the stand.
+ * The crowd's twinkle: small lights that flash here and there in the stand.
  * Dark under reduced motion.
  */
 function Twinkle() {
@@ -407,7 +399,7 @@ function Grandstand() {
       <instancedMesh ref={crowd} args={[HEAD, undefined, SEATS.length]}>
         <meshLambertMaterial />
       </instancedMesh>
-      {LOOK_ON && <Twinkle />}
+      <Twinkle />
     </group>
   );
 }

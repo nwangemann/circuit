@@ -5,27 +5,23 @@ import { CAREER } from '../src/content/resume.ts';
 const LAST = CAREER.length - 1;
 const stopAt = (i: number) => new RegExp(`#/career/${CAREER[i]!.id}$`);
 
-test('the site opens on Career at the current role, adding nothing to history', async ({
-  page,
-}) => {
+test('Career opens at the current role, adding nothing to history', async ({ page }) => {
   // One entry before the site, so one press of Back must leave it.
   await page.goto('about:blank');
-  await page.goto('/');
+  await page.goto(`/#/career/${CAREER[LAST]!.id}`);
   await expect(page.getByRole('complementary', { name: 'Career stop' })).toBeVisible();
   await expect(page.locator('p[role=status]')).toHaveText(/stop 7 of 7$/);
   await expect(
     page.getByRole('complementary', { name: 'Career stop' }).getByRole('heading', { level: 2 }),
   ).toHaveText(CAREER[LAST]!.role);
-  // The bare address is left as it is.
-  expect(new URL(page.url()).hash).toBe('');
+  // The canonical address is left as it is.
+  expect(new URL(page.url()).hash).toBe(`#/career/${CAREER[LAST]!.id}`);
   await page.goBack();
   await expect(page).toHaveURL('about:blank');
 });
 
-test('the keys move through the sections, into Drive and back to the last place', async ({
-  page,
-}) => {
-  await page.goto('/?perf');
+test('the keys move through the sections, into Drive and up to the landing', async ({ page }) => {
+  await page.goto(`/?perf#/career/${CAREER[LAST]!.id}`);
   // The perf overlay's <output> is a status too: take the status line itself.
   const status = page.locator('p[role=status]');
   await expect(status).toHaveText(/stop 7 of 7$/);
@@ -38,12 +34,13 @@ test('the keys move through the sections, into Drive and back to the last place'
     ['ArrowRight', stopAt(LAST - 1), /stop 6 of 7$/],
     ['Escape', /#\/career$/, /^Career: all 7 stops/],
     ['Escape', /#\/drive$/, /^Drive/],
-    // Escape in Drive goes back to the last place.
-    ['Escape', /#\/career$/, /^Career: all 7 stops/],
+    // Escape in Drive goes up to the landing.
+    ['Escape', /#\/$/, /^Start/],
     ['1', /#\/drive$/, /^Drive/],
     ['4', /#\/contact$/, /^Contact/],
     ['1', /#\/drive$/, /^Drive/],
-    ['Escape', /#\/contact$/, /^Contact/],
+    ['Escape', /#\/$/, /^Start/],
+    ['4', /#\/contact$/, /^Contact/],
   ];
   for (const [key, address, said] of steps) {
     await page.keyboard.press(key);

@@ -17,7 +17,6 @@ import { setFocus } from '../state/focus.ts';
 import { setResetHandler } from '../state/commands.ts';
 import { KNOWN, entryFor } from '../state/known.ts';
 import { lap } from '../state/lap.ts';
-import { LOOK_ON } from '../state/look.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
 import { markMoved } from '../state/moved.ts';
 import { currentRoute, go } from '../state/route.ts';
@@ -59,8 +58,7 @@ function makeSession(): Session {
 
 /** The session's context, one object reused every frame. */
 function makeContext() {
-  // The ramp and the boost strip are there with the lit look only (`Scene.tsx`).
-  return { known: KNOWN, reduced: false, ramp: LOOK_ON };
+  return { known: KNOWN, reduced: false, ramp: true };
 }
 
 function setReduced(ctx: { reduced: boolean }, reduced: boolean): void {

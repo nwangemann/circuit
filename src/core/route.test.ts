@@ -21,10 +21,9 @@ const known: Known = {
 
 describe('parseRoute', () => {
   it('reads every kind of link', () => {
-    // A bare address is the default view: Career, open at the current role (the last lap).
-    const current = { space: 'career', stop: 'lead' };
-    expect(parseRoute('', known)).toEqual(current);
-    expect(parseRoute('#/', known)).toEqual(current);
+    // A bare address is the default view: the landing.
+    expect(parseRoute('', known)).toBe(LANDING);
+    expect(parseRoute('#/', known)).toBe(LANDING);
     expect(parseRoute('#/drive', known)).toEqual(DRIVE);
     expect(parseRoute('#/Drive/', known)).toEqual(DRIVE);
     expect(parseRoute('#/career', known)).toEqual({ space: 'career', stop: null });
@@ -42,55 +41,35 @@ describe('parseRoute', () => {
   });
 
   it('falls back instead of failing', () => {
-    expect(parseRoute('#/saloon', known)).toEqual(defaultRoute(known));
+    expect(parseRoute('#/saloon', known)).toEqual(defaultRoute());
     expect(parseRoute('#/career/nowhere', known)).toEqual({ space: 'career', stop: null });
-    expect(parseRoute('#/%E0%A4%A', known)).toEqual(defaultRoute(known));
-  });
-
-  it('opens the Career overview by default when there are no stops', () => {
-    expect(defaultRoute({ stops: [], projects: [] })).toEqual({ space: 'career', stop: null });
+    expect(parseRoute('#/%E0%A4%A', known)).toEqual(defaultRoute());
   });
 });
 
 describe('the landing', () => {
-  it('is the default view only where it is switched on', () => {
+  it('is the default view', () => {
     for (const hash of ['', '#', '#/', '#/nowhere', '#/%E0%A4%A']) {
-      expect(parseRoute(hash, known, true)).toBe(LANDING);
-      expect(parseRoute(hash, known)).toEqual({ space: 'career', stop: 'lead' });
+      expect(parseRoute(hash, known)).toBe(LANDING);
     }
-    expect(defaultRoute(known, true)).toBe(LANDING);
-    expect(defaultRoute(known).space).toBe('career');
-  });
-
-  it('leaves every other link as it is', () => {
-    for (const hash of [
-      '#/drive',
-      '#/career',
-      '#/career/hovrtek',
-      '#/projects/fore',
-      '#/contact',
-    ]) {
-      expect(parseRoute(hash, known, true)).toEqual(parseRoute(hash, known));
-    }
+    expect(defaultRoute()).toBe(LANDING);
   });
 
   it('has the bare address as its link, and reads back from it', () => {
     expect(formatRoute(LANDING)).toBe('#/');
-    expect(parseRoute(formatRoute(LANDING), known, true)).toBe(LANDING);
+    expect(parseRoute(formatRoute(LANDING), known)).toBe(LANDING);
     expect(sameRoute(LANDING, { space: 'landing' })).toBe(true);
     expect(sameRoute(LANDING, DRIVE)).toBe(false);
   });
 
   it('is the top: Escape goes place, Drive, landing, and stays there', () => {
-    expect(parentRoute({ space: 'career', stop: 'lead' }, true)).toEqual({
+    expect(parentRoute({ space: 'career', stop: 'lead' })).toEqual({
       space: 'career',
       stop: null,
     });
-    expect(parentRoute({ space: 'contact' }, true)).toEqual(DRIVE);
-    expect(parentRoute(DRIVE, true)).toBe(LANDING);
-    expect(parentRoute(LANDING, true)).toBe(LANDING);
-    // Where it is switched off, Drive is still the top.
-    expect(parentRoute(DRIVE)).toEqual(DRIVE);
+    expect(parentRoute({ space: 'contact' })).toEqual(DRIVE);
+    expect(parentRoute(DRIVE)).toBe(LANDING);
+    expect(parentRoute(LANDING)).toBe(LANDING);
   });
 
   it('has no items to step through', () => {
@@ -123,11 +102,10 @@ describe('moving around', () => {
     ]);
   });
 
-  it('goes up one level at a time and ends at Drive', () => {
+  it('goes up one level at a time', () => {
     expect(parentRoute({ space: 'career', stop: 'lead' })).toEqual({ space: 'career', stop: null });
     expect(parentRoute({ space: 'projects', project: null })).toEqual(DRIVE);
     expect(parentRoute({ space: 'contact' })).toEqual(DRIVE);
-    expect(parentRoute(DRIVE)).toEqual(DRIVE);
   });
 
   it('walks the career line and stops at both ends', () => {

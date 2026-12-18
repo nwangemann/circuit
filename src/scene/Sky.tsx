@@ -14,7 +14,6 @@ import {
 import { PALETTE } from '../core/palette.ts';
 import {
   AFTERGLOW,
-  GLOW,
   QUARTERS,
   SKY_RADIUS,
   SKY_STOPS,
@@ -24,7 +23,6 @@ import {
   moonDirections,
   type GlowLobe,
 } from '../core/sky.ts';
-import { LOOK_ON } from '../state/look.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
 
 const RAD = Math.PI / 180;
@@ -215,7 +213,7 @@ const lobeVector = (l: GlowLobe) =>
   );
 
 function skyMaterial() {
-  const lobes: readonly GlowLobe[] = LOOK_ON ? [...AFTERGLOW.lobes, QUARTERS.west] : [GLOW];
+  const lobes: readonly GlowLobe[] = [...AFTERGLOW.lobes, QUARTERS.west];
   const { clouds, moon } = AFTERGLOW;
   const { south, east } = QUARTERS;
   const dirs = moonDirections();
@@ -224,7 +222,7 @@ function skyMaterial() {
       STOPS: SKY_STOPS.length,
       LOBES: lobes.length,
       LIT_BY: AFTERGLOW.litBy,
-      ...(LOOK_ON ? { AFTERGLOW: 1 } : {}),
+      AFTERGLOW: 1,
     },
     uniforms: {
       uColours: { value: SKY_STOPS.map((s) => new Color(PALETTE[s.colour])) },
@@ -304,8 +302,8 @@ function starMaterial() {
         value: new Vector4(
           Math.cos(east.outerDeg * RAD),
           Math.cos(east.innerDeg * RAD),
-          LOOK_ON ? Math.sin(east.minElevationDeg * RAD) : floor,
-          LOOK_ON ? Math.sin(east.fullElevationDeg * RAD) : full,
+          Math.sin(east.minElevationDeg * RAD),
+          Math.sin(east.fullElevationDeg * RAD),
         ),
       },
     },
@@ -320,9 +318,7 @@ function starMaterial() {
 }
 
 function starGeometry() {
-  const field = LOOK_ON
-    ? createStarfield(AFTERGLOW.stars, 1, QUARTERS.east)
-    : createStarfield(STARS.count);
+  const field = createStarfield(AFTERGLOW.stars, 1, QUARTERS.east);
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new BufferAttribute(field.positions, 3));
   geometry.setAttribute('aSize', new BufferAttribute(field.sizes, 1));
@@ -335,7 +331,7 @@ function starGeometry() {
  * glow low toward −Z behind the name sign, and stars that come out higher up. It is drawn on a
  * sphere that moves with the camera, so it shows no parallax, and it ignores fog and tone
  * mapping, so its colours are the palette's own. Under reduced motion the stars do not twinkle.
- * With the lit look (`?look`) it is the afterglow: three lobes of sunset behind the sign, slow
+ * It is the afterglow: three lobes of sunset behind the sign, slow
  * streaks of cloud that catch it, a crescent moon and more stars; and each other heading has its
  * own sky (`QUARTERS`): a cold band in the west, slow aurora in the south (still under reduced
  * motion), and the darkest sky with the most stars in the east.

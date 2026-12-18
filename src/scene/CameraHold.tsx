@@ -9,7 +9,7 @@ const HELD_CAMERA = (() => {
 })();
 
 /**
- * For judging a frame the site's own camera never takes: `?look&cam=x,y,z,tx,ty,tz` holds the
+ * For judging a frame the site's own camera never takes: `?cam=x,y,z,tx,ty,tz` holds the
  * camera there, after the director has placed it, on every tier. Renders nothing.
  */
 export function CameraHold() {

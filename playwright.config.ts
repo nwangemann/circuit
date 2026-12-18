@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
-// Smoke tests run against the production build, served by `vite preview`.
+// Smoke tests run against the production build, served by `vite preview`. The browser draws
+// WebGL on a software renderer, so the site picks its low quality tier: these tests run the low tier.
 export default defineConfig({
   testDir: 'e2e',
   // The measurements in e2e/perf (`npm run perf`) and the base-path tests in e2e/pages

@@ -32,7 +32,7 @@ import {
 import { TRACK, TRACK_HALF_WIDTH, trackLength } from '../core/track.ts';
 import { useFrame } from '@react-three/fiber';
 import { GRASS_LOOK, ROAD, streaksPerLap } from '../core/look.ts';
-import { GRASS_ON, LANDING_ON, LOOK_ON } from '../state/look.ts';
+import { GRASS_ON } from '../state/look.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
 import { hasMoved } from '../state/moved.ts';
 import { clock, show } from '../state/overture.ts';
@@ -417,8 +417,8 @@ function LitGrass() {
  * the paddock pad, the tower pad and their links), in flat colours; and the paint on it: white
  * edge lines round the lap, the outline of each round place area and the two direction arrows that show which
  * way the lap is driven as the car leaves the garage (one mesh together), the chequered start
- * line at the gantry and the grid slot. With the lit look the grass is mown in stripes and wet
- * with dew, and a faint light runs along the edge lines the way the lap is driven.
+ * line at the gantry and the grid slot. A faint light runs along the edge lines the way the lap
+ * is driven; on the tiers that draw it the grass is mown in stripes and wet with dew.
  */
 export function Ground() {
   const geometry = useMemo(() => makeGround(), []);
@@ -465,8 +465,8 @@ export function Ground() {
         />
       </mesh>
       <StartAndGrid />
-      {LANDING_ON && <TrackPulse />}
-      {LOOK_ON && <EdgeLight />}
+      <TrackPulse />
+      <EdgeLight />
     </>
   );
 }

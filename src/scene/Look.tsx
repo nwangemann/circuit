@@ -133,7 +133,7 @@ function boostUnlit(root: Object3D): void {
 }
 
 /**
- * The lit look, under trial with `?look`: the scene is drawn into a half-float target, bright
+ * The lit look, on the tiers that draw it: the scene is drawn into a half-float target, bright
  * things bleed light (three's own bloom pass), and a last pass applies the tone curve and the
  * vignette. Takes over the drawing from React Three Fiber. Renders nothing itself.
  */

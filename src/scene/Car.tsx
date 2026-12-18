@@ -16,7 +16,6 @@ import { CAR_LOOK, createCarLook, stepCarLook } from '../core/carLook.ts';
 import { rearBreath } from '../core/motion.ts';
 import { PALETTE } from '../core/palette.ts';
 import { carPose } from '../state/carPose.ts';
-import { LOOK_ON } from '../state/look.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
 import { environmentTexture } from './environmentTexture.ts';
 import { shadowDiscTexture } from './glowTexture.ts';
@@ -143,17 +142,13 @@ function wheelGeometry(w: (typeof WHEELS)[number]): BufferGeometry {
 function makeMaterials() {
   return {
     parts: new MeshLambertMaterial({ vertexColors: true }),
-    // The body: glossy in the lit look, mirroring a small painted sky. The tyres stay matt.
-    body: new MeshLambertMaterial(
-      LOOK_ON
-        ? {
-            vertexColors: true,
-            envMap: environmentTexture(),
-            combine: AddOperation,
-            reflectivity: GLOSS,
-          }
-        : { vertexColors: true },
-    ),
+    // The body: glossy, mirroring a small painted sky. The tyres stay matt.
+    body: new MeshLambertMaterial({
+      vertexColors: true,
+      envMap: environmentTexture(),
+      combine: AddOperation,
+      reflectivity: GLOSS,
+    }),
     brake: new MeshBasicMaterial({
       color: PALETTE.brake,
       transparent: true,
@@ -211,7 +206,7 @@ export function Car() {
       steers.current[i]?.rotation.set(0, w.front ? look.wheelYaw : 0, 0);
       spins.current[i]?.rotation.set(w.front ? look.frontSpin : look.rearSpin, 0, 0);
     });
-    const rest = LOOK_ON ? rearBreath(clock.elapsedTime, prefersReducedMotion()) : BRAKE_DIM;
+    const rest = rearBreath(clock.elapsedTime, prefersReducedMotion());
     setBrake(m.brake, look.brakeLit, rest);
   }, CAR_PRIORITY);
 

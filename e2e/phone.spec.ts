@@ -2,6 +2,7 @@
 // One check reads an element's scroll width in the page, so this file needs the DOM types.
 import { expect, test, type Locator } from '@playwright/test';
 import { PROJECTS } from '../src/content/projects.ts';
+import { CAREER } from '../src/content/resume.ts';
 import { contrastFailures } from './contrast.ts';
 
 // On a phone (375 × 812, touch): nothing in the interface overlaps, every target is large
@@ -39,10 +40,10 @@ async function expectThumbSized(controls: Locator) {
   }
 }
 
-test('the first view: the current role in a sheet, the corner links and the dock stay apart and inside', async ({
+test('the current role in a sheet: the corner links and the dock stay apart and inside', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto(`/#/career/${CAREER.at(-1)!.id}`);
   const dock = page.getByRole('navigation', { name: 'Sections' });
   await expect(dock).toBeVisible();
   await expect(page.locator('.resume-layer')).toHaveCount(0);

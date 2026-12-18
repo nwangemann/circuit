@@ -1,7 +1,6 @@
 import { flushSync } from 'react-dom';
 import { defaultRoute, formatRoute, parseRoute, sameRoute, type Route } from '../core/route.ts';
 import { KNOWN } from './known.ts';
-import { LANDING_ON } from './look.ts';
 import { prefersReducedMotion } from './motion.ts';
 
 /**
@@ -10,7 +9,7 @@ import { prefersReducedMotion } from './motion.ts';
  * writes the address for moves made inside the app. A tiny external store, read with
  * `useSyncExternalStore`; the route object keeps its identity until the route changes.
  */
-let route: Route = defaultRoute(KNOWN, LANDING_ON);
+let route: Route = defaultRoute();
 /** The last place open before Drive, where Escape in Drive returns. */
 let place: Route = route;
 let started = false;
@@ -23,7 +22,7 @@ function canonicalise() {
   const link = formatRoute(route);
   const { hash } = window.location;
   // A bare address is already the default view: leave it clean.
-  if (hash === link || (hash === '' && sameRoute(route, defaultRoute(KNOWN, LANDING_ON)))) return;
+  if (hash === link || (hash === '' && sameRoute(route, defaultRoute()))) return;
   window.history.replaceState(window.history.state, '', link);
 }
 
@@ -56,7 +55,7 @@ function change(next: Route) {
 }
 
 function onHashChange() {
-  const next = parseRoute(window.location.hash, KNOWN, LANDING_ON);
+  const next = parseRoute(window.location.hash, KNOWN);
   if (!sameRoute(next, route)) change(next);
   canonicalise();
 }
@@ -64,7 +63,7 @@ function onHashChange() {
 function start() {
   if (started) return;
   started = true;
-  route = parseRoute(window.location.hash, KNOWN, LANDING_ON);
+  route = parseRoute(window.location.hash, KNOWN);
   remember(route);
   canonicalise();
   window.addEventListener('hashchange', onHashChange);

@@ -604,24 +604,18 @@ html.scene-loading .scene-loader {
     calc(0.9rem + env(safe-area-inset-left));
   text-shadow: 0 1px 2px rgb(0 0 0 / 50%);
   pointer-events: none;
+  /* Its backdrop, on the block itself so the text is measured against it: solid behind the
+     text and the link's focus ring (4px out), fading out across the rest of the right and
+     bottom padding. */
+  background: color-mix(in srgb, var(--panel) 84%, transparent);
+  mask-image:
+    linear-gradient(to right, #000 calc(100% - 1.75rem + 4px), transparent),
+    linear-gradient(to bottom, #000 calc(100% - 0.7rem + 4px), transparent);
+  mask-composite: intersect;
 }
 
 .title-block p {
   margin: 0;
-}
-
-/* Its backdrop: solid behind the text, fading out across the right and
-   bottom padding. */
-.title-block::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: color-mix(in srgb, var(--panel) 84%, transparent);
-  mask-image:
-    linear-gradient(to right, #000 calc(100% - 1.75rem), transparent),
-    linear-gradient(to bottom, #000 calc(100% - 0.7rem), transparent);
-  mask-composite: intersect;
 }
 
 .title-name {
@@ -636,7 +630,7 @@ html.scene-loading .scene-loader {
   font-weight: 600;
 }
 
-/* With the landing, the name and title are one link back to it. */
+/* The name and title are one link back to the landing. */
 .title-link {
   display: block;
   color: var(--text);

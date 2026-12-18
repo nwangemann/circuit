@@ -9,8 +9,20 @@ const OTHER_TITLES = CURRENT.role.replace(`${PROFILE.title}, `, '');
 // Reduced motion: the opening show does not play, so the card shows at once.
 test.use({ reducedMotion: 'reduce' });
 
+test('the site opens on the landing, adding nothing to history', async ({ page }) => {
+  // One entry before the site, so one press of Back must leave it.
+  await page.goto('about:blank');
+  await page.goto('/');
+  await expect(page.getByRole('region', { name: 'Introduction' })).toBeVisible();
+  await expect(page.locator('p[role=status]')).toHaveText(/^Start/);
+  // The bare address is left as it is.
+  expect(new URL(page.url()).hash).toBe('');
+  await page.goBack();
+  await expect(page).toHaveURL('about:blank');
+});
+
 test('the landing shows the title card, with the dock as its destinations', async ({ page }) => {
-  await page.goto('/?landing&perf');
+  await page.goto('/?perf');
   const card = page.getByRole('region', { name: 'Introduction' });
   await expect(card).toBeVisible();
   await expect(card).not.toContainText('Interactive resume');
@@ -38,7 +50,7 @@ test('the landing shows the title card, with the dock as its destinations', asyn
 });
 
 test('a destination leaves the landing and the dock goes back to the foot', async ({ page }) => {
-  await page.goto('/?landing&perf');
+  await page.goto('/?perf');
   await expect(page.locator('output.perf')).toHaveAttribute('data-frames', /[1-9]/);
   await page.keyboard.press('2');
   await expect(page).toHaveURL(new RegExp(`#/career/${CURRENT.id}$`));
@@ -56,7 +68,7 @@ test.describe('while the opening show plays', () => {
   test.use({ reducedMotion: 'no-preference' });
 
   test('only the plain resume link shows in the corner', async ({ page }) => {
-    await page.goto('/?landing&show=2');
+    await page.goto('/?show=2');
     await expect(page.locator('html')).toHaveAttribute('data-show-playing', '');
     await expect(page.getByRole('link', { name: 'Plain resume' })).toBeVisible();
     await expect(page.getByRole('button', { name: /Keys/ })).toBeHidden();

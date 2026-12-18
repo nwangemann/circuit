@@ -5,7 +5,6 @@ import { KERB, kerbPieces, type KerbPiece } from '../core/kerbs.ts';
 import { ROAD, kerbGlow } from '../core/look.ts';
 import { PALETTE } from '../core/palette.ts';
 import { carPose } from '../state/carPose.ts';
-import { LOOK_ON } from '../state/look.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
 
 function place(mesh: InstancedMesh | null, pieces: readonly KerbPiece[]) {
@@ -17,7 +16,7 @@ function place(mesh: InstancedMesh | null, pieces: readonly KerbPiece[]) {
     dummy.updateMatrix();
     mesh.setMatrixAt(i, dummy.matrix);
     // The instance colours exist from the first frame, so lighting a block compiles nothing.
-    if (LOOK_ON) mesh.setColorAt(i, WHITE);
+    mesh.setColorAt(i, WHITE);
   });
   mesh.instanceMatrix.needsUpdate = true;
   mesh.computeBoundingSphere();
@@ -71,7 +70,7 @@ export function Kerbs() {
     [red, white],
   );
   useFrame((_, delta) => {
-    if (!LOOK_ON || prefersReducedMotion()) return;
+    if (prefersReducedMotion()) return;
     answer(redMesh.current, red, glow[0], delta);
     answer(whiteMesh.current, white, glow[1], delta);
   });
