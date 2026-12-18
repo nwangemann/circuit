@@ -239,6 +239,20 @@ export function nearestOnTrack<T extends TrackNearest>(x: number, z: number, out
   return out;
 }
 
+const lateralAim: TrackPose = { x: 0, z: 0, heading: 0 };
+
+/**
+ * Metres right of the centre line (negative: left) of a point whose nearest place is `n` (from
+ * `nearestOnTrack`). On the main straight, heading π, positive is +X, the apron's side.
+ */
+export function lateralOf(x: number, z: number, n: { index: number; along: number }): number {
+  poseAt(n.along, lateralAim);
+  return (
+    (x - lateralAim.x) * -Math.cos(lateralAim.heading) +
+    (z - lateralAim.z) * Math.sin(lateralAim.heading)
+  );
+}
+
 const gridSpot = poseAt(-GRID_BACK, { x: 0, z: 0, heading: 0 });
 
 /**

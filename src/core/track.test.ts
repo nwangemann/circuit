@@ -3,6 +3,7 @@ import {
   TRACK,
   TRACK_HALF_WIDTH,
   TRACK_POINTS,
+  lateralOf,
   nearestOnTrack,
   poseAt,
   trackLength,
@@ -136,5 +137,20 @@ describe('trackOutline', () => {
     expect(d.match(/L/g)).toHaveLength(COUNT - 1);
     expect(d).not.toMatch(/NaN|e-/);
     expect(trackOutline()).toBe(d);
+  });
+});
+
+describe('lateralOf', () => {
+  it('is positive on the +X side of the main straight, the apron side', () => {
+    const p = poseAt(trackLength * 0.02, pose());
+    expect(turn(p.heading, Math.PI)).toBeLessThan(0.3);
+    const n = nearest();
+    for (const side of [3, -3]) {
+      const px = p.x + side;
+      nearestOnTrack(px, p.z, n);
+      const lat = lateralOf(px, p.z, n);
+      expect(Math.sign(lat)).toBe(Math.sign(side));
+      expect(Math.abs(lat)).toBeGreaterThan(2.5);
+    }
   });
 });
