@@ -70,3 +70,43 @@ export function wetMirror(cos: number): number {
   const c = Math.min(1, Math.max(0, cos));
   return WET_LOOK.facing + WET_LOOK.grazing * (1 - c) ** 3;
 }
+
+/**
+ * Light in the air, for the lit look: the cone of lit air under each floodlight, the motes in
+ * it, the garage's light on the apron, and the mist over the ground. `scene/Atmosphere.tsx`
+ * draws with them.
+ */
+export const AIR = {
+  cone: {
+    /** From the lamp to the cone's foot, and the foot's radius, metres. */
+    length: 16,
+    radius: 6,
+    /** How far the cone leans toward the track for each metre it falls. */
+    lean: 0.55,
+    /** Brightness at the lamp; how fast it fades toward the rim and toward the foot. */
+    strength: 0.16,
+    edge: 1.5,
+    fall: 1.4,
+  },
+  motes: {
+    perCone: 26,
+    /** Size in metres, and the most pixels one may cover however close. */
+    size: 0.07,
+    maxPixels: 6,
+    strength: 0.9,
+    /** How far a mote wanders from its place, metres. */
+    drift: 0.5,
+    seed: 11,
+  },
+  /** The garage's light on the apron, as a share of the lamp colour at the opening. */
+  spill: 0.35,
+  mist: {
+    /** Two flat layers at these heights, this many metres square. */
+    heights: [0.5, 1.1],
+    size: 520,
+    /** A patch's span in metres, its brightness, and its drift in metres a second. */
+    span: 38,
+    strength: 0.07,
+    drift: 0.6,
+  },
+} as const;

@@ -84,6 +84,20 @@ export function isWet(x: number, z: number): boolean {
   return x >= s.minX && x <= s.maxX && z >= s.minZ && z <= s.maxZ;
 }
 
+/**
+ * The garage's light on the apron in the lit look: a wedge on the ground from the opening
+ * (`x`, between `minZ` and `maxZ`), `reach` metres toward the track, wider by `spread` each side
+ * at its far end.
+ */
+export const SPILL = {
+  x: GARAGE.x - GARAGE.deep / 2,
+  minZ: GARAGE.z - GARAGE.wide / 2 + GARAGE.wall,
+  maxZ: GARAGE.z + GARAGE.wide / 2 - GARAGE.wall,
+  reach: 18,
+  spread: 5,
+  y: 0.027,
+} as const;
+
 const nearestScratch: TrackNearest = { index: 0, distance: 0, along: 0 };
 
 /**

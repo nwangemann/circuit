@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LOOK, WET_LOOK, shoulder, vignetteAt, wetMirror } from './look.ts';
+import { AIR, LOOK, WET_LOOK, shoulder, vignetteAt, wetMirror } from './look.ts';
 
 describe('shoulder', () => {
   it('leaves colours up to the knee unchanged', () => {
@@ -41,5 +41,17 @@ describe('wetMirror', () => {
   it('lies between the tarmac and the paint', () => {
     expect(WET_LOOK.y).toBeGreaterThan(0.02);
     expect(WET_LOOK.y).toBeLessThan(0.03);
+  });
+});
+
+describe('AIR', () => {
+  it("keeps the cones off the ground and the mist under the car's wing", () => {
+    // A mast is 14 m high: the cone's foot stays above the tarmac.
+    expect(AIR.cone.length / Math.hypot(1, AIR.cone.lean)).toBeLessThan(14.4);
+    for (const y of AIR.mist.heights) expect(y).toBeLessThan(1.25);
+  });
+  it('adds only a little light', () => {
+    expect(AIR.cone.strength * LOOK.boost).toBeLessThan(LOOK.threshold);
+    expect(AIR.mist.strength).toBeLessThan(0.15);
   });
 });

@@ -18,6 +18,7 @@ import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { LOOK } from '../core/look.ts';
 import { WET_ON } from '../state/look.ts';
+import { Atmosphere } from './Atmosphere.tsx';
 import { WetMirror } from './Wet.tsx';
 
 /** After everything else in the frame. A positive priority also hands the drawing to this. */
@@ -167,5 +168,10 @@ export default function Look() {
     gl.setRenderTarget(null);
     pipeline.quad.render(gl);
   }, DRAW_PRIORITY);
-  return WET_ON ? <WetMirror /> : null;
+  return (
+    <>
+      <Atmosphere />
+      {WET_ON && <WetMirror />}
+    </>
+  );
 }

@@ -36,6 +36,7 @@ import {
   GRID_POSE,
   PADDOCK,
   PAVED,
+  SPILL,
   WET,
   isWet,
   PLACE_BOXES,
@@ -654,5 +655,14 @@ describe('the wet ground', () => {
       expect(x - TRACK_HALF_WIDTH).toBeGreaterThan(WET.straight.minX);
       expect(x + TRACK_HALF_WIDTH).toBeLessThan(WET.straight.maxX);
     }
+  });
+});
+
+describe("the garage's light on the apron", () => {
+  it('starts at the opening and stays on the apron', () => {
+    expect(SPILL.x).toBe(PAVED.apron.maxX);
+    expect(SPILL.x - SPILL.reach).toBeGreaterThan(PAVED.apron.minX);
+    expect(SPILL.minZ - SPILL.spread).toBeGreaterThan(PAVED.apron.minZ);
+    expect(SPILL.maxZ + SPILL.spread).toBeLessThan(PAVED.apron.maxZ);
   });
 });
