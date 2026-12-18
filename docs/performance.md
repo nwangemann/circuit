@@ -65,6 +65,18 @@ Taken on 2026-12-17 in the development server with `?look`, at 1280 × 720 and 2
 
 The medians did not move by more than the run-to-run spread. Draw calls count both pictures of the scene.
 
+### The lit look's grass
+
+Taken on 2026-12-18 in the development server with `?look`, the camera held at three poses, with the patterned grass and with the flat green (`?grass=off`), turn about, three runs each. The grass is still one surface, so the cost is a little arithmetic for each of its pixels and one draw call for the band beside the track.
+
+| View                        | Frame work, median, flat | Patterned     | Draw calls, flat | Patterned |
+| --------------------------- | ------------------------ | ------------- | ---------------- | --------- |
+| The grid                    | 0.7 to 0.8 ms            | 0.8 ms        | 75               | 76        |
+| Low over the infield        | 0.7 to 0.8 ms            | 0.6 to 0.8 ms | 70               | 71        |
+| The whole circuit from high | 1.0 ms                   | 1.0 ms        | 106              | 107       |
+
+No difference beyond the run-to-run spread. At four times the pixels (2560 × 1440 at 2×), where the GPU and not the display sets the pace, the same views drew 230 to 254 frames in four seconds either way.
+
 ### Triangles and memory
 
 From `?perf` and the browser's own counters, after a forced garbage collection.

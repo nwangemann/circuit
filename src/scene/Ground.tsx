@@ -31,13 +31,14 @@ import {
 } from '../core/ribbon.ts';
 import { TRACK, TRACK_HALF_WIDTH, trackLength } from '../core/track.ts';
 import { useFrame } from '@react-three/fiber';
-import { ROAD, streaksPerLap } from '../core/look.ts';
-import { LANDING_ON, LOOK_ON } from '../state/look.ts';
+import { GRASS_LOOK, ROAD, streaksPerLap } from '../core/look.ts';
+import { GRASS_ON, LANDING_ON, LOOK_ON } from '../state/look.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
 import { hasMoved } from '../state/moved.ts';
 import { clock, show } from '../state/overture.ts';
 import { useShow } from './useShow.ts';
 import { toGeometry } from './flatGeometry.ts';
+import { grassMaterial } from './grassMaterial.ts';
 
 /** The grass, 600 m square, centred on the origin. */
 const GRASS_SIZE = 600;
@@ -48,6 +49,7 @@ const GRASS_SIZE = 600;
  */
 const PAVED_Y = 0.015;
 const TRACK_Y = 0.02;
+const VERGE_OFFSET = -1;
 const PAVED_OFFSET = -2;
 const TRACK_OFFSET = -4;
 /** Paint on the tarmac: edge lines, the start line, the grid slot and the direction arrows. */
@@ -356,12 +358,66 @@ function EdgeLight() {
 }
 
 /**
+ * The darker grass beside the tarmac (`GRASS_LOOK.verge`): a band along each edge of the track,
+ * black at the road's edge and clear at its outer one, so the grass's own pattern shows through.
+ */
+function makeVerge() {
+  const { width, y } = GRASS_LOOK.verge;
+  const geometry = toGeometry(
+    joined(
+      band(TRACK, TRACK_HALF_WIDTH + width, TRACK_HALF_WIDTH, y),
+      band(TRACK, -TRACK_HALF_WIDTH, -TRACK_HALF_WIDTH - width, y),
+    ),
+  );
+  // Two vertices a sample, band after band: the left band's inner edge is its second vertex,
+  // the right band's its first. The fourth number of a colour is how much of it is drawn.
+  const colour = new Float32Array(TRACK.count * 16);
+  for (let i = 0; i < TRACK.count; i++) {
+    colour[(i * 2 + 1) * 4 + 3] = GRASS_LOOK.verge.shade;
+    colour[(TRACK.count * 2 + i * 2) * 4 + 3] = GRASS_LOOK.verge.shade;
+  }
+  geometry.setAttribute('color', new BufferAttribute(colour, 4));
+  return geometry;
+}
+
+/** The grass of the lit look: patterned and wet, with the darker verge along the track. */
+function LitGrass() {
+  const material = useMemo(() => grassMaterial(), []);
+  const verge = useMemo(() => makeVerge(), []);
+  useEffect(
+    () => () => {
+      material.dispose();
+      verge.dispose();
+    },
+    [material, verge],
+  );
+  return (
+    <>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} material={material}>
+        <planeGeometry args={[GRASS_SIZE, GRASS_SIZE]} />
+      </mesh>
+      <mesh geometry={verge}>
+        <meshBasicMaterial
+          vertexColors
+          transparent
+          depthWrite={false}
+          polygonOffset
+          polygonOffsetFactor={VERGE_OFFSET}
+          polygonOffsetUnits={VERGE_OFFSET}
+          userData={{ boosted: true }}
+        />
+      </mesh>
+    </>
+  );
+}
+
+/**
  * The ground: grass, the tarmac ribbon round the lap, and the paved shapes beside it (the apron,
  * the paddock pad, the tower pad and their links), in flat colours; and the paint on it: white
  * edge lines round the lap, the outline of each round place area and the two direction arrows that show which
  * way the lap is driven as the car leaves the garage (one mesh together), the chequered start
- * line at the gantry and the grid slot. With the lit look a faint light runs along the edge lines
- * the way the lap is driven.
+ * line at the gantry and the grid slot. With the lit look the grass is mown in stripes and wet
+ * with dew, and a faint light runs along the edge lines the way the lap is driven.
  */
 export function Ground() {
   const geometry = useMemo(() => makeGround(), []);
@@ -375,10 +431,14 @@ export function Ground() {
   );
   return (
     <>
-      <mesh rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[GRASS_SIZE, GRASS_SIZE]} />
-        <meshLambertMaterial color={PALETTE.grass} />
-      </mesh>
+      {GRASS_ON ? (
+        <LitGrass />
+      ) : (
+        <mesh rotation={[-Math.PI / 2, 0, 0]}>
+          <planeGeometry args={[GRASS_SIZE, GRASS_SIZE]} />
+          <meshLambertMaterial color={PALETTE.grass} />
+        </mesh>
+      )}
       <mesh geometry={geometry.paved}>
         <meshLambertMaterial
           color={PALETTE.tarmac}

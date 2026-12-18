@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
   AIR,
+  GRASS_LOOK,
   LOOK,
   ROAD,
   WET_LOOK,
+  grassSheen,
   kerbGlow,
+  mowStripe,
   shoulder,
   streakLevel,
   streaksPerLap,
@@ -54,6 +57,34 @@ describe('wetMirror', () => {
   it('lies between the tarmac and the paint', () => {
     expect(WET_LOOK.y).toBeGreaterThan(0.02);
     expect(WET_LOOK.y).toBeLessThan(0.03);
+  });
+});
+
+describe('the grass', () => {
+  it('is mown in stripes of one width, each the other way from its neighbours', () => {
+    const { width, bearing } = GRASS_LOOK.mow;
+    const ax = Math.cos(bearing);
+    const az = Math.sin(bearing);
+    for (const k of [-6, -1, 0, 3, 20]) {
+      const at = (k + 0.5) * width;
+      expect(mowStripe(ax * at, az * at)).toBe(-mowStripe(ax * (at + width), az * (at + width)));
+      // Along a stripe nothing changes.
+      expect(mowStripe(ax * at - az * 40, az * at + ax * 40)).toBe(mowStripe(ax * at, az * at));
+    }
+  });
+  it('shines only at a low angle, and never as bright as a lamp', () => {
+    expect(grassSheen(1)).toBe(0);
+    expect(grassSheen(0)).toBeCloseTo(GRASS_LOOK.sheen.grazing);
+    expect(grassSheen(0.1)).toBeGreaterThan(grassSheen(0.5));
+    expect(grassSheen(-1)).toBe(grassSheen(0));
+    expect(GRASS_LOOK.sheen.grazing + GRASS_LOOK.glint.strength).toBeLessThan(LOOK.threshold);
+  });
+  it('keeps its patterns between the two greens, and the verge under the paved ground', () => {
+    const { mow, mottle, verge } = GRASS_LOOK;
+    expect(mow.depth + mottle.depth / 2 + mottle.fineDepth / 2).toBeLessThanOrEqual(1);
+    expect(verge.y).toBeGreaterThan(0);
+    expect(verge.y).toBeLessThan(0.015);
+    expect(verge.shade).toBeLessThan(1);
   });
 });
 

@@ -74,6 +74,76 @@ export function wetMirror(cos: number): number {
 }
 
 /**
+ * The grass of the lit look: mown in stripes, uneven in tone, and wet with dew, so it catches
+ * the sky's light at a low angle and glints here and there under the floodlight. One flat
+ * surface with a pattern worked out for each pixel: no picture is loaded and nothing is drawn
+ * twice. Beside the tarmac the grass is darker for a short way. `scene/grassMaterial.ts` and
+ * `scene/Ground.tsx` draw with them.
+ */
+export const GRASS_LOOK = {
+  mow: {
+    /** Width of one mown stripe, metres, and the bearing the stripes run along, radians. */
+    width: 7,
+    bearing: 0.6,
+    /** How far a stripe moves the colour toward `grassLit` or `grassDark`, 0 to 1. */
+    depth: 0.14,
+  },
+  mottle: {
+    /** Broad patches: their span in metres and how far they move the colour. */
+    span: 24,
+    depth: 0.3,
+    /** Fine patches, seen only out to `fineReach` metres from the eye. */
+    fineSpan: 2.6,
+    fineDepth: 0.22,
+    fineReach: 70,
+  },
+  sheen: {
+    colour: 'skyLight',
+    /** Share of the light the dew sends back along the ground, and how fast it falls off above. */
+    grazing: 0.2,
+    power: 4,
+    /** The driest patches keep this share of the sheen. */
+    dry: 0.35,
+  },
+  glint: {
+    colour: 'signWarm',
+    /** One drop may sit in each cell this many metres square; this share of the cells has one. */
+    cell: 0.3,
+    share: 0.08,
+    /** A drop's radius as a share of its cell, and the share of the light it shows. */
+    radius: 0.09,
+    strength: 0.55,
+    /** No drops are drawn beyond this, metres from the eye. */
+    reach: 55,
+  },
+  verge: {
+    /** The darker grass beside the tarmac: how wide, how dark at the road's edge, and its height. */
+    width: 2.2,
+    shade: 0.38,
+    y: 0.008,
+  },
+} as const satisfies Record<string, Record<string, number | PaletteKey>>;
+
+/**
+ * Which way the stripe over (x, z) was mown: 1 or −1, changing every `mow.width` metres across
+ * the stripes.
+ */
+export function mowStripe(x: number, z: number): 1 | -1 {
+  const { width, bearing } = GRASS_LOOK.mow;
+  const across = (x * Math.cos(bearing) + z * Math.sin(bearing)) / width;
+  return Math.floor(across) % 2 === 0 ? 1 : -1;
+}
+
+/**
+ * The share of light wet grass sends back when seen at `cos` (the cosine of the angle between
+ * the view and straight up): none from above, `sheen.grazing` along the ground.
+ */
+export function grassSheen(cos: number): number {
+  const c = Math.min(1, Math.max(0, cos));
+  return GRASS_LOOK.sheen.grazing * (1 - c) ** GRASS_LOOK.sheen.power;
+}
+
+/**
  * Light in the air, for the lit look: the cone of lit air under each floodlight, the motes in
  * it, the garage's light on the apron, and the mist over the ground. `scene/Atmosphere.tsx`
  * draws with them.

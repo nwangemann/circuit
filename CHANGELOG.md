@@ -5,6 +5,7 @@
 ### Under trial
 
 - With the lit look (`?look`), all the tarmac is wet: the whole lap, the paddock and the tower's forecourt mirror the sky, the lamps and the car, as the main straight did.
+- With it, wet grass: mown stripes, uneven patches of green, a pale sheen from the sky at a low angle, a few glinting drops of dew, and darker grass beside the tarmac. `?grass=off` gives the flat green back.
 - With it, a jump on the short straight of the south loop: a low ramp with lit arrowheads. Above 14 m/s the car leaves its lip and flies for up to about 0.7 seconds; slower, it rolls across. Flat paint under reduced motion.
 
 ## 0.1.0 — 2026-12-17
