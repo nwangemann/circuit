@@ -17,6 +17,9 @@ export function garageToWorld(x: number, z: number): [number, number] {
   return [GARAGE.x - z, GARAGE.z + x];
 }
 
+/** The ring painted on the floor round the career box: where the car stands, and turns. */
+export const TURNTABLE = { r: 2.6, line: 0.12, y: 0.05, z: 2 };
+
 const HALF_W = GARAGE.wide / 2;
 const HALF_D = GARAGE.deep / 2;
 

@@ -9,7 +9,6 @@ import {
   WORLD,
   BOOST_STRIP,
   areaIndexAt,
-  areaOfBox,
   boxIndexFor,
   openingBoxAt,
   rollStart,
@@ -221,11 +220,10 @@ function beginVisit(session: Session, index: number, reduced: boolean): void {
   const { sim, springs, target } = session;
   const box = PLACE_BOXES[index]!;
   const car = sim.state;
-  // A car that stopped in the box's area keeps its own heading; one sent by a link takes the box's.
-  const droveIn = session.visiting < 0 && areaIndexAt(car.x, car.z) === areaOfBox(index);
+  // Whether it drove in or was sent by a link, the car turns to the box's heading: nose out.
   target.x = box.x;
   target.z = box.z;
-  target.heading = droveIn ? car.heading : box.heading;
+  target.heading = box.heading;
 
   const far = Math.hypot(car.x - box.x, car.z - box.z) > SESSION.placeBeyond;
   const fromDriving = session.visiting < 0;

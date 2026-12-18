@@ -277,16 +277,15 @@ describe('the valet', () => {
     expect(Math.hypot(s.sim.state.x - to.x, s.sim.state.z - to.z)).toBeLessThan(0.05);
   });
 
-  it('keeps the heading of a car that drove into the box, and only centres it', () => {
+  it("centres a car that drove into the area and turns it to the box's heading", () => {
     const s = nearProjects();
     // Arrive heading west, a little off centre, then the box opens.
     driveTo(s, PROJECTS_BOX.x + 1, PROJECTS_BOX.z + 0.5);
-    const heading = s.sim.state.heading;
     run(s, PROJECTS, IDLE, 3);
     expect(Math.hypot(s.sim.state.x - PROJECTS_BOX.x, s.sim.state.z - PROJECTS_BOX.z)).toBeLessThan(
       0.05,
     );
-    expect(s.sim.state.heading).toBeCloseTo(heading, 5);
+    expect(Math.abs(wrapAngle(s.sim.state.heading - PROJECTS_BOX.heading))).toBeLessThan(0.01);
   });
 
   it('leaves the car where it is on returning to Drive, and it drives from there', () => {

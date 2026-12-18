@@ -15,6 +15,8 @@
 
 ### On the track
 
+- Stopping in a place always ends with the car turned nose out in its spot, wherever it was pointing, so holding the throttle drives straight clear. A white ring on the garage floor marks where it stands.
+
 - A jump on the short straight of the south loop: a low ramp with lit arrowheads. Above 14 m/s the car leaves its lip and flies for up to about 0.7 seconds; slower, it rolls across. Flat paint under reduced motion.
 - A boost strip where the top straight begins: three pink arrowheads on the road. Driving over them lifts the top speed by 30% for two seconds, and the view widens a little while it lasts.
 - Each career role's start year is painted across the road, seven in all in lap order, in white digits 8 m wide that read the right way up to a car driving the lap; a click on one opens the role. They replace the seven numbered lap boards.

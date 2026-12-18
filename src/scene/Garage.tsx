@@ -12,6 +12,7 @@ import {
   Matrix4,
   type MeshBasicMaterial,
   PlaneGeometry,
+  RingGeometry,
   type PointLight,
   SphereGeometry,
 } from 'three';
@@ -27,6 +28,7 @@ import {
   SCREEN_ATLAS,
   SCREEN_Z,
   TABLE,
+  TURNTABLE,
   TYRES,
   WALL_NAME,
   haloSpots,
@@ -83,6 +85,17 @@ function tyreParts(): Part[] {
       at: [x, TYRES.height * (i + 0.5), z],
     })),
   );
+}
+
+/** The turntable ring, flat on the floor at the career box. */
+function ringPart(): Part {
+  const { r, line, y, z } = TURNTABLE;
+  return {
+    geometry: new RingGeometry(r - line, r, 48),
+    colour: PALETTE.kerbWhite,
+    at: [0, y, z],
+    rotation: [-Math.PI / 2, 0, 0],
+  };
 }
 
 /** The five screens as one geometry, each plane's texture coordinates set to its atlas cell. */
@@ -283,7 +296,9 @@ export function Garage() {
   const shell = useMemo(
     () =>
       mergeParts(
-        [...shellBoxes(), ...screenFrames(), ...propBoxes()].map(boxFrom).concat(tyreParts()),
+        [...shellBoxes(), ...screenFrames(), ...propBoxes()]
+          .map(boxFrom)
+          .concat(tyreParts(), ringPart()),
       ),
     [],
   );
