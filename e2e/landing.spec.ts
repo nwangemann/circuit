@@ -1,5 +1,8 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { CAREER, PROFILE } from '../src/content/resume.ts';
+import { signCubes, signLines } from '../src/core/glyphs.ts';
+import { buildVolley, sparksFor } from '../src/core/fireworks.ts';
+import { TIERS } from '../src/core/quality.ts';
 import { contrastFailures } from './contrast.ts';
 
 const CURRENT = CAREER.at(-1)!;
@@ -113,6 +116,108 @@ test.describe('while the opening show plays', () => {
       await expect(page.locator('html')).not.toHaveAttribute('data-show-playing', '');
       await expect(page.getByRole('region', { name: 'Introduction' })).toBeVisible();
     }
+  });
+});
+
+/**
+ * What the opening show's two `Points` meshes (the swarm and the volley) leave in a frame: the
+ * points the page drew in its last frame. Counted by wrapping the context's `drawArrays` before
+ * the page loads; nothing else in the landing draws points on the low tier, which is what these
+ * tests run on, so the count is the show's own meshes while they are mounted and none after.
+ */
+const COUNT_POINTS = () => {
+  const w = window as unknown as { pointsDrawn: number; pointsLast: number };
+  w.pointsDrawn = 0;
+  w.pointsLast = 0;
+  const proto = WebGL2RenderingContext.prototype;
+  const draw = proto.drawArrays;
+  proto.drawArrays = function (mode: number, first: number, count: number) {
+    if (mode === this.POINTS) w.pointsDrawn += count;
+    draw.call(this, mode, first, count);
+  };
+  const tick = () => {
+    w.pointsLast = w.pointsDrawn;
+    w.pointsDrawn = 0;
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+};
+
+/** Points drawn per frame, once frames are being drawn and the count has stopped changing. */
+async function settledPoints(page: Page): Promise<number> {
+  await expect(page.locator('output.perf')).toHaveAttribute('data-frames', /[1-9]/);
+  let last = -1;
+  await expect
+    .poll(
+      async () => {
+        const now = await page.evaluate(
+          () => (window as never as { pointsLast: number }).pointsLast,
+        );
+        const same = now === last;
+        last = now;
+        return same;
+      },
+      { intervals: [500], timeout: 20_000 },
+    )
+    .toBe(true);
+  return last;
+}
+
+/** The swarm's drones and the volley's sparks on the low tier: the show's two meshes. */
+const SHOW_POINTS =
+  signCubes(signLines(PROFILE.name)).length / 3 + buildVolley(sparksFor(TIERS.low.sparks)).points;
+
+/** The landing's points with no show at all: reduced motion mounts none of it. */
+async function resting(page: Page, address: string): Promise<number> {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(address);
+  return settledPoints(page);
+}
+
+test.describe('the show leaves nothing behind', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(COUNT_POINTS);
+  });
+
+  test('reduced motion mounts neither the swarm nor the volley', async ({ page }) => {
+    const base = await resting(page, '/?perf');
+    // Held in the middle of the volley, the show would draw both meshes; with reduced motion it
+    // does not play, so it draws neither.
+    expect(await resting(page, '/?perf&show=7.5')).toBe(base);
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto('/?perf&show=7.5');
+    expect(await settledPoints(page)).toBe(base + SHOW_POINTS);
+    await page.goto('/?perf&show=3');
+    expect(await settledPoints(page)).toBe(base + SHOW_POINTS);
+  });
+
+  test('a deep link mounts neither the swarm nor the volley', async ({ page }) => {
+    const career = await resting(page, '/?perf#/career');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto('/?perf#/career');
+    expect(await settledPoints(page)).toBe(career);
+  });
+
+  test('a skip during the swarm ends with the card in place and both meshes gone', async ({
+    page,
+  }) => {
+    const base = await resting(page, '/?perf');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto('/?perf');
+    await expect(page.locator('output.perf')).toHaveAttribute('data-frames', /[1-9]/);
+    await expect(page.locator('html')).toHaveAttribute('data-show-playing', '');
+    await page.keyboard.press('Shift');
+    await expect(page.locator('html')).not.toHaveAttribute('data-show-playing', '');
+    await expect(page.getByRole('region', { name: 'Introduction' })).toBeVisible();
+    expect(await settledPoints(page)).toBe(base);
+  });
+
+  test('the card stays readable while the volley bursts behind it', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto('/?perf&show=6.8');
+    await expect(page.locator('output.perf')).toHaveAttribute('data-frames', /[1-9]/);
+    await expect(page.getByRole('region', { name: 'Introduction' })).toBeVisible();
+    expect(await contrastFailures(page)).toEqual([]);
   });
 });
 
