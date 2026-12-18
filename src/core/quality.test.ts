@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { createQuality, isSettled, QUALITY, stepQuality, type QualityState } from './quality.ts';
+import {
+  createQuality,
+  isSettled,
+  pickTier,
+  QUALITY,
+  stepQuality,
+  TIERS,
+  type QualityState,
+} from './quality.ts';
 
 /** Feeds `seconds` of frames at `ms` each; returns how many calls changed the ratio. */
 function run(s: QualityState, ms: number, seconds: number): number {
@@ -63,5 +71,39 @@ describe('stepQuality', () => {
     expect(settled).toBeLessThan(2);
     expect(run(s, 40, 5) + run(s, 1000 / 60, 5)).toBe(0);
     expect(s.dpr).toBe(settled);
+  });
+});
+
+describe('tiers', () => {
+  const gpu = { renderer: 'ANGLE (Apple M2)', cores: 8, memory: 8, coarse: false };
+
+  it('picks high for a capable desktop', () => {
+    expect(pickTier(gpu)).toBe('high');
+  });
+
+  it('picks low for software or no renderer', () => {
+    expect(pickTier({ ...gpu, renderer: '' })).toBe('low');
+    expect(pickTier({ ...gpu, renderer: 'Google SwiftShader' })).toBe('low');
+    expect(pickTier({ ...gpu, renderer: 'llvmpipe (LLVM 15)' })).toBe('low');
+    expect(pickTier({ ...gpu, renderer: 'Microsoft Basic Render Driver' })).toBe('low');
+  });
+
+  it('picks medium for touch, little memory or few cores', () => {
+    expect(pickTier({ ...gpu, coarse: true })).toBe('medium');
+    expect(pickTier({ ...gpu, memory: 4 })).toBe('medium');
+    expect(pickTier({ ...gpu, cores: 4 })).toBe('medium');
+    expect(pickTier({ ...gpu, memory: undefined, cores: undefined })).toBe('high');
+  });
+
+  it('lets a valid override win and ignores an unknown one', () => {
+    expect(pickTier({ ...gpu, renderer: '' }, 'high')).toBe('high');
+    expect(pickTier(gpu, 'low')).toBe('low');
+    expect(pickTier(gpu, 'ultra')).toBe('high');
+    expect(pickTier(gpu, null)).toBe('high');
+  });
+
+  it('keeps low the only unlit tier and every ratio above the floor', () => {
+    expect(Object.values(TIERS).filter((t) => !t.lit)).toEqual([TIERS.low]);
+    for (const t of Object.values(TIERS)) expect(t.maxDpr).toBeGreaterThanOrEqual(QUALITY.minDpr);
   });
 });

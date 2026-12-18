@@ -97,3 +97,80 @@ export function stepQuality(s: QualityState, frameMs: number, p: QualityParams =
   if (isSettled(s, p) && dir === 1) s.dpr = round(Math.max(p.minDpr, s.dpr - p.step));
   return true;
 }
+
+/** The quality tier, chosen once when the page loads. */
+export type Tier = 'high' | 'medium' | 'low';
+
+export interface TierSettings {
+  /** Bloom, tone curve, vignette and lit air. */
+  lit: boolean;
+  /** Size of the wet road's mirror relative to the screen; 0 draws none. */
+  mirrorScale: number;
+  motes: boolean;
+  mist: boolean;
+  grass: 'dew' | 'pattern' | 'flat';
+  /** Highest pixel ratio the governor may use. */
+  maxDpr: number;
+  /** Grass stalks along the track. */
+  stalks: number;
+  /** Points in all for the sparks. */
+  sparks: number;
+}
+
+export const TIERS: Readonly<Record<Tier, Readonly<TierSettings>>> = {
+  high: {
+    lit: true,
+    mirrorScale: 0.5,
+    motes: true,
+    mist: true,
+    grass: 'dew',
+    maxDpr: 2,
+    stalks: 600,
+    sparks: 4000,
+  },
+  medium: {
+    lit: true,
+    mirrorScale: 0.35,
+    motes: false,
+    mist: false,
+    grass: 'pattern',
+    maxDpr: 1.5,
+    stalks: 300,
+    sparks: 2000,
+  },
+  low: {
+    lit: false,
+    mirrorScale: 0,
+    motes: false,
+    mist: false,
+    grass: 'flat',
+    maxDpr: 1.5,
+    stalks: 150,
+    sparks: 1000,
+  },
+};
+
+export interface DeviceInfo {
+  /** The unmasked renderer string; empty when none is reported. */
+  renderer: string;
+  /** Logical cores, or undefined when unknown. */
+  cores?: number | undefined;
+  /** Gigabytes of memory, or undefined when unknown. */
+  memory?: number | undefined;
+  /** A touch device (coarse pointer). */
+  coarse: boolean;
+}
+
+const SOFTWARE = /swiftshader|llvmpipe|software|basic render/i;
+
+const isTier = (v: unknown): v is Tier => v === 'high' || v === 'medium' || v === 'low';
+
+/** A valid `override` wins; else software or unknown renderers get low, weak devices medium. */
+export function pickTier(d: DeviceInfo, override?: string | null): Tier {
+  if (isTier(override)) return override;
+  if (d.renderer === '' || SOFTWARE.test(d.renderer)) return 'low';
+  if (d.coarse) return 'medium';
+  if (d.memory !== undefined && d.memory <= 4) return 'medium';
+  if (d.cores !== undefined && d.cores <= 4) return 'medium';
+  return 'high';
+}
