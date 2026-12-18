@@ -469,11 +469,17 @@ export function finSpots(): FinSpot[] {
 }
 
 /**
- * The jump (`core/jump.ts`): a low ramp right across the road on the short straight of the south
- * loop. Its lip is at `at` of the lap, where the straight still has room for the flight and the
- * landing before the last corner begins.
+ * The jumps (`core/jump.ts`): a low ramp right across the road at each of `JUMP_PLACES`. A lip is
+ * at `at` of the lap, where the straight has room for the flight and the landing before the next
+ * corner begins. `clear` is how far (metres) the ramp's slope and back stand from the start line,
+ * the grid, the year marks and the arrow: 12 m, but the second ramp has the one straight with room
+ * for a boosted flight and takes the 6 m that stretch has, so the strip can sit just before it.
  */
-export const JUMP_ATS: readonly number[] = [0.81];
+export const JUMP_PLACES: readonly { at: number; clear: number }[] = [
+  { at: 0.81, clear: 12 },
+  { at: 0.966, clear: 6 },
+];
+export const JUMP_ATS: readonly number[] = JUMP_PLACES.map((place) => place.at);
 export const JUMP_RAMPS: readonly Readonly<Ramp>[] = JUMP_ATS.map((at) => ({
   lip: at * trackLength,
   halfWidth: TRACK_HALF_WIDTH,
@@ -481,17 +487,25 @@ export const JUMP_RAMPS: readonly Readonly<Ramp>[] = JUMP_ATS.map((at) => ({
 }));
 
 /**
- * The boost strip (`BOOST` in `core/car.ts`): the road's whole width for `length` metres from
- * `at` of the lap, at the start of the top straight, so the boost is spent along it and is over
- * before the monogram lines up at the straight's end.
+ * The boost strips (`BOOST` in `core/car.ts`): the road's whole width for `BOOST_LENGTH` metres
+ * from each of `BOOST_PLACES` (`at` a fraction of the lap). The first is at the start of the top
+ * straight, so the boost is spent along it and is over before the monogram lines up at the
+ * straight's end. The second is at the start of the stretch before the last ramp, so the car
+ * meets that lip still boosted; like that ramp it stands only `clear` (6 m) from the last year
+ * mark, which was moved back to make the room.
  */
-export const BOOST_AT = { at: 0.235, length: 6 } as const;
-export const BOOST_STRIP: Readonly<Strip> = {
-  from: BOOST_AT.at * trackLength,
-  length: BOOST_AT.length,
+export const BOOST_PLACES: readonly { at: number; clear: number }[] = [
+  { at: 0.235, clear: 12 },
+  { at: 0.945, clear: 6 },
+];
+export const BOOST_ATS: readonly number[] = BOOST_PLACES.map((place) => place.at);
+export const BOOST_LENGTH = 6;
+export const BOOST_STRIPS: readonly Readonly<Strip>[] = BOOST_ATS.map((at) => ({
+  from: at * trackLength,
+  length: BOOST_LENGTH,
   halfWidth: TRACK_HALF_WIDTH,
   lapLength: trackLength,
-};
+}));
 
 /**
  * The tunnel: `frames` square frames over the top straight, evenly spaced by distance along the
@@ -677,12 +691,13 @@ export const FIELD = {
  * road, read by a car driving the lap's way. `from` is where each mark starts, as a fraction of
  * the lap: the places the lap boards stood, moved forward in 2 m steps until the whole mark is
  * `clear` metres from the start line, the grid slot, the direction arrow, the boost strip and
- * the ramp. `across` is the width of the four digits and their gaps; each glyph cell is
+ * the ramp (the last, 2024, moved back 6 m to make room for the boosted ramp's strip, which stands
+ * 6 m from it). `across` is the width of the four digits and their gaps; each glyph cell is
  * `stretch` times as long along the road as it is wide, as road paint is. `level` dims the
  * paint from `kerbWhite`.
  */
 export const YEAR_MARKS = {
-  from: [0.11022, 0.26702, 0.35702, 0.50011, 0.64303, 0.83481, 0.92868],
+  from: [0.11022, 0.26702, 0.35702, 0.50011, 0.64303, 0.83481, 0.919],
   across: 8,
   stretch: 3.5,
   clear: 12,

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BOOST, CAR, type CarInput } from './car.ts';
 import { aheadFor, followTrack, steerToward } from './driver.ts';
-import { BOOST_STRIP, GRID_POSE, JUMP_RAMPS, WORLD, surfaceAt } from './layout.ts';
+import { BOOST_STRIPS, GRID_POSE, JUMP_RAMPS, WORLD, surfaceAt } from './layout.ts';
 import { advance, createSim } from './sim.ts';
 import { nearestOnTrack, trackLength } from './track.ts';
 
@@ -71,7 +71,7 @@ describe('drivability', () => {
   });
 
   it('takes the boost and the jump flat out, makes every corner after them and is quicker for it', () => {
-    const sim = createSim(WORLD, surfaceAt, GRID_POSE, JUMP_RAMPS, BOOST_STRIP);
+    const sim = createSim(WORLD, surfaceAt, GRID_POSE, JUMP_RAMPS, BOOST_STRIPS);
     const input: CarInput = { throttle: 0, steer: 0 };
     const step = 1 / CAR.stepHz;
     let top = 0;

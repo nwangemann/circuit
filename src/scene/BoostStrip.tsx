@@ -1,7 +1,7 @@
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
-import { Color, type Mesh } from 'three';
-import { BOOST_AT, BOOST_STRIP } from '../core/layout.ts';
+import { Color, type BufferGeometry, type Mesh } from 'three';
+import { BOOST_ATS, BOOST_STRIPS } from '../core/layout.ts';
 import { PALETTE } from '../core/palette.ts';
 import { poseAt } from '../core/track.ts';
 import { clock, show as opening } from '../state/overture.ts';
@@ -20,26 +20,37 @@ function light(mesh: Mesh | null, lit: boolean): void {
 }
 
 /**
- * The boost strip's mark (docs/world.md, "Around the lap"): three lit arrowheads painted flat
- * on the road at `BOOST_STRIP`, pointing the way of the lap. The boost itself is in
+ * The boost strips' marks (docs/world.md, "Around the lap"): three lit arrowheads painted flat
+ * on the road at each of `BOOST_STRIPS`, pointing the way of the lap. The boost itself is in
  * `core/car.ts` and `core/sim.ts`. In the opening show the paint is dark until the pulse round
  * the lap reaches it. With the lit look only. One draw call.
  */
 export function BoostStrip() {
-  const pose = useMemo(() => poseAt(BOOST_STRIP.from, { x: 0, z: 0, heading: 0 }), []);
   const paint = useMemo(() => {
     const points: number[] = [];
     arrowheads(points, HEADS, flat);
     return fromTriangles(points);
   }, []);
   useEffect(() => () => paint.dispose(), [paint]);
+  return (
+    <>
+      {BOOST_STRIPS.map((strip, i) => (
+        <Mark key={strip.from} geometry={paint} from={strip.from} at={BOOST_ATS[i]!} />
+      ))}
+    </>
+  );
+}
+
+/** One strip's paint, where `from` metres along the lap is, lit once the pulse has passed `at`. */
+function Mark({ geometry, from, at }: { geometry: BufferGeometry; from: number; at: number }) {
+  const pose = useMemo(() => poseAt(from, { x: 0, z: 0, heading: 0 }), [from]);
   const mesh = useRef<Mesh>(null);
-  useFrame(() => light(mesh.current, !clock.playing || opening.pulse >= BOOST_AT.at));
+  useFrame(() => light(mesh.current, !clock.playing || opening.pulse >= at));
 
   return (
     <mesh
       ref={mesh}
-      geometry={paint}
+      geometry={geometry}
       position={[pose.x, 0, pose.z]}
       rotation={[0, pose.heading, 0]}
     >

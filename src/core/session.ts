@@ -7,7 +7,7 @@ import {
   PLACE_BOXES,
   START_POSE,
   WORLD,
-  BOOST_STRIP,
+  BOOST_STRIPS,
   areaIndexAt,
   boxIndexFor,
   openingBoxAt,
@@ -117,7 +117,7 @@ const spring = (): Spring => ({ value: 0, velocity: 0 });
 
 export function createSession(): Session {
   return {
-    sim: createSim(WORLD, surfaceAt, START_POSE, JUMP_RAMPS, BOOST_STRIP),
+    sim: createSim(WORLD, surfaceAt, START_POSE, JUMP_RAMPS, BOOST_STRIPS),
     started: false,
     visiting: -1,
     disarmed: CAREER_AREA,

@@ -7,7 +7,8 @@ import {
   monogramSlats,
   monogramWidth,
 } from './anamorph.ts';
-import { CAR, wrapAngle } from './car.ts';
+import { CAR, wrapAngle, type CarInput } from './car.ts';
+import { followTrack } from './driver.ts';
 import { DRIVE, LANDING as LANDING_ROUTE, formatRoute, type Known, type Route } from './route.ts';
 import { SIGN } from './layout.ts';
 import { CAREER, SKILLS } from '../content/resume.ts';
@@ -71,7 +72,9 @@ import {
   APRON_ARROW,
   ARROW,
   TRACK_ARROW_PATH,
-  BOOST_STRIP,
+  BOOST_STRIPS,
+  BOOST_PLACES,
+  JUMP_PLACES,
   JUMP_RAMPS,
   YEAR_MARKS,
   yearMarkSize,
@@ -1297,6 +1300,9 @@ describe('the fins', () => {
 });
 
 const lap = (d: number) => ((d % trackLength) + trackLength) % trackLength;
+/** The stretch of the lap a ramp covers: its slope and its back. */
+const rampReach = (ramp: { lip: number }) => [ramp.lip - 5, ramp.lip + 1.5] as const;
+
 const gapBetween = (a0: number, a1: number, b0: number, b1: number) => {
   // The smallest distance between two stretches of the lap, whichever way round.
   let gap = Infinity;
@@ -1352,17 +1358,20 @@ describe('the year marks', () => {
       along: 0,
     }).along;
     const paint = [
-      [0, 0.6],
-      [grid - 3, grid + 3],
-      [arrow - 3, arrow + 3],
-      [BOOST_STRIP.from, BOOST_STRIP.from + BOOST_STRIP.length],
-      ...JUMP_RAMPS.map((ramp) => [ramp.lip - 5, ramp.lip + 1.5] as const),
+      [0, 0.6, YEAR_MARKS.clear],
+      [grid - 3, grid + 3, YEAR_MARKS.clear],
+      [arrow - 3, arrow + 3, YEAR_MARKS.clear],
+      ...BOOST_STRIPS.map(
+        (strip, i) => [strip.from, strip.from + strip.length, BOOST_PLACES[i]!.clear] as const,
+      ),
+      // A ramp and a strip stand as far as their own `clear` (the boosted pair's is eased to 6 m).
+      ...JUMP_RAMPS.map((ramp, i) => [...rampReach(ramp), JUMP_PLACES[i]!.clear] as const),
     ] as const;
     const { length } = yearMarkSize();
     for (const mark of marks) {
-      for (const [a, b] of paint) {
+      for (const [a, b, clear] of paint) {
         expect(gapBetween(lap(mark.from), lap(mark.from) + length, a, b)).toBeGreaterThanOrEqual(
-          YEAR_MARKS.clear,
+          clear,
         );
       }
     }
@@ -1594,27 +1603,62 @@ describe('the skill wall', () => {
   });
 });
 
-/** The stretch of the lap a ramp covers: its slope and its back. */
-const reach = (ramp: { lip: number }) => [ramp.lip - 5, ramp.lip + 1.5] as const;
-
 describe('the ramps', () => {
   const near = { index: 0, distance: 0, along: 0 };
   const years = CAREER.map((stop) => stop.start.slice(0, 4));
   const { length } = yearMarkSize();
 
-  it('keeps every ramp 12 m from the start line, the grid, the boost strip, the tunnel, the monogram eye and the year marks', () => {
+  it('keeps every ramp its `clear` (12 m, or the 6 m of the boosted ramp) from the start line, the grid, the tunnel, the monogram eye, the year marks and every boost strip but the one before it', () => {
     const grid = nearestOnTrack(GRID_POSE.x, GRID_POSE.z, near).along;
     const keep = [
       [0, 0.6],
       [grid - 3, grid + 3],
-      [BOOST_STRIP.from, BOOST_STRIP.from + BOOST_STRIP.length],
       [TUNNEL.from * trackLength, TUNNEL.to * trackLength],
       [MONOGRAM_WORK.at * trackLength, MONOGRAM_WORK.at * trackLength],
       ...yearMarkSpots(years).map((mark) => [mark.from, mark.from + length] as const),
     ] as const;
-    for (const ramp of JUMP_RAMPS) {
-      const [a, b] = reach(ramp);
-      for (const [from, to] of keep) expect(gapBetween(a, b, from, to)).toBeGreaterThanOrEqual(12);
+    for (const [i, ramp] of JUMP_RAMPS.entries()) {
+      const [a, b] = rampReach(ramp);
+      const { clear } = JUMP_PLACES[i]!;
+      for (const [from, to] of keep)
+        expect(gapBetween(a, b, from, to)).toBeGreaterThanOrEqual(clear);
+      for (const strip of BOOST_STRIPS) {
+        const gap = gapBetween(a, b, strip.from, strip.from + strip.length);
+        // A strip either stands clear of the ramp, or is the one just before it.
+        const before = lap(a - (strip.from + strip.length)) < 3;
+        expect(before ? gap >= 0 : gap >= 12).toBe(true);
+      }
+    }
+  });
+
+  it('meets the last ramp still boosted, takes it at tarmac speed, lands on tarmac and is down 15 m before the road turns', () => {
+    const pose = { x: 0, z: 0, heading: 0 };
+    const sim = createSim(WORLD, surfaceAt, GRID_POSE, JUMP_RAMPS, BOOST_STRIPS);
+    const input: CarInput = { throttle: 0, steer: 0 };
+    const ramp = JUMP_RAMPS[JUMP_RAMPS.length - 1]!;
+    let launch: { boost: number; speed: number; along: number } | null = null;
+    let landed: { along: number; surface: string } | null = null;
+    let was = false;
+    for (let t = 0; t < 40 && !landed; t += 1 / CAR.stepHz) {
+      followTrack(sim.state, 1, input);
+      advance(sim, input, 1 / CAR.stepHz);
+      const { airborne } = sim.jump;
+      if (!was && airborne && sim.ramp === ramp) {
+        launch = { boost: sim.boost, speed: sim.state.speed, along: sim.nearest.along };
+      }
+      if (was && !airborne && launch && sim.ramp === ramp) {
+        landed = { along: sim.nearest.along, surface: sim.surface };
+      }
+      was = airborne;
+    }
+    expect(launch!.boost).toBeGreaterThan(0.5);
+    expect(launch!.speed).toBeGreaterThan(CAR.maxSpeed * 1.15);
+    expect(landed!.surface).toBe('tarmac');
+    const flown = lap(landed!.along - ramp.lip);
+    // Straight to where it lands, and the next turn (0.12 rad in 10 m) is 15 m past that.
+    for (let d = 0; d < flown + 15; d += 1) {
+      const turn = poseAt(ramp.lip + d + 10, pose).heading - poseAt(ramp.lip + d, pose).heading;
+      expect(Math.abs(Math.atan2(Math.sin(turn), Math.cos(turn)))).toBeLessThan(0.12);
     }
   });
 
@@ -1636,8 +1680,8 @@ describe('the ramps', () => {
     }
     for (const [i, a] of JUMP_RAMPS.entries()) {
       for (const b of JUMP_RAMPS.slice(i + 1)) {
-        const [a0, a1] = reach(a);
-        const [b0, b1] = reach(b);
+        const [a0, a1] = rampReach(a);
+        const [b0, b1] = rampReach(b);
         expect(gapBetween(a0, a1, b0, b1)).toBeGreaterThan(40);
       }
     }

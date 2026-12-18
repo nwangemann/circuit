@@ -12,7 +12,7 @@ import {
   stepJump,
   type Ramp,
 } from './jump.ts';
-import { GRID_POSE, JUMP_RAMPS, WORLD, surfaceAt } from './layout.ts';
+import { BOOST_STRIPS, GRID_POSE, JUMP_RAMPS, WORLD, surfaceAt } from './layout.ts';
 import { advance, createSim, heightForRender, placeSim } from './sim.ts';
 import { poseAt, trackLength } from './track.ts';
 
@@ -138,7 +138,7 @@ describe('the jump', () => {
 
 /** Drives the test driver for `seconds` from the grid, with the ramp in. */
 function lapWithRamp(seconds: number, jumpOn: boolean) {
-  const sim = createSim(WORLD, surfaceAt, GRID_POSE, JUMP_RAMPS);
+  const sim = createSim(WORLD, surfaceAt, GRID_POSE, JUMP_RAMPS, BOOST_STRIPS);
   sim.jumpOn = jumpOn;
   const input: CarInput = { throttle: 0, steer: 0 };
   let air = 0;
@@ -199,7 +199,7 @@ describe('the jump on the lap', () => {
   });
 
   it('draws the height between steps, and forgets a flight when the car is placed', () => {
-    const sim = createSim(WORLD, surfaceAt, GRID_POSE, JUMP_RAMPS);
+    const sim = createSim(WORLD, surfaceAt, GRID_POSE, JUMP_RAMPS, BOOST_STRIPS);
     const input: CarInput = { throttle: 0, steer: 0 };
     for (let i = 0; i < 120 * 30 && !sim.jump.airborne; i++) {
       followTrack(sim.state, 1, input);
