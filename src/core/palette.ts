@@ -36,6 +36,9 @@ export const PALETTE = {
   livery: '#19d3c5',
   liveryAccent: '#ff4fa3',
   helmet: '#ffd166',
+  /** The other car's body and its trim (its helmet is `kerbWhite`). */
+  otherLivery: '#ff8a3d',
+  otherAccent: '#6a3fd0',
   carDark: '#1a1d2b',
   brake: '#ff2e3d',
 

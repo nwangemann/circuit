@@ -15,6 +15,7 @@
 
 ### On the track
 
+- A second car laps the circuit on its own, the same model in orange with violet trim. It takes the boost strips and the ramps, slows for corners, gives way to the visitor's car and the camera (passing on the side, or stopping short if it cannot), and holds back a little when the visitor is close behind or ahead so they can catch it. A touch pushes the visitor's car clear and costs only the speed the two were closing at. It is not there during the opening show or under reduced motion. `?other=off` removes it.
 - Stopping in a place always ends with the car turned nose out in its spot, wherever it was pointing, so holding the throttle drives straight clear. A white ring on the garage floor marks where it stands.
 
 - A jump on the short straight of the south loop: a low ramp with lit arrowheads. Above 14 m/s the car leaves its lip and flies for up to about 0.7 seconds; slower, it rolls across. Flat paint under reduced motion.

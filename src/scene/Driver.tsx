@@ -7,18 +7,19 @@ import { routeForBox } from '../core/layout.ts';
 import { DRIVE } from '../core/route.ts';
 import { createSession, resetSession, stepSession, type Session } from '../core/session.ts';
 import { squashAt } from '../core/jump.ts';
-import { heightForRender, poseForRender } from '../core/sim.ts';
+import { heightForRender, poseForRender, type Sim } from '../core/sim.ts';
 import { DUST, dustSource } from '../core/smoke.ts';
 import { boostLevel, createContact } from '../core/car.ts';
 import { PALETTE } from '../core/palette.ts';
 import { createStick, type Stick } from '../core/steering.ts';
-import { carPose } from '../state/carPose.ts';
+import { carPose, type CarPose } from '../state/carPose.ts';
 import { setFocus } from '../state/focus.ts';
 import { setResetHandler } from '../state/commands.ts';
 import { KNOWN, entryFor } from '../state/known.ts';
 import { lap } from '../state/lap.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
 import { markMoved } from '../state/moved.ts';
+import { otherBody } from '../state/otherCar.ts';
 import { currentRoute, go } from '../state/route.ts';
 import { currentZone, setZone } from '../state/zone.ts';
 import { Car } from './Car.tsx';
@@ -36,23 +37,25 @@ const MAX_FRAME = 0.1;
 /** A move the car makes replaces the address instead of adding to history (ADR 4). */
 const REPLACE = { replace: true } as const;
 
-function writePose(session: Session, throttle: number): void {
-  const { sim } = session;
-  poseForRender(sim, carPose);
-  carPose.speed = sim.state.speed;
-  carPose.steer = sim.state.steer;
-  carPose.throttle = throttle;
+/** Writes a sim's car as drawn this frame into `out` (the visitor's `carPose`, or the other car's). */
+// oxlint-disable-next-line react/only-export-components
+export function writePose(sim: Sim, throttle: number, out: CarPose): void {
+  poseForRender(sim, out);
+  out.speed = sim.state.speed;
+  out.steer = sim.state.steer;
+  out.throttle = throttle;
   const { jump } = sim;
-  carPose.y = heightForRender(sim);
-  carPose.ground = Math.min(jump.ground, carPose.y);
-  carPose.climb = jump.climb;
-  carPose.squash = squashAt(jump.sinceLanding, jump.impact);
-  carPose.boost = boostLevel(sim.boost);
+  out.y = heightForRender(sim);
+  out.ground = Math.min(jump.ground, out.y);
+  out.climb = jump.climb;
+  out.squash = squashAt(jump.sinceLanding, jump.impact);
+  out.boost = boostLevel(sim.boost);
 }
 
 function makeSession(): Session {
   const session = createSession();
-  writePose(session, 0);
+  session.sim.other = otherBody;
+  writePose(session.sim, 0, carPose);
   return session;
 }
 
@@ -87,7 +90,7 @@ export function Driver({ stick = NO_STICK }: { stick?: Stick }) {
       if (currentRoute().space !== 'drive') return;
       resetSession(session);
       cancelLap(lap);
-      writePose(session, 0);
+      writePose(session.sim, 0, carPose);
     });
     return () => setResetHandler(null);
   }, [session]);
@@ -100,7 +103,7 @@ export function Driver({ stick = NO_STICK }: { stick?: Stick }) {
     if (input.throttle !== 0 || input.steer !== 0 || route.space !== 'drive') markMoved();
     setReduced(ctx, prefersReducedMotion());
     const event = stepSession(session, route, input, dt, ctx);
-    writePose(session, input.throttle);
+    writePose(session.sim, input.throttle, carPose);
     // The lap timer runs on the simulation's time while driving; a visit ends the lap in hand.
     if (route.space === 'drive') {
       const { nearest, state } = session.sim;

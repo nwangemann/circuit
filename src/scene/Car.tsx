@@ -15,7 +15,7 @@ import {
 import { CAR_LOOK, createCarLook, stepCarLook } from '../core/carLook.ts';
 import { rearBreath } from '../core/motion.ts';
 import { PALETTE } from '../core/palette.ts';
-import { carPose } from '../state/carPose.ts';
+import { carPose, type CarPose } from '../state/carPose.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
 import { environmentTexture } from './environmentTexture.ts';
 import { shadowDiscTexture } from './glowTexture.ts';
@@ -40,6 +40,19 @@ const MONOGRAM_PLATE: { side: number; at: V3; slope: number } = {
 };
 
 const BRAKE_DIM = 0.4;
+
+/** The paint: the body, the trim, and the helmet. */
+export interface CarColours {
+  body: string;
+  accent: string;
+  helmet: string;
+}
+
+const LIVERY: CarColours = {
+  body: PALETTE.livery,
+  accent: PALETTE.liveryAccent,
+  helmet: PALETTE.helmet,
+};
 
 /** The brake light's brightness, set through a call so per-frame code mutates no hook value. */
 function setBrake(material: MeshBasicMaterial, lit: boolean, rest: number): void {
@@ -78,8 +91,9 @@ const SHADOW = {
  * The body's fixed parts, merged into one mesh (one draw call). The monogram (a texture) and
  * the brake light (which changes) are separate meshes.
  */
-function bodyGeometry(): BufferGeometry {
-  const { livery, liveryAccent: accent, carDark: dark, helmet } = PALETTE;
+function bodyGeometry(colours: CarColours): BufferGeometry {
+  const { body: livery, accent, helmet } = colours;
+  const dark = PALETTE.carDark;
   return mergeParts([
     // Tub, its ends softened by a lower, longer box through it.
     box([0.9, 0.42, 2.1], [0, 0.42, 0], livery),
@@ -165,10 +179,18 @@ function makeMaterials() {
  * `core/carLook.ts`, read from `carPose` each frame. The wheels are outside the leaning body so
  * they stay on the ground. Under reduced motion the body holds still.
  */
-export function Car() {
+export function Car({
+  pose = carPose,
+  colours = LIVERY,
+  plate = true,
+}: {
+  pose?: CarPose;
+  colours?: CarColours;
+  plate?: boolean;
+}) {
   const m = useMemo(() => makeMaterials(), []);
   const shadowAlpha = shadowDiscTexture();
-  const bodyShape = useMemo(() => bodyGeometry(), []);
+  const bodyShape = useMemo(() => bodyGeometry(colours), [colours]);
   const wheelShapes = useMemo(() => WHEELS.map((w) => wheelGeometry(w)), []);
   useEffect(
     () => () => {
@@ -186,13 +208,13 @@ export function Car() {
   const spins = useRef<(Group | null)[]>([]);
 
   useFrame(({ clock }, dt) => {
-    stepCarLook(look, carPose, dt, clock.elapsedTime, prefersReducedMotion());
+    stepCarLook(look, pose, dt, clock.elapsedTime, prefersReducedMotion());
     // The ramp and the jump: everything but the shadow rises and tips; the shadow stays on the
     // ground and draws in a little as the car leaves it.
-    const air = carPose.y - carPose.ground;
-    lift.current?.position.set(0, carPose.y, 0);
-    lift.current?.rotation.set(-Math.atan(carPose.climb), 0, 0);
-    shadow.current?.position.set(0, SHADOW.y + carPose.ground, 0);
+    const air = pose.y - pose.ground;
+    lift.current?.position.set(0, pose.y, 0);
+    lift.current?.rotation.set(-Math.atan(pose.climb), 0, 0);
+    shadow.current?.position.set(0, SHADOW.y + pose.ground, 0);
     const drawn = 1 / (1 + air * SHADOW.shrink);
     shadow.current?.scale.set(
       (SHADOW.width / (2 * SHADOW.r)) * drawn,
@@ -201,7 +223,7 @@ export function Car() {
     );
     body.current?.position.set(0, look.bob, 0);
     body.current?.rotation.set(look.pitch, 0, look.roll);
-    body.current?.scale.set(1, 1 - carPose.squash, 1);
+    body.current?.scale.set(1, 1 - pose.squash, 1);
     WHEELS.forEach((w, i) => {
       steers.current[i]?.rotation.set(0, w.front ? look.wheelYaw : 0, 0);
       spins.current[i]?.rotation.set(w.front ? look.frontSpin : look.rearSpin, 0, 0);
@@ -235,13 +257,15 @@ export function Car() {
       <group ref={lift}>
         <group ref={body}>
           <mesh geometry={bodyShape} material={m.body} />
-          <mesh
-            position={MONOGRAM_PLATE.at}
-            rotation={[-Math.PI / 2 + MONOGRAM_PLATE.slope, 0, 0]}
-            material={m.monogram}
-          >
-            <planeGeometry args={[MONOGRAM_PLATE.side, MONOGRAM_PLATE.side]} />
-          </mesh>
+          {plate && (
+            <mesh
+              position={MONOGRAM_PLATE.at}
+              rotation={[-Math.PI / 2 + MONOGRAM_PLATE.slope, 0, 0]}
+              material={m.monogram}
+            >
+              <planeGeometry args={[MONOGRAM_PLATE.side, MONOGRAM_PLATE.side]} />
+            </mesh>
+          )}
           <mesh position={[0, 0.5, -1.72]} material={m.brake}>
             <boxGeometry args={[0.16, 0.1, 0.04]} />
           </mesh>
