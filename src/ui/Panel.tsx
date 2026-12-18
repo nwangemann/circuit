@@ -1,8 +1,9 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { DRIVE, sameRoute, stepRoute, type Route } from '../core/route.ts';
 import { lastInputWasKeyboard } from '../state/input.ts';
 import { KNOWN } from '../state/known.ts';
 import { go } from '../state/route.ts';
+import { waitToArrive } from './arrive.ts';
 import { KeyCap } from './KeyCap.tsx';
 
 /** After Close from the keyboard, focus goes back to the dock's link for the current space. */
@@ -45,6 +46,8 @@ export function Panel({
   children: ReactNode;
 }) {
   const title = useRef<HTMLHeadingElement>(null);
+  // Opened from the landing, it fades in as the camera's move to the place ends.
+  const [wait] = useState(() => waitToArrive(route.space));
   const body = useRef<HTMLDivElement>(null);
   // The overlay mounts a fresh panel for each route (by key), so this runs once per place.
   useEffect(() => {
@@ -57,7 +60,13 @@ export function Panel({
   const previous = stepRoute(route, -1, KNOWN);
   const hasItems = route.space === 'career' || route.space === 'projects';
   return (
-    <aside className={compact ? 'panel compact' : 'panel'} aria-label={label}>
+    <aside
+      className={['panel', compact && 'compact', wait !== null && 'arriving']
+        .filter(Boolean)
+        .join(' ')}
+      style={wait === null ? undefined : ({ '--arrive-delay': `${wait}s` } as CSSProperties)}
+      aria-label={label}
+    >
       <header className="panel-header">
         <p className="panel-eyebrow">{eyebrow}</p>
         <h2 ref={title} tabIndex={-1}>

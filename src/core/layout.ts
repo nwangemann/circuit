@@ -915,6 +915,32 @@ export function moveBetween(from: Route['space'], to: Route['space']): Move | nu
 }
 
 /**
+ * How long before a move off or back onto the landing ends the page's part arrives: the title
+ * card rises `card` seconds before the move back lands, and a place's panel fades in `panel`
+ * seconds before the move to it ends.
+ */
+export const ARRIVE = { card: 0.6, panel: 0.5 } as const;
+
+/**
+ * How long the card or a place's panel waits before it shows, `elapsed` seconds after the route
+ * crossed from `from` to `to`: the card when the landing is reached, the panel of a place reached
+ * from the landing. `null` when nothing waits (no such crossing, Drive, or the time has passed).
+ */
+export function arrivalDelay(
+  from: Route['space'],
+  to: Route['space'],
+  elapsed: number,
+): number | null {
+  let wait: number;
+  if (to === 'landing' && from !== 'landing') wait = LEAVE.back - ARRIVE.card;
+  else if (from === 'landing' && to !== 'landing' && to !== 'drive')
+    wait = LEAVE[to].seconds - ARRIVE.panel;
+  else return null;
+  const left = wait - elapsed;
+  return left > 0 ? left : null;
+}
+
+/**
  * Where the car starts its roll into the garage when Career is chosen on the landing: `roll`
  * metres out of the box along the way it faces (out of the opening), so it rolls back in.
  */

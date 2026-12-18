@@ -14,6 +14,8 @@ let route: Route = defaultRoute(KNOWN, LANDING_ON);
 /** The last place open before Drive, where Escape in Drive returns. */
 let place: Route = route;
 let started = false;
+/** The last change that left the landing or came back to it, and when (`performance.now()`). */
+let crossing: { from: Route['space']; to: Route['space']; at: number } | null = null;
 const listeners = new Set<() => void>();
 
 /** Rewrites the address to the canonical link (`#/Career/` → `#/career`) without a history entry. */
@@ -45,6 +47,7 @@ function notify() {
  */
 function change(next: Route) {
   const crosses = (route.space === 'landing') !== (next.space === 'landing');
+  if (crosses) crossing = { from: route.space, to: next.space, at: performance.now() };
   route = next;
   remember(next);
   if (crosses && !prefersReducedMotion() && 'startViewTransition' in document) {
@@ -65,6 +68,14 @@ function start() {
   remember(route);
   canonicalise();
   window.addEventListener('hashchange', onHashChange);
+}
+
+/**
+ * The last change that left the landing or came back to it: the camera's timed move starts then,
+ * so the card and the panels time their arrival from it (`ui/arrive.ts`).
+ */
+export function lastCrossing(): { from: Route['space']; to: Route['space']; at: number } | null {
+  return crossing;
 }
 
 export function currentRoute(): Route {

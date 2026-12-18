@@ -286,18 +286,63 @@ html.scene-loading .scene-loader {
   animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1);
 }
 
+/* The dock's labels do not cross: the old ones are gone before the new ones come in. */
+::view-transition-old(dock) {
+  animation: fade-out 0.15s ease-out both;
+}
+
+::view-transition-new(dock) {
+  animation: fade-in 0.2s ease-in 0.4s both;
+}
+
 ::view-transition-old(landing-card) {
   animation: landing-card-drop 0.45s ease-in both;
 }
 
+/* Coming back, the card animates itself (`.landing-card.arriving`), later than the transition
+   lasts; its picture here is live, so that shows through. */
 ::view-transition-new(landing-card) {
-  animation: landing-card-drop 0.5s ease-out 0.25s reverse both;
+  animation: none;
 }
 
 @keyframes landing-card-drop {
   to {
     opacity: 0;
     transform: translateY(2rem);
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/*
+ * Arriving as the camera lands (ui/arrive.ts sets `--arrive-delay`): back on the landing the
+ * card's backing and words rise into place (the dock is already there: the transition moved it);
+ * opening a place from the landing, its panel fades in.
+ */
+.landing-card.arriving::before,
+.landing-card.arriving > :not(.dock) {
+  animation: landing-card-drop 0.5s ease-out var(--arrive-delay) reverse both;
+}
+
+.panel.arriving {
+  animation: fade-in 0.5s ease-out var(--arrive-delay) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-card.arriving::before,
+  .landing-card.arriving > :not(.dock),
+  .panel.arriving {
+    animation: none;
   }
 }
 
@@ -619,10 +664,27 @@ html.scene-loading .scene-loader {
   padding: 1.25rem calc(1.25rem + env(safe-area-inset-right))
     calc(1.25rem + env(safe-area-inset-bottom)) calc(1.25rem + env(safe-area-inset-left));
   /* Solid under the text, then a soft edge that fades into the picture over about 3rem. */
-  background-color: color-mix(in srgb, var(--panel) 88%, transparent);
-  box-shadow: 0 0 3rem 1.5rem color-mix(in srgb, var(--panel) 88%, transparent);
+  --card-backing: color-mix(in srgb, var(--panel) 88%, transparent);
+  background-color: var(--card-backing);
+  box-shadow: 0 0 3rem 1.5rem var(--card-backing);
   text-shadow: 0 1px 2px rgb(0 0 0 / 50%);
   z-index: 1;
+}
+
+/* Arriving, the backing is its own layer, so it can rise without the dock. */
+.landing-card.arriving {
+  background-color: transparent;
+  box-shadow: none;
+}
+
+.landing-card.arriving::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background-color: var(--card-backing);
+  box-shadow: 0 0 3rem 1.5rem var(--card-backing);
 }
 
 .landing-card p {

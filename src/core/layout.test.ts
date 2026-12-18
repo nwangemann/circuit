@@ -61,6 +61,8 @@ import {
   ARROW,
   TRACK_ARROW_PATH,
   LEAVE,
+  ARRIVE,
+  arrivalDelay,
   moveBetween,
   rollStart,
 } from './layout.ts';
@@ -937,5 +939,32 @@ describe('leaving and returning', () => {
     expect(from.z).toBeCloseTo(box.z, 9);
     expect(surfaceAt(from.x, from.z)).not.toBe('grass');
     for (const c of COLLIDERS) expect(outside(c, from.x, from.z)).toBeGreaterThan(1.5);
+  });
+});
+
+describe('arrivalDelay', () => {
+  it('raises the card 0.6 s before the move back lands', () => {
+    for (const from of ['drive', 'career', 'projects', 'contact'] as const)
+      expect(arrivalDelay(from, 'landing', 0)).toBeCloseTo(LEAVE.back - ARRIVE.card);
+    expect(arrivalDelay('career', 'landing', 0)).toBeCloseTo(1.4);
+  });
+
+  it("fades a place's panel in 0.5 s before the move to it ends", () => {
+    expect(arrivalDelay('landing', 'career', 0)).toBeCloseTo(2.1);
+    expect(arrivalDelay('landing', 'projects', 0)).toBeCloseTo(2.1);
+    expect(arrivalDelay('landing', 'contact', 0)).toBeCloseTo(2.5);
+  });
+
+  it('counts the time already passed, and waits for nothing once it is over', () => {
+    expect(arrivalDelay('landing', 'contact', 1)).toBeCloseTo(1.5);
+    expect(arrivalDelay('landing', 'contact', 2.5)).toBeNull();
+    expect(arrivalDelay('career', 'landing', 3)).toBeNull();
+  });
+
+  it('waits for nothing without a crossing, or for Drive', () => {
+    expect(arrivalDelay('landing', 'drive', 0)).toBeNull();
+    expect(arrivalDelay('career', 'projects', 0)).toBeNull();
+    expect(arrivalDelay('drive', 'career', 0)).toBeNull();
+    expect(arrivalDelay('landing', 'landing', 0)).toBeNull();
   });
 });
