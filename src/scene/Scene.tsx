@@ -1,9 +1,10 @@
 import { Canvas, useThree } from '@react-three/fiber';
 import { NoToneMapping, SRGBColorSpace } from 'three';
-import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
 import { CHASE } from '../core/chase.ts';
 import { PALETTE } from '../core/palette.ts';
 import { FOG } from '../core/sky.ts';
+import { LOOK_ON } from '../state/look.ts';
 import type { Stick } from '../core/steering.ts';
 import {
   sceneVisibility,
@@ -39,6 +40,9 @@ const RENDERER = { toneMapping: NoToneMapping, outputColorSpace: SRGBColorSpace 
 function announceFirstFrames() {
   requestAnimationFrame(() => requestAnimationFrame(setSceneDrawn));
 }
+
+/** The lit look under trial (`?look`): its own chunk, so the page as shipped does not carry it. */
+const Look = lazy(() => import('./Look.tsx'));
 
 /** `?perf` shows draw calls and frame times over the scene. */
 const SHOW_PERF = new URLSearchParams(window.location.search).has('perf');
@@ -91,6 +95,11 @@ export default function Scene({ stick }: { stick: Stick }) {
         <ContextWatch />
         <QualityGovernor />
         <CompileAhead />
+        {LOOK_ON && (
+          <Suspense>
+            <Look />
+          </Suspense>
+        )}
         {SHOW_PERF && <PerfProbe onReport={onPerf.report} />}
       </Canvas>
       <Joystick stick={stick} />

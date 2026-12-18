@@ -4,6 +4,10 @@
 
 The first version of the site.
 
+### Under trial
+
+- A lit look, with `?look`: lamps, light strips and the name bleed light (bloom), with a gentle tone curve and darker corners. It loads only when asked for.
+
 ### The world
 
 - A small cartoon race circuit at blue hour: a teal horizon fading to deep blue, a soft glow behind the name sign, slowly twinkling stars and a light haze over the far side. White edge lines, a chequered start line under a gantry with two waving flags, red and white kerbs on the tight corners, a tyre wall, floodlight masts, trees and a grandstand with a crowd.
