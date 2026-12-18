@@ -6,6 +6,7 @@ import {
   BufferAttribute,
   BufferGeometry,
   Color,
+  Vector2,
   Vector3,
   Vector4,
   type Group,
@@ -21,6 +22,7 @@ import {
   createStarfield,
   glowDirection,
   moonDirections,
+  skyDirection,
   type GlowLobe,
 } from '../core/sky.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
@@ -58,6 +60,10 @@ uniform vec3 uMoonDir;
 uniform vec3 uMoonCut;
 // Disc radius, halo radius (radians), halo strength.
 uniform vec3 uMoon;
+uniform vec3 uWestMoonDir;
+// Disc radius, halo radius (radians), halo strength; then its brightness at the top and the foot.
+uniform vec3 uWestMoon;
+uniform vec2 uWestMoonShade;
 uniform vec3 uAuroraLow;
 uniform vec3 uAuroraHigh;
 // Elevation of a curtain's foot and its height (radians), strength, drift per second.
@@ -139,6 +145,14 @@ void main() {
       * (curtain(u, elevation, 1.0, t) + 0.7 * curtain(u * 0.8 + 2.0, elevation * 0.8, 6.0, t * 0.7));
   }
 
+  // The large moon in the west, under the cloud so the streaks cross its face.
+  float fromWest = acos(clamp(dot(d, uWestMoonDir), -1.0, 1.0));
+  float disc = 1.0 - smoothstep(uWestMoon.x * 0.97, uWestMoon.x, fromWest);
+  float up = clamp((elevation - asin(uWestMoonDir.y)) / uWestMoon.x * 0.5 + 0.5, 0.0, 1.0);
+  float westHalo = fromWest / uWestMoon.y;
+  colour += uMoonColour * uWestMoon.z * exp(-4.0 * westHalo * westHalo);
+  colour = mix(colour, uMoonColour * mix(uWestMoonShade.y, uWestMoonShade.x, up), disc);
+
   // Streaks of cloud: noise on the direction itself, squeezed flat, so there is no seam.
   vec3 q = vec3(d.x, d.y * uCloudBand.w, d.z) * uCloudBand.z + vec3(uTime * uCloud.w, 0.0, 0.0);
   float cover = smoothstep(uCloud.x, uCloud.x + uCloud.y, fbm(q) * 1.6);
@@ -215,7 +229,7 @@ const lobeVector = (l: GlowLobe) =>
 function skyMaterial() {
   const lobes: readonly GlowLobe[] = [...AFTERGLOW.lobes, QUARTERS.west];
   const { clouds, moon } = AFTERGLOW;
-  const { south, east } = QUARTERS;
+  const { south, east, moon: westMoon } = QUARTERS;
   const dirs = moonDirections();
   return {
     defines: {
@@ -248,6 +262,13 @@ function skyMaterial() {
       uMoonDir: { value: new Vector3(...dirs.moon) },
       uMoonCut: { value: new Vector3(...dirs.cut) },
       uMoon: { value: new Vector3(moon.radiusDeg * RAD, moon.haloDeg * RAD, moon.halo) },
+      uWestMoonDir: {
+        value: new Vector3(...skyDirection(westMoon.bearingDeg, westMoon.elevationDeg)),
+      },
+      uWestMoon: {
+        value: new Vector3(westMoon.radiusDeg * RAD, westMoon.haloDeg * RAD, westMoon.halo),
+      },
+      uWestMoonShade: { value: new Vector2(westMoon.top, westMoon.foot) },
       uAuroraLow: { value: new Color(PALETTE[south.low]) },
       uAuroraHigh: { value: new Color(PALETTE[south.high]) },
       uAurora: {

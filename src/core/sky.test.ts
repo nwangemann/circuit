@@ -213,6 +213,21 @@ describe('a sky for each heading', () => {
     expect(west.elevationDeg).toBeLessThan(5);
   });
 
+  it('hangs a large moon low in the west, whole above the horizon and clear of the north', () => {
+    const { moon } = QUARTERS;
+    expect(skyDirection(moon.bearingDeg, 0)[0]).toBeCloseTo(-1, 10);
+    expect(moon.radiusDeg).toBeGreaterThan(2 * AFTERGLOW.moon.radiusDeg);
+    expect(moon.elevationDeg - moon.radiusDeg).toBeGreaterThan(1);
+    // The chase camera shows about the lowest 20° of sky.
+    expect(moon.elevationDeg + moon.radiusDeg).toBeLessThan(15);
+    expect(fromNorth(moon.bearingDeg) - moon.haloDeg).toBeGreaterThanOrEqual(NORTH_CLEAR_DEG);
+    // Far from the small crescent: no view holds both.
+    const apart = Math.acos(
+      dot(skyDirection(moon.bearingDeg, moon.elevationDeg), moonDirections().moon),
+    );
+    expect((apart * 180) / Math.PI).toBeGreaterThan(100);
+  });
+
   it('stands the aurora low enough for the chase camera, in the sign teal and the violet', () => {
     expect([south.low, south.high]).toEqual(['signCool', 'skyViolet']);
     expect(south.footDeg).toBeGreaterThan(0);

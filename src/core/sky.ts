@@ -248,6 +248,23 @@ export const QUARTERS = {
     spread: 4.5,
     strength: 0.7,
   },
+  /**
+   * A second, far larger moon, low in the west: a full cream disc the top straight drives
+   * toward, with the streaks of cloud across its face. The sky is a picture, not an almanac:
+   * the small crescent keeps its place in the view of the name sign.
+   */
+  moon: {
+    colour: 'signWarm',
+    bearingDeg: -90,
+    elevationDeg: 7.5,
+    radiusDeg: 4.5,
+    /** How bright its top is and its foot, as shares of the colour: it fades toward the haze. */
+    top: 1.25,
+    foot: 0.7,
+    /** Radius of the soft light round it, degrees, and its share at the centre. */
+    haloDeg: 16,
+    halo: 0.22,
+  },
   south: {
     /** A curtain is `low` at its foot and turns to `high` as it fades upward. */
     low: 'signCool',
@@ -284,6 +301,7 @@ export const QUARTERS = {
   },
 } as const satisfies {
   west: GlowLobe;
+  moon: Record<string, number | PaletteKey>;
   south: Record<string, number | PaletteKey>;
   east: StarCluster & Record<string, number>;
 };
