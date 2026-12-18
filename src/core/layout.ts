@@ -704,6 +704,14 @@ export const WORLD: World = { colliders: COLLIDERS, bounds: BOUNDS };
 /** The grid slot: on the main straight, facing along the lap. */
 export const GRID_POSE = GRID;
 
+/**
+ * Where the other car comes in when the opening show ends (or at once when none plays): on the
+ * centre line `behind` metres of track before the start line, in the bend onto the main straight
+ * behind the landing's camera and out of its view, already rolling at `speed` m/s. It passes the
+ * grid a few seconds later.
+ */
+export const OTHER_START = { behind: 50, speed: 14 } as const;
+
 /** How far from the middle of the paddock each bay's box is, in front of the bay. */
 const BAY_BOX_DISTANCE = 13.5;
 

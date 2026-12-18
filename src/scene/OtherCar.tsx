@@ -3,7 +3,7 @@ import { useMemo, useRef } from 'react';
 import type { Group } from 'three';
 import { CAR, type Body, type CarInput } from '../core/car.ts';
 import { createCarInput } from '../core/input.ts';
-import { BOOST_STRIPS, JUMP_RAMPS, WORLD, surfaceAt } from '../core/layout.ts';
+import { BOOST_STRIPS, JUMP_RAMPS, OTHER_START, WORLD, surfaceAt } from '../core/layout.ts';
 import { PALETTE } from '../core/palette.ts';
 import { PACE, createPace, type Pace, paceCap, stepPace } from '../core/pace.ts';
 import { advance, createSim, placeSim, type Sim } from '../core/sim.ts';
@@ -45,15 +45,18 @@ function bodyOf(sim: Readonly<Sim>, out: Body): void {
 const here = { index: 0, distance: 0, along: 0 };
 const start = { x: 0, z: 0, heading: 0 };
 
-function placeAtHalf(sim: Sim): void {
-  placeSim(sim, poseAt(0.5 * trackLength, start));
+/** On the centre line behind the grid and the landing's camera, already rolling (`OTHER_START`). */
+function placeBehindGrid(sim: Sim): void {
+  placeSim(sim, poseAt(trackLength - OTHER_START.behind, start));
+  sim.state.speed = OTHER_START.speed;
+  sim.previous.speed = OTHER_START.speed;
 }
 
 /**
  * The other car (docs/world.md, "The other car"): the visitor's car in other colours, lapping the
  * circuit on its own. It has its own sim, the same as the visitor's, steered by `core/pace.ts`,
  * which gives way to the visitor's car and the low camera. Not there under reduced motion, nor
- * while the opening show plays; it appears half a lap from the grid when they are over.
+ * while the opening show plays; when it ends the car rolls in from behind the grid.
  */
 export function OtherCar() {
   return OTHER_ON ? <Lapping /> : null;
@@ -85,7 +88,7 @@ function stepOther(
     return;
   }
   if (run.hidden) {
-    placeAtHalf(sim);
+    placeBehindGrid(sim);
     pace.offset = 0;
     pace.chosen = 0;
     pace.yieldLeft = 0;
@@ -142,7 +145,13 @@ function Lapping() {
   const group = useRef<Group>(null);
   const run = useMemo(
     () => ({
-      sim: createSim(WORLD, surfaceAt, poseAt(0.5 * trackLength, start), JUMP_RAMPS, BOOST_STRIPS),
+      sim: createSim(
+        WORLD,
+        surfaceAt,
+        poseAt(trackLength - OTHER_START.behind, start),
+        JUMP_RAMPS,
+        BOOST_STRIPS,
+      ),
       pace: createPace(),
       input: createCarInput(),
       blockers: [body(CAR.radius), body(CAMERA_RADIUS)] as const,

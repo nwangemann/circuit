@@ -44,6 +44,7 @@ import {
   type Vec3,
   GANTRY,
   GRID_POSE,
+  OTHER_START,
   PADDOCK,
   PAVED,
   isWet,
@@ -422,6 +423,19 @@ describe('camera stations', () => {
     const open = stationFor({ space: 'contact' }, ctxFor(375, 812));
     expect(open.target[1]).toBeLessThan(open.focus[1]);
     expect(open.position[2]).toBe(open.focus[2]);
+  });
+
+  it('brings the other car in behind the landing camera, out of its view, at every window', () => {
+    const at = poseAt(trackLength - OTHER_START.behind, { x: 0, z: 0, heading: 0 });
+    const eye = { index: 0, distance: 0, along: 0 };
+    for (const [w, h] of WINDOWS) {
+      const c = ctxFor(w, h);
+      const s = landingStation(c);
+      expect(inFree(s, c.aspect, [at.x, 0.5, at.z]), `${w} × ${h}`).toBe(false);
+      nearestOnTrack(s.position[0], s.position[2], eye);
+      // At least 15 m of track behind the camera, so it is rolling at its own pace when it passes.
+      expect(trackLength - eye.along - OTHER_START.behind, `${w} × ${h}`).toBeLessThan(-15);
+    }
   });
 
   it('shows the car, the seven lamps and the whole name on the landing, at every window', () => {

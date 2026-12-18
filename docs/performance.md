@@ -180,7 +180,7 @@ Taken on 2026-12-18 on the production build, `?other=on` added to every address 
 | Landing 15 s after opening, 95th percentile | 3.2 → 4.6 ms          | 4.1 → 4.8 ms            | 3.6 → 4.1 ms         |
 | Landing 15 s after opening, most draw calls | 166 → 166             | 160 → 160               | 72 → 72              |
 
-The driven lap is one whole lap with the keys, the other car lapping beside it; its frame work differs from run to run by about as much as the table shows. The landing counts the last 120 frames after waiting 15 s, when the show has ended and the other car has set off half a lap from the grid and out of the camera's view, so it adds no draw call there.
+The driven lap is one whole lap with the keys, the other car lapping beside it; its frame work differs from run to run by about as much as the table shows. The landing counts the last 120 frames after waiting 15 s, when the show has ended. These landing rows were taken when the other car set off half a lap from the grid, out of the camera's view, so it added no draw call there. It now comes in behind the grid when the show ends, so at 15 s it is up the main straight in the camera's view: the landing then draws it as the driven lap does, at most 19 more draw calls (166 → about 185 on high, within the 280 budget).
 
 ## The opening show
 
