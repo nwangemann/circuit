@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { CAREER } from '../src/content/resume.ts';
+import { BOOST_STRIP, JUMP_RAMP } from '../src/core/layout.ts';
+import { poseAt } from '../src/core/track.ts';
 
 /** Parking in the garage opens Career at the current role. */
 const CURRENT = `#/career/${CAREER.at(-1)!.id}`;
@@ -112,4 +114,27 @@ test('driving away from a place and parking again do not add history', async ({ 
   await page.keyboard.up('ArrowUp');
   await page.goBack();
   await expect(page).toHaveURL('about:blank');
+});
+
+test('under reduced motion the lap still draws, with the ramp and the boost strip in view', async ({
+  page,
+}) => {
+  // The ramp is flat paint and nothing along the lap animates; the page keeps drawing and says
+  // nothing in the console. Held over each in turn, so both are in the frame.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const problems: string[] = [];
+  page.on('console', (m) => {
+    if (m.type() === 'error') problems.push(m.text());
+  });
+  page.on('pageerror', (e) => problems.push(e.message));
+  const frames = async () => Number(await page.locator('output.perf').getAttribute('data-frames'));
+  for (const along of [JUMP_RAMP.lip - 6, BOOST_STRIP.from + 10]) {
+    const at = poseAt(along, { x: 0, z: 0, heading: 0 });
+    const cam = [at.x, 25, at.z, at.x, 0, at.z].map((n) => n.toFixed(2)).join(',');
+    await page.goto(`/?perf&quality=off&cam=${cam}#/drive`);
+    await expect(page.locator('output.perf')).toHaveAttribute('data-frames', /[1-9]/);
+    const before = await frames();
+    await expect.poll(frames, { timeout: 20_000 }).toBeGreaterThan(before);
+  }
+  expect(problems).toEqual([]);
 });
