@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
 import { PROFILE } from '../content/resume.ts';
 import { formatRoute } from '../core/route.ts';
 import { LAP_ORDER, entryRoute } from '../state/known.ts';
-import { clock, show } from '../state/overture.ts';
+import { clock, replayCount, show, subscribeReplays } from '../state/overture.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
 import { setPreview } from '../state/preview.ts';
 import { currentRoute } from '../state/route.ts';
@@ -32,9 +32,11 @@ const GIVE_UP_MS = 8000;
 /**
  * Keeps the card hidden until the opening show raises it (`show.card`), then leaves it shown.
  * Writes the element's style each frame while the show plays, never React state. When no show
- * plays (reduced motion, a deep link, no scene) the card shows at once.
+ * plays (reduced motion, a deep link, no scene) the card shows at once. `first` says whether the
+ * first show is still to come. Once the show has been asked for again (`replays` above 0), the
+ * card waits only while a replay is asked for or playing, and each new one hides it again.
  */
-function useArrival(waits: boolean) {
+function useArrival(first: boolean, replays: number) {
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
     let started = false;
@@ -43,6 +45,7 @@ function useArrival(waits: boolean) {
       ref.current?.style.setProperty('opacity', String(level));
       ref.current?.style.setProperty('visibility', level > 0 ? '' : 'hidden');
     };
+    const waits = replays > 0 ? clock.pending || clock.playing : first;
     if (!waits) return set(1);
     const mounted = performance.now();
     const tick = () => {
@@ -54,7 +57,7 @@ function useArrival(waits: boolean) {
     };
     tick();
     return () => cancelAnimationFrame(frame);
-  }, [waits]);
+  }, [first, replays]);
   return ref;
 }
 
@@ -65,10 +68,13 @@ function useArrival(waits: boolean) {
  * coming back to the landing, it rises as the camera lands (`index.css`, `.arriving`).
  */
 export function Landing() {
-  // Coming back to the landing later, the show is over and the card shows at once.
-  const ref = useArrival(SHOW_PLAYS && !show.done);
-  // Coming back from a place or Drive, it rises as the camera's move back lands.
-  const [wait] = useState(() => waitToArrive('landing'));
+  // Coming back to the landing later, the show is over and the card shows at once, unless the
+  // show is being played again.
+  const replays = useSyncExternalStore(subscribeReplays, replayCount);
+  const ref = useArrival(SHOW_PLAYS && !show.done, replays);
+  // Coming back from a place or Drive, it rises as the camera's move back lands; for a replay,
+  // it rises with the show instead.
+  const [wait] = useState(() => (clock.pending ? null : waitToArrive('landing')));
   // Leaving the landing ends any preview.
   useEffect(() => () => setPreview(null), []);
   return (

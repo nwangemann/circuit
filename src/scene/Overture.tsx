@@ -2,11 +2,12 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { landingStation } from '../core/layout.ts';
 import { OVERTURE, overtureAt, previewAt, stepPreviewStrength } from '../core/overture.ts';
-import { SPACES, type Space } from '../core/route.ts';
+import { LANDING, SPACES, type Space } from '../core/route.ts';
+import { setReplayHandler } from '../state/commands.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
-import { answer, clock, show } from '../state/overture.ts';
+import { answer, clock, show, startReplay } from '../state/overture.ts';
 import { currentPreview, setPreview } from '../state/preview.ts';
-import { currentRoute } from '../state/route.ts';
+import { currentRoute, go } from '../state/route.ts';
 import { drawnAt } from '../state/visibility.ts';
 import { Fireworks } from './Fireworks.tsx';
 import { Swarm } from './Swarm.tsx';
@@ -50,8 +51,16 @@ function skip() {
   clock.time = OVERTURE.volley.to;
 }
 
+/** The dock's Showcase button: back to the landing, where the car waits on the grid, and the show from its start. */
+function replay() {
+  if (prefersReducedMotion()) return;
+  go(LANDING);
+  startReplay();
+}
+
 /**
- * Runs the opening show (`core/overture.ts`): once, when the page opens on the landing. Each
+ * Runs the opening show (`core/overture.ts`): once, when the page opens on the landing, and again
+ * from the start whenever the dock's Showcase button asks (`state/commands.ts`). Each
  * frame it moves the show's clock on and writes the show's values to `state/overture.ts`, where
  * the lights and the camera read them. It waits at its start until the scene has faded in over
  * the resume. Any key, press, touch or scroll skips to the end; with
@@ -80,15 +89,29 @@ export function Overture() {
     clock.time = plays ? (HELD_AT ?? 0) : OVERTURE.volley.to;
     clock.playing = plays;
     if (HELD_PREVIEW) setPreview(HELD_PREVIEW);
-    if (!plays || HELD_AT !== null) return;
+    if (HELD_AT !== null) return;
+    // Listening from the start, so a replay can be skipped too; with no show playing, skipping
+    // changes nothing. The press that asks for a replay is skipped before the replay starts.
     const events = ['keydown', 'pointerdown', 'wheel', 'touchstart'] as const;
     for (const e of events) window.addEventListener(e, skip, { passive: true });
+    setReplayHandler(prefersReducedMotion() ? null : replay);
     return () => {
       for (const e of events) window.removeEventListener(e, skip);
+      setReplayHandler(null);
     };
   }, []);
 
   useFrame((_, dt) => {
+    // A replay asked for: the show from its start, with its swarm and volley.
+    if (clock.pending) {
+      clock.pending = false;
+      clock.time = 0;
+      clock.playing = true;
+      swarmed.current = true;
+      sparked.current = true;
+      setSwarming(true);
+      setSparking(true);
+    }
     // After the show proper the clock runs on while sparks are still falling.
     const tailing = sparked.current && !clock.playing;
     if (clock.playing || tailing) {

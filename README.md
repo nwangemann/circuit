@@ -26,6 +26,7 @@ An interactive 3D resume for the browser. A small cartoon race circuit at blue h
 
 - **Drive:** `1` or the dock's Drive, then `W` `A` `S` `D` or the arrows (holding the throttle at a place does the same), or drag on a touch screen for a thumb stick. `R` puts the car back in the garage. Nothing damages the car and it cannot get stuck. Cross the start line and the lap is timed; the best of the visit is kept. `Esc` goes back to the last place that was open.
 - **Open a place by driving:** come to a stop anywhere on its ground (inside the garage, on the paddock pad, or on the forecourt round the tower), or press the button that appears there (or `Enter`). In the paddock the project whose slice of the pad the car is in comes into focus by itself, and `Enter` opens it.
+- **See the opening again:** the dock's Showcase button plays the show from the start and leaves the car on the grid (not with reduced motion).
 - **Or without driving:** the dock (Drive, Career, Projects, Contact), the keys `1`–`4`, a click on a building, a bay, the tower or a year painted on the road, the mini-map, or the place's link. The car is parked there for you.
 - **At a place:** the arrows or `A` / `D` step to the next stop or project (so does a scroll or a swipe), `Esc` goes up a level, and holding the throttle drives away. `O` and `L` open the links on screen. `?` lists the keys, and every control shows its key.
 - Every place has a link, such as `#/career/hovrtek` or `#/projects/solar`, and the browser's Back button works.

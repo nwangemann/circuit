@@ -11,7 +11,12 @@ import { MASTS } from '../core/scatter.ts';
  */
 export const show = createOverture(MASTS.count, BAY_COUNT);
 
-export const clock = { time: OVERTURE.volley.to as number, playing: false, previewing: false };
+export const clock = {
+  time: OVERTURE.volley.to as number,
+  playing: false,
+  previewing: false,
+  pending: false,
+};
 
 /**
  * The answer to a destination pointed at on the title card (`state/preview.ts`), once the show
@@ -19,3 +24,26 @@ export const clock = { time: OVERTURE.volley.to as number, playing: false, previ
  * `clock.previewing` is true while the strength is above 0.
  */
 export const answer = { space: null as Space | null, time: 0, strength: 0 };
+
+/**
+ * A replay of the show asked for (the dock's Showcase button): `clock.pending` until the
+ * `Overture` starts it on its next frame; `replays` counts them, so the title card can hide
+ * again and rise with the show.
+ */
+let replays = 0;
+const replayListeners = new Set<() => void>();
+
+export function startReplay(): void {
+  clock.pending = true;
+  replays += 1;
+  for (const l of replayListeners) l();
+}
+
+export function replayCount(): number {
+  return replays;
+}
+
+export function subscribeReplays(onChange: () => void): () => void {
+  replayListeners.add(onChange);
+  return () => replayListeners.delete(onChange);
+}

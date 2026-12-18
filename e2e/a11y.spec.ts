@@ -110,7 +110,8 @@ test('Tab reaches every control, in a sensible order, and each shows its focus',
 }) => {
   // Several pages or many moves, each drawn on the CPU.
   test.slow();
-  const dock = ['Drive', 'Career', 'Projects', 'Contact'];
+  // The dock's four sections, then Showcase (motion is allowed here).
+  const dock = ['Drive', 'Career', 'Projects', 'Contact', 'Showcase'];
   // At a place the corner's name and title come first: a link back to the landing.
   const name = PROFILE.name;
   const laps = CAREER.map((s, i) => `Lap ${i + 1}: ${s.role}, ${s.organisation}`.slice(0, 40));

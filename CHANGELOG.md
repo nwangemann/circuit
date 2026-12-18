@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- A Showcase button at the end of the dock plays the opening show again from anywhere and leaves the car on the grid. On a phone it shows as a play icon.
+
 ## 0.2.0 — 2026-12-18
 
 ### The look

@@ -3,6 +3,7 @@ import { CAREER, PROFILE } from '../src/content/resume.ts';
 import { signCubes, signLines } from '../src/core/glyphs.ts';
 import { buildVolley, sparksFor } from '../src/core/fireworks.ts';
 import { TIERS } from '../src/core/quality.ts';
+import { GRID } from '../src/core/track.ts';
 import { contrastFailures } from './contrast.ts';
 
 const CURRENT = CAREER.at(-1)!;
@@ -76,10 +77,39 @@ test('a destination opens its route by click or key, leaves the landing, and Esc
     await expect(page).toHaveURL(hash);
   }
   await expect(page.getByRole('region', { name: 'Introduction' })).toBeVisible();
+  // With reduced motion there is no show to play again.
+  await expect(page.getByRole('button', { name: 'Showcase' })).toHaveCount(0);
 });
 
 test.describe('while the opening show plays', () => {
   test.use({ reducedMotion: 'no-preference' });
+
+  test('Showcase plays the show again from another route, from the keyboard, and leaves the car on the grid', async ({
+    page,
+  }) => {
+    test.slow();
+    await page.goto('/?perf#/drive');
+    const perf = page.locator('output.perf');
+    await expect(perf).toHaveAttribute('data-frames', /[1-9]/);
+    // Drive off, so the car is away from the grid.
+    await page.keyboard.down('ArrowUp');
+    await expect.poll(async () => Number(await perf.getAttribute('data-speed'))).toBeGreaterThan(3);
+    await page.keyboard.up('ArrowUp');
+
+    const showcase = page.getByRole('button', { name: 'Showcase' });
+    await showcase.focus();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/#\/$/);
+    await expect(page.locator('html')).toHaveAttribute('data-show-playing', '');
+    await expect(page.getByRole('region', { name: 'Introduction' })).toBeHidden();
+
+    // Skipped, it ends as the first show does: the card up and the car at rest on the grid.
+    await page.keyboard.press('Shift');
+    await expect(page.locator('html')).not.toHaveAttribute('data-show-playing', '');
+    await expect(page.getByRole('region', { name: 'Introduction' })).toBeVisible();
+    await expect.poll(async () => Number(await perf.getAttribute('data-x'))).toBeCloseTo(GRID.x, 1);
+    expect(Number(await perf.getAttribute('data-z'))).toBeCloseTo(GRID.z, 1);
+  });
 
   test('only the plain resume link shows in the corner', async ({ page }) => {
     await page.goto('/?show=2');

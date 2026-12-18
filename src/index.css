@@ -372,6 +372,7 @@ html.scene-loading .scene-loader {
 }
 
 .dock a,
+.dock-show,
 .plain-link,
 .about-button {
   display: inline-flex;
@@ -385,15 +386,35 @@ html.scene-loading .scene-loader {
   text-decoration: none;
 }
 
-/* On a phone-width window the four labels and their keys would not fit: the keys go, the labels
-   stay (`?` still lists them). */
-@media (max-width: 30rem) {
+/* On a phone-width or short window the labels and their keys would not fit beside Showcase: the
+   keys go, the labels stay (`?` still lists them). */
+@media (max-width: 30rem), (max-height: 30rem) {
   .dock .key-cap {
     display: none;
   }
 }
 
-.dock a:hover {
+.dock-show {
+  gap: 0.4rem;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Only the icon where the four labels already fill the width. */
+@media (max-width: 30rem), (max-height: 30rem) {
+  .dock-show {
+    padding: 0;
+  }
+
+  .dock-show-label {
+    display: none;
+  }
+}
+
+.dock a:hover,
+.dock-show:hover {
   background: color-mix(in srgb, var(--panel-edge) 60%, transparent);
 }
 
@@ -548,6 +569,13 @@ html.scene-loading .scene-loader {
 @media (max-width: 26rem) {
   .dock a {
     padding: 0 0.5rem;
+  }
+}
+
+/* And at 320 px, with Showcase beside the four, closer still. */
+@media (max-width: 22rem) {
+  .dock a {
+    padding: 0 0.2rem;
   }
 }
 
@@ -780,11 +808,12 @@ html.scene-loading .scene-loader {
   }
 }
 
-/* In the lower third the four destinations share the width. */
+/* In the lower third the four destinations share the width; Showcase, its icon only, takes the
+   rest. */
 @media not ((min-width: 720px) and (min-aspect-ratio: 1/1)) {
   .dock.on-card {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, 1fr) auto;
     width: auto;
   }
 }
