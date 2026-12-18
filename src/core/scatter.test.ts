@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { BOUNDS, COLLIDERS, onPaved, surfaceAt } from './layout.ts';
+import { BOUNDS, COLLIDERS, FIELD, onPaved, surfaceAt } from './layout.ts';
 import {
   MASTS,
   SKILL_BOARDS,
   TREES,
   TYRE_WALL,
   boardSkills,
+  fieldSpots,
   mastSpots,
   skillBoardSpots,
   treeSpots,
@@ -139,5 +140,44 @@ describe('the boards', () => {
     const groups = [{ skills: ['a', 'b', 'c'] }, { skills: ['d', 'a'] }, { skills: [] }];
     expect(boardSkills(groups, 12)).toEqual(['a', 'd', 'b', 'c']);
     expect(boardSkills(groups, 2)).toEqual(['a', 'd']);
+  });
+});
+
+describe('the field', () => {
+  const stalks = fieldSpots(600);
+
+  it('has as many stalks as asked for, at each tier’s count', () => {
+    for (const n of [600, 300, 150]) expect(fieldSpots(n)).toHaveLength(n);
+  });
+
+  it('stands every stalk on grass inside the circle, 6 m from the tarmac’s edge', () => {
+    for (const s of stalks) {
+      expect(Math.hypot(s.x - FIELD.x, s.z - FIELD.z)).toBeLessThanOrEqual(FIELD.radius + 1e-9);
+      expect(onPaved(s.x, s.z)).toBe(false);
+      for (const c of COLLIDERS) {
+        const d =
+          c.kind === 'circle'
+            ? Math.hypot(s.x - c.x, s.z - c.z) - c.r
+            : Math.max(Math.abs(s.x - c.x) - c.halfX, Math.abs(s.z - c.z) - c.halfZ);
+        expect(d).toBeGreaterThanOrEqual(FIELD.fromPaved - 1e-9);
+      }
+      expect(nearestOnTrack(s.x, s.z, near).distance - TRACK_HALF_WIDTH).toBeGreaterThanOrEqual(6);
+      expect(s.height).toBeGreaterThanOrEqual(FIELD.minHeight);
+      expect(s.height).toBeLessThanOrEqual(FIELD.maxHeight);
+    }
+  });
+
+  it('keeps off every tree and mast', () => {
+    const things = [...mastSpots(), ...treeSpots()];
+    for (const s of stalks) {
+      for (const t of things) {
+        expect(Math.hypot(t.x - s.x, t.z - s.z)).toBeGreaterThanOrEqual(FIELD.fromTrees);
+      }
+    }
+  });
+
+  it('gives the same field for the same seed, with a smaller count as its start', () => {
+    expect(fieldSpots(600)).toEqual(stalks);
+    expect(fieldSpots(150)).toEqual(stalks.slice(0, 150));
   });
 });

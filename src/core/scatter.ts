@@ -1,6 +1,6 @@
 import type { Collider } from './car.ts';
 import { curvatureAt } from './kerbs.ts';
-import { BOUNDS, COLLIDERS, PAVED, PLACE_BOXES, type PavedShape } from './layout.ts';
+import { BOUNDS, COLLIDERS, FIELD, PAVED, PLACE_BOXES, type PavedShape } from './layout.ts';
 import { seededRandom } from './sky.ts';
 import {
   TRACK,
@@ -166,6 +166,36 @@ export function treeSpots(seed: number = TREES.seed): Tree[] {
     trees.push({ x, z, dark, scale });
   }
   return trees;
+}
+
+/** One stalk of the field: its foot, its height in metres and a phase, 0 to 1, for its shimmer. */
+export interface Stalk extends Spot {
+  height: number;
+  phase: number;
+}
+
+/**
+ * `count` seeded stalks in the field's circle (`FIELD`), even over its area, none within
+ * `FIELD.fromTrees` of a tree or a mast. The same seed gives the same field, and a smaller count
+ * is the start of a larger one.
+ */
+export function fieldSpots(count: number): Stalk[] {
+  const random = seededRandom(FIELD.seed);
+  const things = [...mastSpots(), ...treeSpots()];
+  const stalks: Stalk[] = [];
+  for (let tries = 0; stalks.length < count && tries < count * 50; tries++) {
+    const angle = random() * Math.PI * 2;
+    const radius = FIELD.radius * Math.sqrt(random());
+    const height = FIELD.minHeight + (FIELD.maxHeight - FIELD.minHeight) * random();
+    const phase = random();
+    const x = FIELD.x + Math.cos(angle) * radius;
+    const z = FIELD.z + Math.sin(angle) * radius;
+    // The circle's edge just touches the paddock pad and the tower's pad: no stalk on or beside them.
+    if (!clearOfThings(x, z, FIELD.fromPaved)) continue;
+    if (things.some((t) => Math.hypot(t.x - x, t.z - z) < FIELD.fromTrees)) continue;
+    stalks.push({ x, z, height, phase });
+  }
+  return stalks;
 }
 
 /** A board beside the track: where it stands and the heading its face looks along. */

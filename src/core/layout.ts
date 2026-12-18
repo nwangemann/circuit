@@ -499,6 +499,24 @@ export function tunnelFrames(): TunnelFrame[] {
 }
 
 /**
+ * The field: a circle of grass in the infield, the largest clear one on the map (6 m and more
+ * from the tarmac, off every paved shape and place area), full of thin upright lit stalks
+ * `minHeight` to `maxHeight` metres tall and `thick` across, none within `fromTrees` metres of
+ * a tree or a mast and `fromPaved` of a paved shape or solid (the circle's edge touches the paddock's pad and the tower's). `seed` fixes their places (`fieldSpots` in `core/scatter.ts`). Not solid.
+ */
+export const FIELD = {
+  x: -29,
+  z: -5,
+  radius: 28,
+  seed: 13,
+  minHeight: 2,
+  maxHeight: 7,
+  thick: 0.06,
+  fromTrees: 3,
+  fromPaved: 2,
+} as const;
+
+/**
  * The year marks: each career role's start year, four digits of paint lying flat across the
  * road, read by a car driving the lap's way. `from` is where each mark starts, as a fraction of
  * the lap: the places the lap boards stood, moved forward in 2 m steps until the whole mark is
