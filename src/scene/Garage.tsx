@@ -46,6 +46,7 @@ import { prefersReducedMotion } from '../state/motion.ts';
 import { clock as showClock, show } from '../state/overture.ts';
 import { currentRoute, subscribeRoute } from '../state/route.ts';
 import { opens } from './clickable.ts';
+import { Crew } from './Crew.tsx';
 import { glowTexture } from './glowTexture.ts';
 import { boxFrom, mergeParts, type Part } from './mergeParts.ts';
 import { monogramTexture } from './monogramTexture.ts';
@@ -398,6 +399,7 @@ export function Garage() {
       <TurningCircuit />
       <WallName />
       <StartLamps lit={content.lamps} glow={glow} />
+      <Crew />
     </group>
   );
 }
