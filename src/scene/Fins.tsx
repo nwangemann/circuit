@@ -51,11 +51,14 @@ export function Fins() {
     });
   }, [rows]);
 
-  // Lit by the instance colours, times how awake the work is (`state/works.ts`).
+  // Lit by the instance colours, times how awake the work is (`state/works.ts`). A mesh with
+  // no colours yet is painted whatever the level: a hot reload makes the meshes anew, and
+  // uncoloured they would draw at full white.
   const shown = useRef(-1);
   useFrame(({ clock }) => {
     stepWorks(clock.elapsedTime);
-    if (works.fins === shown.current) return;
+    const painted = front.current?.instanceColor && back.current?.instanceColor;
+    if (painted && works.fins === shown.current) return;
     shown.current = works.fins;
     [front.current, back.current].forEach((mesh, row) => {
       if (!mesh) return;

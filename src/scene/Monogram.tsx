@@ -69,12 +69,14 @@ export function Monogram() {
     }
   }, [placed]);
 
-  // Lit by the instance colours, times how awake the work is (`state/works.ts`).
+  // Lit by the instance colours, times how awake the work is (`state/works.ts`). A mesh with
+  // no colours yet is painted whatever the level: a hot reload makes the mesh anew, and
+  // uncoloured it would draw at full white.
   const shown = useRef(-1);
   useFrame(({ clock }) => {
     stepWorks(clock.elapsedTime);
     const mesh = bars.current;
-    if (!mesh || works.monogram === shown.current) return;
+    if (!mesh || (mesh.instanceColor && works.monogram === shown.current)) return;
     shown.current = works.monogram;
     tint.copy(WARM).multiplyScalar(works.monogram);
     for (let i = 0; i < placed.bars.length; i++) mesh.setColorAt(i, tint);
