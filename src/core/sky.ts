@@ -118,3 +118,81 @@ export function createStarfield(count: number = STARS.count, seed = 1): Starfiel
   }
   return { positions, sizes, phases };
 }
+
+/** One lobe of light low in the sky toward −Z, shaped as `GLOW` is. */
+export interface GlowLobe {
+  colour: PaletteKey;
+  elevationDeg: number;
+  widthDeg: number;
+  spread: number;
+  strength: number;
+}
+
+/** Unit vector toward a point of the sky: `bearingDeg` from −Z toward +X, `elevationDeg` up. */
+export function skyDirection(bearingDeg: number, elevationDeg: number): Vec3 {
+  const b = bearingDeg * RAD;
+  const e = elevationDeg * RAD;
+  return [Math.sin(b) * Math.cos(e), Math.sin(e), -Math.cos(b) * Math.cos(e)];
+}
+
+/**
+ * The afterglow sky, the lit look's: the same blues overhead, with the last of the sunset behind
+ * the name sign. Three lobes of light lie along the horizon toward −Z, each inside the one
+ * before: a wide violet, a rose, and an ember core. Thin streaks of cloud catch the light near
+ * it and stand dark against the sky away from it, and a crescent moon hangs to the east.
+ */
+export const AFTERGLOW = {
+  /** Widest first; each is laid over the ones before it. */
+  lobes: [
+    { colour: 'skyViolet', elevationDeg: 3, widthDeg: 70, spread: 2.9, strength: 0.6 },
+    { colour: 'skyRose', elevationDeg: 0, widthDeg: 30, spread: 4.6, strength: 0.85 },
+    { colour: 'skyEmber', elevationDeg: 1.5, widthDeg: 15, spread: 5, strength: 0.95 },
+  ],
+  /** The lobe whose reach decides how much of the sunset a cloud catches. */
+  litBy: 1,
+  clouds: {
+    lit: 'cloudLit',
+    dark: 'cloudDark',
+    /** Streaks appear between these elevations, degrees, fading in and out at each end. */
+    minElevationDeg: 1.5,
+    maxElevationDeg: 30,
+    /** How many times the noise repeats round the sky, and how much flatter than wide a streak is. */
+    scale: 2.4,
+    stretch: 10,
+    /** Share of the band left clear (0 to 1), and how soft a streak's edge is. */
+    clear: 0.42,
+    soft: 0.2,
+    opacity: 0.9,
+    /** Seconds for the cloud to drift one repeat of the noise; still under reduced motion. */
+    driftPeriod: 900,
+  },
+  moon: {
+    colour: 'signWarm',
+    bearingDeg: 34,
+    elevationDeg: 21,
+    /** Radius of the disc, degrees, and how far the dark disc that cuts the crescent is offset. */
+    radiusDeg: 1.7,
+    cutDeg: 1.0,
+    /** Radius of the soft light round it, degrees, and its share at the centre. */
+    haloDeg: 9,
+    halo: 0.16,
+  },
+  stars: 900,
+} as const satisfies {
+  lobes: readonly GlowLobe[];
+  litBy: number;
+  clouds: Record<string, number | PaletteKey>;
+  moon: Record<string, number | PaletteKey>;
+  stars: number;
+};
+
+/** Toward the moon, and toward the middle of the dark disc that leaves its crescent facing the sunset. */
+export function moonDirections(): { moon: Vec3; cut: Vec3 } {
+  const { bearingDeg: b, elevationDeg: e, cutDeg } = AFTERGLOW.moon;
+  const sunE = AFTERGLOW.lobes.at(-1)!.elevationDeg;
+  const away = Math.hypot(b, e - sunE);
+  return {
+    moon: skyDirection(b, e),
+    cut: skyDirection(b + (cutDeg * b) / away, e + (cutDeg * (e - sunE)) / away),
+  };
+}

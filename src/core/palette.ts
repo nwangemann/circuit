@@ -13,6 +13,12 @@ export const PALETTE = {
   /** The light the sky casts on the ground. */
   skyLight: '#9fb4ff',
   star: '#eef4ff',
+  /** The afterglow: the last light low toward the name sign, and the cloud it catches. */
+  skyEmber: '#ffb24a',
+  skyRose: '#ff4f8b',
+  skyViolet: '#6a3fd0',
+  cloudLit: '#ff8f7a',
+  cloudDark: '#141a44',
 
   /** Ground. */
   grass: '#1f5d4a',

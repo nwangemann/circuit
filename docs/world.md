@@ -158,7 +158,7 @@ Everything is built in code from simple shapes. No model, texture or font files.
 
 ## Look
 
-- **Sky:** deep blue above, fading to teal at the horizon, brightest behind the name sign; stars overhead (`core/sky.ts`).
+- **Sky:** deep blue above, fading to teal at the horizon, brightest behind the name sign; stars overhead (`core/sky.ts`). With the lit look (`?look`) it is an afterglow: violet, rose and ember light along the horizon behind the sign, thin streaks of cloud that catch it, a crescent moon and more stars.
 - **Ground:** dark green grass, near-black tarmac, white edge lines, bright kerbs.
 - **Light:** a cool hemisphere light and one soft directional "floodlight" from above the grandstand, and one warm lamp inside the garage. No shadow maps: a soft dark disc under the car is enough.
 - **Glow:** the sign, lamps, screens and floodlights are unlit emissive colours with soft additive halos. No post-processing pass.

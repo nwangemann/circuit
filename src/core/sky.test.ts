@@ -1,7 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { PALETTE } from './palette.ts';
 import { BOUNDS } from './layout.ts';
-import { FOG, GLOW, SKY_RADIUS, SKY_STOPS, STARS, createStarfield, glowDirection } from './sky.ts';
+import {
+  AFTERGLOW,
+  FOG,
+  GLOW,
+  SKY_RADIUS,
+  SKY_STOPS,
+  STARS,
+  createStarfield,
+  glowDirection,
+  moonDirections,
+  skyDirection,
+} from './sky.ts';
 import { GRID } from './track.ts';
 
 describe('the sky gradient', () => {
@@ -108,5 +119,49 @@ describe('the stars', () => {
   it('gives the same sky for the same seed, and another for another', () => {
     expect(createStarfield(50, 7)).toEqual(createStarfield(50, 7));
     expect(createStarfield(50, 7).positions).not.toEqual(createStarfield(50, 8).positions);
+  });
+});
+
+const dot = (a: readonly number[], b: readonly number[]) =>
+  a[0]! * b[0]! + a[1]! * b[1]! + a[2]! * b[2]!;
+
+describe('the afterglow', () => {
+  it('lays each lobe of light inside the one before, strongest at the core', () => {
+    const { lobes } = AFTERGLOW;
+    for (let i = 1; i < lobes.length; i++) {
+      expect(lobes[i]!.widthDeg).toBeLessThan(lobes[i - 1]!.widthDeg);
+      expect(lobes[i]!.widthDeg * lobes[i]!.spread).toBeLessThan(
+        lobes[i - 1]!.widthDeg * lobes[i - 1]!.spread,
+      );
+      expect(lobes[i]!.strength).toBeGreaterThan(lobes[i - 1]!.strength);
+    }
+    for (const lobe of lobes) {
+      expect(PALETTE[lobe.colour]).toMatch(/^#[0-9a-f]{6}$/);
+      expect(lobe.strength).toBeLessThanOrEqual(1);
+    }
+    expect(lobes[AFTERGLOW.litBy]).toBeDefined();
+  });
+
+  it('keeps the cloud low, above the horizon line', () => {
+    const { clouds } = AFTERGLOW;
+    expect(clouds.minElevationDeg).toBeGreaterThan(0);
+    expect(clouds.maxElevationDeg).toBeGreaterThan(clouds.minElevationDeg);
+    expect(clouds.maxElevationDeg).toBeLessThan(45);
+  });
+
+  it('measures bearings from the name sign toward the east', () => {
+    expect(skyDirection(0, 0)).toEqual([0, 0, -1]);
+    expect(skyDirection(90, 0)[0]).toBeCloseTo(1, 10);
+    expect(skyDirection(0, 90)[1]).toBeCloseTo(1, 10);
+  });
+
+  it('hangs the moon clear of the sunset, its dark side turned away from it', () => {
+    const { moon, cut } = moonDirections();
+    const sun = skyDirection(0, AFTERGLOW.lobes.at(-1)!.elevationDeg);
+    expect(moon[1]).toBeGreaterThan(Math.sin((10 * Math.PI) / 180));
+    expect(dot(cut, sun)).toBeLessThan(dot(moon, sun));
+    const apart = (Math.acos(dot(moon, cut)) * 180) / Math.PI;
+    expect(apart).toBeGreaterThan(0.5 * AFTERGLOW.moon.cutDeg);
+    expect(apart).toBeLessThan(AFTERGLOW.moon.radiusDeg);
   });
 });

@@ -7,6 +7,7 @@ The first version of the site.
 ### Under trial
 
 - A lit look, with `?look`: lamps, light strips and the name bleed light (bloom), with a gentle tone curve and darker corners. It loads only when asked for.
+- With it, an afterglow sky: violet, rose and ember light behind the name sign, drifting streaks of cloud, a crescent moon and a fuller field of stars.
 
 ### The world
 
