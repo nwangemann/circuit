@@ -90,37 +90,6 @@ export function joined(a: FlatMesh, b: FlatMesh): FlatMesh {
   return { positions, indices };
 }
 
-/**
- * The triangles of a flat mesh whose middle passes `keep`, with the vertices they use: a part
- * of the track ribbon, for one.
- */
-export function keepWhere(m: FlatMesh, keep: (x: number, z: number) => boolean): FlatMesh {
-  const remap = new Map<number, number>();
-  const positions: number[] = [];
-  const indices: number[] = [];
-  for (let t = 0; t < m.indices.length; t += 3) {
-    let x = 0;
-    let z = 0;
-    for (let k = 0; k < 3; k++) {
-      const v = m.indices[t + k]! * 3;
-      x += m.positions[v]! / 3;
-      z += m.positions[v + 2]! / 3;
-    }
-    if (!keep(x, z)) continue;
-    for (let k = 0; k < 3; k++) {
-      const v = m.indices[t + k]!;
-      let to = remap.get(v);
-      if (to === undefined) {
-        to = positions.length / 3;
-        remap.set(v, to);
-        positions.push(m.positions[v * 3]!, m.positions[v * 3 + 1]!, m.positions[v * 3 + 2]!);
-      }
-      indices.push(to);
-    }
-  }
-  return { positions: new Float32Array(positions), indices: new Uint32Array(indices) };
-}
-
 /** The `y` of a triangle's face normal, unnormalised: positive when it faces up. */
 export function faceUp(m: FlatMesh, triangle: number): number {
   const p = m.positions;

@@ -62,12 +62,6 @@ export const FIREWORKS = {
   look: { size: 1.7, maxPixels: 14, strength: 1.8 },
 } as const;
 
-/** When the last point of the last spark has faded, seconds. At most `OVERTURE.volley.to`. */
-export const VOLLEY_END =
-  FIREWORKS.bursts[FIREWORKS.shells - 1]! +
-  FIREWORKS.burst.life +
-  (FIREWORKS.trail.points - 1) * FIREWORKS.trail.gap;
-
 /** The volley for a number of sparks to a shell. Spark `j` of shell `s` is index `s * sparks + j`. */
 export interface Volley {
   sparks: number;

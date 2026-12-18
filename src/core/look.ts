@@ -33,15 +33,6 @@ export function shoulder(x: number, knee: number = LOOK.knee): number {
   return knee + room * (1 - Math.exp(-(x - knee) / room));
 }
 
-/** How much of the light is kept at `d` from the picture's centre (in UV units, 0 to about 0.71). */
-export function vignetteAt(d: number): number {
-  const t = Math.min(
-    1,
-    Math.max(0, (d - LOOK.vignetteFrom) / (LOOK.vignetteTo - LOOK.vignetteFrom)),
-  );
-  return 1 - LOOK.vignette * t * t * (3 - 2 * t);
-}
-
 /**
  * The wet tarmac of the lit look: how much of what is lit the ground mirrors, and how the mirror
  * image is softened. `scene/Wet.tsx` draws with them.
@@ -63,15 +54,6 @@ export const WET_LOOK = {
   patchSpan: 9,
   patchDry: 0.45,
 } as const;
-
-/**
- * The share of light a wet surface mirrors when seen at `cos` (the cosine of the angle between
- * the view and straight up): `facing` from above, rising to `facing + grazing` along the ground.
- */
-export function wetMirror(cos: number): number {
-  const c = Math.min(1, Math.max(0, cos));
-  return WET_LOOK.facing + WET_LOOK.grazing * (1 - c) ** 3;
-}
 
 /**
  * The grass of the lit look: mown in stripes, uneven in tone, and wet with dew, so it catches
@@ -123,25 +105,6 @@ export const GRASS_LOOK = {
     y: 0.008,
   },
 } as const satisfies Record<string, Record<string, number | PaletteKey>>;
-
-/**
- * Which way the stripe over (x, z) was mown: 1 or −1, changing every `mow.width` metres across
- * the stripes.
- */
-export function mowStripe(x: number, z: number): 1 | -1 {
-  const { width, bearing } = GRASS_LOOK.mow;
-  const across = (x * Math.cos(bearing) + z * Math.sin(bearing)) / width;
-  return Math.floor(across) % 2 === 0 ? 1 : -1;
-}
-
-/**
- * The share of light wet grass sends back when seen at `cos` (the cosine of the angle between
- * the view and straight up): none from above, `sheen.grazing` along the ground.
- */
-export function grassSheen(cos: number): number {
-  const c = Math.min(1, Math.max(0, cos));
-  return GRASS_LOOK.sheen.grazing * (1 - c) ** GRASS_LOOK.sheen.power;
-}
 
 /**
  * Light in the air, for the lit look: the cone of lit air under each floodlight, the motes in
@@ -225,16 +188,6 @@ export const ROAD = {
 /** How many streaks of light run round a lap of `length` metres: a whole number, at least one. */
 export function streaksPerLap(length: number): number {
   return Math.max(1, Math.round(length / ROAD.light.spacing));
-}
-
-/**
- * How bright the edge light is `behind` a streak's head, as a share of the gap to the next head
- * (0 at the head, 1 just ahead of the one behind): 1 at the head, falling to 0.
- */
-export function streakLevel(behind: number, tail: number = ROAD.light.tail): number {
-  const b = Math.min(1, Math.max(0, behind));
-  const floor = Math.exp(-1 / tail);
-  return (Math.exp(-b / tail) - floor) / (1 - floor);
 }
 
 /**

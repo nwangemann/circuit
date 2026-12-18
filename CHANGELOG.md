@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Removed code that nothing used: eight helpers in `src/core` and the tests that covered only them.
+
 ## 0.3.0 — 2026-12-18
 
 - A Showcase button at the end of the dock plays the opening show again from anywhere and leaves the car on the grid. On a phone it shows as a play icon.

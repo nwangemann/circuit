@@ -886,13 +886,6 @@ export function areaIndexAt(x: number, z: number): number {
   return -1;
 }
 
-/** The area a box lies in: its index in `PLACE_AREAS`. */
-export function areaOfBox(index: number): number {
-  const place = PLACE_BOXES[index]?.place;
-  if (place === undefined) return -1;
-  return place === 'career' ? 0 : place === 'contact' ? 2 : 1;
-}
-
 /** The angle between two directions, 0 to π. */
 function apart(a: number, b: number): number {
   const d = Math.abs(a - b) % (2 * Math.PI);

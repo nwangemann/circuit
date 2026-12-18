@@ -6,13 +6,12 @@ import {
   band,
   faceUp,
   joined,
-  keepWhere,
   pavedMesh,
   ribbon,
   ringOutlines,
   turnPath,
 } from './ribbon.ts';
-import { TRACK, TRACK_HALF_WIDTH, nearestOnTrack } from './track.ts';
+import { TRACK, nearestOnTrack } from './track.ts';
 
 const allUp = (m: ReturnType<typeof ribbon>) => {
   for (let t = 0; t < m.indices.length / 3; t++) if (faceUp(m, t) <= 0) return false;
@@ -105,22 +104,6 @@ describe('arrowMesh', () => {
     expect(m.positions[tip]).toBeCloseTo(0, 6);
     expect(m.positions[tip + 1]).toBeCloseTo(0.03, 6);
     expect(m.positions[tip + 2]).toBeCloseTo(-8.2, 6);
-  });
-});
-
-describe('keepWhere', () => {
-  const whole = ribbon(TRACK, TRACK_HALF_WIDTH, 0.02);
-  it('keeps only triangles on the wanted side, facing up, with no unused vertex', () => {
-    const part = keepWhere(whole, (x) => x > 60);
-    expect(part.indices.length).toBeGreaterThan(0);
-    expect(part.indices.length).toBeLessThan(whole.indices.length);
-    expect(allUp(part)).toBe(true);
-    const used = new Set(part.indices);
-    expect(used.size).toBe(part.positions.length / 3);
-    for (let i = 0; i < part.positions.length; i += 3) {
-      expect(part.positions[i]!).toBeGreaterThan(60 - 2 * TRACK_HALF_WIDTH);
-      expect(part.positions[i + 1]!).toBeCloseTo(0.02);
-    }
   });
 });
 
