@@ -39,7 +39,7 @@ An interactive 3D resume for the browser. A small cartoon race circuit at blue h
 - **The address is the source of truth.** Controls change the route; the car is parked at the route's place and one camera follows: a chase camera while driving, a fixed station at each place, framed for any screen shape and kept clear of the panel.
 - **It draws what the device can afford.** The glow, the wet road and the lit air come in three levels, chosen once from what the browser reports: the full look on a recent computer, a lighter one on a phone or a modest machine, and a plain one with no glow or mirror where only a software renderer is available. The places, the controls and the content are the same in all three.
 - **It degrades on purpose.** Without WebGL, or if the graphics context is lost, the plain resume stands in. With reduced motion the camera cuts and the scene holds still. Every place can be reached and read by keyboard alone, without driving.
-- **It is measured.** On a recent laptop a frame costs under 5 ms at the 95th percentile and the busiest moment is 157 draw calls; the scene is on screen 0.6 s after a cold load on a fast connection; all the JavaScript is 331 KB gzipped. See [performance](docs/performance.md).
+- **It is measured.** On a recent laptop a frame costs under 6 ms at the 95th percentile and the busiest moment is 209 draw calls; the scene is on screen 0.6 s after a cold load on a fast connection; all the JavaScript is 338 KB gzipped. See [performance](docs/performance.md).
 
 This is the same resume as the sibling project trail, with the same content and the same links, shown as a different world. Nothing in the scene copies a real racing series, team, circuit, car or sponsor.
 

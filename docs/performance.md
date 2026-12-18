@@ -95,7 +95,7 @@ The whole scene holds about 61,000 triangles; the camera's view culls the rest. 
 | What                                        | Gzipped | Ceiling | Budget |
 | ------------------------------------------- | ------- | ------- | ------ |
 | JavaScript before the resume is interactive | 72 KB   | 75 KB   | 80 KB  |
-| All JavaScript, with the scene              | 305 KB  | 320 KB  | 320 KB |
+| All JavaScript, with the scene              | 338 KB  | 350 KB  | 350 KB |
 
 three.js is the largest part, then React and React Three Fiber; `npm run size:check` prints each share. Little of it can shrink further without changing libraries: three.js is mostly its WebGL renderer, which brings its own shadow, XR and environment-map code whether the scene uses them or not, and keeps about 4 KB of its animation system through assignments the bundler cannot drop; React Three Fiber is one fixed module; React DOM is the whole client. Only the three.js classes the scene uses are bundled (`src/scene/threeCatalogue.ts`), and the build leaves out Vite's modulepreload polyfill, since every browser that can draw the scene supports modulepreload. This project's own code is about 48 KB across some 115 files, none over 3 KB; the resume is in `index.html` itself and its text is in the first chunk too, because the page hydrates it; everything else loads with the scene. Nothing else is downloaded: no models, textures or fonts.
 
@@ -133,24 +133,58 @@ Measured, and too small to change:
 
 ## The tiers
 
-The lit look comes in three tiers (`core/quality.ts`), chosen once when the page loads. `TIER=high npm run perf` (or `medium`, `low`) measures a tier: it adds `tier=<tier>` to every address the spec opens. Taken on 2026-12-18 on the same machine and settings as above. Budgets: 8 ms at the 95th percentile in every view; draw calls 280 on high and medium (the mirror's second picture is counted), 150 on low. Every view of every tier passed, so no setting was lowered.
+The lit look comes in three tiers (`core/quality.ts`), chosen once when the page loads. `TIER=high npm run perf` (or `medium`, `low`) measures a tier: it adds `tier=<tier>` to every address the spec opens. Taken on 2026-12-18 on the same machine and settings as above, with the whole circuit in place (the tunnel, the field, the career tower, the skills wall and the opening show's volley); the load average was 3 to 5 for the runs, 12.7 as the first started. Budgets: 8 ms at the 95th percentile in every view; draw calls 280 on high and medium (the mirror's second picture is counted), 150 on low. Every view of every tier passed, so no setting was lowered.
+
+Worst view per tier, 95th percentile and the most draw calls in any frame: high 5.5 ms and 209; medium 5.2 ms and 203; low 4.2 ms and 92.
 
 ### Stations, 95th percentile frame work and draw calls
 
 | View                      | High             | Medium          | Low            |
 | ------------------------- | ---------------- | --------------- | -------------- |
-| Drive, before first input | 3.9 ms, 97       | 3.6 ms, 91      | 3.2 ms, 36     |
-| Career overview and stops | 3.5–4.2, 101     | 2.6–3.9, 95     | 2.1–3.2, 37    |
-| Projects overview         | 3.8 ms, 157      | 3.8 ms, 151     | 3.4 ms, 66     |
-| A project (six)           | 1.1–4.1, 103–139 | 3.5–4.2, 97–133 | 2.7–4.4, 39–57 |
-| Contact                   | 2.5 ms, 98       | 3.6 ms, 92      | 3.7 ms, 39     |
+| Drive, before first input | 3.9 ms, 99       | 5.0 ms, 93      | 3.8 ms, 37     |
+| Career overview and stops | 3.7–4.7 ms, 103  | 3.8–4.7 ms, 97  | 3.0–3.5 ms, 38 |
+| Projects overview         | 5.4 ms, 163      | 4.5 ms, 157     | 4.2 ms, 69     |
+| A project (six)           | 4.2–5.5, 105–145 | 4.1–5.0, 99–139 | 3.2–4.2, 40–60 |
+| Contact                   | 4.5 ms, 104      | 4.2 ms, 98      | 3.7 ms, 42     |
 
 ### Moves, the driven lap and the arrival
 
 | Run                    | High        | Medium      | Low        |
 | ---------------------- | ----------- | ----------- | ---------- |
-| Moves (worst of six)   | 5.5 ms, 203 | 4.4 ms, 197 | 5.0 ms, 89 |
-| Driven lap             | 3.9 ms, 185 | 4.0 ms, 181 | 4.1 ms, 80 |
-| Arrival, after warm-up | 3.7 ms, 99  | 3.8 ms, 93  | 3.6 ms, 36 |
+| Moves (worst of six)   | 5.5 ms, 209 | 5.2 ms, 203 | 4.1 ms, 92 |
+| Driven lap             | 4.4 ms, 186 | 4.5 ms, 184 | 3.7 ms, 85 |
+| Arrival, after warm-up | 5.1 ms, 101 | 4.8 ms, 95  | 3.6 ms, 37 |
 
-Each cell is the 95th percentile and the most draw calls in any frame. The first frame of the arrival takes 20 to 23 ms on every tier (shaders compile); the slowest frame there is about 108 ms on the lit tiers and 20 ms on low.
+Each cell is the 95th percentile and the most draw calls in any frame. The first frame of the arrival takes 19 to 21 ms on every tier (shaders compile); the slowest frame there is about 100 ms on the lit tiers and 20 ms on low. The slowest single frame in a move is 14 ms on the lit tiers (the swing to the projects overview) and the slowest on the driven lap is 18 ms on high, 11 ms on medium and 6 ms on low.
+
+## The opening show
+
+Taken on 2026-12-18 on the production build, the page opened on the landing with `?perf&quality=off` at 1280 × 720 and 2×, the show played live with no input, three runs a tier, frame work as above (to the end of the GPU's work) and draw calls counted at the WebGL calls. The show's clock is taken from when the page marks the show as playing; the volley is the 5.8 to 9 s of it. The volley's points are `QUALITY_OF.sparks` (4000, 2000 and 1000) and the swarm's 261 drones are on every tier. The budget for the volley is 12 ms at its worst frame; it held on every tier, so no tier's sparks were halved.
+
+|                                                                     | High          | Medium        | Low                   |
+| ------------------------------------------------------------------- | ------------- | ------------- | --------------------- |
+| First twenty frames: median                                         | 1.5 ms        | 1.5 to 1.6 ms | 1.4 to 1.5 ms         |
+| First twenty frames: first frame                                    | 31 to 41 ms   | 30 to 39 ms   | 30 to 40 ms           |
+| First twenty frames: slowest (one shader-compile stall, 14th frame) | 124 to 143 ms | 122 to 141 ms | none beyond the first |
+| First twenty frames: most draw calls                                | 215           | 211           | 99                    |
+| Volley: 95th percentile                                             | 4.1 to 5.1 ms | 4.3 to 5.3 ms | 4.1 to 4.2 ms         |
+| Volley: worst frame                                                 | 8.9 ms        | 7.4 ms        | 5.6 ms                |
+| Volley: most draw calls                                             | 178           | 172           | 78                    |
+| Whole show: most draw calls                                         | 221           | 215           | 99                    |
+
+The stall in the first twenty frames is not the show's: the same frame took 120 to 141 ms on the lit tiers before the show was added (measured at the commit before it, below), and it is the size of the compile stall the arrival already shows.
+
+### The landing after the show, against before
+
+The show's swarm and volley mount only while it plays and unmount, geometry disposed, when it ends. Counted 15 s after the page opened, over the last 60 frames, with the same address, size and wait, three runs a tier (identical each run). "Before" is the commit before the show (`98f106e`: the lit look and the landing, with the camera's opening move and no track works), built on its own; "reduced motion" is today's build where the show never plays.
+
+|                                             | High | Medium | Low |
+| ------------------------------------------- | ---- | ------ | --- |
+| Draw calls, before the show                 | 154  | 148    | 66  |
+| Draw calls, today, after the show's tail    | 156  | 150    | 67  |
+| Draw calls, today, reduced motion (no show) | 156  | 150    | 67  |
+| Geometries, before the show                 | 93   | 91     | 86  |
+| Geometries, today, after the show's tail    | 96   | 94     | 89  |
+| Geometries, today, reduced motion (no show) | 72   | 70     | 65  |
+
+The show leaves no draw call behind: with and without it, today's landing draws the same number (156, 150 and 67). The 2 draw calls (1 on low) and 3 geometries more than before the show are the track's new works (the tunnel, the field, the tower, the year marks) in view on the landing. The geometries differ with and without the show for another reason: the geometries on the GPU count what the camera has seen so far, and the opening move flies over the whole circuit, which uploads the geometry of every place it passes and keeps it (24 more on high; the same 22 to 24 more were there before the show, 93 against 71). So compare geometries only for the same route and wait. `?perf`'s `data-calls` reads 1 on the lit tiers because it counts only the last pass (the composite); the table counts every draw call.
