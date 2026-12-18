@@ -8,6 +8,7 @@ import { nearestOnTrack, trackLength, type TrackNearest } from '../core/track.ts
 import { carPose } from '../state/carPose.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
 import { show } from '../state/overture.ts';
+import { stepWorks, works } from '../state/works.ts';
 
 const UNIT = new BoxGeometry(1, 1, 1);
 const UP = new Vector3(0, 1, 0);
@@ -15,6 +16,8 @@ const tint = new Color();
 const near: TrackNearest = { index: 0, distance: 0, along: 0 };
 /** The masts' mean level the colours were last written at, so the show's end is written once. */
 let lastMasts = -1;
+/** The same for how awake the work is (`state/works.ts`). */
+let lastAwake = -1;
 
 /** The frames' instance colours: three instances (two legs and a lintel) for each frame. */
 function glowFrames(
@@ -36,14 +39,15 @@ function glowFrames(
     if (gap > trackLength / 2) gap -= trackLength;
     else if (gap < -trackLength / 2) gap += trackLength;
     const level = reduced ? TUNNEL_LIGHT.still : tunnelGlow(glow[i]!, gap, dt);
-    const shown = level * masts;
-    if (level === glow[i] && masts === lastMasts) continue;
+    const shown = level * masts * works.tunnel;
+    if (level === glow[i] && masts === lastMasts && works.tunnel === lastAwake) continue;
     glow[i] = level;
     tint.setScalar(shown);
     for (let k = 0; k < 3; k++) mesh.setColorAt(i * 3 + k, tint);
     changed = true;
   }
   lastMasts = masts;
+  lastAwake = works.tunnel;
   if (changed && mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
 }
 
@@ -85,7 +89,10 @@ export function Tunnel() {
     m.computeBoundingSphere();
   }, [frames]);
 
-  useFrame((_, delta) => glowFrames(mesh.current, glow, alongs, delta));
+  useFrame(({ clock }, delta) => {
+    stepWorks(clock.elapsedTime);
+    glowFrames(mesh.current, glow, alongs, delta);
+  });
 
   return (
     <instancedMesh ref={mesh} args={[UNIT, undefined, frames.length * 3]} frustumCulled={false}>

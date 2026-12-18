@@ -1,7 +1,9 @@
+import { useFrame } from '@react-three/fiber';
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import { BoxGeometry, Color, type InstancedMesh, Matrix4, Quaternion, Vector3 } from 'three';
 import { FINS, finSpots } from '../core/layout.ts';
 import { PALETTE } from '../core/palette.ts';
+import { stepWorks, works } from '../state/works.ts';
 
 const UNIT = new BoxGeometry(1, 1, 1);
 const UP = new Vector3(0, 1, 0);
@@ -11,6 +13,7 @@ const COLOURS = [
   new Color(PALETTE.signCool).multiplyScalar(LEVEL),
   new Color(PALETTE.signWarm).multiplyScalar(LEVEL),
 ] as const;
+const tint = new Color();
 
 /**
  * The fins (docs/world.md, "Around the lap"): two rows of tall thin lit blades outside the far
@@ -48,13 +51,27 @@ export function Fins() {
     });
   }, [rows]);
 
+  // Lit by the instance colours, times how awake the work is (`state/works.ts`).
+  const shown = useRef(-1);
+  useFrame(({ clock }) => {
+    stepWorks(clock.elapsedTime);
+    if (works.fins === shown.current) return;
+    shown.current = works.fins;
+    [front.current, back.current].forEach((mesh, row) => {
+      if (!mesh) return;
+      tint.copy(COLOURS[row]!).multiplyScalar(works.fins);
+      for (let i = 0; i < rows[row]!.length; i++) mesh.setColorAt(i, tint);
+      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    });
+  });
+
   return (
     <>
       <instancedMesh ref={front} args={[UNIT, undefined, rows[0].length]}>
-        <meshBasicMaterial color={COLOURS[0]} />
+        <meshBasicMaterial />
       </instancedMesh>
       <instancedMesh ref={back} args={[UNIT, undefined, rows[1].length]}>
-        <meshBasicMaterial color={COLOURS[1]} />
+        <meshBasicMaterial />
       </instancedMesh>
     </>
   );

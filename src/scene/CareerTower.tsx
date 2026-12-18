@@ -15,6 +15,7 @@ import { PALETTE } from '../core/palette.ts';
 import { LAP_ORDER } from '../state/known.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
 import { currentRoute } from '../state/route.ts';
+import { stepWorks, works } from '../state/works.ts';
 import { box, mergeParts } from './mergeParts.ts';
 
 const SLABS = towerSlabs(LAP_ORDER.map((stop) => stop.start.slice(0, 4)));
@@ -39,6 +40,8 @@ interface Light {
   size: Vector3;
   turn: number;
   colour: Color;
+  /** Which slab (and so which role) it belongs to. */
+  slab: number;
 }
 
 /**
@@ -58,6 +61,7 @@ const LIGHTS: readonly Light[] = (() => {
           size: new Vector3(s.width + strip, strip, strip),
           turn: heading,
           colour: COOL,
+          slab: i,
         });
       }
     }
@@ -72,6 +76,7 @@ const LIGHTS: readonly Light[] = (() => {
         size: new Vector3(s.cube, s.cube, s.cube),
         turn: s.face,
         colour: WARM,
+        slab: i,
       });
     }
   });
@@ -112,6 +117,7 @@ export function CareerTower() {
   const tower = useRef<Group>(null);
   const lights = useRef<InstancedMesh>(null);
   const level = useRef(-1);
+  const awake = useRef(new Float32Array(SLABS.length).fill(-1));
   const slabs = useMemo(() => slabGeometry(), []);
   useEffect(() => () => slabs.dispose(), [slabs]);
 
@@ -126,21 +132,35 @@ export function CareerTower() {
   }, []);
 
   // Dimmed through the instance colours: the lit look multiplies the material's colour once.
-  useFrame((_, dt) => {
+  useFrame(({ clock }, dt) => {
+    stepWorks(clock.elapsedTime);
     const goal = currentRoute().space === 'landing' ? 0 : 1;
     const from = level.current;
     const next =
       from < 0 || prefersReducedMotion()
         ? goal
         : Math.min(1, Math.max(0, from + ((goal > from ? 1 : -1) * dt) / RISE));
-    if (next === from) return;
-    level.current = next;
-    // Up quickly, then easing to its full height.
-    const up = 1 - (1 - next) ** 3;
-    tower.current?.scale.set(next > 0 ? 1 : AWAY, Math.max(AWAY, up), next > 0 ? 1 : AWAY);
+    let woken = false;
+    for (let i = 0; i < SLABS.length; i++) {
+      if (works.slabs[i] === awake.current[i]) continue;
+      awake.current[i] = works.slabs[i]!;
+      woken = true;
+    }
+    if (next === from && !woken) return;
+    if (next !== from) {
+      level.current = next;
+      // Up quickly, then easing to its full height.
+      const up = 1 - (1 - next) ** 3;
+      tower.current?.scale.set(next > 0 ? 1 : AWAY, Math.max(AWAY, up), next > 0 ? 1 : AWAY);
+    }
     const mesh = lights.current;
     if (!mesh) return;
-    LIGHTS.forEach((l, i) => mesh.setColorAt(i, colour.copy(l.colour).multiplyScalar(next)));
+    LIGHTS.forEach((l, i) =>
+      mesh.setColorAt(
+        i,
+        colour.copy(l.colour).multiplyScalar(level.current * works.slabs[l.slab]!),
+      ),
+    );
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
   });
 

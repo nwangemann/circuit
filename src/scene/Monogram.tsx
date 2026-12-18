@@ -1,3 +1,4 @@
+import { useFrame } from '@react-three/fiber';
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import { BoxGeometry, Color, type InstancedMesh, Matrix4, Quaternion, Vector3 } from 'three';
 import { PROFILE } from '../content/resume.ts';
@@ -6,6 +7,7 @@ import { SIGN_STILL } from '../core/glyphs.ts';
 import { MONOGRAM_WORK, monogramSetup } from '../core/layout.ts';
 import { initials } from '../core/monogram.ts';
 import { PALETTE } from '../core/palette.ts';
+import { stepWorks, works } from '../state/works.ts';
 
 /** How thick a bar is, front to back. */
 const THICK = 0.08;
@@ -13,6 +15,7 @@ const THICK = 0.08;
 const UNIT = new BoxGeometry(1, 1, 1);
 const UP = new Vector3(0, 1, 0);
 const WARM = new Color(PALETTE.signWarm).multiplyScalar(SIGN_STILL);
+const tint = new Color();
 const DARK = new Color(PALETTE.carDark);
 
 /**
@@ -66,10 +69,22 @@ export function Monogram() {
     }
   }, [placed]);
 
+  // Lit by the instance colours, times how awake the work is (`state/works.ts`).
+  const shown = useRef(-1);
+  useFrame(({ clock }) => {
+    stepWorks(clock.elapsedTime);
+    const mesh = bars.current;
+    if (!mesh || works.monogram === shown.current) return;
+    shown.current = works.monogram;
+    tint.copy(WARM).multiplyScalar(works.monogram);
+    for (let i = 0; i < placed.bars.length; i++) mesh.setColorAt(i, tint);
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+  });
+
   return (
     <>
       <instancedMesh ref={bars} args={[UNIT, undefined, placed.bars.length]}>
-        <meshBasicMaterial color={WARM} />
+        <meshBasicMaterial />
       </instancedMesh>
       <instancedMesh ref={posts} args={[UNIT, undefined, placed.bars.length]}>
         <meshLambertMaterial color={DARK} />

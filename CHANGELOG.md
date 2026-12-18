@@ -19,6 +19,7 @@
 - A boost strip where the top straight begins: three pink arrowheads on the road. Driving over them lifts the top speed by 30% for two seconds, and the view widens a little while it lasts.
 - Each career role's start year is painted across the road, seven in all in lap order, in white digits 8 m wide that read the right way up to a car driving the lap; a click on one opens the role. They replace the seven numbered lap boards.
 - The skills are one poster outside the last corner, 30 m wide, in 2 m letters on thin posts facing the track, in place of the low skill boards along the straights.
+- The works wake up as the visit goes on: the gate, tunnel, monogram, fins, field, year marks and tower start at under half their light and come up with each lap completed and each role opened (a year mark or slab is at full once its role has been opened). Completing a lap sends a short pulse of extra light round them in the order of the lap; under reduced motion they all brighten together for a second.
 - A career tower in the south-west corner: seven dark slabs, one for each role, stacked and twisting up to about 25 m, each with a line of light round its edges and its start year in lit cubes facing the run in. It is solid.
 
 ## 0.1.0 — 2026-12-17

@@ -14,6 +14,7 @@ import { GATE, GATE_HALF_SPAN, GATE_OPENING, gateLights, gateSpot } from '../cor
 import { PALETTE } from '../core/palette.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
 import { currentRoute } from '../state/route.ts';
+import { stepWorks, works } from '../state/works.ts';
 import { box, mergeParts } from './mergeParts.ts';
 
 const SPOT = gateSpot();
@@ -118,6 +119,7 @@ export function Gates() {
   const gate = useRef<Group>(null);
   const lights = useRef<InstancedMesh>(null);
   const level = useRef(-1);
+  const awake = useRef(-1);
   const frame = useMemo(() => frameGeometry(), []);
   useEffect(() => () => frame.dispose(), [frame]);
 
@@ -131,6 +133,7 @@ export function Gates() {
 
   // Dimmed through the instance colours: the lit look multiplies the material's colour once.
   useFrame(({ clock }, dt) => {
+    stepWorks(clock.elapsedTime);
     const goal = currentRoute().space === 'landing' ? 0 : 1;
     const from = level.current;
     const still = prefersReducedMotion();
@@ -145,14 +148,16 @@ export function Gates() {
       gate.current?.scale.set(next > 0 ? 1 : AWAY, Math.max(AWAY, up), next > 0 ? 1 : AWAY);
     }
     const mesh = lights.current;
-    if (!mesh || (next === from && (still || next === 0))) return;
+    const woken = works.gate !== awake.current;
+    awake.current = works.gate;
+    if (!mesh || (next === from && !woken && (still || next === 0))) return;
     const t = clock.elapsedTime;
     LIGHTS.forEach((l, i) =>
       mesh.setColorAt(
         i,
         colour
           .copy(l.colour)
-          .multiplyScalar(next * (still ? stillLevel(l.reach) : pulseAt(l.reach, t))),
+          .multiplyScalar(next * works.gate * (still ? stillLevel(l.reach) : pulseAt(l.reach, t))),
       ),
     );
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;

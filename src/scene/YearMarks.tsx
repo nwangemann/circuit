@@ -1,10 +1,12 @@
-import { useEffect, useLayoutEffect, useMemo } from 'react';
+import { useFrame } from '@react-three/fiber';
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { BoxGeometry, BufferGeometry, Color, Float32BufferAttribute } from 'three';
 import { YEAR_MARKS, yearMarkSpots, type YearMark } from '../core/layout.ts';
 import { PALETTE } from '../core/palette.ts';
 import { poseAt } from '../core/track.ts';
 import { LAP_ORDER } from '../state/known.ts';
 import { show } from '../state/overture.ts';
+import { stepWorks, works } from '../state/works.ts';
 import { opens } from './clickable.ts';
 import { dimColours, lift } from './dim.ts';
 import { PAINT_OFFSET, PAINT_Y } from './roadPaint.ts';
@@ -96,13 +98,30 @@ export function YearMarks() {
     },
     [paint, hits],
   );
-  const apply = () => {
-    MARKS.forEach((_, i) => {
-      dimColours(paint.geometry, lit, lift(show.boards[i] ?? 1), paint.first[i], paint.count[i]);
-    });
+  // Each mark is lit by the show's pulse times how awake its role is (`state/works.ts`).
+  const awake = useRef(new Float32Array(MARKS.length).fill(-1));
+  const paintMark = (i: number) => {
+    awake.current[i] = works.marks[i]!;
+    dimColours(
+      paint.geometry,
+      lit,
+      lift(show.boards[i] ?? 1) * works.marks[i]!,
+      paint.first[i],
+      paint.count[i],
+    );
   };
-  useLayoutEffect(apply);
+  const apply = () => MARKS.forEach((_, i) => paintMark(i));
+  useLayoutEffect(() => {
+    stepWorks(Number.MIN_VALUE);
+    apply();
+  });
   useShow(apply);
+  useFrame(({ clock }) => {
+    stepWorks(clock.elapsedTime);
+    MARKS.forEach((_, i) => {
+      if (works.marks[i] !== awake.current[i]) paintMark(i);
+    });
+  });
 
   return (
     <>
