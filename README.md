@@ -10,7 +10,7 @@ An interactive 3D resume for the browser. A small cartoon race circuit at blue h
 
 - **The opening:** the circuit's lights come on one after another and the name lights up on the hill, then a title card offers the four places. Any key or a scroll skips it, and with reduced motion it is not played.
 - **Career:** the garage, with the car parked nose out under the name. A summary and headline facts, then seven stops shown as laps 1 to 7 in the order they happened, opening at lap 7, the current role, with a lap chart, a panel for each stop, start lamps that light up to the open stop, and seven numbered boards round the lap.
-- **Drive:** the panels close and the car can be driven anywhere, with only a key hint, a mini-map and the lap time on screen.
+- **Drive:** the panels close and the car can be driven anywhere, with only a key hint, a mini-map and the lap time on screen. A second car laps the circuit on its own and gives way to you.
 - **Projects:** the six repositories pinned on GitHub, one per paddock bay, each with a small moving model and a panel with its screenshots and links.
 - **Contact:** the control tower, with links to GitHub and LinkedIn.
 
