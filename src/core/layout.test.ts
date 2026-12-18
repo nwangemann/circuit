@@ -11,7 +11,6 @@ import { CAR, wrapAngle, type CarInput } from './car.ts';
 import { followTrack } from './driver.ts';
 import { DRIVE, LANDING as LANDING_ROUTE, formatRoute, type Known, type Route } from './route.ts';
 import { SIGN } from './layout.ts';
-import { CAREER } from '../content/resume.ts';
 import { CHASE } from './chase.ts';
 import { GLYPH_ROWS, signHeight, signWidth } from './glyphs.ts';
 import { advance, createSim } from './sim.ts';
@@ -75,6 +74,7 @@ import {
   CAREER_TOWER,
   CAREER_TOWER_HEIGHT,
   towerSlabs,
+  towerYears,
   SKILL_WALL,
   SKILL_WALL_HEIGHT,
   skillWallSpot,
@@ -813,8 +813,19 @@ describe('the tunnel', () => {
 });
 
 describe('the career tower', () => {
-  const years = CAREER.map((stop) => stop.start.slice(0, 4));
-  const slabs = towerSlabs(years);
+  const slabs = towerSlabs(towerYears());
+
+  it('carries the software career, 2020 to 2026, one year a slab from the ground up', () => {
+    expect(slabs.map((s) => s.year)).toEqual([
+      '2020',
+      '2021',
+      '2022',
+      '2023',
+      '2024',
+      '2025',
+      '2026',
+    ]);
+  });
   const near = { index: 0, distance: 0, along: 0 };
   const half = CAREER_TOWER.half;
 

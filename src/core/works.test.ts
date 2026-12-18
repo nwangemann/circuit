@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { WORKS, WORK_ALONG, pulseAt, roleLevel, workLevel } from './works.ts';
+import { WORKS, WORK_ALONG, pulseAt, roleLevel, yearRoles, workLevel } from './works.ts';
 
 describe('workLevel', () => {
   it('rises with the lap and with each role, and a second lap adds nothing', () => {
@@ -39,5 +39,21 @@ describe('pulseAt', () => {
       expect(pulseAt(1, along, true)).toBe(0);
       expect(pulseAt(-1, along, true)).toBe(0);
     }
+  });
+});
+
+describe('yearRoles', () => {
+  it('gives each year the roles whose dates take it in, an open end counting to now', () => {
+    const stops = [
+      { start: '2012-09', end: '2020-04' },
+      { start: '2020-05', end: '2021-10' },
+      { start: '2024-01', end: null },
+    ];
+    expect(yearRoles(['2020', '2021', '2022', '2025'], stops, '2026')).toEqual([
+      [0, 1],
+      [1],
+      [],
+      [2],
+    ]);
   });
 });

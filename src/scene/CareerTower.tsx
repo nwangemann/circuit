@@ -10,15 +10,14 @@ import {
   Vector3,
 } from 'three';
 import { SIGN_STILL } from '../core/glyphs.ts';
-import { CAREER_TOWER, towerSlabs } from '../core/layout.ts';
+import { CAREER_TOWER, towerSlabs, towerYears } from '../core/layout.ts';
 import { PALETTE } from '../core/palette.ts';
-import { LAP_ORDER } from '../state/known.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
 import { currentRoute } from '../state/route.ts';
 import { stepWorks, works } from '../state/works.ts';
 import { box, mergeParts } from './mergeParts.ts';
 
-const SLABS = towerSlabs(LAP_ORDER.map((stop) => stop.start.slice(0, 4)));
+const SLABS = towerSlabs(towerYears());
 
 /** How bright the light round a slab's edges is, as a share of `signCool`. */
 const STRIP_LEVEL = 0.6;
@@ -40,13 +39,13 @@ interface Light {
   size: Vector3;
   turn: number;
   colour: Color;
-  /** Which slab (and so which role) it belongs to. */
+  /** Which slab (and so which lap) it belongs to. */
   slab: number;
 }
 
 /**
  * Every lit box of the tower, in the tower's frame: the light round each slab's top and bottom
- * edges, and the cubes of each role's year, proud of the face that looks toward the run in.
+ * edges, and the cubes of each slab's year, proud of the face that looks toward the run in.
  */
 const LIGHTS: readonly Light[] = (() => {
   const { thick, strip } = CAREER_TOWER;
@@ -103,9 +102,10 @@ const turn = new Quaternion();
 const colour = new Color();
 
 /**
- * The career tower (docs/world.md, "Around the lap"): seven dark slabs, one per role in lap
- * order from the ground up, each wider and turned a little from the one below, with a line of
- * light round its edges and the role's start year in lit cubes on the face toward the run in.
+ * The career tower (docs/world.md, "Around the lap"): seven dark slabs, one a year of the software
+ * career from 2020 at the ground up (`towerYears`), each wider and turned a little from the one
+ * below, with a line of light round its edges and its year in lit cubes on the face toward the
+ * run in. Slab i lights as lap i is driven.
  * Where it stands and the slabs are `CAREER_TOWER` and `towerSlabs` in `core/layout.ts`. It is
  * solid (one box collider). Two draw calls: the slabs, and every lit box as one instanced mesh.
  *

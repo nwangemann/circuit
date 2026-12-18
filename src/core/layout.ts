@@ -198,11 +198,11 @@ export const GANTRY_LAMPS_Y = 8.3;
 export const GANTRY_LAMPS_HALF = 3;
 
 /**
- * The career tower (docs/world.md, "Around the lap"): one slab for each role, stacked in lap
- * order from the ground up, in the south-west corner where the car points as it leaves the far
- * sweep. Each slab is `thick` tall with a `gap` of air above it; the lowest is `base` square and
+ * The career tower (docs/world.md, "Around the lap"): one slab for each year of the software
+ * career, `firstYear` at the bottom and one a year up to the top (`towerYears`), stacked in
+ * the south-west corner where the car points as it leaves the far sweep. Each slab is `thick` tall with a `gap` of air above it; the lowest is `base` square and
  * each is `grow` wider than the one below and turned `turn` radians from it. `strip` is the
- * thickness of the light round a slab's edges. A slab's start year is in lit cubes on the face
+ * thickness of the light round a slab's edges. A slab's year is in lit cubes on the face
  * that looks toward the chase camera `eyeAt` of the way round the lap. `half` is the collider's
  * half-width: the slabs that reach past it are over 10 m up.
  */
@@ -218,7 +218,13 @@ export const CAREER_TOWER = {
   strip: 0.14,
   eyeAt: 0.58,
   half: 6,
+  firstYear: 2020,
 } as const;
+
+/** The tower's years from the bottom up: `firstYear` and each year after it, one a slab. */
+export function towerYears(): string[] {
+  return Array.from({ length: CAREER_TOWER.slabs }, (_, i) => String(CAREER_TOWER.firstYear + i));
+}
 
 /** The tower's height, to the top of its highest slab. */
 export const CAREER_TOWER_HEIGHT =
@@ -552,7 +558,7 @@ export function tunnelFrames(): TunnelFrame[] {
 
 /** One slab of the career tower, in the tower's own frame (its middle on the ground at the tower's spot). */
 export interface TowerSlab {
-  /** Its role's start year. */
+  /** Its year. */
   year: string;
   /** Height of its underside, and its side, metres. */
   baseY: number;
@@ -567,7 +573,7 @@ export interface TowerSlab {
 }
 
 /**
- * The seven slabs for the roles' start years, in lap order from the ground up. Each year is on
+ * The seven slabs for the given years, from the ground up. Each year is on
  * the face (of the four, at right angles) whose normal looks nearest toward the chase camera
  * `CAREER_TOWER.eyeAt` of the way round the lap, so it reads from the run toward the tower. The
  * year fills 0.84 of the slab's width, or the slab's thickness less 0.6 m, whichever is smaller.

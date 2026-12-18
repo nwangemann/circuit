@@ -44,7 +44,24 @@ export function workLevel(laps: number, rolesOpened: number): number {
   return WORKS.base + WORKS.lap * done + (WORKS.roles * roles) / WORKS.roleCount;
 }
 
-/** A tower slab: full once its role has been opened, otherwise the work level. */
+/**
+ * For each of the tower's `years`, the indices of the roles in `stops` (in their order) whose
+ * dates take in some of that year. `start` and `end` are `YYYY-MM`; a `null` end is still going,
+ * so counts to `now` (a year as a string).
+ */
+export function yearRoles(
+  years: readonly string[],
+  stops: readonly { start: string; end: string | null }[],
+  now: string,
+): number[][] {
+  return years.map((year) =>
+    stops.flatMap((s, i) =>
+      s.start.slice(0, 4) <= year && (s.end ?? now).slice(0, 4) >= year ? [i] : [],
+    ),
+  );
+}
+
+/** A tower slab: full once a role of its year has been opened, otherwise the work level. */
 export function roleLevel(opened: boolean, work: number): number {
   return opened ? 1 : work;
 }

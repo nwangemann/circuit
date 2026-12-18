@@ -1,4 +1,5 @@
-import { WORK_ALONG, pulseAt, roleLevel, workLevel } from '../core/works.ts';
+import { towerYears } from '../core/layout.ts';
+import { WORK_ALONG, pulseAt, roleLevel, workLevel, yearRoles } from '../core/works.ts';
 import { LAP_ORDER, stopIndex } from './known.ts';
 import { lap } from './lap.ts';
 import { prefersReducedMotion } from './motion.ts';
@@ -16,9 +17,12 @@ export const works = {
   monogram: 0,
   field: 0,
   fins: 0,
-  /** The career tower's slabs, one per role in lap order. */
-  slabs: new Float32Array(LAP_ORDER.length),
+  /** The career tower's slabs, one a year from the bottom (`towerYears`). */
+  slabs: new Float32Array(towerYears().length),
 };
+
+/** Each slab's roles, as indices into `LAP_ORDER`: the roles whose dates take in its year. */
+const SLAB_ROLES = yearRoles(towerYears(), LAP_ORDER, String(new Date().getFullYear()));
 
 const opened = Array.from({ length: LAP_ORDER.length }, () => false);
 let openedCount = 0;
@@ -54,6 +58,7 @@ export function stepWorks(time: number): void {
   works.field = at(WORK_ALONG.field);
   works.fins = at(WORK_ALONG.fins);
   for (let i = 0; i < works.slabs.length; i++) {
-    works.slabs[i] = roleLevel(opened[i]!, base) + pulseAt(since, WORK_ALONG.tower, reduced);
+    const lit = SLAB_ROLES[i]!.some((r) => opened[r]);
+    works.slabs[i] = roleLevel(lit, base) + pulseAt(since, WORK_ALONG.tower, reduced);
   }
 }
