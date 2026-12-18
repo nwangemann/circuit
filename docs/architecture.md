@@ -126,6 +126,7 @@ A link, a key press, a click and parking all change the same address, so they al
 - `tier.ts`: the quality tier for this page load (`TIER`, from `pickTier` with what the browser reports, read once from a throwaway canvas) and what it draws (`QUALITY_OF`). Scene files only: the shell never imports it.
 - `look.ts`: `LIT`, `WET_ON` and `GRASS_ON`, the tier's answers for the lit look, the wet tarmac and the patterned grass.
 - `preview.ts`: the destination pointed at or focused on the landing's title card (a space, or none), written by the card and the dock while the landing shows.
+- `works.ts`: how awake each work on the lap is this frame, stepped once a frame by `stepWorks` (see `core/works.ts` under the scene modules).
 - `lap.ts`: the lap timer's state, one mutable object the `Driver` steps and the display reads.
 - `carPose.ts`: the car as drawn this frame (`x`, `z`, `heading`, `speed`, `steer`, `throttle`, and for the jump its height `y`, the ground's height under it, its `climb` and the landing's `squash`, and `boost`, how strongly a boost shows). One plain mutable object that the `Driver` writes every frame and other per-frame code reads; not React state, with no subscribers.
 
@@ -231,7 +232,7 @@ A link, a key press, a click and parking all change the same address, so they al
 - `npm run test:pages` runs `e2e/pages/pages.spec.ts` against the build under `/circuit/`, as GitHub Pages serves it (ADR 9): the first view, a career stop, the contact card, a project's screenshots and the plain resume, failing on any request outside the base or answered with an error. CI runs it after the browser tests.
 - Browser tests (`npm run test:e2e`) build the app, serve it with `vite preview` and run in headless Chromium, four at a time (two in CI, where the scene is drawn on fewer cores):
   - `e2e/smoke.spec.ts`: the plain resume and its sections load, the scene starts without errors, and a link in another spelling is rewritten to its canonical form.
-  - `e2e/drive.spec.ts`: the car starts in the garage, the keys drive it and `R` returns it; reversing back into the garage and stopping opens Career, the throttle drives away, and one press of Back then leaves the site.
+  - `e2e/drive.spec.ts`: the car starts in the garage, the keys drive it and `R` returns it; reversing back into the garage and stopping opens Career, the throttle drives away, and one press of Back then leaves the site; under reduced motion the page keeps drawing with the ramp and the boost strip in view, and logs no error.
   - `e2e/nojs.spec.ts`: with JavaScript off the built page is the whole resume, styled; with it on, the page takes the markup over with no hydration warning.
   - `e2e/loader.spec.ts`: the loading sign shows before the scene and is gone once it has drawn; it takes no room and covers none of the resume; it holds still under reduced motion; it never shows on the plain page, without WebGL or without JavaScript; it goes if the scene fails to load.
   - `e2e/print.spec.ts`: the resume prints in black on white with link addresses and no navigation, and printing from the scene prints the resume.
@@ -245,4 +246,4 @@ A link, a key press, a click and parking all change the same address, so they al
   - `e2e/contact.spec.ts`: both contact links whole, in view and side by side at 1280 × 720, 375 × 812, 812 × 375 and 320 × 568, with nothing to scroll and nothing under the dock; focus on the first link when opened from the keyboard.
   - `e2e/screenshots.spec.ts`: no screenshot is requested in Drive, in career, at the projects overview, at contact or on the plain resume; a project's panel shows its own, loaded, sized and described; the strip works from the keyboard and on a phone.
   - `e2e/focus.spec.ts`: driving in each slice of the paddock puts its project in focus; the car keeps driving under the card and leaving clears it; nothing is added to history; `Enter`, `O` and `L` do their work from the keys alone and no link opens by itself; every control shows its key; on a phone the card shows without key hints.
-  - `e2e/click.spec.ts`: a click on a bay opens a project, and a drag that starts on one does not.
+  - `e2e/click.spec.ts`: a click on a bay opens a project, and a drag that starts on one does not; a click on a year mark, seen from above, opens its role.

@@ -34,3 +34,5 @@ A visitor may have a minute. They must reach any section at once, always know ho
 - Keyboard, pointer, touch and screen-reader users all use the same routes, so they cannot diverge, and nobody has to drive to read anything.
 - There are two modes to keep apart: the movement keys drive in Drive and step between items elsewhere. The controls table in `docs/world.md` is the reference.
 - Steering is car-relative (left and right steer the car), which suits a chase camera and a thumb stick.
+
+Amended 2026-12-18: ADR 12 made the landing the default. The bare address opens it on every visit, with no flag, and the fallbacks above for where it is off no longer apply.

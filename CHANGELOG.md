@@ -21,6 +21,12 @@
 - The skills are one poster outside the last corner, 30 m wide, in 2 m letters on thin posts facing the track, in place of the low skill boards along the straights.
 - The works wake up as the visit goes on: the gate, tunnel, monogram, fins, field, year marks and tower start at under half their light and come up with each lap completed and each role opened (a year mark or slab is at full once its role has been opened). Completing a lap sends a short pulse of extra light round them in the order of the lap; under reduced motion they all brighten together for a second.
 - A career tower in the south-west corner: seven dark slabs, one for each role, stacked and twisting up to about 25 m, each with a line of light round its edges and its start year in lit cubes facing the run in. It is solid.
+- A gate over the track just before the start line: a dark portal 14 m tall carrying a chain of spirals in lit cubes, with a band of light running along it.
+- The tunnel: 26 square frames of teal light over the top straight, each flaring as the car passes under it.
+- The monogram: the initials, 12 m tall, in 70 bars hung over the north-west lawn that look scattered from most of the lap and line up into the letters for about a second and a half as the car comes along the top straight.
+- The fins: two rows of tall lit blades outside the far sweep, with bands of light that run along them while the car moves.
+- The field: 600 thin lit stalks (fewer on a modest device) in the infield that ring with light from the car and part as it drives through.
+- Every work stands where the chase camera shows it on a desktop, a phone and a phone on its side, and the ground stays flat so the wet road mirrors it ([ADR 13](docs/adr/0013-works-and-sightlines.md)).
 
 ## 0.1.0 — 2026-12-17
 
