@@ -135,7 +135,7 @@ export default function Scene({ stick }: { stick: Stick }) {
  * The `?perf` overlay: draw calls, triangles, mean and p95 frame interval and the pixel ratio,
  * written straight into an `<output>` twice a second (no React state), and onto its `data-*`
  * attributes for scripts, with `data-triangles`, `data-geometries`, `data-textures` and the
- * car's `data-x`, `data-z`, `data-speed` and `data-zone`.
+ * car's `data-x`, `data-z`, `data-speed`, `data-zone` and `data-other-along`.
  */
 function usePerfOverlay() {
   const output = useRef<HTMLOutputElement>(null);
@@ -157,6 +157,7 @@ function usePerfOverlay() {
     el.dataset.z = r.z.toFixed(2);
     el.dataset.speed = r.speed.toFixed(2);
     el.dataset.zone = r.zone;
+    el.dataset.otherAlong = r.otherAlong.toFixed(1);
   }, []);
   return { output, report };
 }

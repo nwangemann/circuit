@@ -169,6 +169,19 @@ Taken on 2026-12-18 on the production build, `TIER=<tier> npm run perf`, the car
 
 Frame work in the career views stays at 3.6–4.1 ms at the 95th percentile on every tier (budget 8 ms). The stations table above was taken before the crew and the later jump works, so its career figures (103, 97, 38) are lower.
 
+### The other car
+
+Taken on 2026-12-18 on the production build, `?other=on` added to every address (an automated browser leaves the other car out unless it is asked for), at 1280 × 720 and 2×, frame work and draw calls as above. The other car is the car's body, wheels and shadow: seven draw calls, drawn twice on the lit tiers where the mirror shows it. "Without" is the same build with `?other=off`. Budgets: 8 ms at the 95th percentile, and 280 draw calls on high and medium, 150 on low. All held, so no tier draws it without its shadow.
+
+| Run                                         | High (without → with) | Medium (without → with) | Low (without → with) |
+| ------------------------------------------- | --------------------- | ----------------------- | -------------------- |
+| Driven lap, 95th percentile                 | 4.1 → 4.3 ms          | 4.2 → 4.2 ms            | 3.7 → 4.3 ms         |
+| Driven lap, most draw calls                 | 200 → 212             | 189 → 208               | 86 → 93              |
+| Landing 15 s after opening, 95th percentile | 3.2 → 4.6 ms          | 4.1 → 4.8 ms            | 3.6 → 4.1 ms         |
+| Landing 15 s after opening, most draw calls | 166 → 166             | 160 → 160               | 72 → 72              |
+
+The driven lap is one whole lap with the keys, the other car lapping beside it; its frame work differs from run to run by about as much as the table shows. The landing counts the last 120 frames after waiting 15 s, when the show has ended and the other car has set off half a lap from the grid and out of the camera's view, so it adds no draw call there.
+
 ## The opening show
 
 Taken on 2026-12-18 on the production build, the page opened on the landing with `?perf&quality=off` at 1280 × 720 and 2×, the show played live with no input, three runs a tier, frame work as above (to the end of the GPU's work) and draw calls counted at the WebGL calls. The show's clock is taken from when the page marks the show as playing; the volley is the 5.8 to 9 s of it. The volley's points are `QUALITY_OF.sparks` (4000, 2000 and 1000) and the swarm's 261 drones are on every tier. The budget for the volley is 12 ms at its worst frame; it held on every tier, so no tier's sparks were halved.

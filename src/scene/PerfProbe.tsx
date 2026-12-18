@@ -3,10 +3,13 @@ import { useEffect, useRef } from 'react';
 import { FrameStats } from '../core/frame-stats.ts';
 import { zoneAt } from '../core/layout.ts';
 import { formatRoute } from '../core/route.ts';
+import { nearestOnTrack } from '../core/track.ts';
 import { carPose } from '../state/carPose.ts';
 import { KNOWN } from '../state/known.ts';
+import { otherBody, otherPose } from '../state/otherCar.ts';
 
 const REPORT_EVERY = 0.5;
+const onTrack = { index: 0, distance: 0, along: 0 };
 
 export interface PerfReport {
   /** Frames drawn since the probe started: it stops counting while the frame loop is paused. */
@@ -30,6 +33,8 @@ export interface PerfReport {
    * (`zoneAt` in `core/layout.ts`).
    */
   zone: string;
+  /** Metres along the lap of the other car's place, or -1 while it is not in the scene. */
+  otherAlong: number;
 }
 
 /**
@@ -61,6 +66,7 @@ export function PerfProbe({ onReport }: { onReport: (report: Readonly<PerfReport
     z: 0,
     speed: 0,
     zone: '',
+    otherAlong: -1,
   });
 
   const frames = useRef(0);
@@ -86,6 +92,7 @@ export function PerfProbe({ onReport }: { onReport: (report: Readonly<PerfReport
     r.speed = carPose.speed;
     const zone = zoneAt(carPose.x, carPose.z, KNOWN);
     r.zone = zone ? formatRoute(zone) : '';
+    r.otherAlong = otherBody.on ? nearestOnTrack(otherPose.x, otherPose.z, onTrack).along : -1;
     onReport(r);
   });
 
