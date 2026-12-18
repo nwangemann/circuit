@@ -14,7 +14,6 @@ import {
 } from '../state/visibility.ts';
 import { SkillWall } from './SkillWall.tsx';
 import { CareerTower } from './CareerTower.tsx';
-import { YearMarks } from './YearMarks.tsx';
 import { BoostStrip } from './BoostStrip.tsx';
 import { CameraDirector } from './CameraDirector.tsx';
 import { Driver } from './Driver.tsx';
@@ -110,7 +109,6 @@ export default function Scene({ stick }: { stick: Stick }) {
         <Field />
         <Ramp />
         <BoostStrip />
-        <YearMarks />
         <Overture />
         <Driver stick={stick} />
         <CameraDirector />

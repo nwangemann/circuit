@@ -181,9 +181,10 @@ describe('the jump on the lap', () => {
 
   it('is taken flat out on a lap that stays on the tarmac, with no steering or drive in the air', () => {
     const { air, worst, grass, turnedInAir, slowedInAir, highest } = lapWithRamp(30, true);
-    // One flight at top speed lasts about 0.72 s.
+    // One flight at top speed lasts about 0.72 s, and one after a boost about 0.85 s (30 s is a
+    // lap and a bit, so the first ramp is met twice).
     expect(air).toBeGreaterThan(0.6 * JUMP_RAMPS.length);
-    expect(air).toBeLessThan(0.85 * JUMP_RAMPS.length);
+    expect(air).toBeLessThan(1.1 * JUMP_RAMPS.length);
     expect(highest).toBeGreaterThan(1);
     expect(worst).toBeLessThan(3.5);
     expect(grass).toBe(0);

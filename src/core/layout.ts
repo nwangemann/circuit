@@ -472,12 +472,15 @@ export function finSpots(): FinSpot[] {
  * The jumps (`core/jump.ts`): a low ramp right across the road at each of `JUMP_PLACES`. A lip is
  * at `at` of the lap, where the straight has room for the flight and the landing before the next
  * corner begins. `clear` is how far (metres) the ramp's slope and back stand from the start line,
- * the grid, the year marks and the arrow: 12 m, but the second ramp has the one straight with room
- * for a boosted flight and takes the 6 m that stretch has, so the strip can sit just before it.
+ * the grid, the tunnel, the monogram's eye and the boost strips: 12 m, but the second ramp has the
+ * one straight with room for a boosted flight and keeps the 6 m its lip measures from the grid, so
+ * the strip can sit just before it. `inLanding` marks the ramp on the main straight just after
+ * the line: it stands in the landing view's last frame, which every other ramp keeps clear of.
  */
-export const JUMP_PLACES: readonly { at: number; clear: number }[] = [
+export const JUMP_PLACES: readonly { at: number; clear: number; inLanding?: true }[] = [
   { at: 0.81, clear: 12 },
   { at: 0.966, clear: 6 },
+  { at: 0.036, clear: 12, inLanding: true },
 ];
 export const JUMP_ATS: readonly number[] = JUMP_PLACES.map((place) => place.at);
 export const JUMP_RAMPS: readonly Readonly<Ramp>[] = JUMP_ATS.map((at) => ({
@@ -490,13 +493,13 @@ export const JUMP_RAMPS: readonly Readonly<Ramp>[] = JUMP_ATS.map((at) => ({
  * The boost strips (`BOOST` in `core/car.ts`): the road's whole width for `BOOST_LENGTH` metres
  * from each of `BOOST_PLACES` (`at` a fraction of the lap). The first is at the start of the top
  * straight, so the boost is spent along it and is over before the monogram lines up at the
- * straight's end. The second is at the start of the stretch before the last ramp, so the car
- * meets that lip still boosted; like that ramp it stands only `clear` (6 m) from the last year
- * mark, which was moved back to make the room.
+ * straight's end. The second is at the start of the stretch before the second ramp, so the car
+ * meets that lip still boosted. `clear` is the strip's distance (metres) from the start line and
+ * the grid.
  */
 export const BOOST_PLACES: readonly { at: number; clear: number }[] = [
   { at: 0.235, clear: 12 },
-  { at: 0.945, clear: 6 },
+  { at: 0.945, clear: 12 },
 ];
 export const BOOST_ATS: readonly number[] = BOOST_PLACES.map((place) => place.at);
 export const BOOST_LENGTH = 6;
@@ -685,85 +688,6 @@ export const FIELD = {
   fromTrees: 3,
   fromPaved: 2,
 } as const;
-
-/**
- * The year marks: each career role's start year, four digits of paint lying flat across the
- * road, read by a car driving the lap's way. `from` is where each mark starts, as a fraction of
- * the lap: the places the lap boards stood, moved forward in 2 m steps until the whole mark is
- * `clear` metres from the start line, the grid slot, the direction arrow, the boost strip and
- * the ramp (the last, 2024, moved back 6 m to make room for the boosted ramp's strip, which stands
- * 6 m from it). `across` is the width of the four digits and their gaps; each glyph cell is
- * `stretch` times as long along the road as it is wide, as road paint is. `level` dims the
- * paint from `kerbWhite`.
- */
-export const YEAR_MARKS = {
-  from: [0.11022, 0.26702, 0.35702, 0.50011, 0.64303, 0.83481, 0.919],
-  across: 8,
-  stretch: 3.5,
-  clear: 12,
-  level: 0.55,
-} as const;
-
-/** One lit run of a year mark, in metres: across from the centre line (to the driver's right), along from the mark's start. */
-export interface YearCell {
-  left: number;
-  right: number;
-  near: number;
-  far: number;
-}
-
-export interface YearMark {
-  /** Metres along the lap where the mark's near edge (the digits' bottom) lies. */
-  from: number;
-  /** Its length along the road, metres. */
-  length: number;
-  year: string;
-  cells: YearCell[];
-}
-
-/** The length along the road of one glyph row, and the mark's whole length, in metres. */
-export function yearMarkSize(): { cell: number; length: number } {
-  const columns = 4 * GLYPH_COLS + 3;
-  const cell = (YEAR_MARKS.across / columns) * YEAR_MARKS.stretch;
-  return { cell, length: cell * GLYPH_ROWS };
-}
-
-/**
- * The seven year marks for the roles' start years, in lap order: runs of lit cells in the
- * road's frame. The digits' tops are the far side and the first digit is on the driver's left,
- * so a car coming along the lap reads them the right way up.
- */
-export function yearMarkSpots(years: readonly string[]): YearMark[] {
-  const columns = 4 * GLYPH_COLS + 3;
-  const width = YEAR_MARKS.across / columns;
-  const { cell, length } = yearMarkSize();
-  return years.map((year, i) => {
-    const cells: YearCell[] = [];
-    for (let row = 0; row < GLYPH_ROWS; row++) {
-      const near = (GLYPH_ROWS - 1 - row) * cell;
-      let run = -1;
-      const close = (end: number) => {
-        if (run < 0) return;
-        cells.push({
-          left: -YEAR_MARKS.across / 2 + run * width,
-          right: -YEAR_MARKS.across / 2 + end * width,
-          near,
-          far: near + cell,
-        });
-        run = -1;
-      };
-      for (let col = 0; col < columns; col++) {
-        const digit = Math.floor(col / (GLYPH_COLS + 1));
-        const at = col - digit * (GLYPH_COLS + 1);
-        const lit = at < GLYPH_COLS && GLYPHS[year[digit] ?? ' ']?.[row]?.[at] === '#';
-        if (lit && run < 0) run = col;
-        if (!lit) close(col);
-      }
-      close(columns);
-    }
-    return { from: (YEAR_MARKS.from[i] ?? 0) * trackLength, length, year, cells };
-  });
-}
 
 /** What the car's motion needs to know about the world. */
 export const WORLD: World = { colliders: COLLIDERS, bounds: BOUNDS };

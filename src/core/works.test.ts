@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { YEAR_MARKS } from './layout.ts';
-import { MARK_ALONG, WORKS, WORK_ALONG, pulseAt, roleLevel, workLevel } from './works.ts';
+import { WORKS, WORK_ALONG, pulseAt, roleLevel, workLevel } from './works.ts';
 
 describe('workLevel', () => {
   it('is 0.45 before anything and 1 after a lap with all seven roles opened', () => {
@@ -25,10 +24,7 @@ describe('roleLevel', () => {
 const peak = (along: number) => along * WORKS.pulse.spread + WORKS.pulse.hold / 2;
 
 describe('pulseAt', () => {
-  const alongs = [...Object.values(WORK_ALONG), ...MARK_ALONG];
-  it('uses the year marks of the layout', () => {
-    expect(MARK_ALONG).toBe(YEAR_MARKS.from);
-  });
+  const alongs = Object.values(WORK_ALONG);
   it('is zero before it arrives and at its two ends', () => {
     for (const along of alongs) {
       const at = along * WORKS.pulse.spread;

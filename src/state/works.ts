@@ -1,4 +1,4 @@
-import { MARK_ALONG, WORK_ALONG, pulseAt, roleLevel, workLevel } from '../core/works.ts';
+import { WORK_ALONG, pulseAt, roleLevel, workLevel } from '../core/works.ts';
 import { LAP_ORDER, stopIndex } from './known.ts';
 import { lap } from './lap.ts';
 import { prefersReducedMotion } from './motion.ts';
@@ -16,9 +16,8 @@ export const works = {
   monogram: 0,
   field: 0,
   fins: 0,
-  /** The career tower's slabs and the year marks, one per role in lap order. */
+  /** The career tower's slabs, one per role in lap order. */
   slabs: new Float32Array(LAP_ORDER.length),
-  marks: new Float32Array(LAP_ORDER.length),
 };
 
 const opened = Array.from({ length: LAP_ORDER.length }, () => false);
@@ -54,8 +53,7 @@ export function stepWorks(time: number): void {
   works.monogram = at(WORK_ALONG.monogram);
   works.field = at(WORK_ALONG.field);
   works.fins = at(WORK_ALONG.fins);
-  for (let i = 0; i < works.marks.length; i++) {
-    works.marks[i] = roleLevel(opened[i]!, base) + pulseAt(since, MARK_ALONG[i] ?? 0, reduced);
+  for (let i = 0; i < works.slabs.length; i++) {
     works.slabs[i] = roleLevel(opened[i]!, base) + pulseAt(since, WORK_ALONG.tower, reduced);
   }
 }

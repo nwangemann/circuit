@@ -73,12 +73,8 @@ import {
   ARROW,
   TRACK_ARROW_PATH,
   BOOST_STRIPS,
-  BOOST_PLACES,
   JUMP_PLACES,
   JUMP_RAMPS,
-  YEAR_MARKS,
-  yearMarkSize,
-  yearMarkSpots,
   LEAVE,
   ARRIVE,
   arrivalDelay,
@@ -1312,95 +1308,6 @@ const gapBetween = (a0: number, a1: number, b0: number, b1: number) => {
   return gap;
 };
 
-describe('the year marks', () => {
-  const years = CAREER.map((stop) => stop.start.slice(0, 4));
-  const marks = yearMarkSpots(years);
-  const near = { index: 0, distance: 0, along: 0 };
-  it('has seven marks, one per role, each the role start year, in lap order', () => {
-    expect(marks).toHaveLength(7);
-    expect(marks.map((m) => m.year)).toEqual(years);
-    for (let i = 1; i < marks.length; i++)
-      expect(marks[i]!.from).toBeGreaterThan(marks[i - 1]!.from);
-    const { length } = yearMarkSize();
-    expect(marks[0]!.from).toBeGreaterThan(0);
-    expect(marks[6]!.from + length).toBeLessThan(trackLength);
-  });
-
-  it('lies wholly on the tarmac, 8 m across, inside the edge lines', () => {
-    for (const mark of marks) {
-      expect(mark.cells.length).toBeGreaterThan(0);
-      for (const c of mark.cells) {
-        expect(c.left).toBeGreaterThanOrEqual(-YEAR_MARKS.across / 2 - 1e-9);
-        expect(c.right).toBeLessThanOrEqual(YEAR_MARKS.across / 2 + 1e-9);
-        for (const d of [c.near, c.far]) {
-          const p = poseAt(mark.from + d, { x: 0, z: 0, heading: 0 });
-          for (const across of [c.left, c.right]) {
-            // The car's right at heading h is (−cos h, sin h).
-            const x = p.x - Math.cos(p.heading) * across;
-            const z = p.z + Math.sin(p.heading) * across;
-            expect(nearestOnTrack(x, z, near).distance).toBeLessThan(TRACK_HALF_WIDTH - 1);
-            expect(surfaceAt(x, z)).toBe('tarmac');
-          }
-        }
-      }
-    }
-  });
-
-  it('keeps 12 m from the start line, the grid slot, the arrow, the boost strip and the ramp', () => {
-    const arrow = nearestOnTrack(
-      (TRACK_ARROW_PATH[0]!.x + TRACK_ARROW_PATH[1]!.x) / 2,
-      (TRACK_ARROW_PATH[0]!.z + TRACK_ARROW_PATH[1]!.z) / 2,
-      { index: 0, distance: 0, along: 0 },
-    ).along;
-    const grid = nearestOnTrack(GRID_POSE.x, GRID_POSE.z, {
-      index: 0,
-      distance: 0,
-      along: 0,
-    }).along;
-    const paint = [
-      [0, 0.6, YEAR_MARKS.clear],
-      [grid - 3, grid + 3, YEAR_MARKS.clear],
-      [arrow - 3, arrow + 3, YEAR_MARKS.clear],
-      ...BOOST_STRIPS.map(
-        (strip, i) => [strip.from, strip.from + strip.length, BOOST_PLACES[i]!.clear] as const,
-      ),
-      // A ramp and a strip stand as far as their own `clear` (the boosted pair's is eased to 6 m).
-      ...JUMP_RAMPS.map((ramp, i) => [...rampReach(ramp), JUMP_PLACES[i]!.clear] as const),
-    ] as const;
-    const { length } = yearMarkSize();
-    for (const mark of marks) {
-      for (const [a, b, clear] of paint) {
-        expect(gapBetween(lap(mark.from), lap(mark.from) + length, a, b)).toBeGreaterThanOrEqual(
-          clear,
-        );
-      }
-    }
-  });
-
-  it('reads the right way up and left to right for a car driving the lap', () => {
-    const [mark] = yearMarkSpots(['1234']);
-    // Rows nearer the car are lower: in a 1 the foot is wide and the top is a narrow stem.
-    const one = mark!.cells.filter(
-      (c) => c.right <= -YEAR_MARKS.across / 2 + (YEAR_MARKS.across / 23) * 5 + 1e-9,
-    );
-    const foot = one.find((c) => c.near === 0)!;
-    const top = one.find((c) => c.far === yearMarkSize().length)!;
-    expect(foot.right - foot.left).toBeGreaterThan(top.right - top.left);
-    // The first digit is on the driver's left, the last on the right.
-    const centres = ['1', '2', '3', '4'].map((_, d) => {
-      const lo = -YEAR_MARKS.across / 2 + d * (YEAR_MARKS.across / 23) * 6;
-      const cells = mark!.cells.filter(
-        (c) => c.left >= lo - 1e-9 && c.right <= lo + (YEAR_MARKS.across / 23) * 5 + 1e-9,
-      );
-      return cells.length;
-    });
-    expect(centres.every((n) => n > 0)).toBe(true);
-    // A digit's cells are 3.5 times as long along the road as wide.
-    const cell = yearMarkSize().cell;
-    expect(cell / (YEAR_MARKS.across / 23)).toBeCloseTo(YEAR_MARKS.stretch);
-  });
-});
-
 describe('the tunnel', () => {
   const frames = tunnelFrames();
   const near = { index: 0, distance: 0, along: 0 };
@@ -1605,17 +1512,14 @@ describe('the skill wall', () => {
 
 describe('the ramps', () => {
   const near = { index: 0, distance: 0, along: 0 };
-  const years = CAREER.map((stop) => stop.start.slice(0, 4));
-  const { length } = yearMarkSize();
 
-  it('keeps every ramp its `clear` (12 m, or the 6 m of the boosted ramp) from the start line, the grid, the tunnel, the monogram eye, the year marks and every boost strip but the one before it', () => {
+  it('keeps every ramp its `clear` (12 m, or less where its place says so) from the start line, the grid, the tunnel, the monogram eye and every boost strip but the one before it', () => {
     const grid = nearestOnTrack(GRID_POSE.x, GRID_POSE.z, near).along;
     const keep = [
       [0, 0.6],
       [grid - 3, grid + 3],
       [TUNNEL.from * trackLength, TUNNEL.to * trackLength],
       [MONOGRAM_WORK.at * trackLength, MONOGRAM_WORK.at * trackLength],
-      ...yearMarkSpots(years).map((mark) => [mark.from, mark.from + length] as const),
     ] as const;
     for (const [i, ramp] of JUMP_RAMPS.entries()) {
       const [a, b] = rampReach(ramp);
@@ -1631,11 +1535,11 @@ describe('the ramps', () => {
     }
   });
 
-  it('meets the last ramp still boosted, takes it at tarmac speed, lands on tarmac and is down 15 m before the road turns', () => {
+  it('meets the boosted ramp (the second) still boosted, takes it at tarmac speed, lands on tarmac and is down 15 m before the road turns', () => {
     const pose = { x: 0, z: 0, heading: 0 };
     const sim = createSim(WORLD, surfaceAt, GRID_POSE, JUMP_RAMPS, BOOST_STRIPS);
     const input: CarInput = { throttle: 0, steer: 0 };
-    const ramp = JUMP_RAMPS[JUMP_RAMPS.length - 1]!;
+    const ramp = JUMP_RAMPS[1]!;
     let launch: { boost: number; speed: number; along: number } | null = null;
     let landed: { along: number; surface: string } | null = null;
     let was = false;
@@ -1654,6 +1558,8 @@ describe('the ramps', () => {
     expect(launch!.boost).toBeGreaterThan(0.5);
     expect(launch!.speed).toBeGreaterThan(CAR.maxSpeed * 1.15);
     expect(landed!.surface).toBe('tarmac');
+    // It is down before the next ramp's slope (the one flagged `inLanding`, just past the line).
+    expect(lap(landed!.along)).toBeLessThan(rampReach(JUMP_RAMPS[2]!)[0]);
     const flown = lap(landed!.along - ramp.lip);
     // Straight to where it lands, and the next turn (0.12 rad in 10 m) is 15 m past that.
     for (let d = 0; d < flown + 15; d += 1) {
@@ -1662,9 +1568,11 @@ describe('the ramps', () => {
     }
   });
 
-  it('keeps every ramp out of the landing frame, and apart from the other ramps by a flight and its landing', () => {
+  it('keeps every ramp out of the landing frame, and apart from the other ramps by a flight and its landing, except the one flagged `inLanding`', () => {
     const pose = { x: 0, z: 0, heading: 0 };
-    for (const ramp of JUMP_RAMPS) {
+    for (const [i, ramp] of JUMP_RAMPS.entries()) {
+      // The place's `inLanding` waives this rule for that ramp only.
+      if (JUMP_PLACES[i]!.inLanding) continue;
       poseAt(ramp.lip, pose);
       for (const aspect of [0.46, 0.6, 1.3, 1.78]) {
         const station = landingStation({ aspect });
@@ -1679,7 +1587,8 @@ describe('the ramps', () => {
       }
     }
     for (const [i, a] of JUMP_RAMPS.entries()) {
-      for (const b of JUMP_RAMPS.slice(i + 1)) {
+      for (const [k, b] of JUMP_RAMPS.entries()) {
+        if (k <= i || JUMP_PLACES[k]!.inLanding) continue;
         const [a0, a1] = rampReach(a);
         const [b0, b1] = rampReach(b);
         expect(gapBetween(a0, a1, b0, b1)).toBeGreaterThan(40);

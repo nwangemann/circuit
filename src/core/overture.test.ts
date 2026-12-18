@@ -11,7 +11,6 @@ import {
 } from './overture.ts';
 import type { Space } from './route.ts';
 import { MASTS, mastSpots } from './scatter.ts';
-import { yearMarkSpots } from './layout.ts';
 import { nearestOnTrack, trackLength } from './track.ts';
 
 const BOARDS = 7;
@@ -83,11 +82,7 @@ describe('overtureAt', () => {
   it('strikes each where it really stands: within 0.15 s of the pulse passing', () => {
     const near = { index: 0, distance: 0, along: 0 };
     const speed = trackLength / (OVERTURE.pulse.to - OVERTURE.pulse.from);
-    const marks = yearMarkSpots(['2012', '2014', '2016', '2018', '2020', '2022', '2024']);
-    const alongs = [
-      mastSpots().map((spot) => nearestOnTrack(spot.x, spot.z, near).along),
-      marks.map((mark) => mark.from),
-    ];
+    const alongs = [mastSpots().map((spot) => nearestOnTrack(spot.x, spot.z, near).along)];
     for (const list of alongs) {
       let last = -1;
       list.forEach((along, i) => {

@@ -1,5 +1,3 @@
-import { YEAR_MARKS } from './layout.ts';
-
 /**
  * How awake the works round the lap are (docs/world.md, "Around the lap"). They start dim and
  * come up with what the visitor has done: a lap driven, and each role opened. A lap's end sends
@@ -29,7 +27,7 @@ export const WORKS = {
   },
 } as const;
 
-/** Where each work is along the lap, as a share of it (the year marks' are `YEAR_MARKS.from`). */
+/** Where each work is along the lap, as a share of it. */
 export const WORK_ALONG = {
   gate: 0.98,
   tunnel: 0.26,
@@ -46,7 +44,7 @@ export function workLevel(laps: number, rolesOpened: number): number {
   return WORKS.base + WORKS.lap * done + (WORKS.roles * roles) / WORKS.roleCount;
 }
 
-/** A year mark or a tower slab: full once its role has been opened, otherwise the work level. */
+/** A tower slab: full once its role has been opened, otherwise the work level. */
 export function roleLevel(opened: boolean, work: number): number {
   return opened ? 1 : work;
 }
@@ -70,6 +68,3 @@ export function pulseAt(seconds: number, along: number, reduced: boolean): numbe
   if (t <= 0 || t >= length) return 0;
   return gain * Math.min(smooth(t / edge), smooth((length - t) / edge));
 }
-
-/** Where each year mark is along the lap, as a share of it. */
-export const MARK_ALONG: readonly number[] = YEAR_MARKS.from;
