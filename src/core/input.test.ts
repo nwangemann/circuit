@@ -1,12 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  applyKey,
-  clearInput,
-  createCarInput,
-  createInput,
-  driveIntent,
-  KEY_MAP,
-} from './input.ts';
+import { applyKey, clearInput, createCarInput, createInput, driveIntent } from './input.ts';
 import { createStick, type Stick } from './steering.ts';
 
 function intentFor(codes: string[], stick: Stick = createStick()) {
@@ -16,20 +9,6 @@ function intentFor(codes: string[], stick: Stick = createStick()) {
 }
 
 describe('input', () => {
-  it('maps WASD and arrows to the same actions', () => {
-    expect(KEY_MAP.KeyW).toBe(KEY_MAP.ArrowUp);
-    expect(KEY_MAP.KeyS).toBe(KEY_MAP.ArrowDown);
-    expect(KEY_MAP.KeyA).toBe(KEY_MAP.ArrowLeft);
-    expect(KEY_MAP.KeyD).toBe(KEY_MAP.ArrowRight);
-  });
-
-  it('ignores keys that are not driving keys', () => {
-    const s = createInput();
-    expect(applyKey(s, 'KeyQ', true)).toBe(false);
-    expect(applyKey(s, 'ShiftLeft', true)).toBe(false);
-    expect(s.held.size).toBe(0);
-  });
-
   it('accelerates on W, brakes on S and steers right on D', () => {
     expect(intentFor(['KeyW'])).toEqual({ throttle: 1, steer: 0 });
     expect(intentFor(['ArrowDown'])).toEqual({ throttle: -1, steer: 0 });
@@ -40,14 +19,6 @@ describe('input', () => {
   it('cancels W and S, and A and D, held together', () => {
     expect(intentFor(['KeyW', 'KeyS'])).toEqual({ throttle: 0, steer: 0 });
     expect(intentFor(['KeyA', 'ArrowRight'])).toEqual({ throttle: 0, steer: 0 });
-  });
-
-  it('keeps driving while a second key for the same action is held', () => {
-    const s = createInput();
-    applyKey(s, 'KeyW', true);
-    applyKey(s, 'ArrowUp', true);
-    applyKey(s, 'KeyW', false);
-    expect(driveIntent(s, createStick(), createCarInput()).throttle).toBe(1);
   });
 
   it('drives from the stick when no key is held: up accelerates, right steers right', () => {

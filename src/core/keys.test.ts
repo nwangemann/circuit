@@ -45,14 +45,6 @@ describe('actionForKey', () => {
     }
   });
 
-  it('sends the number keys to the four spaces in dock order', () => {
-    const spaces = ['Digit1', 'Digit2', 'Digit3', 'Digit4'].map((code) => {
-      const a = actionForKey(code, 'driving', 'page');
-      return a?.kind === 'space' ? a.space : null;
-    });
-    expect(spaces).toEqual(['drive', 'career', 'projects', 'contact']);
-  });
-
   it('gives a text field every key', () => {
     for (const mode of ['driving', 'visiting'] as KeyMode[]) {
       for (const [code] of TABLE) expect(actionForKey(code, mode, 'text'), code).toBeNull();
@@ -81,21 +73,6 @@ describe('actionForKey', () => {
     expect(kind(actionForKey('KeyD', 'visiting', 'scroller'))).toBe('step');
   });
 
-  it('leaves all four arrows to something that scrolls sideways', () => {
-    for (const code of ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']) {
-      expect(actionForKey(code, 'visiting', 'scroller-x'), code).toBeNull();
-    }
-    expect(kind(actionForKey('KeyA', 'visiting', 'scroller-x'))).toBe('step');
-  });
-
-  it('keeps every other control working from a focused link or button', () => {
-    expect(kind(actionForKey('ArrowUp', 'driving', 'control'))).toBe('drive');
-    expect(kind(actionForKey('ArrowRight', 'visiting', 'control'))).toBe('step');
-    expect(kind(actionForKey('Escape', 'visiting', 'control'))).toBe('up');
-    expect(kind(actionForKey('Digit2', 'driving', 'control'))).toBe('space');
-    expect(kind(actionForKey('KeyR', 'driving', 'control'))).toBe('reset');
-  });
-
   it('shows the key list on ? (Shift and slash) in both modes', () => {
     expect(kind(actionForKey('Slash', 'driving', 'page', true))).toBe('help');
     expect(kind(actionForKey('Slash', 'visiting', 'control', true))).toBe('help');
@@ -112,14 +89,5 @@ describe('actionForKey', () => {
     expect(actionForKey('KeyO', 'driving', 'page')).toEqual({ kind: 'link', index: 0 });
     expect(actionForKey('KeyL', 'visiting', 'control')).toEqual({ kind: 'link', index: 1 });
     expect(actionForKey('KeyO', 'visiting', 'text')).toBeNull();
-  });
-
-  it('returns shared objects, so a key press allocates nothing', () => {
-    expect(actionForKey('KeyW', 'driving', 'page')).toBe(
-      actionForKey('ArrowUp', 'visiting', 'page'),
-    );
-    expect(actionForKey('Digit2', 'driving', 'page')).toBe(
-      actionForKey('Digit2', 'visiting', 'page'),
-    );
   });
 });

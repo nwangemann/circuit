@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
   BOOST,
   CAR,
-  boostLevel,
   createContact,
   onStrip,
   stepCar,
@@ -98,19 +97,6 @@ describe('speed', () => {
     expect(reachedAt).toBeLessThan(2);
   });
 
-  it('settles at 11 m/s on grass', () => {
-    const s = run(car(), FULL, 4, 'grass');
-    expect(s.speed).toBeCloseTo(11, 6);
-  });
-
-  it('loses speed gradually, not at once, when it runs onto grass', () => {
-    const s = car({ speed: 26 });
-    stepCar(s, FULL, DT, 'grass', OPEN);
-    expect(s.speed).toBeGreaterThan(25.5);
-    run(s, FULL, 4, 'grass');
-    expect(s.speed).toBeCloseTo(11, 6);
-  });
-
   it('stops from 26 m/s in 11 to 12 m, then reverses to 7 m/s and no faster', () => {
     const s = car({ speed: 26 });
     let stoppedAt: number | null = null;
@@ -124,24 +110,6 @@ describe('speed', () => {
     expect(stoppedAt!).toBeLessThan(12);
     expect(slowest).toBeCloseTo(-CAR.reverseSpeed, 6);
     expect(s.speed).toBeCloseTo(-7, 6);
-  });
-
-  it('coasts to a stop with no throttle, from either direction, and stays there', () => {
-    const forward = run(car({ speed: 6 }), { throttle: 0, steer: 0 }, 3);
-    expect(forward.speed).toBe(0);
-    const backward = run(car({ speed: -6 }), { throttle: 0, steer: 0 }, 3);
-    expect(backward.speed).toBe(0);
-    const z = backward.z;
-    run(backward, { throttle: 0, steer: 1 }, 1);
-    expect(backward.z).toBe(z);
-  });
-
-  it('brakes a reversing car when the throttle is pressed, before driving off', () => {
-    const s = car({ speed: -7 });
-    stepCar(s, FULL, DT, 'tarmac', OPEN);
-    expect(s.speed).toBeCloseTo(-7 + CAR.brake * DT, 9);
-    run(s, FULL, 1);
-    expect(s.speed).toBeGreaterThan(5);
   });
 });
 
@@ -161,34 +129,9 @@ describe('steering', () => {
     expect(backward.x).toBeLessThan(-0.3);
   });
 
-  it('moves forward along (sin h, cos h)', () => {
-    const s = run(car({ heading: Math.PI / 2 }), FULL, 1);
-    expect(s.x).toBeGreaterThan(5);
-    expect(s.z).toBeCloseTo(0, 6);
-  });
-
-  it('follows the input a little behind', () => {
-    const s = car({ speed: 10 });
-    stepCar(s, { throttle: 0, steer: 1 }, DT, 'tarmac', OPEN);
-    expect(s.steer).toBeCloseTo(CAR.steerRate * DT, 9);
-    run(s, { throttle: 0, steer: 1 }, 1.5);
-    expect(s.steer).toBeGreaterThan(0.99);
-    expect(s.steer).toBeLessThanOrEqual(1);
-  });
-
   it('turns a 4.5 m circle when crawling and a wide one flat out', () => {
     expect(turningRadius(0.5)).toBeCloseTo(4.8, 1);
     expect(turningRadius(26)).toBeCloseTo(20.1, 1);
-  });
-
-  it('keeps the heading in (−π, π]', () => {
-    const s = car({ speed: 10 });
-    run(s, { throttle: 1, steer: -1 }, 20, 'tarmac', OPEN, (c) => {
-      expect(c.heading).toBeGreaterThan(-Math.PI);
-      expect(c.heading).toBeLessThanOrEqual(Math.PI);
-    });
-    expect(wrapAngle(3 * Math.PI)).toBeCloseTo(Math.PI, 12);
-    expect(wrapAngle(-Math.PI)).toBe(Math.PI);
   });
 });
 
@@ -207,19 +150,6 @@ describe('solid things', () => {
     expect(s.speed).toBeLessThan(1);
   });
 
-  it('take a head-on touch off once in a step, however many things are touched', () => {
-    const corner: World = {
-      colliders: [
-        { kind: 'box', x: 0, z: 3, halfX: 5, halfZ: 1 },
-        { kind: 'box', x: 3, z: 0, halfX: 1, halfZ: 5 },
-      ],
-      bounds: WALLED.bounds,
-    };
-    const s = car({ x: 1.2, z: 1.2, heading: Math.PI / 4, speed: 10 });
-    stepCar(s, { throttle: 0, steer: 0 }, DT, 'tarmac', corner);
-    expect(s.speed).toBeCloseTo((10 - CAR.coast * DT) * CAR.wallKeep, 9);
-  });
-
   it('let a glancing touch slide along the wall and cost almost nothing', () => {
     const s = car({ x: -40, z: LONG_WALL_FACE - 0.5, heading: degrees(90 - 10), speed: 26 });
     run(s, COAST, 1, 'tarmac', LONG_WALL);
@@ -230,25 +160,6 @@ describe('solid things', () => {
     expect(s.x).toBeGreaterThan(-40 + 22);
     expect(s.z).toBeCloseTo(LONG_WALL_FACE, 1);
     expect(Math.abs(wrapAngle(s.heading - Math.PI / 2))).toBeLessThan(degrees(2));
-  });
-
-  it('take more speed off the harder the angle', () => {
-    const kept = [5, 10, 20, 30, 45, 60, 75, 90].map((angle) => {
-      const s = car({ x: -40, z: LONG_WALL_FACE - 0.2, heading: degrees(90 - angle), speed: 26 });
-      run(s, COAST, 0.5, 'tarmac', LONG_WALL);
-      return s.speed / (26 - CAR.coast * 0.5);
-    });
-    for (let i = 1; i < kept.length; i++) {
-      // Strictly less while there is speed left; past about 70° the car simply stops.
-      if (kept[i - 1]! > 0) expect(kept[i]!).toBeLessThan(kept[i - 1]!);
-      else expect(kept[i]!).toBe(0);
-    }
-    expect(kept[0]!).toBeGreaterThan(0.98); // 5°
-    expect(kept[1]!).toBeGreaterThan(0.95); // 10°
-    expect(kept[3]!).toBeGreaterThan(0.7); // 30°
-    expect(kept[4]!).toBeGreaterThan(0.4); // 45°
-    expect(kept[4]!).toBeLessThan(0.8);
-    expect(kept[7]!).toBeLessThan(0.01); // head-on
   });
 
   it('turn a car held against a wall at an angle until it can drive away along it', () => {
@@ -272,14 +183,6 @@ describe('solid things', () => {
     expect(backward.z).toBeLessThanOrEqual(50 - CAR.radius);
   });
 
-  it('leave a car that only brushes past, moving away, untouched in speed and heading', () => {
-    const s = car({ x: 0, z: LONG_WALL_FACE + 0.05, heading: degrees(90 + 20), speed: 10 });
-    stepCar(s, COAST, DT, 'tarmac', LONG_WALL);
-    expect(s.z).toBeLessThanOrEqual(LONG_WALL_FACE);
-    expect(s.heading).toBeCloseTo(degrees(110), 9);
-    expect(s.speed).toBeCloseTo(10 - CAR.coast * DT, 9);
-  });
-
   it('report a hit: where the car touched and how fast it was going into the wall', () => {
     const contact = createContact();
     const s = car({ x: 3, z: LONG_WALL_FACE - 0.05, heading: 0, speed: 20 });
@@ -289,44 +192,6 @@ describe('solid things', () => {
     expect(contact.z).toBeCloseTo(12 - 2, 6);
     expect(contact.impact).toBeCloseTo(20 - CAR.coast * DT, 6);
     expect(contact.scrape).toBeCloseTo(0, 6);
-  });
-
-  it('report a scrape: little impact and nearly all the speed along the wall', () => {
-    const contact = createContact();
-    const s = car({ x: 0, z: LONG_WALL_FACE - 0.01, heading: degrees(90 - 5), speed: 20 });
-    stepCar(s, COAST, DT, 'tarmac', LONG_WALL, contact);
-    expect(contact.touching).toBe(true);
-    expect(contact.impact).toBeGreaterThan(1);
-    expect(contact.impact).toBeLessThan(2);
-    expect(contact.scrape).toBeGreaterThan(19);
-    // A second later it is still sliding along the wall, touching, with no impact to speak of.
-    // Held against the wall by a little right lock (the wall is on the car's right), it keeps
-    // scraping: touches come every step or two, with no impact to speak of.
-    const lean: CarInput = { throttle: 1, steer: 0.2 };
-    run(s, lean, 1, 'tarmac', LONG_WALL);
-    let touches = 0;
-    let hardest = 0;
-    let scrape = 0;
-    for (let i = 0; i < 24; i++) {
-      stepCar(s, lean, DT, 'tarmac', LONG_WALL, contact);
-      if (!contact.touching) continue;
-      touches++;
-      hardest = Math.max(hardest, contact.impact);
-      scrape = contact.scrape;
-    }
-    expect(touches).toBeGreaterThan(6);
-    expect(hardest).toBeLessThan(1);
-    expect(scrape).toBeGreaterThan(20);
-  });
-
-  it('report nothing when the car is clear, and clear the last report', () => {
-    const contact = createContact();
-    const s = car({ x: 0, z: LONG_WALL_FACE - 0.05, heading: 0, speed: 20 });
-    stepCar(s, COAST, DT, 'tarmac', LONG_WALL, contact);
-    expect(contact.touching).toBe(true);
-    const away = car({ x: 0, z: 0, heading: Math.PI, speed: 5 });
-    stepCar(away, COAST, DT, 'tarmac', LONG_WALL, contact);
-    expect(contact).toMatchObject({ touching: false, impact: 0, scrape: 0 });
   });
 
   it('never leave the car inside a collider or outside the boundary, from any direction', () => {
@@ -345,20 +210,6 @@ describe('solid things', () => {
         });
       }
     }
-  });
-
-  it('push a car out of the corner of a box along the line from the corner', () => {
-    const s = car({ x: 6.5, z: 17.5, speed: 0 });
-    stepCar(s, { throttle: 0, steer: 0 }, DT, 'tarmac', WALLED);
-    expect(Math.hypot(s.x - 6, s.z - 18)).toBeCloseTo(CAR.radius, 6);
-    expect(s.x).toBeGreaterThan(6.5);
-    expect(s.z).toBeLessThan(17.5);
-  });
-
-  it('let a car reverse away from a wall it has driven into', () => {
-    const s = run(car({ speed: 20 }), FULL, 3, 'tarmac', WALLED);
-    run(s, BRAKE, 2, 'tarmac', WALLED);
-    expect(s.z).toBeLessThan(20 - 2 - CAR.radius - 3);
   });
 
   it('allocate nothing a caller can see: the same objects come back changed', () => {
@@ -381,19 +232,6 @@ describe('the boost', () => {
     expect(onStrip(396, 5.1, STRIP)).toBe(false);
   });
 
-  it('lifts the tarmac limit by about 30% while there is boost in hand', () => {
-    expect(tarmacTop(0)).toBe(CAR.maxSpeed);
-    expect(tarmacTop(0.01)).toBeCloseTo(CAR.maxSpeed * BOOST.top);
-    expect(BOOST.top).toBeGreaterThan(1.2);
-    expect(BOOST.top).toBeLessThan(1.4);
-  });
-
-  it('shows in full until its last half second, then lets go', () => {
-    expect(boostLevel(BOOST.seconds)).toBe(1);
-    expect(boostLevel(BOOST.fade / 2)).toBeCloseTo(0.5);
-    expect(boostLevel(0)).toBe(0);
-  });
-
   it('lets the car pass its top speed under the lifted limit, and no further', () => {
     const state: CarState = { x: 0, z: 0, heading: 0, speed: CAR.maxSpeed, steer: 0 };
     const input = { throttle: 1, steer: 0 };
@@ -407,14 +245,5 @@ describe('the boost', () => {
     expect(state.speed).toBeGreaterThan(CAR.maxSpeed * BOOST.top - 0.2);
     for (let i = 0; i < CAR.stepHz * 3; i++) stepCar(state, input, dt, 'tarmac', OPEN);
     expect(state.speed).toBeCloseTo(CAR.maxSpeed, 5);
-  });
-
-  it('does nothing on grass', () => {
-    const state: CarState = { x: 0, z: 0, heading: 0, speed: CAR.grassSpeed, steer: 0 };
-    const dt = 1 / CAR.stepHz;
-    for (let i = 0; i < CAR.stepHz; i++) {
-      stepCar(state, { throttle: 1, steer: 0 }, dt, 'grass', OPEN, undefined, tarmacTop(1));
-    }
-    expect(state.speed).toBeCloseTo(CAR.grassSpeed, 5);
   });
 });

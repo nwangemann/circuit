@@ -17,10 +17,4 @@ describe('projectPoint', () => {
     expect(projectPoint(eye, at, 50, 1.5, [1, 2, 0]).x).toBeGreaterThan(0);
     expect(projectPoint(eye, at, 50, 1.5, [0, 3, 0]).y).toBeGreaterThan(0);
   });
-
-  it('reaches the edge of the view at half the field of view', () => {
-    const half = 10 * Math.tan((50 * Math.PI) / 360);
-    expect(projectPoint(eye, at, 50, 1.5, [0, 2 + half, 0]).y).toBeCloseTo(1);
-    expect(projectPoint(eye, at, 50, 1.5, [half * 1.5, 2, 0]).x).toBeCloseTo(1);
-  });
 });

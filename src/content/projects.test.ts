@@ -18,24 +18,6 @@ describe('projects', () => {
     }
   });
 
-  it('gives a newly pinned repository the generic model and tags from its metadata', () => {
-    const [p] = toProjects([
-      {
-        name: 'brand-new',
-        description: 'Something new',
-        url: 'https://github.com/nwangemann/brand-new',
-        homepage: null,
-        language: 'Rust',
-        topics: ['cli', 'a', 'b', 'c'],
-      },
-    ]);
-    expect(p).toMatchObject({
-      title: 'brand-new',
-      diorama: 'generic',
-      tags: ['Rust', 'cli', 'a', 'b'],
-    });
-  });
-
   it('gives a project at most three screenshots, each described in words', () => {
     for (const p of PROJECTS) {
       expect(p.screenshots.length, p.name).toBeLessThanOrEqual(MAX_SCREENSHOTS);

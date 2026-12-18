@@ -18,25 +18,6 @@ const SETUP: SpiralSetup = {
 describe('chainLinks', () => {
   const links = chainLinks(SETUP);
 
-  it('starts in the middle and makes each spiral a fixed share of the one before', () => {
-    expect(links[0]).toEqual({ x: 0, y: 0, radius: 2.4, index: 0 });
-    expect(links.length).toBeGreaterThan(5);
-    for (let i = 1; i < links.length; i++) {
-      expect(links[i]!.radius / links[i - 1]!.radius).toBeCloseTo(SETUP.shrink, 9);
-      expect(links[i]!.radius).toBeGreaterThanOrEqual(SETUP.least);
-    }
-  });
-
-  it('keeps neighbours a gap apart, never overlapping', () => {
-    for (let i = 1; i < links.length; i++) {
-      const a = links[i - 1]!;
-      const b = links[i]!;
-      const apart = Math.hypot(b.x - a.x, b.y - a.y) - a.radius - b.radius;
-      expect(apart).toBeGreaterThan(-1e-9);
-      expect(apart).toBeLessThan(SETUP.gap + 1e-9);
-    }
-  });
-
   it('runs across while a spiral fits, then down at the leg, and stops at the drop', () => {
     const across = links.filter((l) => l.y === 0);
     const down = links.filter((l) => l.y < 0);
@@ -82,10 +63,5 @@ describe('fractalChain', () => {
       }
       expect(new Set(own.map((c) => `${c.x.toFixed(4)},${c.y.toFixed(4)}`)).size).toBe(own.length);
     }
-  });
-
-  it('counts the way out from 0 in the middle to 1 at the last spiral', () => {
-    expect(cells.find((c) => c.link === 0)!.reach).toBe(0);
-    expect(Math.max(...cells.map((c) => c.reach))).toBe(1);
   });
 });

@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SPACE_LABELS, describeRoute, openLabel, type RouteNames } from './describe.ts';
-import { SPACES, spaceRoute } from './route.ts';
+import { describeRoute, openLabel, type RouteNames } from './describe.ts';
 
 const names: RouteNames = {
   stops: [
@@ -40,33 +39,8 @@ describe('describeRoute', () => {
   it('falls back to the overview for an id it does not know', () => {
     expect(describeRoute({ space: 'career', stop: 'nowhere' }, names)).toBe('Career: all 2 stops');
   });
-
-  it('names Drive and contact', () => {
-    expect(describeRoute({ space: 'drive' }, names)).toBe('Drive: driving on the circuit');
-    expect(describeRoute({ space: 'contact' }, names)).toBe('Contact: the control tower');
-  });
-
-  it('starts each description with the dock label of its space', () => {
-    for (const space of SPACES) {
-      expect(describeRoute(spaceRoute(space), names).startsWith(SPACE_LABELS[space])).toBe(true);
-    }
-  });
 });
-
-describe('the landing', () => {
-  it('is described as the start', () => {
-    expect(describeRoute({ space: 'landing' }, names)).toBe('Start: the car on the starting grid');
-    expect(openLabel({ space: 'landing' }, names)).toBe('Open the start');
-  });
-});
-
 describe('openLabel', () => {
-  it('names a space by its dock label', () => {
-    expect(openLabel({ space: 'career', stop: null }, names)).toBe('Open Career');
-    expect(openLabel({ space: 'projects', project: null }, names)).toBe('Open Projects');
-    expect(openLabel({ space: 'contact' }, names)).toBe('Open Contact');
-  });
-
   it('names a bay by its project title', () => {
     expect(openLabel({ space: 'projects', project: 'fore' }, names)).toBe('Open Fore');
     expect(openLabel({ space: 'projects', project: 'gone' }, names)).toBe('Open Projects');

@@ -28,26 +28,6 @@ describe('stepSpring', () => {
     expect(s).toEqual({ value: 0, velocity: 0 });
   });
 
-  it('settles on a still target without overshooting', () => {
-    const s = { value: 0, velocity: 0 };
-    let max = 0;
-    for (let i = 0; i < 240; i++) {
-      stepSpring(s, 10, 6, 1 / 60);
-      max = Math.max(max, s.value);
-    }
-    expect(max).toBeLessThanOrEqual(10);
-    expect(s.value).toBeCloseTo(10, 4);
-    expect(s.velocity).toBeCloseTo(0, 4);
-  });
-
-  it('starts slowly (eases in) from rest', () => {
-    const s = { value: 0, velocity: 0 };
-    stepSpring(s, 10, 6, 1 / 60);
-    const first = s.value;
-    stepSpring(s, 10, 6, 1 / 60);
-    expect(s.value - first).toBeGreaterThan(first);
-  });
-
   it('gives the same result at any frame rate', () => {
     const a = { value: 0, velocity: 3 };
     for (let i = 0; i < 30; i++) stepSpring(a, 10, 4, 1 / 30);

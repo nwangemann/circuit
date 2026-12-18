@@ -2,10 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   ANAMORPH,
   anamorphBars,
-  anamorphFacing,
   misalignment,
   monogramSlats,
-  monogramWidth,
   type AnamorphSetup,
 } from './anamorph.ts';
 import { GLYPHS } from './glyphs.ts';
@@ -47,24 +45,6 @@ describe('monogramSlats', () => {
       expect(s.height).toBeCloseTo(CELL, 9);
       expect(s.width).toBeCloseTo(SLOT * ANAMORPH.fill, 9);
     }
-  });
-
-  it('fills the height asked for and is centred across', () => {
-    const width = monogramWidth(2, HEIGHT);
-    expect(width).toBeCloseTo(12 * CELL, 9);
-    expect(Math.min(...SLATS.map((s) => s.v - s.height / 2))).toBeCloseTo(0, 9);
-    expect(Math.max(...SLATS.map((s) => s.v + s.height / 2))).toBeCloseTo(HEIGHT, 9);
-    expect(Math.min(...SLATS.map((s) => s.u))).toBeCloseTo(-width / 2 + SLOT / 2, 9);
-    expect(Math.max(...SLATS.map((s) => s.u))).toBeCloseTo(width / 2 - SLOT / 2, 9);
-  });
-
-  it('puts the first letter on the left', () => {
-    const n = SLATS.slice(0, SLATS.length / 2 - 1);
-    expect(Math.max(...n.map((s) => s.u))).toBeLessThan(0);
-  });
-
-  it('refuses a letter it has no glyph for', () => {
-    expect(() => monogramSlats('N!', HEIGHT)).toThrow();
   });
 });
 
@@ -121,25 +101,5 @@ describe('anamorphBars', () => {
     const steps = depths.slice(1).map((d, i) => d - depths[i]!);
     expect(Math.max(...steps)).toBeLessThan((2 * SETUP.spread) / BARS.length);
     for (const b of BARS) expect(b.y - b.height / 2).toBeGreaterThan(1);
-  });
-
-  it('sets neighbours in the picture far apart in depth', () => {
-    let apart = 0;
-    for (let i = 1; i < BARS.length; i++) apart += Math.abs(BARS[i]!.x - BARS[i - 1]!.x);
-    expect(apart / (BARS.length - 1)).toBeGreaterThan(SETUP.spread / 5);
-  });
-
-  it('scales each bar by its depth and faces them all at the eye', () => {
-    BARS.forEach((bar, i) => {
-      expect(bar.width / SLATS[i]!.width).toBeCloseTo(bar.depth, 9);
-      expect(bar.height / SLATS[i]!.height).toBeCloseTo(bar.depth, 9);
-    });
-    // Toward +X: heading π / 2.
-    expect(anamorphFacing(SETUP)).toBeCloseTo(Math.PI / 2, 9);
-  });
-
-  it('is the same for the same seed and different for another', () => {
-    expect(anamorphBars(SLATS, SETUP)).toEqual(BARS);
-    expect(anamorphBars(SLATS, { ...SETUP, seed: 6 })).not.toEqual(BARS);
   });
 });

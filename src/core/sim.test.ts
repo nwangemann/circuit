@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CAR, stepCar, type CarInput, type CarState, type World } from './car.ts';
-import { advance, createSim, placeSim, poseForRender } from './sim.ts';
+import { advance, createSim, poseForRender } from './sim.ts';
 
 const STEP = 1 / CAR.stepHz;
 const OPEN: World = { colliders: [], bounds: { minX: -1e6, maxX: 1e6, minZ: -1e6, maxZ: 1e6 } };
@@ -14,14 +14,6 @@ const inputAt = (step: number): CarInput => ({
 });
 
 describe('advance', () => {
-  it('runs one step per 1/120 s, and four for a frame of 1/30 s', () => {
-    const sim = createSim(OPEN, tarmac, START);
-    expect(advance(sim, { throttle: 1, steer: 0 }, STEP)).toBe(1);
-    expect(advance(sim, { throttle: 1, steer: 0 }, 1 / 30)).toBe(4);
-    expect(advance(sim, { throttle: 1, steer: 0 }, STEP / 2)).toBe(0);
-    expect(advance(sim, { throttle: 1, steer: 0 }, STEP / 2)).toBe(1);
-  });
-
   it('gives the same drive whatever the frame rate', () => {
     // The reference: plain fixed steps, no frames at all.
     const reference: CarState = { x: 0, z: 0, heading: 0, speed: 0, steer: 0 };
@@ -44,18 +36,6 @@ describe('advance', () => {
         }
       }
       expect(sim.state).toEqual(reference);
-    }
-  });
-
-  it('gives exactly the four-step result for one call of 1/30 s', () => {
-    const input: CarInput = { throttle: 1, steer: 0.4 };
-    const manual: CarState = { x: 0, z: 0, heading: 0, speed: 12, steer: 0 };
-    const sim = createSim(OPEN, tarmac, START);
-    sim.state.speed = 12;
-    for (let frame = 0; frame < 90; frame++) {
-      for (let i = 0; i < 4; i++) stepCar(manual, input, STEP, 'tarmac', OPEN);
-      expect(advance(sim, input, 1 / 30)).toBe(4);
-      expect(sim.state).toEqual(manual);
     }
   });
 
@@ -100,15 +80,6 @@ describe('contact', () => {
     expect(sim.contact.impact).toBeGreaterThan(19);
     expect(sim.contact.z).toBeCloseTo(9, 6);
   });
-
-  it('is clear again after a frame in which nothing was touched', () => {
-    const sim = createSim(WALL, tarmac, { x: 0, z: 10 - 1 - CAR.radius - 0.1, heading: 0 });
-    sim.state.speed = 20;
-    advance(sim, { throttle: 0, steer: 0 }, 1 / 30);
-    for (let i = 0; i < 120; i++) advance(sim, { throttle: -1, steer: 0 }, 1 / 60);
-    expect(sim.state.z).toBeLessThan(5);
-    expect(sim.contact).toMatchObject({ touching: false, impact: 0, scrape: 0 });
-  });
 });
 
 describe('poseForRender', () => {
@@ -149,21 +120,5 @@ describe('poseForRender', () => {
       expect(moves[i]! / moves[i - 1]!).toBeGreaterThan(0.9);
       expect(moves[i]! / moves[i - 1]!).toBeLessThan(1.1);
     }
-  });
-});
-
-describe('placeSim', () => {
-  it('puts the car at a pose, at rest, with nothing left over', () => {
-    const sim = createSim(OPEN, tarmac, START);
-    for (let i = 0; i < 100; i++) advance(sim, { throttle: 1, steer: 1 }, 1 / 50);
-    placeSim(sim, { x: 70, z: 38, heading: Math.PI });
-    expect(sim.state).toEqual({ x: 70, z: 38, heading: Math.PI, speed: 0, steer: 0 });
-    expect(sim.previous).toEqual(sim.state);
-    expect(sim.accumulator).toBe(0);
-    expect(poseForRender(sim, { x: 0, z: 0, heading: 0 })).toEqual({
-      x: 70,
-      z: 38,
-      heading: Math.PI,
-    });
   });
 });

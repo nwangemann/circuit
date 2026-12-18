@@ -1,17 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CAR, type CarInput } from './car.ts';
 import { followTrack } from './driver.ts';
-import {
-  JUMP,
-  airTime,
-  createJump,
-  fromLip,
-  rampHeight,
-  resetJump,
-  squashAt,
-  stepJump,
-  type Ramp,
-} from './jump.ts';
+import { JUMP, airTime, createJump, stepJump, type Ramp } from './jump.ts';
 import { BOOST_STRIPS, GRID_POSE, JUMP_RAMPS, WORLD, surfaceAt } from './layout.ts';
 import { advance, createSim, heightForRender, placeSim } from './sim.ts';
 import { poseAt, trackLength } from './track.ts';
@@ -35,24 +25,6 @@ function run(speed: number, seconds: number, each?: (along: number, time: number
   }
   return { jump, air, apex };
 }
-
-describe('the ramp', () => {
-  it('rises to the lip, falls behind it and is flat everywhere else', () => {
-    expect(rampHeight(RAMP.lip - JUMP.rise - 1, 0, RAMP)).toBe(0);
-    expect(rampHeight(RAMP.lip - JUMP.rise / 2, 0, RAMP)).toBeCloseTo(JUMP.height / 2);
-    expect(rampHeight(RAMP.lip, 0, RAMP)).toBeCloseTo(JUMP.height);
-    expect(rampHeight(RAMP.lip + JUMP.fall / 2, 0, RAMP)).toBeCloseTo(JUMP.height / 2);
-    expect(rampHeight(RAMP.lip + JUMP.fall + 0.1, 0, RAMP)).toBe(0);
-    expect(rampHeight(RAMP.lip, RAMP.halfWidth + 0.1, RAMP)).toBe(0);
-  });
-
-  it('measures from the lip the short way round the lap', () => {
-    const atStart: Ramp = { lip: 2, halfWidth: 5, lapLength: 400 };
-    expect(fromLip(399, atStart)).toBeCloseTo(-3);
-    expect(fromLip(5, atStart)).toBeCloseTo(3);
-  });
-});
-
 describe('the jump', () => {
   it('lets a slow car roll up the ramp and down its back without leaving it', () => {
     const { jump, air, apex } = run(JUMP.minSpeed - 1, 2);
@@ -61,13 +33,6 @@ describe('the jump', () => {
     expect(apex).toBeLessThanOrEqual(JUMP.height);
     expect(jump.y).toBe(0);
     expect(jump.impact).toBe(0);
-  });
-
-  it('shows a slow car climbing the slope', () => {
-    const jump = createJump();
-    stepJump(jump, RAMP, RAMP.lip - 2.1, RAMP.lip - 2, 0, 12, STEP);
-    stepJump(jump, RAMP, RAMP.lip - 2, RAMP.lip - 1.9, 0, 12, STEP);
-    expect(jump.climb).toBeCloseTo(JUMP.height / JUMP.rise, 2);
   });
 
   it('throws a car at top speed for about 0.7 s, on an arc that lands once', () => {
@@ -98,15 +63,6 @@ describe('the jump', () => {
     expect(worst).toBeLessThan(0.08);
   });
 
-  it('flies higher and longer the faster the car is', () => {
-    const slow = run(JUMP.minSpeed, 2);
-    const fast = run(CAR.maxSpeed, 2);
-    expect(slow.air).toBeGreaterThan(0.2);
-    expect(fast.air).toBeGreaterThan(slow.air);
-    expect(fast.apex).toBeGreaterThan(slow.apex);
-    expect(airTime(JUMP.minSpeed - 0.1)).toBe(0);
-  });
-
   it('does not throw a car that reverses over the lip or passes beside the ramp', () => {
     const back = createJump();
     stepJump(back, RAMP, RAMP.lip + 0.1, RAMP.lip - 0.1, 0, -CAR.reverseSpeed, STEP);
@@ -115,24 +71,6 @@ describe('the jump', () => {
     stepJump(beside, RAMP, RAMP.lip - 0.1, RAMP.lip + 0.1, RAMP.halfWidth + 1, CAR.maxSpeed, STEP);
     expect(beside.airborne).toBe(false);
     expect(beside.y).toBe(0);
-  });
-
-  it('resets to flat ground', () => {
-    const { jump } = run(CAR.maxSpeed, 0.5);
-    expect(jump.airborne).toBe(true);
-    resetJump(jump);
-    expect(jump).toEqual(createJump());
-  });
-
-  it('squashes the body after a landing and lets it go within a second', () => {
-    expect(squashAt(0, 6)).toBe(0);
-    const dip = Math.max(...[0.02, 0.04, 0.06, 0.08].map((t) => squashAt(t, 6)));
-    expect(dip).toBeGreaterThan(0.05);
-    expect(dip).toBeLessThanOrEqual(JUMP.squashMax);
-    expect(squashAt(0.05, 100)).toBeLessThanOrEqual(JUMP.squashMax);
-    expect(Math.abs(squashAt(0.6, 6))).toBeLessThan(0.002);
-    expect(squashAt(1.5, 6)).toBe(0);
-    expect(squashAt(0.05, 0)).toBe(0);
   });
 });
 

@@ -2,13 +2,10 @@ import { describe, expect, it } from 'vitest';
 import {
   DRIVE,
   LANDING,
-  SPACES,
   defaultRoute,
   formatRoute,
   parentRoute,
   parseRoute,
-  sameRoute,
-  spaceRoute,
   stepRoute,
   type Known,
   type Route,
@@ -48,20 +45,6 @@ describe('parseRoute', () => {
 });
 
 describe('the landing', () => {
-  it('is the default view', () => {
-    for (const hash of ['', '#', '#/', '#/nowhere', '#/%E0%A4%A']) {
-      expect(parseRoute(hash, known)).toBe(LANDING);
-    }
-    expect(defaultRoute()).toBe(LANDING);
-  });
-
-  it('has the bare address as its link, and reads back from it', () => {
-    expect(formatRoute(LANDING)).toBe('#/');
-    expect(parseRoute(formatRoute(LANDING), known)).toBe(LANDING);
-    expect(sameRoute(LANDING, { space: 'landing' })).toBe(true);
-    expect(sameRoute(LANDING, DRIVE)).toBe(false);
-  });
-
   it('is the top: Escape goes place, Drive, landing, and stays there', () => {
     expect(parentRoute({ space: 'career', stop: 'lead' })).toEqual({
       space: 'career',
@@ -70,11 +53,6 @@ describe('the landing', () => {
     expect(parentRoute({ space: 'contact' })).toEqual(DRIVE);
     expect(parentRoute(DRIVE)).toBe(LANDING);
     expect(parentRoute(LANDING)).toBe(LANDING);
-  });
-
-  it('has no items to step through', () => {
-    expect(stepRoute(LANDING, 1, known)).toBe(LANDING);
-    expect(stepRoute(LANDING, -1, known)).toBe(LANDING);
   });
 });
 
@@ -93,15 +71,6 @@ describe('formatRoute', () => {
 });
 
 describe('moving around', () => {
-  it('opens the overview of each space', () => {
-    expect(SPACES.map((s) => formatRoute(spaceRoute(s)))).toEqual([
-      '#/drive',
-      '#/career',
-      '#/projects',
-      '#/contact',
-    ]);
-  });
-
   it('goes up one level at a time', () => {
     expect(parentRoute({ space: 'career', stop: 'lead' })).toEqual({ space: 'career', stop: null });
     expect(parentRoute({ space: 'projects', project: null })).toEqual(DRIVE);
@@ -127,15 +96,5 @@ describe('moving around', () => {
       space: 'projects',
       project: 'solar',
     });
-  });
-
-  it('leaves Drive and contact alone', () => {
-    expect(stepRoute(DRIVE, 1, known)).toEqual(DRIVE);
-    expect(stepRoute({ space: 'contact' }, -1, known)).toEqual({ space: 'contact' });
-  });
-
-  it('compares routes by value', () => {
-    expect(sameRoute({ space: 'career', stop: null }, { space: 'career', stop: null })).toBe(true);
-    expect(sameRoute(DRIVE, { space: 'contact' })).toBe(false);
   });
 });

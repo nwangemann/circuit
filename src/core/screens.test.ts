@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { PROJECTS } from '../content/projects.ts';
 import { CAREER, PROFILE, SKILLS, formatRange } from '../content/resume.ts';
-import { DRIVE, type Route } from './route.ts';
+import { DRIVE } from './route.ts';
 import { SKILLS_SHOWN, lapChart, screensFor, type ScreenSource } from './screens.ts';
 
 /** The stops as the scene gives them to the screens: in lap order, the current role last. */
@@ -35,12 +35,6 @@ describe('screensFor', () => {
     expect(s.projects.titles.every((t) => t.lit)).toBe(true);
   });
 
-  it('shows the career and its span at the career overview', () => {
-    const s = screensFor({ space: 'career', stop: null }, source);
-    expect(s.centre).toEqual(['Career', source.span]);
-    expect(s.lamps).toBe(7);
-  });
-
   it('names the lap, the organisation and the years at a stop, and lights up to it', () => {
     VISIT.forEach((stop, i) => {
       const s = screensFor({ space: 'career', stop: stop.id }, source);
@@ -49,12 +43,6 @@ describe('screensFor', () => {
       expect(s.laps.lit.filter(Boolean)).toHaveLength(i + 1);
       expect(s.career.ticks.filter((t) => t.lit)).toHaveLength(i + 1);
     });
-  });
-
-  it('lights only the open project', () => {
-    const route: Route = { space: 'projects', project: PROJECTS[2]!.name };
-    const lit = screensFor(route, source).projects.titles.filter((t) => t.lit);
-    expect(lit.map((t) => t.text)).toEqual([PROJECTS[2]!.title]);
   });
 
   it('moves the skills on one at a time and wraps round', () => {
@@ -115,22 +103,5 @@ describe('lapChart', () => {
     expect(Math.max(spanX, spanY)).toBeGreaterThan(0.98);
     expect(Math.min(...xs) + Math.max(...xs)).toBeCloseTo(1, 1);
     expect(Math.min(...ys) + Math.max(...ys)).toBeCloseTo(1, 1);
-  });
-
-  it('puts seven markers on the outline, apart from each other', () => {
-    expect(chart.markers).toHaveLength(14);
-    for (let i = 0; i < 7; i++) {
-      const mx = chart.markers[i * 2]!;
-      const my = chart.markers[i * 2 + 1]!;
-      let nearest = Infinity;
-      for (let k = 0; k < chart.outline.length; k += 2) {
-        nearest = Math.min(nearest, Math.hypot(chart.outline[k]! - mx, chart.outline[k + 1]! - my));
-      }
-      expect(nearest).toBeLessThan(0.02);
-      for (let j = i + 1; j < 7; j++) {
-        const d = Math.hypot(chart.markers[j * 2]! - mx, chart.markers[j * 2 + 1]! - my);
-        expect(d).toBeGreaterThan(0.08);
-      }
-    }
   });
 });

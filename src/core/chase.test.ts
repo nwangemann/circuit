@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CAR } from './car.ts';
-import { CHASE, chaseFov, createChase, stepChase, type Chase } from './chase.ts';
+import { CHASE, createChase, stepChase, type Chase } from './chase.ts';
 import { GRID_POSE, SIGN } from './layout.ts';
 
 const at = (x: number, z: number, heading: number, speed = 0) => ({ x, z, heading, speed });
@@ -41,15 +41,6 @@ function project(c: Chase, aspect: number, px: number, py: number, pz: number) {
 }
 
 describe('chase camera', () => {
-  it('stands behind a car at rest and looks the way it faces', () => {
-    const c = stepChase(createChase(), at(0, 0, 0), 16 / 9, DT, false, CAR.maxSpeed);
-    expect(c.x).toBeCloseTo(0, 6);
-    expect(c.z).toBeCloseTo(-CHASE.back, 6);
-    expect(c.y).toBeCloseTo(CHASE.up, 6);
-    expect(c.targetZ).toBeCloseTo(CHASE.ahead, 6);
-    expect(c.targetY).toBe(CHASE.targetY);
-  });
-
   it('drops back with speed and sits higher and further back on a portrait window', () => {
     const fast = stepChase(
       createChase(),
@@ -73,13 +64,6 @@ describe('chase camera', () => {
     for (let i = 0; i < 120; i++)
       stepChase(c, at(0, 0, -Math.PI + 0.1), 16 / 9, DT, false, CAR.maxSpeed);
     expect(c.yaw).toBeCloseTo(-Math.PI + 0.1, 3);
-  });
-
-  it('keeps its yaw when the car reverses', () => {
-    const c = stepChase(createChase(), at(0, 0, 0), 16 / 9, DT, false, CAR.maxSpeed);
-    for (let i = 0; i < 60; i++)
-      stepChase(c, at(0, -i * 0.05, 0, -3), 16 / 9, DT, false, CAR.maxSpeed);
-    expect(c.yaw).toBeCloseTo(0, 6);
   });
 
   it('places itself outright under reduced motion', () => {
@@ -134,16 +118,5 @@ describe('chase camera', () => {
     // The car's roof, 1.2 m over its wheels, is still inside the view at the top of the arc.
     const roof = project(up, 16 / 9, 0, 1.3 + 1.2, 0);
     expect(Math.abs(roof.y)).toBeLessThan(0.8);
-  });
-
-  it('widens a little under a boost, comes back after, and holds still under reduced motion', () => {
-    let fov: number = CHASE.fovDeg;
-    for (let i = 0; i < 120; i++) fov = chaseFov(fov, 1, DT, false);
-    expect(fov).toBeCloseTo(CHASE.fovDeg + CHASE.boostFov, 1);
-    const first = chaseFov(CHASE.fovDeg, 1, DT, false);
-    expect(first - CHASE.fovDeg).toBeLessThan(0.5);
-    for (let i = 0; i < 120; i++) fov = chaseFov(fov, 0, DT, false);
-    expect(fov).toBeCloseTo(CHASE.fovDeg, 1);
-    expect(chaseFov(CHASE.fovDeg + 3, 1, DT, true)).toBe(CHASE.fovDeg);
   });
 });

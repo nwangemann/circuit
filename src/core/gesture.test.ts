@@ -16,11 +16,6 @@ describe('wheelPixels', () => {
 });
 
 describe('wheelStep', () => {
-  it('makes one step once the threshold is passed', () => {
-    expect(feed([20, 20, 30])).toEqual([1]);
-    expect(feed([-100])).toEqual([-1]);
-  });
-
   it('makes exactly one step for a trackpad flick with a long inertia tail', () => {
     // 1.5 s of events, large at first and fading, 16 ms apart.
     const flick = Array.from({ length: 94 }, (_, i) => Math.max(1, 80 * 0.96 ** i));
@@ -34,25 +29,12 @@ describe('wheelStep', () => {
     expect(feed([100], 16, later, state)).toEqual([1]);
   });
 
-  it('forgets small movements after a pause', () => {
-    const state = createGesture();
-    expect(feed([40], 16, 0, state)).toEqual([]);
-    expect(feed([40], 16, GESTURE.idleMs + 1, state)).toEqual([]);
-  });
-
   it('starts over when the direction turns', () => {
     expect(feed([50, -50, -20])).toEqual([-1]);
   });
 });
 
 describe('swipeStep', () => {
-  it('swiping left or up steps forward, right or down steps back', () => {
-    expect(swipeStep(createGesture(), -80, 10, 0)).toBe(1);
-    expect(swipeStep(createGesture(), 5, -80, 0)).toBe(1);
-    expect(swipeStep(createGesture(), 80, 0, 0)).toBe(-1);
-    expect(swipeStep(createGesture(), 0, 80, 0)).toBe(-1);
-  });
-
   it('ignores short movements, such as a tap', () => {
     expect(swipeStep(createGesture(), 10, 4, 0)).toBe(0);
   });

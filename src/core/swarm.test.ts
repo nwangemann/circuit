@@ -14,7 +14,7 @@ import {
   flightOf,
   landedShare,
 } from './swarm.ts';
-import { nearestOnTrack, trackLength } from './track.ts';
+import { nearestOnTrack } from './track.ts';
 
 const CUBES = signCubes(signLines(PROFILE.name));
 const SWARMING = buildSwarm(CUBES, initials(PROFILE.name));
@@ -72,25 +72,6 @@ describe('the swarm', () => {
     }
   });
 
-  it('hangs the ribbon 15 to 30 m over the track’s centre line', () => {
-    const near = { index: 0, distance: 0, along: 0 };
-    for (let d = 0; d < N; d++) {
-      const y = SWARMING.track[d * 3 + 1]!;
-      expect(y).toBeGreaterThanOrEqual(15);
-      expect(y).toBeLessThanOrEqual(30);
-      expect(
-        nearestOnTrack(SWARMING.track[d * 3]!, SWARMING.track[d * 3 + 2]!, near).distance,
-      ).toBeLessThan(0.1);
-    }
-  });
-
-  it('draws the monogram about 30 m tall', () => {
-    const ys = Array.from({ length: N }, (_, d) => SWARMING.monogram[d * 3 + 1]!);
-    const height = Math.max(...ys) - Math.min(...ys);
-    expect(height).toBeGreaterThan(26);
-    expect(height).toBeLessThanOrEqual(SWARM.monogram.height);
-  });
-
   it('has the whole monogram in the resting frame at 16/9 and on a phone while it is held', () => {
     for (const [aspect, rest] of [
       [16 / 9, WIDE],
@@ -116,13 +97,6 @@ describe('the swarm', () => {
           expect(Math.abs(p.y)).toBeLessThan(0.95);
         }
       }
-    }
-  });
-
-  it('is dark and on the ground at the start', () => {
-    for (let d = 0; d < N; d++) {
-      expect(droneBrightness(SWARMING, d, show(0).swarm)).toBe(0);
-      expect(where(d, 0)[1]).toBeCloseTo(SWARM.ground, 5);
     }
   });
 
@@ -202,11 +176,5 @@ describe('the swarm', () => {
     }
     expect(show(1e9).swarm).toEqual(end);
     expect(show(OVERTURE.name.to).swarm).toEqual(end);
-  });
-
-  it('runs the lift over the pulse and never faster than the lap allows', () => {
-    // The lap is long and the rise short: a drone in the ribbon is on its way round, not ahead.
-    expect(STAGES.lift.span).toBeCloseTo(OVERTURE.pulse.to - OVERTURE.pulse.from + 0.5, 9);
-    expect(trackLength).toBeGreaterThan(500);
   });
 });

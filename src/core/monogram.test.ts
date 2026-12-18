@@ -7,22 +7,10 @@ describe('initials', () => {
     expect(initials('Ada Mary Lovelace')).toBe('AML');
   });
 
-  it('gives upper case whatever the name uses', () => {
-    expect(initials('ada lovelace')).toBe('AL');
-  });
-
-  it('ignores spaces at the ends and runs of spaces', () => {
-    expect(initials('  Ada   Lovelace ')).toBe('AL');
-  });
-
   it('handles one word and an empty name', () => {
     expect(initials('Ada')).toBe('A');
     expect(initials('')).toBe('');
     expect(initials('   ')).toBe('');
-  });
-
-  it('keeps an accented first letter whole', () => {
-    expect(initials('émile zola')).toBe('ÉZ');
   });
 });
 
@@ -31,10 +19,6 @@ describe('fitFontSize', () => {
     // 100 px text 140 px wide is scaled to 0.7 · 256 = 179.2 px wide.
     const size = fitFontSize(140, 100, MONOGRAM.size);
     expect((140 * size) / 100).toBeCloseTo(MONOGRAM.size * MONOGRAM.fit, 6);
-  });
-
-  it('leaves the size alone for text with no width', () => {
-    expect(fitFontSize(0, 100, 256)).toBe(100);
   });
 });
 

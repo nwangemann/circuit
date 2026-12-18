@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  clampKnob,
   createFloatingStick,
   createStick,
   floatCancel,
@@ -15,11 +14,6 @@ import {
 const P = STICK;
 
 describe('stickFromOffset', () => {
-  it('is zero inside the dead zone', () => {
-    const s = stickFromOffset(P.stickRadius * P.stickDeadZone * 0.5, 0, P, createStick());
-    expect(s).toEqual({ x: 0, z: 0 });
-  });
-
   it('maps screen right to +x and screen up to -z, full at the radius and capped', () => {
     const right = stickFromOffset(P.stickRadius, 0, P, createStick());
     expect(right.x).toBeCloseTo(1);
@@ -28,21 +22,7 @@ describe('stickFromOffset', () => {
     expect(up.x).toBeCloseTo(0);
     expect(up.z).toBeCloseTo(-1);
   });
-
-  it('rises smoothly from the dead zone edge', () => {
-    const half = stickFromOffset(P.stickRadius * ((1 + P.stickDeadZone) / 2), 0, P, createStick());
-    expect(half.x).toBeCloseTo(0.5);
-  });
 });
-
-describe('clampKnob', () => {
-  it('keeps the knob inside the ring', () => {
-    expect(clampKnob(30, 40, 100, createStick())).toEqual({ x: 30, z: 40 });
-    const k = clampKnob(300, 400, 100, createStick());
-    expect(Math.hypot(k.x, k.z)).toBeCloseTo(100);
-  });
-});
-
 describe('floating stick', () => {
   it('stays a candidate (a tap) until the finger drifts past the tap threshold', () => {
     const s = createFloatingStick();

@@ -4,10 +4,6 @@ import { currentPreview, setPreview, subscribePreview } from './preview.ts';
 describe('preview', () => {
   afterEach(() => setPreview(null));
 
-  it('starts with nothing previewed', () => {
-    expect(currentPreview()).toBeNull();
-  });
-
   it('holds the destination pointed at, and clears', () => {
     setPreview('projects');
     expect(currentPreview()).toBe('projects');

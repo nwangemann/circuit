@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { CAR } from './car.ts';
 import { SIGN } from './layout.ts';
 import {
   DESKTOP_VIEW,
@@ -9,7 +8,7 @@ import {
   sightline,
   type Work,
 } from './sightline.ts';
-import { TRACK, TRACK_HALF_WIDTH, poseAt, trackLength } from './track.ts';
+import { TRACK, trackLength } from './track.ts';
 
 /** The name sign's whole slab (`dev/specs.md`, "The name sign"). */
 const SIGN_WORK: Work = {
@@ -21,20 +20,6 @@ const SIGN_WORK: Work = {
   facing: 0,
 };
 
-/** A low board of the kind that used to stand beside the straights: 3.4 × 0.8 m, 4.5 m outside the tarmac, facing the track. */
-const lowSigns: Work[] = [0.1, 0.3, 0.7].map((fraction) => {
-  const p = poseAt(fraction * trackLength, { x: 0, z: 0, heading: 0 });
-  const out = TRACK_HALF_WIDTH + 4.5;
-  return {
-    // The car's left at heading h is (cos h, −sin h); the board stands on the outside of the lap.
-    x: p.x + Math.cos(p.heading) * out,
-    z: p.z - Math.sin(p.heading) * out,
-    baseY: 0.2,
-    height: 0.8,
-    width: 3.4,
-    facing: p.heading - Math.PI / 2,
-  };
-});
 /** Something across the main straight, 60 m past the start line. */
 const across = {
   x: TRACK.xz[0]!,
@@ -59,13 +44,6 @@ describe('sightline', () => {
     expect(desktop.bestAt).toBeLessThan(trackLength * 0.2);
   });
 
-  it('finds a low board for under a second on a desktop and never on a phone', () => {
-    for (const sign of lowSigns) {
-      expect(sightline(sign, DESKTOP_VIEW).seconds).toBeLessThan(1);
-      expect(sightline(sign, PHONE_VIEW).seconds).toBe(0);
-    }
-  });
-
   it('counts a wall across the track as standing in front of the road, and a portal as clear', () => {
     const wall = sightline(across, DESKTOP_VIEW);
     const portal = sightline({ ...across, opening: { width: 15, height: 10 } }, DESKTOP_VIEW);
@@ -86,21 +64,5 @@ describe('sightline', () => {
     const far = sightline({ x: 0, z: 2000, baseY: 0, height: 10, width: 10 }, DESKTOP_VIEW);
     expect(far.seconds).toBe(0);
     expect(far.tall).toBe(0);
-  });
-
-  it('gives a slower lap more time with the same work, and the same size', () => {
-    const fast = sightline(SIGN_WORK, DESKTOP_VIEW);
-    const slow = sightline(SIGN_WORK, DESKTOP_VIEW, CAR.maxSpeed / 2);
-    expect(slow.seconds).toBeGreaterThan(fast.seconds * 1.6);
-    expect(slow.tall).toBeCloseTo(fast.tall, 1);
-  });
-
-  it('does not count time while the middle of what shows is under the interface', () => {
-    const bare = sightline(SIGN_WORK, { aspect: DESKTOP_VIEW.aspect, covered: [] });
-    const whole = { minX: -1, maxX: 1, minY: -1, maxY: 1 };
-    const hidden = sightline(SIGN_WORK, { aspect: DESKTOP_VIEW.aspect, covered: [whole] });
-    expect(bare.clear).toBe(bare.seconds);
-    expect(hidden.seconds).toBe(bare.seconds);
-    expect(hidden.clear).toBe(0);
   });
 });

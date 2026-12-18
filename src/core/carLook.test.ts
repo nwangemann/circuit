@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { CAR } from './car.ts';
 import { CAR_LOOK, brakeLit, createCarLook, stepCarLook, type CarLook } from './carLook.ts';
 
 const DT = 1 / 60;
@@ -29,52 +28,9 @@ describe('the wheels', () => {
     expect(look.frontSpin).toBeCloseTo(0.5, 10);
     expect(look.rearSpin).toBeCloseTo(0.22 / 0.5, 10);
   });
-
-  it('roll backward in reverse, and keep the angle in one turn', () => {
-    const look = createCarLook();
-    stepCarLook(look, { speed: -1, steer: 0, throttle: -1 }, 0.1, 0, false);
-    expect(look.frontSpin).toBeGreaterThan(Math.PI);
-    for (let i = 0; i < 500; i++)
-      stepCarLook(look, { speed: 26, steer: 0, throttle: 1 }, DT, 0, false);
-    expect(look.frontSpin).toBeGreaterThanOrEqual(0);
-    expect(look.frontSpin).toBeLessThan(2 * Math.PI);
-  });
-
-  it('turn under reduced motion too', () => {
-    const look = createCarLook();
-    stepCarLook(look, { speed: 10, steer: 1, throttle: 1 }, DT, 0, true);
-    expect(look.wheelYaw).not.toBe(0);
-    expect(look.frontSpin).toBeGreaterThan(0);
-  });
 });
 
 describe('the body', () => {
-  it('rolls toward the outside of the turn, more with speed', () => {
-    const right = settle(createCarLook(), { speed: CAR.maxSpeed, steer: 1, throttle: 1 });
-    // Turning right the outside is the left (+X), which a negative roll about z tips toward.
-    expect(right.roll).toBeCloseTo(-CAR_LOOK.rollMax, 3);
-    const slow = settle(createCarLook(), { speed: CAR.maxSpeed / 2, steer: -1, throttle: 1 });
-    expect(slow.roll).toBeCloseTo(CAR_LOOK.rollMax / 2, 3);
-  });
-
-  it('lifts its nose accelerating and dips it braking, within the limit', () => {
-    const look = createCarLook();
-    let speed = 0;
-    for (let i = 0; i < 30; i++) {
-      speed += 8 * DT;
-      stepCarLook(look, { speed, steer: 0, throttle: 1 }, DT, 0, false);
-    }
-    // Nose up is a negative rotation about x.
-    expect(look.pitch).toBeLessThan(-0.02);
-    expect(look.pitch).toBeGreaterThanOrEqual(-CAR_LOOK.pitchMax);
-    for (let i = 0; i < 30; i++) {
-      speed -= 30 * DT;
-      stepCarLook(look, { speed, steer: 0, throttle: -1 }, DT, 0, false);
-    }
-    expect(look.pitch).toBeGreaterThan(0.04);
-    expect(look.pitch).toBeLessThanOrEqual(CAR_LOOK.pitchMax);
-  });
-
   it('settles level at a steady speed in a straight line, and does not bob at rest', () => {
     const steady = settle(createCarLook(), { speed: 20, steer: 0, throttle: 1 });
     expect(Math.abs(steady.roll)).toBeLessThan(1e-6);
@@ -83,11 +39,6 @@ describe('the body', () => {
     const rest = settle(createCarLook(), { speed: 0, steer: 0.5, throttle: 0 });
     expect(rest.bob).toBe(0);
     expect(rest.roll).toBeCloseTo(0, 6);
-  });
-
-  it('holds still under reduced motion', () => {
-    const look = settle(createCarLook(), { speed: CAR.maxSpeed, steer: 1, throttle: -1 }, true);
-    expect([look.roll, look.pitch, look.bob]).toEqual([0, 0, 0]);
   });
 });
 

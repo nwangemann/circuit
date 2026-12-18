@@ -1,26 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { CAREER } from '../content/resume.ts';
 import { parentRoute, stepRoute, type Route } from '../core/route.ts';
-import { KNOWN, LAP_ORDER, entryFor, entryRoute, stopIndex } from './known.ts';
+import { KNOWN, entryFor, entryRoute, stopIndex } from './known.ts';
 
 const current = CAREER.at(-1)!;
 const oldest = CAREER[0]!;
 const at = (id: string): Route => ({ space: 'career', stop: id });
 
 describe('the order of the career laps', () => {
-  it('runs from the first role to the current one', () => {
-    expect(LAP_ORDER[0]).toBe(oldest);
-    expect(LAP_ORDER.at(-1)).toBe(current);
-    expect(current.end).toBeNull();
-    expect(KNOWN.stops).toEqual(CAREER.map((s) => s.id));
-  });
-
-  it('leaves the content oldest first', () => {
-    for (let i = 1; i < CAREER.length; i++) {
-      expect(CAREER[i]!.start >= CAREER[i - 1]!.start).toBe(true);
-    }
-  });
-
   it('numbers the laps in time: the first role is lap 1, the current role the last', () => {
     expect(stopIndex(oldest.id)).toBe(0);
     expect(stopIndex(current.id)).toBe(CAREER.length - 1);

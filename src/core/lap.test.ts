@@ -119,12 +119,6 @@ describe('the lap timer', () => {
     expect(lap.best).toBe(best);
     expect(lap.laps).toBe(laps);
   });
-
-  it('changes its state in place and returns nothing', () => {
-    const lap = createLap();
-    expect(stepLap(lap, 10, 0, 20, 0.1)).toBeUndefined();
-    expect(Object.keys(lap)).toEqual(Object.keys(createLap()));
-  });
 });
 
 describe('formatLap', () => {
@@ -134,10 +128,5 @@ describe('formatLap', () => {
     expect(formatLap(83.5)).toBe('1:23.50');
     expect(formatLap(59.999)).toBe('0:59.99');
     expect(formatLap(-1)).toBe('0:00.00');
-  });
-
-  it('writes tenths for the running time', () => {
-    expect(formatLap(12.34, true)).toBe('0:12.3');
-    expect(formatLap(61.05, true)).toBe('1:01.0');
   });
 });

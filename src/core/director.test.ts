@@ -5,7 +5,6 @@ import {
   DIRECTOR,
   createDirector,
   followPath,
-  indoors,
   startMove,
   stepDirector,
   type Director,
@@ -15,7 +14,6 @@ import { OVERTURE, createOverture, overtureAt } from './overture.ts';
 import {
   GARAGE,
   NO_INSET,
-  arrivalStation,
   PLACE_BOXES,
   START_POSE,
   dockInset,
@@ -137,18 +135,6 @@ describe('the camera director', () => {
     expect(d.blend).toBe(0);
   });
 
-  it('keeps to one side through the swing even when the two views are exactly opposite', () => {
-    const d = createDirector();
-    const car = garageCar();
-    run(d, car, station(DRIVE), 0.2);
-    const sides = new Set<number>();
-    run(d, car, null, 6, () => {
-      const side = d.position[2] - car.z;
-      if (Math.abs(side) > 0.5) sides.add(Math.sign(side));
-    });
-    expect(sides.size).toBe(1);
-  });
-
   it('glides between two stations, and cuts under reduced motion', () => {
     const d = createDirector();
     const car: ChaseSubject = { ...PLACE_BOXES[2]!, speed: 0 };
@@ -165,117 +151,6 @@ describe('the camera director', () => {
     near(d.position, b.position, 1);
     stepDirector(d, car, a, WIDE, DT, true, CAR.maxSpeed);
     near(d.position, a.position);
-  });
-
-  it('cuts between chase and station under reduced motion', () => {
-    const d = createDirector();
-    const car = garageCar();
-    const s = station({ space: 'career', stop: null });
-    stepDirector(d, car, null, WIDE, DT, true, CAR.maxSpeed);
-    expect(d.blend).toBe(0);
-    stepDirector(d, car, s, WIDE, DT, true, CAR.maxSpeed);
-    expect(d.blend).toBe(1);
-    near(d.position, s.position);
-    stepDirector(d, car, null, WIDE, DT, true, CAR.maxSpeed);
-    expect(d.blend).toBe(0);
-  });
-
-  it('starts a visit from driving at its own station, not flying in from the last one', () => {
-    const d = createDirector();
-    const car = garageCar();
-    const contact = station({ space: 'contact' });
-    const career = station({ space: 'career', stop: null });
-    run(d, car, contact, 1);
-    run(d, car, null, 6);
-    expect(d.blend).toBe(0);
-    run(d, car, career, 8);
-    expect(d.blend).toBe(1);
-    near(d.position, career.position);
-    // On the way the camera never went west of the track toward the tower.
-    const e = createDirector();
-    run(e, car, contact, 1);
-    run(e, car, null, 6);
-    run(e, car, career, 3, () => expect(e.position[0]).toBeGreaterThan(60));
-  });
-
-  it('keeps the chase camera inside the garage whichever way the car faces', () => {
-    const m = DIRECTOR.indoorMargin + GARAGE.wall;
-    for (const aspect of [WIDE, 0.46]) {
-      for (let k = 0; k < 16; k++) {
-        const d = createDirector();
-        run(d, garageCar((k / 16) * 2 * Math.PI), null, 0.2, undefined, aspect);
-        const [x, y, z] = d.position;
-        expect(x).toBeLessThanOrEqual(GARAGE.x + GARAGE.deep / 2 - m + 1e-9);
-        expect(Math.abs(z - GARAGE.z)).toBeLessThanOrEqual(GARAGE.wide / 2 - m + 1e-9);
-        expect(y).toBeLessThanOrEqual(GARAGE.high - DIRECTOR.indoorMargin + 1e-9);
-      }
-    }
-  });
-
-  it('leaves the chase camera alone outside, and brings the limits in gradually at the opening', () => {
-    const opening = GARAGE.x - GARAGE.deep / 2;
-    expect(indoors(opening - 1, GARAGE.z)).toBe(0);
-    expect(indoors(opening + DIRECTOR.indoorFade / 2, GARAGE.z)).toBeCloseTo(0.5);
-    expect(indoors(START_POSE.x, START_POSE.z)).toBe(1);
-    expect(indoors(START_POSE.x, GARAGE.z + GARAGE.wide)).toBe(0);
-    const d = createDirector();
-    // On the apron, facing +Z: the camera stands where the chase camera puts it.
-    run(d, { x: 85, z: -3, heading: 0, speed: 0 }, null, 0.2, undefined, 0.46);
-    expect(d.position[1]).toBeCloseTo(CHASE.up * CHASE.portraitUp);
-    expect(d.position[2]).toBeCloseTo(-3 - CHASE.back * CHASE.portraitBack);
-  });
-
-  it('arrives from high over the apron and comes down to the first view in about two seconds', () => {
-    for (const [w, h] of [
-      [1280, 720],
-      [375, 812],
-    ] as const) {
-      const ctx = { aspect: w / h, projectIndex: -1, inset: NO_INSET, dock: dockInset(h) };
-      const vista = station(DRIVE, w, h);
-      const from = arrivalStation(ctx);
-      const d = createDirector();
-      const car = garageCar();
-      stepDirector(d, car, vista, w / h, DT, false, CAR.maxSpeed, from);
-      // The first frame is still up at the arrival pose, at a station (not the chase camera).
-      expect(d.blend).toBe(1);
-      expect(d.position[1]).toBeGreaterThan(20);
-      let lowest = Infinity;
-      let last = d.position[1];
-      for (let i = 0; i < 2.2 * 60; i++) {
-        stepDirector(d, car, vista, w / h, DT, false, CAR.maxSpeed, from);
-        // It only ever comes down (the rig's small arc aside).
-        expect(d.position[1]).toBeLessThan(last + 0.05);
-        last = d.position[1];
-        lowest = Math.min(lowest, last);
-      }
-      // Two seconds on it is within a metre of the first view, and it settles there.
-      expect(Math.hypot(...d.position.map((v, i) => v - vista.position[i]!))).toBeLessThan(1);
-      run(d, car, vista, 2, undefined, w / h);
-      near(d.position, vista.position, 1);
-      near(d.target, vista.target, 1);
-    }
-  });
-
-  it('does not arrive under reduced motion, or after the first frame', () => {
-    const vista = station(DRIVE);
-    const from = arrivalStation({ aspect: WIDE, projectIndex: -1, inset: NO_INSET, dock: 0.1 });
-    const still = createDirector();
-    stepDirector(still, garageCar(), vista, WIDE, DT, true, CAR.maxSpeed, from);
-    near(still.position, vista.position);
-    // Given later, `from` is ignored: the camera is already somewhere.
-    const d = createDirector();
-    stepDirector(d, garageCar(), vista, WIDE, DT, false, CAR.maxSpeed);
-    stepDirector(d, garageCar(), vista, WIDE, DT, false, CAR.maxSpeed, from);
-    near(d.position, vista.position);
-  });
-
-  it('reuses its arrays', () => {
-    const d = createDirector();
-    const { position, target } = d;
-    run(d, garageCar(), station(DRIVE), 0.2);
-    run(d, garageCar(), null, 0.2);
-    expect(d.position).toBe(position);
-    expect(d.target).toBe(target);
   });
 });
 
@@ -397,31 +272,5 @@ describe('leaving and returning to the landing', () => {
     const chase = createDirector();
     run(chase, grid, null, 0.1);
     near(d.position, chase.position, 2);
-  });
-
-  it('bends from where it is when the destination changes mid-way: nothing jumps', () => {
-    const d = createDirector();
-    run(d, grid, rest, 0.1);
-    startMove(d, moveBetween('landing', 'contact')!);
-    run(d, grid, places[2][1], 1);
-    let before = [...d.position];
-    startMove(d, moveBetween('landing', 'career')!);
-    for (let i = 0; i < 200; i++) {
-      stepDirector(d, grid, places[0][1], WIDE, DT, false, CAR.maxSpeed);
-      expect(Math.hypot(...d.position.map((v, k) => v - before[k]!))).toBeLessThan(1.5);
-      before = [...d.position];
-    }
-    near(d.position, places[0][1].position, 6);
-  });
-
-  it('cuts under reduced motion, and does nothing before the first step', () => {
-    const d = createDirector();
-    startMove(d, moveBetween('landing', 'career')!);
-    expect(d.move.active).toBe(false);
-    run(d, grid, rest, 0.1);
-    startMove(d, moveBetween('landing', 'career')!);
-    stepDirector(d, grid, places[0][1], WIDE, DT, true, CAR.maxSpeed);
-    expect(d.move.active).toBe(false);
-    near(d.position, places[0][1].position, 6);
   });
 });

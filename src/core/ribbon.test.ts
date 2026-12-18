@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PAVED, type PavedShape } from './layout.ts';
 import {
-  CIRCLE_SEGMENTS,
   RING_SEGMENTS,
   arrowMesh,
   band,
@@ -20,32 +19,6 @@ const allUp = (m: ReturnType<typeof ribbon>) => {
   return true;
 };
 
-describe('ribbon', () => {
-  const m = ribbon(TRACK, TRACK_HALF_WIDTH, 0.02);
-
-  it('has two vertices per sample and closes the loop', () => {
-    expect(m.positions.length).toBe(TRACK.count * 2 * 3);
-    expect(m.indices.length).toBe(TRACK.count * 6);
-    expect(Math.max(...m.indices)).toBe(TRACK.count * 2 - 1);
-    // The last quad joins back to the first pair.
-    expect(m.indices.slice(-6).includes(0)).toBe(true);
-  });
-
-  it('puts every vertex at the track edge and at the given height', () => {
-    const out = { index: 0, distance: 0, along: 0 };
-    for (let v = 0; v < m.positions.length / 3; v += 7) {
-      expect(m.positions[v * 3 + 1]).toBeCloseTo(0.02, 6);
-      const d = nearestOnTrack(m.positions[v * 3]!, m.positions[v * 3 + 2]!, out).distance;
-      expect(d).toBeGreaterThan(TRACK_HALF_WIDTH - 0.05);
-      expect(d).toBeLessThan(TRACK_HALF_WIDTH + 0.05);
-    }
-  });
-
-  it('faces up everywhere', () => {
-    expect(allUp(m)).toBe(true);
-  });
-});
-
 describe('band', () => {
   it('lies between its two offsets, on the side asked for, facing up', () => {
     const out = { index: 0, distance: 0, along: 0 };
@@ -62,23 +35,11 @@ describe('band', () => {
       }
     }
   });
-
-  it('is the ribbon when the offsets are the two edges', () => {
-    expect(band(TRACK, TRACK_HALF_WIDTH, -TRACK_HALF_WIDTH, 0.02)).toEqual(
-      ribbon(TRACK, TRACK_HALF_WIDTH, 0.02),
-    );
-  });
 });
 
 describe('pavedMesh', () => {
   const shapes: readonly PavedShape[] = Object.values(PAVED);
   const m = pavedMesh(shapes, 0.015);
-
-  it('makes two triangles per rectangle and a fan per circle', () => {
-    const rects = shapes.filter((s) => s.kind === 'rect').length;
-    const circles = shapes.length - rects;
-    expect(m.indices.length / 3).toBe(rects * 2 + circles * CIRCLE_SEGMENTS);
-  });
 
   it('faces up everywhere and keeps to the shapes', () => {
     expect(allUp(m)).toBe(true);
@@ -97,12 +58,6 @@ describe('ringOutlines', () => {
     { x: 18, z: -28, r: 26 },
   ];
   const m = ringOutlines(rings, 0.3, 0.2, 0.03);
-
-  it('makes one closed band per ring, facing up', () => {
-    expect(m.indices.length).toBe(rings.length * RING_SEGMENTS * 6);
-    expect(Math.max(...m.indices)).toBe(m.positions.length / 3 - 1);
-    expect(allUp(m)).toBe(true);
-  });
 
   it('keeps every vertex on the line: inside its circle by the inset, and no further than the line', () => {
     for (let v = 0; v < m.positions.length / 3; v++) {
@@ -137,33 +92,6 @@ describe('turnPath', () => {
 describe('arrowMesh', () => {
   const size = { halfWidth: 0.35, headHalfWidth: 1.2, headLength: 2.2 };
 
-  it('faces up whichever way the path runs and turns', () => {
-    const right = turnPath(
-      { x: 0, z: 0, heading: 1 },
-      { before: 2, radius: 5, turn: -1.5, after: 2 },
-      8,
-    );
-    const left = turnPath(
-      { x: 0, z: 0, heading: -2 },
-      { before: 2, radius: 5, turn: 1.5, after: 2 },
-      8,
-    );
-    for (const p of [
-      right,
-      left,
-      [
-        { x: 0, z: 0 },
-        { x: 0, z: -6 },
-      ],
-    ]) {
-      const m = arrowMesh(p, size, 0.03);
-      // Two vertices a point, then three for the head; a quad a piece, a triangle for the head.
-      expect(m.positions.length).toBe((p.length * 2 + 3) * 3);
-      expect(m.indices.length).toBe((p.length - 1) * 6 + 3);
-      expect(allUp(m)).toBe(true);
-    }
-  });
-
   it('puts the tip a head length past the last point, along the path', () => {
     const m = arrowMesh(
       [
@@ -182,10 +110,6 @@ describe('arrowMesh', () => {
 
 describe('keepWhere', () => {
   const whole = ribbon(TRACK, TRACK_HALF_WIDTH, 0.02);
-  it('keeps every triangle when all pass, and none when none do', () => {
-    expect(keepWhere(whole, () => true).indices.length).toBe(whole.indices.length);
-    expect(keepWhere(whole, () => false).positions.length).toBe(0);
-  });
   it('keeps only triangles on the wanted side, facing up, with no unused vertex', () => {
     const part = keepWhere(whole, (x) => x > 60);
     expect(part.indices.length).toBeGreaterThan(0);

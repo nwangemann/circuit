@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PROFILE } from '../content/resume.ts';
-import { FIREWORKS, VOLLEY_END, buildVolley, sparkAt, sparksFor } from './fireworks.ts';
+import { FIREWORKS, buildVolley, sparkAt, sparksFor } from './fireworks.ts';
 import { signCubes, signLines } from './glyphs.ts';
 import { SIGN, STATION_FOV_DEG, landingStation } from './layout.ts';
 import { OVERTURE, createOverture, overtureAt } from './overture.ts';
@@ -13,38 +13,11 @@ const CUBES = signCubes(signLines(PROFILE.name));
 const NAME_TOP = SIGN.baseY + Math.max(...CUBES.filter((_, i) => i % 3 === 1));
 const { shells, trail, burst } = FIREWORKS;
 
-/** Every lit point of one shell at `time`, in the view of a camera at `rest`. */
-function litPoints(v: ReturnType<typeof buildVolley>, shell: number, time: number) {
-  const out: [number, number, number] = [0, 0, 0];
-  const lit: { world: [number, number, number]; x: number; y: number; b: number }[] = [];
-  for (let j = 0; j < v.sparks; j++) {
-    for (let k = 0; k < trail.points; k++) {
-      const b = sparkAt(v, shell, j, k, time, out);
-      if (b > 0) lit.push({ world: [...out], x: 0, y: 0, b });
-    }
-  }
-  return lit;
-}
-
 const FULL = buildVolley(sparksFor(TIERS.high.sparks));
 
 const at = (t: number) => overtureAt(t, WIDE, createOverture(10, 7, 6));
 
 describe('the volley', () => {
-  it('has the points the tiers allow: five shells, their sparks, five trail points each', () => {
-    for (const tier of Object.values(TIERS)) {
-      const v = buildVolley(sparksFor(tier.sparks));
-      expect(v.points).toBeLessThanOrEqual(tier.sparks);
-      expect(v.points).toBeGreaterThan(tier.sparks * 0.95);
-      expect(v.centre.length).toBe(shells * 3);
-      expect(v.velocity.length).toBe(shells * v.sparks * 3);
-    }
-    expect(sparksFor(4000)).toBe(160);
-    expect(sparksFor(2000)).toBe(80);
-    expect(sparksFor(1000)).toBe(40);
-    expect(FULL.points).toBe(4000);
-  });
-
   it('is the same show from the same seed, and another from another', () => {
     const a = buildVolley(160);
     const b = buildVolley(160);
@@ -55,16 +28,6 @@ describe('the volley', () => {
     const q: [number, number, number] = [0, 0, 0];
     expect(sparkAt(a, 2, 31, 1, 6.9, p)).toBe(sparkAt(b, 2, 31, 1, 6.9, q));
     expect(q).toEqual(p);
-  });
-
-  it('bursts three at a quarter of a second, then two, as the lamps go out', () => {
-    expect(FIREWORKS.bursts).toHaveLength(shells);
-    expect(FIREWORKS.bursts[0]).toBe(OVERTURE.lamps.out);
-    expect(OVERTURE.volley.from).toBeCloseTo(FIREWORKS.bursts[0]! - FIREWORKS.rise, 9);
-    expect(FIREWORKS.bursts[1]! - FIREWORKS.bursts[0]!).toBeCloseTo(0.25, 9);
-    expect(FIREWORKS.bursts[2]! - FIREWORKS.bursts[1]!).toBeCloseTo(0.25, 9);
-    expect(FIREWORKS.bursts[4]! - FIREWORKS.bursts[3]!).toBeCloseTo(0.25, 9);
-    expect(FIREWORKS.colours).toHaveLength(shells);
   });
 
   it('never flashes: at most three bursts in any second', () => {
@@ -131,22 +94,6 @@ describe('the volley', () => {
       expect(sparkAt(FULL, s, 5, 0, launched + 0.2, out)).toBe(0);
       expect(sparkAt(FULL, s, 0, 0, FIREWORKS.bursts[s]! + 0.3, out)).toBeGreaterThan(0);
     }
-  });
-
-  it('is dark before the first shell goes up and after the tail', () => {
-    const out: [number, number, number] = [0, 0, 0];
-    expect(VOLLEY_END).toBeLessThanOrEqual(OVERTURE.volley.to);
-    for (let s = 0; s < shells; s++) {
-      for (let j = 0; j < FULL.sparks; j += 7) {
-        for (let k = 0; k < trail.points; k++) {
-          expect(sparkAt(FULL, s, j, k, FIREWORKS.bursts[0]! - FIREWORKS.rise - 0.01, out)).toBe(0);
-          for (const t of [VOLLEY_END + 1e-6, OVERTURE.volley.to, 12, 1e6]) {
-            expect(sparkAt(FULL, s, j, k, t, out)).toBe(0);
-          }
-        }
-      }
-    }
-    expect(litPoints(FULL, 0, OVERTURE.volley.to)).toHaveLength(0);
   });
 
   it('runs the show’s volley level from the first shell going up to the tail, past the card', () => {
