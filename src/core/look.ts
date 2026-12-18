@@ -1,3 +1,5 @@
+import type { PaletteKey } from './palette.ts';
+
 /**
  * The numbers of the lit look: how much light bleeds from bright things (bloom), the curve that
  * brings very bright colours back into range, and the darkening toward the picture's corners.
@@ -110,3 +112,71 @@ export const AIR = {
     drift: 0.6,
   },
 } as const;
+
+/**
+ * The road answering the car, in the lit look. A faint light runs along both edge lines the way
+ * the lap is driven, as a row of short streaks, each with a bright head and a tail behind it,
+ * so the direction can be read from a still. The kerb blocks beside the car brighten as it
+ * passes and fade again. `scene/Ground.tsx` and `scene/Kerbs.tsx` draw with them. Under reduced
+ * motion the streaks stand still and the kerbs do not change.
+ */
+export const ROAD = {
+  light: {
+    colour: 'signCool',
+    /** Metres from one streak's head to the next, about; a whole number of them fits the lap. */
+    spacing: 48,
+    /** How far behind its head a streak fades to about a third, as a share of the spacing. */
+    tail: 0.3,
+    /** Metres a second: faster than the car at full speed (26), so it always runs ahead. */
+    speed: 38,
+    /** Share of the colour added at a head. */
+    strength: 0.5,
+    /** Width of the lit band, metres, centred on the edge line. */
+    width: 0.3,
+    /** Seconds to come up once the visitor has first driven. */
+    fadeIn: 1.5,
+  },
+  kerbs: {
+    /** A block is fully lit this near the car, metres, and untouched beyond `reach`. */
+    near: 3.5,
+    reach: 9,
+    /** How many times brighter a fully lit block is drawn. */
+    gain: 2.4,
+    /** Seconds for a lit block to fall to about a third once the car has gone. */
+    fade: 0.45,
+    /** The car lights the kerbs in full at this speed, metres a second, and not at all at rest. */
+    fullSpeed: 10,
+  },
+} as const satisfies {
+  light: Record<string, number | PaletteKey>;
+  kerbs: Record<string, number>;
+};
+
+/** How many streaks of light run round a lap of `length` metres: a whole number, at least one. */
+export function streaksPerLap(length: number): number {
+  return Math.max(1, Math.round(length / ROAD.light.spacing));
+}
+
+/**
+ * How bright the edge light is `behind` a streak's head, as a share of the gap to the next head
+ * (0 at the head, 1 just ahead of the one behind): 1 at the head, falling to 0.
+ */
+export function streakLevel(behind: number, tail: number = ROAD.light.tail): number {
+  const b = Math.min(1, Math.max(0, behind));
+  const floor = Math.exp(-1 / tail);
+  return (Math.exp(-b / tail) - floor) / (1 - floor);
+}
+
+/**
+ * How lit a kerb block is this frame, 0 to 1, from how lit it was, its distance from the car in
+ * metres, the car's speed and the seconds since the last frame. It jumps up as the car comes by
+ * and eases back down after it.
+ */
+export function kerbGlow(previous: number, distance: number, speed: number, dt: number): number {
+  const { near, reach, fade, fullSpeed } = ROAD.kerbs;
+  const t = Math.min(1, Math.max(0, (reach - distance) / (reach - near)));
+  const lit = t * t * (3 - 2 * t) * Math.min(1, Math.abs(speed) / fullSpeed);
+  const faded = previous * Math.exp(-dt / fade);
+  const level = Math.max(lit, faded);
+  return level < 0.004 ? 0 : level;
+}

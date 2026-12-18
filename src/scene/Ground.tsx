@@ -30,8 +30,12 @@ import {
   type FlatMesh,
 } from '../core/ribbon.ts';
 import { TRACK, TRACK_HALF_WIDTH, trackLength } from '../core/track.ts';
-import { LANDING_ON } from '../state/look.ts';
-import { show } from '../state/overture.ts';
+import { useFrame } from '@react-three/fiber';
+import { ROAD, streaksPerLap } from '../core/look.ts';
+import { LANDING_ON, LOOK_ON } from '../state/look.ts';
+import { prefersReducedMotion } from '../state/motion.ts';
+import { hasMoved } from '../state/moved.ts';
+import { clock, show } from '../state/overture.ts';
 import { useShow } from './useShow.ts';
 import { toGeometry } from './flatGeometry.ts';
 
@@ -260,12 +264,104 @@ function TrackPulse() {
   return <mesh ref={mesh} geometry={pulse.geometry} material={pulse.material} visible={false} />;
 }
 
+const LIGHT_VERTEX = /* glsl */ `
+attribute vec2 turn;
+varying vec2 vTurn;
+void main() {
+  vTurn = turn;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}`;
+
+// Where a fragment is between two heads comes from the angle of `vTurn`, which goes round once
+// for each streak: unlike a distance round the lap, it has no jump where the lap closes.
+const LIGHT_FRAGMENT = /* glsl */ `
+uniform vec3 uColour;
+// Seconds times streaks passing a second; the tail; the strength.
+uniform vec3 uLight;
+varying vec2 vTurn;
+void main() {
+  float behind = 1.0 - fract(atan(vTurn.y, vTurn.x) / 6.28318530718 - uLight.x);
+  float floor_ = exp(-1.0 / uLight.y);
+  float level = (exp(-behind / uLight.y) - floor_) / (1.0 - floor_);
+  // The last two metres or so ahead of a head ramp up to it, so its front edge is soft.
+  level = max(level, smoothstep(0.955, 1.0, behind));
+  gl_FragColor = vec4(uColour * level * uLight.z, 1.0);
+}`;
+
+function makeEdgeLight() {
+  const { width, colour, tail } = ROAD.light;
+  const middle = TRACK_HALF_WIDTH - EDGE_LINE.inset - EDGE_LINE.width / 2;
+  const geometry = toGeometry(
+    joined(
+      band(TRACK, middle + width / 2, middle - width / 2, PAINT_Y),
+      band(TRACK, -middle + width / 2, -middle - width / 2, PAINT_Y),
+    ),
+  );
+  // Two vertices a sample, band after band, as in the pulse.
+  const streaks = streaksPerLap(trackLength);
+  const turn = new Float32Array(TRACK.count * 8);
+  for (let i = 0; i < TRACK.count; i++) {
+    const angle = (TRACK.cumulative[i]! / trackLength) * streaks * 2 * Math.PI;
+    for (const at of [i * 2, i * 2 + 1, TRACK.count * 2 + i * 2, TRACK.count * 2 + i * 2 + 1]) {
+      turn[at * 2] = Math.cos(angle);
+      turn[at * 2 + 1] = Math.sin(angle);
+    }
+  }
+  geometry.setAttribute('turn', new BufferAttribute(turn, 2));
+  const material = new ShaderMaterial({
+    uniforms: {
+      uColour: { value: new Color(PALETTE[colour]) },
+      uLight: { value: [0, tail, 0] },
+    },
+    vertexShader: LIGHT_VERTEX,
+    fragmentShader: LIGHT_FRAGMENT,
+    transparent: true,
+    blending: AdditiveBlending,
+    depthWrite: false,
+    fog: false,
+    polygonOffset: true,
+    polygonOffsetFactor: PAINT_OFFSET - 1,
+    polygonOffsetUnits: PAINT_OFFSET - 1,
+  });
+  return { geometry, material, rate: (ROAD.light.speed * streaks) / trackLength };
+}
+
+/** Runs the light on, and brings it up once the visitor has driven and the show is over. */
+function stepEdgeLight(material: ShaderMaterial, mesh: Mesh | null, rate: number, dt: number) {
+  const uniform = material.uniforms.uLight!.value as number[];
+  const on = hasMoved() && !clock.playing;
+  const step = dt / ROAD.light.fadeIn;
+  const level = Math.min(1, Math.max(0, uniform[2]! / ROAD.light.strength + (on ? step : -step)));
+  uniform[2] = ROAD.light.strength * level;
+  if (!prefersReducedMotion()) uniform[0] = (uniform[0]! + dt * rate) % 1;
+  if (mesh) mesh.visible = level > 0;
+}
+
+/**
+ * The light along both edge lines (`ROAD.light`): streaks running the way the lap is driven.
+ * It lies flat and faces up only, so the wet road's mirror picture leaves it out.
+ */
+function EdgeLight() {
+  const light = useMemo(() => makeEdgeLight(), []);
+  const mesh = useRef<Mesh>(null);
+  useEffect(
+    () => () => {
+      light.geometry.dispose();
+      light.material.dispose();
+    },
+    [light],
+  );
+  useFrame((_, delta) => stepEdgeLight(light.material, mesh.current, light.rate, delta));
+  return <mesh ref={mesh} geometry={light.geometry} material={light.material} visible={false} />;
+}
+
 /**
  * The ground: grass, the tarmac ribbon round the lap, and the paved shapes beside it (the apron,
  * the paddock pad, the tower pad and their links), in flat colours; and the paint on it: white
  * edge lines round the lap, the outline of each round place area and the two direction arrows that show which
  * way the lap is driven as the car leaves the garage (one mesh together), the chequered start
- * line at the gantry and the grid slot.
+ * line at the gantry and the grid slot. With the lit look a faint light runs along the edge lines
+ * the way the lap is driven.
  */
 export function Ground() {
   const geometry = useMemo(() => makeGround(), []);
@@ -309,6 +405,7 @@ export function Ground() {
       </mesh>
       <StartAndGrid />
       {LANDING_ON && <TrackPulse />}
+      {LOOK_ON && <EdgeLight />}
     </>
   );
 }

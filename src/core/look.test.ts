@@ -1,5 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { AIR, LOOK, WET_LOOK, shoulder, vignetteAt, wetMirror } from './look.ts';
+import {
+  AIR,
+  LOOK,
+  ROAD,
+  WET_LOOK,
+  kerbGlow,
+  shoulder,
+  streakLevel,
+  streaksPerLap,
+  vignetteAt,
+  wetMirror,
+} from './look.ts';
+import { CAR } from './car.ts';
+import { trackLength } from './track.ts';
 
 describe('shoulder', () => {
   it('leaves colours up to the knee unchanged', () => {
@@ -53,5 +66,70 @@ describe('AIR', () => {
   it('adds only a little light', () => {
     expect(AIR.cone.strength * LOOK.boost).toBeLessThan(LOOK.threshold);
     expect(AIR.mist.strength).toBeLessThan(0.15);
+  });
+});
+
+describe('the light along the edge lines', () => {
+  it('fits a whole number of streaks round the lap, near the spacing asked for', () => {
+    const n = streaksPerLap(trackLength);
+    expect(Number.isInteger(n)).toBe(true);
+    expect(Math.abs(trackLength / n - ROAD.light.spacing)).toBeLessThan(ROAD.light.spacing / 4);
+    expect(streaksPerLap(1)).toBe(1);
+  });
+
+  it('is brightest at the head and fades behind it, so a still shows the way', () => {
+    expect(streakLevel(0)).toBe(1);
+    expect(streakLevel(1)).toBeCloseTo(0, 10);
+    let last = 1;
+    for (let b = 0.05; b <= 1; b += 0.05) {
+      const level = streakLevel(b);
+      expect(level).toBeLessThan(last);
+      last = level;
+    }
+    // Most of the gap between two heads is dark: the streaks read as separate.
+    expect(streakLevel(0.6)).toBeLessThan(0.15);
+  });
+
+  it('runs ahead of the car at full speed, slowly enough not to flicker, and stays faint', () => {
+    expect(ROAD.light.speed).toBeGreaterThan(CAR.maxSpeed);
+    // A point on the line sees a head pass fewer than three times a second.
+    expect(ROAD.light.speed / ROAD.light.spacing).toBeLessThan(3);
+    expect(ROAD.light.strength).toBeLessThanOrEqual(1);
+  });
+});
+
+describe('the kerbs answering the car', () => {
+  const { near, reach, fade, fullSpeed } = ROAD.kerbs;
+
+  it('lights a block in full beside a moving car, and not at all beyond its reach', () => {
+    expect(kerbGlow(0, near, fullSpeed, 1 / 60)).toBe(1);
+    expect(kerbGlow(0, 0, 2 * fullSpeed, 1 / 60)).toBe(1);
+    expect(kerbGlow(0, reach, fullSpeed, 1 / 60)).toBe(0);
+    expect(kerbGlow(0, 50, fullSpeed, 1 / 60)).toBe(0);
+    const part = kerbGlow(0, (near + reach) / 2, fullSpeed, 1 / 60);
+    expect(part).toBeGreaterThan(0);
+    expect(part).toBeLessThan(1);
+  });
+
+  it('leaves the kerbs alone beside a parked car, and lights them in reverse', () => {
+    expect(kerbGlow(0, 0, 0, 1 / 60)).toBe(0);
+    expect(kerbGlow(0, 0, -fullSpeed, 1 / 60)).toBe(1);
+    expect(kerbGlow(0, 0, fullSpeed / 2, 1 / 60)).toBeCloseTo(0.5, 10);
+  });
+
+  it('fades once the car has gone, to nothing, whatever the frame rate', () => {
+    expect(kerbGlow(1, 50, fullSpeed, fade)).toBeCloseTo(Math.exp(-1), 10);
+    let slow = 1;
+    for (let i = 0; i < 30; i++) slow = kerbGlow(slow, 50, 0, 1 / 30);
+    let fast = 1;
+    for (let i = 0; i < 120; i++) fast = kerbGlow(fast, 50, 0, 1 / 120);
+    expect(slow).toBeCloseTo(fast, 6);
+    let level = 1;
+    for (let i = 0; i < 600; i++) level = kerbGlow(level, 50, 0, 1 / 60);
+    expect(level).toBe(0);
+  });
+
+  it('never dims a block the car is still beside', () => {
+    expect(kerbGlow(1, near, fullSpeed, 10)).toBe(1);
   });
 });
