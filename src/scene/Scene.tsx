@@ -13,6 +13,7 @@ import {
   subscribeVisibility,
 } from '../state/visibility.ts';
 import { Boards } from './Boards.tsx';
+import { YearMarks } from './YearMarks.tsx';
 import { BoostStrip } from './BoostStrip.tsx';
 import { CameraDirector } from './CameraDirector.tsx';
 import { Driver } from './Driver.tsx';
@@ -103,6 +104,7 @@ export default function Scene({ stick }: { stick: Stick }) {
         <Fins />
         <Ramp />
         <BoostStrip />
+        <YearMarks />
         <Overture />
         <Driver stick={stick} />
         <CameraDirector />

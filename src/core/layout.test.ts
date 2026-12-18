@@ -10,6 +10,7 @@ import {
 import { CAR, wrapAngle } from './car.ts';
 import { DRIVE, LANDING as LANDING_ROUTE, formatRoute, type Known, type Route } from './route.ts';
 import { SIGN } from './layout.ts';
+import { CAREER } from '../content/resume.ts';
 import { CHASE } from './chase.ts';
 import { GLYPH_ROWS, signHeight, signWidth } from './glyphs.ts';
 import { advance, createSim } from './sim.ts';
@@ -69,6 +70,11 @@ import {
   APRON_ARROW,
   ARROW,
   TRACK_ARROW_PATH,
+  BOOST_STRIP,
+  JUMP_RAMP,
+  YEAR_MARKS,
+  yearMarkSize,
+  yearMarkSpots,
   LEAVE,
   ARRIVE,
   arrivalDelay,
@@ -1277,5 +1283,101 @@ describe('the fins', () => {
     expect(shown(along + 3)).not.toEqual(here);
     // The same place gives the same bands: nothing moves on its own.
     expect(shown(along)).toEqual(here);
+  });
+});
+
+const lap = (d: number) => ((d % trackLength) + trackLength) % trackLength;
+const gapBetween = (a0: number, a1: number, b0: number, b1: number) => {
+  // The smallest distance between two stretches of the lap, whichever way round.
+  let gap = Infinity;
+  for (const shift of [-trackLength, 0, trackLength]) {
+    gap = Math.min(gap, Math.max(b0 + shift - a1, a0 - (b1 + shift)));
+  }
+  return gap;
+};
+
+describe('the year marks', () => {
+  const years = CAREER.map((stop) => stop.start.slice(0, 4));
+  const marks = yearMarkSpots(years);
+  const near = { index: 0, distance: 0, along: 0 };
+  it('has seven marks, one per role, each the role start year, in lap order', () => {
+    expect(marks).toHaveLength(7);
+    expect(marks.map((m) => m.year)).toEqual(years);
+    for (let i = 1; i < marks.length; i++)
+      expect(marks[i]!.from).toBeGreaterThan(marks[i - 1]!.from);
+    const { length } = yearMarkSize();
+    expect(marks[0]!.from).toBeGreaterThan(0);
+    expect(marks[6]!.from + length).toBeLessThan(trackLength);
+  });
+
+  it('lies wholly on the tarmac, 8 m across, inside the edge lines', () => {
+    for (const mark of marks) {
+      expect(mark.cells.length).toBeGreaterThan(0);
+      for (const c of mark.cells) {
+        expect(c.left).toBeGreaterThanOrEqual(-YEAR_MARKS.across / 2 - 1e-9);
+        expect(c.right).toBeLessThanOrEqual(YEAR_MARKS.across / 2 + 1e-9);
+        for (const d of [c.near, c.far]) {
+          const p = poseAt(mark.from + d, { x: 0, z: 0, heading: 0 });
+          for (const across of [c.left, c.right]) {
+            // The car's right at heading h is (−cos h, sin h).
+            const x = p.x - Math.cos(p.heading) * across;
+            const z = p.z + Math.sin(p.heading) * across;
+            expect(nearestOnTrack(x, z, near).distance).toBeLessThan(TRACK_HALF_WIDTH - 1);
+            expect(surfaceAt(x, z)).toBe('tarmac');
+          }
+        }
+      }
+    }
+  });
+
+  it('keeps 12 m from the start line, the grid slot, the arrow, the boost strip and the ramp', () => {
+    const arrow = nearestOnTrack(
+      (TRACK_ARROW_PATH[0]!.x + TRACK_ARROW_PATH[1]!.x) / 2,
+      (TRACK_ARROW_PATH[0]!.z + TRACK_ARROW_PATH[1]!.z) / 2,
+      { index: 0, distance: 0, along: 0 },
+    ).along;
+    const grid = nearestOnTrack(GRID_POSE.x, GRID_POSE.z, {
+      index: 0,
+      distance: 0,
+      along: 0,
+    }).along;
+    const paint = [
+      [0, 0.6],
+      [grid - 3, grid + 3],
+      [arrow - 3, arrow + 3],
+      [BOOST_STRIP.from, BOOST_STRIP.from + BOOST_STRIP.length],
+      [JUMP_RAMP.lip - 5, JUMP_RAMP.lip + 1],
+    ] as const;
+    const { length } = yearMarkSize();
+    for (const mark of marks) {
+      for (const [a, b] of paint) {
+        expect(gapBetween(lap(mark.from), lap(mark.from) + length, a, b)).toBeGreaterThanOrEqual(
+          YEAR_MARKS.clear,
+        );
+      }
+    }
+  });
+
+  it('reads the right way up and left to right for a car driving the lap', () => {
+    const [mark] = yearMarkSpots(['1234']);
+    // Rows nearer the car are lower: in a 1 the foot is wide and the top is a narrow stem.
+    const one = mark!.cells.filter(
+      (c) => c.right <= -YEAR_MARKS.across / 2 + (YEAR_MARKS.across / 23) * 5 + 1e-9,
+    );
+    const foot = one.find((c) => c.near === 0)!;
+    const top = one.find((c) => c.far === yearMarkSize().length)!;
+    expect(foot.right - foot.left).toBeGreaterThan(top.right - top.left);
+    // The first digit is on the driver's left, the last on the right.
+    const centres = ['1', '2', '3', '4'].map((_, d) => {
+      const lo = -YEAR_MARKS.across / 2 + d * (YEAR_MARKS.across / 23) * 6;
+      const cells = mark!.cells.filter(
+        (c) => c.left >= lo - 1e-9 && c.right <= lo + (YEAR_MARKS.across / 23) * 5 + 1e-9,
+      );
+      return cells.length;
+    });
+    expect(centres.every((n) => n > 0)).toBe(true);
+    // A digit's cells are 3.5 times as long along the road as wide.
+    const cell = yearMarkSize().cell;
+    expect(cell / (YEAR_MARKS.across / 23)).toBeCloseTo(YEAR_MARKS.stretch);
   });
 });

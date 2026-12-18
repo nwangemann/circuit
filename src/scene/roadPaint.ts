@@ -1,5 +1,9 @@
 import { BufferGeometry, Float32BufferAttribute } from 'three';
 
+/** Paint on the tarmac lies this high, and is pulled toward the camera in depth over the track. */
+export const PAINT_Y = 0.03;
+export const PAINT_OFFSET = -6;
+
 /** A row of arrowheads painted across the road, pointing along +Z. */
 export interface Arrowheads {
   /** Each one: how wide, how far its point leads its ends, and how thick its arms are. */

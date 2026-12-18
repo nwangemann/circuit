@@ -1,7 +1,7 @@
 /**
  * Labels drawn into one canvas (an atlas), as maths: how big a label's text can be in its box,
  * and where each label's cell goes. `scene/signTexture.ts` does the drawing. Used for the name
- * boards on the bays, the boards round the lap and anything else that carries a short label.
+ * boards on the bays, the skill boards and anything else that carries a short label.
  */
 
 /** A cell of the atlas, in pixels from its top-left corner. */

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CAR } from './car.ts';
 import { SIGN } from './layout.ts';
-import { lapBoardSpots, skillBoardSpots } from './scatter.ts';
+import { skillBoardSpots } from './scatter.ts';
 import {
   DESKTOP_VIEW,
   PHONE_VIEW,
@@ -22,8 +22,8 @@ const SIGN_WORK: Work = {
   facing: 0,
 };
 
-/** A skill board and a lap board as built (`dev/specs.md`, "Boards"). */
-const skillBoards: Work[] = skillBoardSpots(12, 7).map((b) => ({
+/** A skill board as built (`dev/specs.md`, "Boards"). */
+const skillBoards: Work[] = skillBoardSpots(12).map((b) => ({
   x: b.x,
   z: b.z,
   baseY: 0.2,
@@ -31,15 +31,6 @@ const skillBoards: Work[] = skillBoardSpots(12, 7).map((b) => ({
   width: 3.4,
   facing: b.facing,
 }));
-const lapBoards: Work[] = lapBoardSpots(7).map((b) => ({
-  x: b.x,
-  z: b.z,
-  baseY: 1.9,
-  height: 2.35,
-  width: 3.6,
-  facing: b.facing,
-}));
-
 /** Something across the main straight, 60 m past the start line. */
 const across = {
   x: TRACK.xz[0]!,
@@ -69,13 +60,6 @@ describe('sightline', () => {
     for (const board of skillBoards) {
       expect(sightline(board, DESKTOP_VIEW).seconds).toBeLessThan(1);
       expect(sightline(board, PHONE_VIEW).seconds).toBe(0);
-    }
-  });
-
-  it('finds no lap board that earns its place', () => {
-    for (const board of lapBoards) {
-      expect(earnsItsPlace(sightline(board, DESKTOP_VIEW), SIGHT_MINIMUM.desktop)).toBe(false);
-      expect(earnsItsPlace(sightline(board, PHONE_VIEW), SIGHT_MINIMUM.phone)).toBe(false);
     }
   });
 

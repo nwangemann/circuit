@@ -39,6 +39,7 @@ import { clock, show } from '../state/overture.ts';
 import { useShow } from './useShow.ts';
 import { toGeometry } from './flatGeometry.ts';
 import { grassMaterial } from './grassMaterial.ts';
+import { PAINT_OFFSET, PAINT_Y } from './roadPaint.ts';
 import { QUALITY_OF } from '../state/tier.ts';
 
 /** The grass, 600 m square, centred on the origin. */
@@ -54,8 +55,6 @@ const VERGE_OFFSET = -1;
 const PAVED_OFFSET = -2;
 const TRACK_OFFSET = -4;
 /** Paint on the tarmac: edge lines, the start line, the grid slot and the direction arrows. */
-const PAINT_Y = 0.03;
-const PAINT_OFFSET = -6;
 
 /** The edge lines: 0.2 m wide, 0.3 m in from each edge of the tarmac. */
 const EDGE_LINE = { width: 0.2, inset: 0.3 } as const;

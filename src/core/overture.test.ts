@@ -10,7 +10,8 @@ import {
   stepPreviewStrength,
 } from './overture.ts';
 import type { Space } from './route.ts';
-import { MASTS, lapBoardSpots, mastSpots } from './scatter.ts';
+import { MASTS, mastSpots } from './scatter.ts';
+import { yearMarkSpots } from './layout.ts';
 import { nearestOnTrack, trackLength } from './track.ts';
 
 const BOARDS = 7;
@@ -82,14 +83,18 @@ describe('overtureAt', () => {
   it('strikes each where it really stands: within 0.15 s of the pulse passing', () => {
     const near = { index: 0, distance: 0, along: 0 };
     const speed = trackLength / (OVERTURE.pulse.to - OVERTURE.pulse.from);
-    for (const spots of [mastSpots(), lapBoardSpots(BOARDS)]) {
+    const marks = yearMarkSpots(['2012', '2014', '2016', '2018', '2020', '2022', '2024']);
+    const alongs = [
+      mastSpots().map((spot) => nearestOnTrack(spot.x, spot.z, near).along),
+      marks.map((mark) => mark.from),
+    ];
+    for (const list of alongs) {
       let last = -1;
-      spots.forEach((spot, i) => {
-        const along = nearestOnTrack(spot.x, spot.z, near).along;
+      list.forEach((along, i) => {
         expect(along).toBeGreaterThan(last);
         last = along;
         const passes = OVERTURE.pulse.from + along / speed;
-        expect(Math.abs(pulseReaches(i, spots.length) - passes)).toBeLessThan(0.15);
+        expect(Math.abs(pulseReaches(i, list.length) - passes)).toBeLessThan(0.15);
       });
     }
   });
@@ -190,8 +195,12 @@ describe('overtureAt', () => {
   it('gives the same end whether it ran there or skipped there', () => {
     const ran = make();
     for (const t of times(1 / 60)) overtureAt(t, WIDE, ran);
+    // The show is done at `duration`, but the volley runs on to `volley.to`: that is the end.
     overtureAt(OVERTURE.duration, WIDE, ran);
-    expect(ran).toEqual(at(OVERTURE.duration));
+    expect(ran.done).toBe(true);
+    overtureAt(OVERTURE.volley.to, WIDE, ran);
+    expect(ran).toEqual(at(OVERTURE.volley.to));
+    expect(ran.volley).toBe(1);
     expect(at(1e9)).toEqual(ran);
     expect(overtureAt(3, WIDE, ran)).toEqual(at(3));
     expect(at(-1)).toEqual(at(0));

@@ -173,13 +173,6 @@ export interface BoardSpot extends Spot {
   facing: number;
 }
 
-/**
- * The lap boards: one per career stop, `outside` metres beyond the track's edge beside the lap
- * chart's markers, turned `toward` radians from square-on to the oncoming car toward the track.
- * `clear` is the room they keep from paved ground, solids, masts and trees.
- */
-export const LAP_BOARDS = { outside: 7, clear: 2.5, toward: 0.5 } as const;
-
 /** The masts and trees, worked out once: boards keep clear of both. */
 let obstacles: Spot[] | null = null;
 function boardObstacles(): Spot[] {
@@ -197,43 +190,9 @@ function clearForBoard(x: number, z: number, offset: number, clear: number): boo
 }
 
 /**
- * Where the `count` lap boards stand: beside `poseAt((i + 0.5) / count · trackLength)`, on the
- * outside of the lap if there is room, else the inside, else a little further on. Each faces
- * the cars coming toward it, turned part of the way to the track.
- */
-export function lapBoardSpots(count: number): BoardSpot[] {
-  const outward = -loopTurn();
-  const offset = TRACK_HALF_WIDTH + LAP_BOARDS.outside;
-  const spots: BoardSpot[] = [];
-  for (let i = 0; i < count; i++) {
-    let placed = false;
-    for (let step = 0; step < 12 && !placed; step++) {
-      for (const side of [outward, -outward]) {
-        poseAt(((i + 0.5) / count) * trackLength + step * 2.5, pose);
-        // The car's left at heading h is (cos h, −sin h).
-        const nx = side * Math.cos(pose.heading);
-        const nz = side * -Math.sin(pose.heading);
-        const x = pose.x + nx * offset;
-        const z = pose.z + nz * offset;
-        if (!clearForBoard(x, z, offset, LAP_BOARDS.clear)) continue;
-        // Back along the track, swung toward the track by `toward`.
-        const back = pose.heading + Math.PI;
-        const toTrack = Math.atan2(-nx, -nz);
-        const swing = Math.atan2(Math.sin(toTrack - back), Math.cos(toTrack - back));
-        spots.push({ x, z, facing: back + Math.sign(swing) * LAP_BOARDS.toward });
-        placed = true;
-        break;
-      }
-    }
-    if (!placed) throw new Error(`lapBoardSpots: no room for board ${i + 1}`);
-  }
-  return spots;
-}
-
-/**
  * The skill boards: low boards on the outside of the straights, facing the track. `every` is
- * the spacing tried along the lap, `straighter` the largest curvature (1/m) that counts as
- * straight, and `apart` the room kept from the lap boards.
+ * the spacing tried along the lap and `straighter` the largest curvature (1/m) that counts as
+ * straight.
  */
 export const SKILL_BOARDS = {
   max: 12,
@@ -241,14 +200,12 @@ export const SKILL_BOARDS = {
   clear: 2,
   every: 9,
   straighter: 1 / 150,
-  apart: 8,
 } as const;
 
 /** Up to `SKILL_BOARDS.max` spots on the straights, spread evenly over those that are free. */
-export function skillBoardSpots(count: number, laps: number): BoardSpot[] {
+export function skillBoardSpots(count: number): BoardSpot[] {
   const outward = -loopTurn();
   const offset = TRACK_HALF_WIDTH + SKILL_BOARDS.outside;
-  const lapBoards = lapBoardSpots(laps);
   const free: BoardSpot[] = [];
   for (let d = 0; d < trackLength; d += SKILL_BOARDS.every) {
     if (Math.abs(curvatureAt(d)) > SKILL_BOARDS.straighter) continue;
@@ -258,7 +215,6 @@ export function skillBoardSpots(count: number, laps: number): BoardSpot[] {
     const x = pose.x + nx * offset;
     const z = pose.z + nz * offset;
     if (!clearForBoard(x, z, offset, SKILL_BOARDS.clear)) continue;
-    if (lapBoards.some((b) => Math.hypot(x - b.x, z - b.z) < SKILL_BOARDS.apart)) continue;
     free.push({ x, z, facing: Math.atan2(-nx, -nz) });
   }
   const want = Math.min(count, SKILL_BOARDS.max, free.length);
