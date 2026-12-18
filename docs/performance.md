@@ -157,6 +157,18 @@ Worst view per tier, 95th percentile and the most draw calls in any frame: high 
 
 Each cell is the 95th percentile and the most draw calls in any frame. The first frame of the arrival takes 19 to 21 ms on every tier (shaders compile); the slowest frame there is about 100 ms on the lit tiers and 20 ms on low. The slowest single frame in a move is 14 ms on the lit tiers (the swing to the projects overview) and the slowest on the driven lap is 18 ms on high, 11 ms on medium and 6 ms on low.
 
+### The garage crew
+
+Taken on 2026-12-18 on the production build, `TIER=<tier> npm run perf`, the career overview and its seven stops (the crew is in view in all of them). The crew is three small figures, each one body mesh and one shadow mesh: six draw calls. The figures are drawn on every tier. The "before" column is the "after" minus those six, since the run without the crew was not taken separately.
+
+| Career view, draw calls | High | Medium | Low |
+| ----------------------- | ---- | ------ | --- |
+| Before the crew         | 109  | 103    | 38  |
+| With the crew           | 115  | 109    | 44  |
+| Budget                  | 280  | 280    | 150 |
+
+Frame work in the career views stays at 3.6–4.1 ms at the 95th percentile on every tier (budget 8 ms). The stations table above was taken before the crew and the later jump works, so its career figures (103, 97, 38) are lower.
+
 ## The opening show
 
 Taken on 2026-12-18 on the production build, the page opened on the landing with `?perf&quality=off` at 1280 × 720 and 2×, the show played live with no input, three runs a tier, frame work as above (to the end of the GPU's work) and draw calls counted at the WebGL calls. The show's clock is taken from when the page marks the show as playing; the volley is the 5.8 to 9 s of it. The volley's points are `QUALITY_OF.sparks` (4000, 2000 and 1000) and the swarm's 261 drones are on every tier. The budget for the volley is 12 ms at its worst frame; it held on every tier, so no tier's sparks were halved.
