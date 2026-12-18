@@ -4,31 +4,39 @@ import {
   PLACE_BOXES,
   START_POSE,
   WORLD,
+  areaIndexAt,
+  areaOfBox,
   boxIndexFor,
+  openingBoxAt,
   routeForBox,
   surfaceAt,
-  zoneIndexAt,
 } from './layout.ts';
 import type { Known, Route } from './route.ts';
+import { stepSector } from './sectors.ts';
 import { advance, createSim, placeSim, type Pose, type Sim } from './sim.ts';
 
 /**
- * The car's session: driving on the Drive route, parking to open a place, and on any other route
+ * The car's session: driving on the Drive route, stopping in a place's area to open it, and on any other route
  * the valet that holds the car in that place's box until the visitor drives away. One pure
  * machine, so the hand-overs between driving and visiting are tested without a browser. The
  * Driver calls `stepSession` once a frame and acts on the event it returns.
  */
 export const SESSION = {
-  /** Below this speed (m/s) in an armed box, the car counts as stopped. */
-  parkSpeed: 1.5,
-  /** Seconds stopped in an armed box before it opens. */
-  parkDwell: 0.5,
+  /** Below this speed (m/s) in an armed area, the car counts as stopped. */
+  parkSpeed: 0.5,
+  /** Seconds stopped anywhere in an armed area before its place opens. */
+  parkDwell: 0.8,
+  /**
+   * An area disarmed where a visit ended (or at the start) arms again once the car is this far
+   * (metres) from where it was disarmed, or out of the area.
+   */
+  rearm: 6,
   /** Seconds of throttle or brake on a visit before the car drives away. */
   leaveHold: 0.25,
   /** Further than this (metres) from a visit's box, the valet places the car instead of gliding. */
   placeBeyond: 40,
   /** The valet's spring, 1/s. */
-  valetOmega: 5,
+  valetOmega: 6,
 } as const;
 
 /** What a frame of the session asks the Driver to do. `route` is set only for `open`. */
@@ -49,12 +57,16 @@ export interface Session {
   started: boolean;
   /** The box being visited (an index into `PLACE_BOXES`), or −1 on the Drive route. */
   visiting: number;
-  /** The box whose zone is disarmed until the car has been out of it, or −1. */
+  /** The area (an index into `PLACE_AREAS`) that is disarmed, or −1. */
   disarmed: number;
-  /** Seconds the car has been stopped in an armed box. */
+  /** Where the car was when that area was disarmed. */
+  disarmedAt: { x: number; z: number };
+  /** Seconds the car has been stopped in an armed area. */
   dwell: number;
-  /** The armed box the car is in on the Drive route, or −1. The place button reads this. */
+  /** The box stopping here would open, on the Drive route in an armed area, or −1. The place button reads this. */
   zone: number;
+  /** The bay in focus on the paddock pad while driving (`core/sectors.ts`), or −1. */
+  sector: number;
   /** Seconds the throttle or brake has been held on this visit. */
   leaveHeld: number;
   /** Whether `leave` has been sent for the current hold. */
@@ -66,7 +78,7 @@ export interface Session {
   event: SessionEvent;
 }
 
-const CAREER_BOX = zoneIndexAt(START_POSE.x, START_POSE.z);
+const CAREER_AREA = areaIndexAt(START_POSE.x, START_POSE.z);
 
 const spring = (): Spring => ({ value: 0, velocity: 0 });
 
@@ -75,9 +87,11 @@ export function createSession(): Session {
     sim: createSim(WORLD, surfaceAt, START_POSE),
     started: false,
     visiting: -1,
-    disarmed: CAREER_BOX,
+    disarmed: CAREER_AREA,
+    disarmedAt: { x: START_POSE.x, z: START_POSE.z },
     dwell: 0,
     zone: -1,
+    sector: -1,
     leaveHeld: 0,
     leaveSent: false,
     springs: { x: spring(), z: spring(), heading: spring() },
@@ -87,14 +101,23 @@ export function createSession(): Session {
 }
 
 /**
- * Puts the car back in the garage, at rest, with the career zone disarmed, as at the start. On
+ * Puts the car back in the garage, at rest, with the career area disarmed, as at the start. On
  * the Drive route only; on a visit the valet holds the car in its box.
  */
 export function resetSession(session: Session): void {
   placeSim(session.sim, START_POSE);
-  session.disarmed = CAREER_BOX;
+  disarmHere(session);
   session.dwell = 0;
   session.zone = -1;
+  session.sector = -1;
+}
+
+/** Disarms the area the car is in, from where it is now. */
+function disarmHere(session: Session): void {
+  const { x, z } = session.sim.state;
+  session.disarmed = areaIndexAt(x, z);
+  session.disarmedAt.x = x;
+  session.disarmedAt.z = z;
 }
 
 // Events are written into the session's own object, so steady frames allocate nothing.
@@ -112,7 +135,10 @@ const none = (session: Session): SessionEvent => emit(session, 'none');
 
 const scratch: Pose = { x: 0, z: 0, heading: 0 };
 
-/** Drives on the Drive route, then sees whether the car has parked in an armed box. */
+/**
+ * Drives on the Drive route, then sees whether the car has stood still anywhere in an armed area
+ * long enough to open its place.
+ */
 function stepDrive(
   session: Session,
   input: Readonly<CarInput>,
@@ -121,27 +147,35 @@ function stepDrive(
 ): SessionEvent {
   const { sim } = session;
   if (session.visiting >= 0) {
-    // The visit ended (by driving off, Escape or the dock): the box the car sits in stays shut
-    // until it has been out of it.
-    session.disarmed = zoneIndexAt(sim.state.x, sim.state.z);
+    // The visit ended (by driving off, Escape or the dock): the area the car sits in stays shut
+    // until the car has moved off or left it.
+    disarmHere(session);
     session.visiting = -1;
     session.leaveHeld = 0;
     session.leaveSent = false;
   }
   advance(sim, input, dt);
 
-  const i = zoneIndexAt(sim.state.x, sim.state.z);
-  if (i < 0) session.disarmed = -1;
-  const route = i >= 0 && i !== session.disarmed ? routeForBox(i, known) : null;
+  const { x, z, speed } = sim.state;
+  session.sector = stepSector(session.sector, x, z);
+  const area = areaIndexAt(x, z);
+  if (
+    session.disarmed >= 0 &&
+    (area !== session.disarmed ||
+      Math.hypot(x - session.disarmedAt.x, z - session.disarmedAt.z) >= SESSION.rearm)
+  )
+    session.disarmed = -1;
+  const i = area >= 0 && area !== session.disarmed ? openingBoxAt(x, z, known, session.sector) : -1;
+  const route = routeForBox(i, known);
   if (!route) {
     session.zone = -1;
     session.dwell = 0;
     return none(session);
   }
   session.zone = i;
-  session.dwell = Math.abs(sim.state.speed) < SESSION.parkSpeed ? session.dwell + dt : 0;
+  session.dwell = Math.abs(speed) < SESSION.parkSpeed ? session.dwell + dt : 0;
   if (session.dwell < SESSION.parkDwell) return none(session);
-  session.disarmed = i;
+  disarmHere(session);
   session.dwell = 0;
   session.zone = -1;
   return emit(session, 'open', route);
@@ -152,8 +186,8 @@ function beginVisit(session: Session, index: number, reduced: boolean): void {
   const { sim, springs, target } = session;
   const box = PLACE_BOXES[index]!;
   const car = sim.state;
-  // A car that drove into the box keeps its own heading; one sent by a link takes the box's.
-  const droveIn = zoneIndexAt(car.x, car.z) === index;
+  // A car that stopped in the box's area keeps its own heading; one sent by a link takes the box's.
+  const droveIn = session.visiting < 0 && areaIndexAt(car.x, car.z) === areaOfBox(index);
   target.x = box.x;
   target.z = box.z;
   target.heading = droveIn ? car.heading : box.heading;
@@ -201,6 +235,7 @@ function stepVisit(
   placeSim(session.sim, scratch);
   session.zone = -1;
   session.dwell = 0;
+  session.sector = -1;
 
   if (input.throttle === 0) {
     session.leaveHeld = 0;
@@ -216,7 +251,7 @@ function stepVisit(
 /**
  * One frame of the session for the current route. In Drive it drives and parks; on any other
  * route the valet holds the car in that route's box. Returns the session's event object: `open`
- * when the car has stopped in an armed box, `leave` when the visitor has held the throttle or
+ * when the car has stood still in an armed area, `leave` when the visitor has held the throttle or
  * brake on a visit, or `none`. At most one a frame. Allocates nothing except the route of `open`.
  */
 export function stepSession(

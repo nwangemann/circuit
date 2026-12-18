@@ -2,18 +2,23 @@ import { useSyncExternalStore } from 'react';
 import { PROJECTS } from '../content/projects.ts';
 import { currentFocus, subscribeFocus } from '../state/focus.ts';
 import { go } from '../state/route.ts';
+import { currentZoneRoute, subscribeZone } from '../state/zone.ts';
 import { KeyCap } from './KeyCap.tsx';
 
 /**
  * The project in focus while driving in the paddock: the bay whose slice the car is in
  * (`core/sectors.ts`). A compact, see-through card that names the project and says what the
  * keys do, without leaving driving: it never takes keyboard focus, the address stays `#/` and
- * the car keeps moving. `Enter` opens the project's full panel; `O` and `L` open its links,
- * which need that one deliberate key (or a click or tap). It announces the project politely.
+ * the car keeps moving. `Enter` opens the project's full panel, unless the place button is
+ * showing: then `Enter` is the button's, and the card's Details shows no key, so only one hint
+ * names `Enter`. `O` and `L` open its links, which need that one deliberate key (or a click or
+ * tap). It announces the project politely.
  */
 export function FocusCard() {
   const focus = useSyncExternalStore(subscribeFocus, currentFocus);
   const project = PROJECTS[focus];
+  // The place button takes Enter while it shows (`useKeys` opens its route first).
+  const enterIsCard = useSyncExternalStore(subscribeZone, currentZoneRoute) === null;
   return (
     // The live region stays in the page, so a change of project is announced.
     <div className="focus-card-slot" aria-live="polite">
@@ -27,10 +32,10 @@ export function FocusCard() {
           <p className="focus-card-actions">
             <button
               type="button"
-              aria-keyshortcuts="Enter"
+              aria-keyshortcuts={enterIsCard ? 'Enter' : undefined}
               onClick={() => go({ space: 'projects', project: project.name })}
             >
-              Details <KeyCap>Enter</KeyCap>
+              Details {enterIsCard && <KeyCap>Enter</KeyCap>}
             </button>
             <a
               href={project.url}

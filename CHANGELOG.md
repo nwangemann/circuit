@@ -36,7 +36,7 @@ The first version of the site.
 - Drive (`#/drive`, `1` or the dock): only a one-line key hint, a mini-map with the car and the three places, and the lap time. `W` `A` `S` `D` or the arrows drive, a thumb stick appears on touch screens, `R` puts the car back in the garage, and `Esc` returns to the last place that was open.
 - The car's handling is an arcade model of its own, stepped 120 times a second, so it drives the same on every screen. Walls slide the car along on a glancing touch; nothing damages it and it cannot get stuck.
 - A lap timer: cross the start line and drive the lap round, and the best of the visit is kept under the mini-map.
-- Every place opens by parking in its painted box, by the button that names it, by the dock, by the keys `1` to `4`, by a click on its building or board, by the mini-map, or by its link. In the paddock the project whose slice the car is in comes into focus on a small card while driving goes on, and `Enter` opens it.
+- Every place opens by standing still anywhere in its area for under a second (the garage's floor, the paddock pad, the tower's forecourt), by the button that names it, by the dock, by the keys `1` to `4`, by a click on its building or board, by the mini-map, or by its link. In the paddock the project whose slice the car is in comes into focus on a small card while driving goes on, and `Enter` opens it.
 - At a place the arrows, a scroll or a swipe step to the next stop or project, `Esc` goes up a level, and holding the throttle drives away. `O` and `L` open the links on screen, every control shows its key, and `?` lists them all.
 - Every place has its own address, and the browser's Back button works. Moves the car makes by itself add nothing to the history.
 

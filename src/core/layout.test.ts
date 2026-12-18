@@ -41,7 +41,10 @@ import {
   isWet,
   PLACE_BOXES,
   START_POSE,
-  ZONE_RADIUS,
+  PADDOCK_AREA,
+  PLACE_AREAS,
+  areaIndexAt,
+  openingBoxAt,
   bayAngle,
   onPaved,
   surfaceAt,
@@ -197,13 +200,15 @@ describe('the place boxes', () => {
   });
 
   it('are wholly on tarmac and clear of every solid thing', () => {
+    // The painted box and a margin round it, 2.8 m each way from its centre.
+    const reach = 2.8;
     for (const b of PLACE_BOXES) {
       for (const [dx, dz] of [
         [0, 0],
-        [ZONE_RADIUS, ZONE_RADIUS],
-        [ZONE_RADIUS, -ZONE_RADIUS],
-        [-ZONE_RADIUS, ZONE_RADIUS],
-        [-ZONE_RADIUS, -ZONE_RADIUS],
+        [reach, reach],
+        [reach, -reach],
+        [-reach, reach],
+        [-reach, -reach],
       ] as const) {
         expect(surfaceAt(b.x + dx, b.z + dz), `${b.place} ${b.bay ?? ''}`).toBe('tarmac');
       }
@@ -250,14 +255,60 @@ describe('places and routes', () => {
     }
   });
 
-  it('is in a zone only within its radius, and in no zone on the grid or the track', () => {
-    const box = PLACE_BOXES[0]!;
-    expect(zoneIndexAt(box.x + ZONE_RADIUS - 0.01, box.z)).toBe(0);
-    expect(zoneIndexAt(box.x + ZONE_RADIUS + 0.01, box.z)).toBe(-1);
+  it('opens a place anywhere in its area, and nothing on the grid, the track or the apron', () => {
+    // Every corner of the garage's floor opens Career.
+    for (const [x, z] of [
+      [98, -11],
+      [110, -11],
+      [98, 5],
+      [110, 5],
+    ] as const)
+      expect(zoneIndexAt(x, z)).toBe(0);
+    // The tower's forecourt opens Contact, on any side of the tower.
+    for (const [dx, dz] of [
+      [10, 0],
+      [-10, 0],
+      [0, 10],
+      [0, -10],
+    ] as const) {
+      expect(zoneIndexAt(PLACE_AREAS[2].shape.x + dx, PLACE_AREAS[2].shape.z + dz)).toBe(
+        PLACE_BOXES.length - 1,
+      );
+    }
     expect(zoneAt(GRID_POSE.x, GRID_POSE.z, KNOWN)).toBeNull();
+    expect(zoneIndexAt(90, -3)).toBe(-1);
     for (let i = 0; i < TRACK.count; i++) {
       expect(zoneIndexAt(TRACK.xz[i * 2]!, TRACK.xz[i * 2 + 1]!)).toBe(-1);
     }
+  });
+
+  it('keeps every area off the track, with room to stop beside it', () => {
+    for (let x = BOUNDS.minX; x <= BOUNDS.maxX; x += 1) {
+      for (let z = BOUNDS.minZ; z <= BOUNDS.maxZ; z += 1) {
+        if (areaIndexAt(x, z) < 0) continue;
+        const near = nearestOnTrack(x, z, { index: 0, distance: 0, along: 0 });
+        expect(near.distance, `${x}, ${z}`).toBeGreaterThan(TRACK_HALF_WIDTH + 5);
+      }
+    }
+  });
+
+  it('opens the overview in the middle of the paddock and a bay elsewhere on the pad', () => {
+    expect(zoneIndexAt(PADDOCK.x + PADDOCK_AREA.hub - 0.1, PADDOCK.z)).toBe(1);
+    for (let i = 0; i < BAY_COUNT; i++) {
+      const box = PLACE_BOXES[2 + i]!;
+      expect(zoneIndexAt(box.x, box.z)).toBe(2 + i);
+      // The bay in focus wins anywhere outside the middle.
+      expect(zoneIndexAt(PADDOCK.x + 20, PADDOCK.z, i)).toBe(2 + i);
+    }
+    // Off the pad, nothing.
+    expect(zoneIndexAt(PADDOCK.x, PADDOCK.z + PAVED.pad.r + 0.5)).toBe(-1);
+  });
+
+  it('opens the overview at a bay with no project', () => {
+    const one: Known = { stops: [], projects: ['a'] };
+    const box = PLACE_BOXES[3]!;
+    expect(openingBoxAt(box.x, box.z, one)).toBe(1);
+    expect(zoneAt(box.x, box.z, one)).toEqual({ space: 'projects', project: null });
   });
 
   it('opens nothing at a bay with no project', () => {

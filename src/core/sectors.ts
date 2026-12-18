@@ -1,4 +1,4 @@
-import { BAY_COUNT, PADDOCK, PAVED, bayAngle } from './layout.ts';
+import { PADDOCK, PAVED, bayAngle, nearestBay } from './layout.ts';
 
 /**
  * The project area as pie slices (docs/world.md, "Moving"): while the car is on the paddock pad,
@@ -32,17 +32,7 @@ function fromBay(i: number, direction: number): number {
  * direction is nearest. Allocates nothing.
  */
 export function sectorAt(x: number, z: number): number {
-  const direction = Math.atan2(z - PADDOCK.z, x - PADDOCK.x);
-  let best = 0;
-  let least = Infinity;
-  for (let i = 0; i < BAY_COUNT; i++) {
-    const d = fromBay(i, direction);
-    if (d < least) {
-      least = d;
-      best = i;
-    }
-  }
-  return best;
+  return nearestBay(x, z);
 }
 
 /**

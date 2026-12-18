@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { wrapAngle, type CarInput } from './car.ts';
 import { steerToward } from './driver.ts';
-import { PLACE_BOXES, START_POSE, boxFor, zoneIndexAt } from './layout.ts';
+import { PADDOCK, PLACE_BOXES, START_POSE, TOWER, boxFor, zoneIndexAt } from './layout.ts';
 import { DRIVE, formatRoute, type Known, type Route } from './route.ts';
 import {
   SESSION,
@@ -85,6 +85,14 @@ function nearProjects(): Session {
   return s;
 }
 
+/** What opens when the car is put down at rest at a point on the Drive route and left there. */
+function openedAt(x: number, z: number, heading: number): string[] {
+  const s = createSession();
+  run(s, DRIVE, IDLE, DT);
+  placeSim(s.sim, { x, z, heading });
+  return run(s, DRIVE, IDLE, SESSION.parkDwell + 0.1).opened;
+}
+
 describe('the start', () => {
   it('is in the garage, at rest, nose out', () => {
     const s = createSession();
@@ -97,8 +105,8 @@ describe('the start', () => {
     const s = createSession();
     expect(run(s, DRIVE, IDLE, 3).opened).toEqual([]);
     expect(s.zone).toBe(-1);
-    // Drive out of the box, stop, then back into it in reverse.
-    const log = run(s, DRIVE, GO, 0.8);
+    // Drive out of the garage, stop, then back into it in reverse.
+    const log = run(s, DRIVE, GO, 1.2);
     expect(zoneIndexAt(s.sim.state.x, s.sim.state.z)).toBe(-1);
     run(s, DRIVE, { throttle: -1, steer: 0 }, 0.4, CTX, log);
     expect(log.opened).toEqual([]);
@@ -129,7 +137,7 @@ describe('parking', () => {
   });
 
   it('shows the place button while stopped in an armed box, until it opens', () => {
-    const s = nearProjects();
+    const s = createSession();
     run(s, DRIVE, IDLE, DT);
     expect(s.zone).toBe(-1);
     placeSim(s.sim, PROJECTS_BOX);
@@ -150,18 +158,46 @@ describe('parking', () => {
     expect(s.zone).toBe(-1);
   });
 
-  it('re-opens after driving out and back in', () => {
+  it('re-opens once the car has moved off and stopped again in the area', () => {
     const s = nearProjects();
     driveTo(s, PROJECTS_BOX.x, PROJECTS_BOX.z);
     run(s, DRIVE, IDLE, 1);
     run(s, PROJECTS, IDLE, 1);
     const log = run(s, DRIVE, IDLE, 1);
-    // Out 10 m to the east, then back.
-    driveTo(s, PROJECTS_BOX.x + 10, PROJECTS_BOX.z, 10, log);
+    // The car faces west. A short move ahead, less than the re-arm distance, and a stop: shut.
+    driveTo(s, PROJECTS_BOX.x - (SESSION.rearm - 3), PROJECTS_BOX.z, 10, log);
+    run(s, DRIVE, IDLE, 2, CTX, log);
     expect(log.opened).toEqual([]);
-    driveTo(s, PROJECTS_BOX.x, PROJECTS_BOX.z, 10, log);
-    run(s, DRIVE, IDLE, 1, CTX, log);
-    expect(log.opened).toEqual(['#/projects']);
+    // On west, still on the pad, into the bays' slices: a stop there opens a project.
+    driveTo(s, PROJECTS_BOX.x - 14, PROJECTS_BOX.z, 10, log);
+    run(s, DRIVE, IDLE, 2, CTX, log);
+    expect(log.opened).toHaveLength(1);
+    expect(log.opened[0]).toMatch(/^#\/projects\/[a-f]$/);
+  });
+
+  it('opens a place wherever the car stops in its area', () => {
+    // The far corner of the garage, the edge of the paddock pad in bay 4's slice, and behind
+    // the tower.
+    expect(openedAt(108, 4, 0)).toEqual(['#/career']);
+    const a = ((117.5 + 25 * 4) * Math.PI) / 180;
+    expect(openedAt(PADDOCK.x + 24 * Math.cos(a), PADDOCK.z + 24 * Math.sin(a), 0)).toEqual([
+      '#/projects/e',
+    ]);
+    expect(openedAt(TOWER.x - 8, TOWER.z, 0)).toEqual(['#/contact']);
+    // Off every area, nothing.
+    expect(openedAt(88, -3, 0)).toEqual([]);
+  });
+
+  it('waits for the car to stand still, not merely to slow down', () => {
+    const s = nearProjects();
+    // Creep west through the middle of the pad below walking pace but above the stop speed.
+    const creep: CarInput = { throttle: 0, steer: 0 };
+    const log: Run = { opened: [], left: 0 };
+    for (let t = 0; t < 4; t += DT) {
+      creep.throttle = s.sim.state.speed < 1 ? 1 : 0;
+      run(s, DRIVE, creep, DT, CTX, log);
+    }
+    expect(log.opened).toEqual([]);
   });
 
   it('never opens a box the car passes through at speed', () => {
@@ -174,17 +210,18 @@ describe('parking', () => {
     expect(log.opened).toEqual([]);
   });
 
-  it('opens nothing at a bay with no project in it', () => {
+  it('opens the projects overview at a bay with no project in it', () => {
     const s = createSession();
     const few: SessionContext = { known: { stops: [], projects: ['a'] }, reduced: false };
     const bay = PLACE_BOXES[3]!;
     stepSession(s, DRIVE, IDLE, DT, few);
     placeSim(s.sim, bay);
-    let opened = 0;
-    for (let t = 0; t < 2; t += DT)
-      if (stepSession(s, DRIVE, IDLE, DT, few).kind === 'open') opened++;
-    expect(opened).toBe(0);
-    expect(s.zone).toBe(-1);
+    const opened: string[] = [];
+    for (let t = 0; t < 2; t += DT) {
+      const e = stepSession(s, DRIVE, IDLE, DT, few);
+      if (e.kind === 'open') opened.push(formatRoute(e.route!));
+    }
+    expect(opened).toEqual(['#/projects']);
   });
 });
 

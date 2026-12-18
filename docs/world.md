@@ -72,12 +72,12 @@ There are two modes, and the address decides which.
 Getting from one to the other:
 
 - **Which way the lap goes.** Two white arrows are painted on the ground in front of the garage: one on the apron that leaves the garage's opening and turns right, and one on the main straight beside the apron pointing down it, toward the name sign. Both are the first thing ahead of the car as it drives out.
-- **Drive up and park.** Each place has a painted box on the ground; the garage's is inside it, and the car drives in through its open front. While the car is in a box, a button names the place ("Open Career"). Pressing it, or slowing to a stop in the box for half a second, opens the place.
-- **In the paddock, driving is enough.** The pad is six slices, one a bay. While the car is on it, the project whose slice it is in is in focus: its bay stays lit, the others step back, and a small see-through card names it. Driving goes on. `Enter` opens that project's panel; `O` and `L` open its repository and its live page.
+- **Drive up and stop.** Each place owns an area: the garage's floor (the car drives in through its open front), the paddock pad, and the forecourt round the tower. While the car is in an area, a button names the place ("Open Career"). Pressing it, or standing still anywhere in the area for 0.8 s, opens the place, and the car glides to its painted box. In the paddock the middle opens the projects overview and anywhere else the project in focus. Slowing or creeping through an area opens nothing.
+- **In the paddock, driving is enough.** The pad is six slices, one a bay. While the car is on it, the project whose slice it is in is in focus: its bay stays lit, the others step back, and a small see-through card names it. Driving goes on. `Enter` opens that project's panel; `O` and `L` open its repository and its live page. While the place button shows, `Enter` is the button's, and only the button shows the key.
 - **Or open a place directly.** The dock, the number keys, the mini-map and any link open a place directly. The car is put in that place's box, facing out, away from the building, so that accelerating drives clear of it: it glides if it is near, and is simply placed there if it is far.
 - **Leaving a place.** Close, Escape from an overview, Drive, or accelerating away. The car is where it was parked, and driving resumes.
 - **Leaving Drive.** Escape goes back to the last place that was open (the default view, if the visit started in Drive); the dock and the number keys open any other.
-- A box that has just been left does not open again until the car has gone out of it and come back.
+- An area that has just been left does not open again until the car has moved 6 m from where it was, or gone out of it and come back.
 
 The address is the single source of truth for which place is open (`core/route.ts`). Every control changes the route; the car, the camera and the panels follow it. The car's position while driving is not in the address: a reload starts with the car parked in the garage.
 
@@ -91,21 +91,21 @@ Arcade handling, written as pure maths in `core/car.ts` and stepped 120 times a 
 
 ### Controls
 
-| Input                                                  | Driving                                                                        | Visiting                                                                                |
-| ------------------------------------------------------ | ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
-| `W` / `↑`                                              | Accelerate                                                                     | Held for a quarter of a second: drive away (Drive)                                      |
-| `S` / `↓`                                              | Brake, then reverse                                                            | The same: reverse out                                                                   |
-| `A` `D` / `←` `→`                                      | Steer                                                                          | Previous / next stop or project                                                         |
-| `Enter` or `Space`                                     | Open the place whose box the car is in, or the project in focus in the paddock | —                                                                                       |
-| `O` / `L`                                              | The focused project's repository / live page                                   | The first / second link in the panel (repository and live page, or GitHub and LinkedIn) |
-| `R`                                                    | Back to the garage                                                             | —                                                                                       |
-| Dock, `1` `2` `3` `4`                                  | Drive, Career, Projects, Contact                                               | The same                                                                                |
-| `Esc`                                                  | Back to the last place open                                                    | Up one level: item → its space → Drive                                                  |
-| `?`                                                    | The key list                                                                   | The key list                                                                            |
-| Touch: a thumb stick                                   | Left and right steer; up accelerates, down brakes and reverses                 | Swipe left or right for next or previous                                                |
-| Scroll wheel, trackpad                                 | —                                                                              | Next / previous, one step per gesture                                                   |
-| Click or tap a building, a bay, the tower, a lap board | Opens it                                                                       | Opens it                                                                                |
-| Browser Back                                           | The previous place                                                             | The previous place                                                                      |
+| Input                                                  | Driving                                                                         | Visiting                                                                                |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `W` / `↑`                                              | Accelerate                                                                      | Held for a quarter of a second: drive away (Drive)                                      |
+| `S` / `↓`                                              | Brake, then reverse                                                             | The same: reverse out                                                                   |
+| `A` `D` / `←` `→`                                      | Steer                                                                           | Previous / next stop or project                                                         |
+| `Enter` or `Space`                                     | Open the place whose area the car is in, or the project in focus in the paddock | —                                                                                       |
+| `O` / `L`                                              | The focused project's repository / live page                                    | The first / second link in the panel (repository and live page, or GitHub and LinkedIn) |
+| `R`                                                    | Back to the garage                                                              | —                                                                                       |
+| Dock, `1` `2` `3` `4`                                  | Drive, Career, Projects, Contact                                                | The same                                                                                |
+| `Esc`                                                  | Back to the last place open                                                     | Up one level: item → its space → Drive                                                  |
+| `?`                                                    | The key list                                                                    | The key list                                                                            |
+| Touch: a thumb stick                                   | Left and right steer; up accelerates, down brakes and reverses                  | Swipe left or right for next or previous                                                |
+| Scroll wheel, trackpad                                 | —                                                                               | Next / previous, one step per gesture                                                   |
+| Click or tap a building, a bay, the tower, a lap board | Opens it                                                                        | Opens it                                                                                |
+| Browser Back                                           | The previous place                                                              | The previous place                                                                      |
 
 Career stops at both ends (lap 1, the first role, and lap 7, the current one); the step that has nowhere to go is off. Projects wrap round. `2` and the dock's Career open the current role.
 

@@ -7,13 +7,12 @@ import { routeForBox } from '../core/layout.ts';
 import { DRIVE } from '../core/route.ts';
 import { createSession, resetSession, stepSession, type Session } from '../core/session.ts';
 import { poseForRender } from '../core/sim.ts';
-import { stepSector } from '../core/sectors.ts';
 import { DUST, dustSource } from '../core/smoke.ts';
 import { createContact } from '../core/car.ts';
 import { PALETTE } from '../core/palette.ts';
 import { createStick, type Stick } from '../core/steering.ts';
 import { carPose } from '../state/carPose.ts';
-import { currentFocus, setFocus } from '../state/focus.ts';
+import { setFocus } from '../state/focus.ts';
 import { setResetHandler } from '../state/commands.ts';
 import { KNOWN, entryFor } from '../state/known.ts';
 import { lap } from '../state/lap.ts';
@@ -62,8 +61,8 @@ function setReduced(ctx: { reduced: boolean }, reduced: boolean): void {
 /**
  * Runs the car's session (`core/session.ts`). Each frame it reads the keys (or the touch stick),
  * steps the session for the current route, writes `carPose` and the armed zone, places the car's
- * model (`Car`) at the pose, and forwards the session's events to the route: parking in a box
- * opens its place, and holding the throttle on a visit returns to driving. Its contacts feed the
+ * model (`Car`) at the pose, and forwards the session's events to the route: standing still in a
+ * place's area opens it, and holding the throttle on a visit returns to driving. Its contacts feed the
  * smoke (`ContactSmoke`). The car starts in the garage, and `R` puts it back there while driving.
  */
 export function Driver({ stick = NO_STICK }: { stick?: Stick }) {
@@ -104,16 +103,17 @@ export function Driver({ stick = NO_STICK }: { stick?: Stick }) {
       const opens = routeForBox(session.zone, KNOWN);
       setZone(session.zone, opens && entryFor(opens));
     }
-    // In the paddock the project whose slice the car is in is in focus; a bay with no project
-    // focuses nothing. On a visit the panel has the place.
-    const slice = route.space === 'drive' ? stepSector(currentFocus(), carPose.x, carPose.z) : -1;
+    // In the paddock the project whose slice the car is in is in focus (the session keeps the
+    // slice, so the focused project is the one stopping opens); a bay with no project focuses
+    // nothing. On a visit the panel has the place.
+    const slice = route.space === 'drive' ? session.sector : -1;
     setFocus(KNOWN.projects[slice] ? slice : -1);
     // Dust from the rear wheels while driving on grass.
     dustSource(dust, carPose, route.space === 'drive' && session.sim.surface === 'grass');
     car.current?.position.set(carPose.x, 0, carPose.z);
     car.current?.rotation.set(0, carPose.heading, 0);
     // Both stores notify React outside its render; neither is React state set from the frame.
-    // Parking in the garage opens Career where Career opens: at the current role.
+    // Stopping in the garage opens Career where Career opens: at the current role.
     if (event.kind === 'open' && event.route) go(entryFor(event.route), REPLACE);
     else if (event.kind === 'leave') go(DRIVE, REPLACE);
   }, DRIVER_PRIORITY);

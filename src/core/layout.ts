@@ -227,9 +227,6 @@ export const WORLD: World = { colliders: COLLIDERS, bounds: BOUNDS };
 /** The grid slot: on the main straight, facing along the lap. */
 export const GRID_POSE = GRID;
 
-/** The car is in a place's box when its centre is within this of the box's centre, metres. */
-export const ZONE_RADIUS = 2.8;
-
 /** How far from the middle of the paddock each bay's box is, in front of the bay. */
 const BAY_BOX_DISTANCE = 13.5;
 
@@ -369,15 +366,79 @@ export function boxFor(
 }
 
 /**
- * Which of `PLACE_BOXES` a point is in (within `ZONE_RADIUS` of its centre), or −1. The boxes
- * are further apart than two radii, so at most one matches. Allocates nothing.
+ * The places' areas: stopping anywhere inside one opens its place. Each is ground the visitor can
+ * already see: the garage's floor, the paddock pad, and the tower's forecourt (its pad, kept
+ * clear of the track). Every point of every area is well off the track.
  */
-export function zoneIndexAt(x: number, z: number): number {
-  for (let i = 0; i < PLACE_BOXES.length; i++) {
-    const b = PLACE_BOXES[i]!;
-    if ((x - b.x) ** 2 + (z - b.z) ** 2 <= ZONE_RADIUS * ZONE_RADIUS) return i;
-  }
+export const PLACE_AREAS = [
+  { place: 'career', shape: PAVED.garageFloor },
+  { place: 'projects', shape: PAVED.pad },
+  {
+    place: 'contact',
+    shape: { kind: 'circle', x: PAVED.towerPad.x, z: PAVED.towerPad.z, r: 14 },
+  },
+] as const satisfies readonly { place: 'career' | 'projects' | 'contact'; shape: PavedShape }[];
+
+/**
+ * The paddock pad within `hub` metres of its middle opens the projects overview; anywhere else on
+ * the pad opens the bay whose slice the car is in, the project on the focus card.
+ */
+export const PADDOCK_AREA = { hub: 6 } as const;
+
+function inShape(shape: PavedShape, x: number, z: number): boolean {
+  if (shape.kind === 'rect')
+    return x >= shape.minX && x <= shape.maxX && z >= shape.minZ && z <= shape.maxZ;
+  return (x - shape.x) ** 2 + (z - shape.z) ** 2 <= shape.r * shape.r;
+}
+
+/** Which of `PLACE_AREAS` a point is in, or −1. The areas do not overlap. Allocates nothing. */
+export function areaIndexAt(x: number, z: number): number {
+  for (let i = 0; i < PLACE_AREAS.length; i++) if (inShape(PLACE_AREAS[i]!.shape, x, z)) return i;
   return -1;
+}
+
+/** The area a box lies in: its index in `PLACE_AREAS`. */
+export function areaOfBox(index: number): number {
+  const place = PLACE_BOXES[index]?.place;
+  if (place === undefined) return -1;
+  return place === 'career' ? 0 : place === 'contact' ? 2 : 1;
+}
+
+/** The angle between two directions, 0 to π. */
+function apart(a: number, b: number): number {
+  const d = Math.abs(a - b) % (2 * Math.PI);
+  return d > Math.PI ? 2 * Math.PI - d : d;
+}
+
+/** The bay whose direction from the middle of the paddock is nearest a point's. Allocates nothing. */
+export function nearestBay(x: number, z: number): number {
+  const direction = Math.atan2(z - PADDOCK.z, x - PADDOCK.x);
+  let best = 0;
+  let least = Infinity;
+  for (let i = 0; i < BAY_COUNT; i++) {
+    const d = apart(direction, bayAngle(i));
+    if (d < least) {
+      least = d;
+      best = i;
+    }
+  }
+  return best;
+}
+
+/**
+ * Which of `PLACE_BOXES` stopping at a point opens, or −1 outside every area: the garage's, the
+ * tower's, and on the paddock pad the overview's in the middle, or else the bay's whose slice the
+ * point is in. `bay` is the bay already in focus (−1 for none), which wins so that the project on
+ * the focus card is the one that opens. Allocates nothing.
+ */
+export function zoneIndexAt(x: number, z: number, bay = -1): number {
+  const area = areaIndexAt(x, z);
+  if (area < 0) return -1;
+  const place = PLACE_AREAS[area]!.place;
+  if (place === 'career') return CAREER_BOX;
+  if (place === 'contact') return CONTACT_BOX;
+  if (Math.hypot(x - PADDOCK.x, z - PADDOCK.z) < PADDOCK_AREA.hub) return PROJECTS_BOX;
+  return FIRST_BAY_BOX + (bay >= 0 && bay < BAY_COUNT ? bay : nearestBay(x, z));
 }
 
 /**
@@ -394,9 +455,20 @@ export function routeForBox(index: number, known: Known): Route | null {
   return project ? { space: 'projects', project } : null;
 }
 
-/** The route of the box a point is in, or `null`. */
-export function zoneAt(x: number, z: number, known: Known): Route | null {
-  return routeForBox(zoneIndexAt(x, z), known);
+/**
+ * The box stopping at a point opens, as `zoneIndexAt`, except that a bay with no project in it
+ * gives the projects overview. −1 outside every area. Allocates nothing.
+ */
+export function openingBoxAt(x: number, z: number, known: Known, bay = -1): number {
+  const i = zoneIndexAt(x, z, bay);
+  return i >= FIRST_BAY_BOX && i < CONTACT_BOX && !known.projects[i - FIRST_BAY_BOX]
+    ? PROJECTS_BOX
+    : i;
+}
+
+/** The route stopping at a point opens, or `null` outside every area. */
+export function zoneAt(x: number, z: number, known: Known, bay = -1): Route | null {
+  return routeForBox(openingBoxAt(x, z, known, bay), known);
 }
 
 // ── Camera stations ─────────────────────────────────────────────────────────
