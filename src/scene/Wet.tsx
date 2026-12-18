@@ -21,6 +21,7 @@ import {
 } from 'three';
 import { WET } from '../core/layout.ts';
 import { WET_LOOK } from '../core/look.ts';
+import { QUALITY_OF } from '../state/tier.ts';
 import { joined, pavedMesh, ribbon } from '../core/ribbon.ts';
 import { FOG } from '../core/sky.ts';
 import { TRACK, TRACK_HALF_WIDTH } from '../core/track.ts';
@@ -182,7 +183,7 @@ function drawMirror(
   scene: Scene,
   camera: Camera,
 ): void {
-  gl.getDrawingBufferSize(size).multiplyScalar(WET_LOOK.scale).floor();
+  gl.getDrawingBufferSize(size).multiplyScalar(QUALITY_OF.mirrorScale).floor();
   if (m.target.width !== size.x || m.target.height !== size.y) m.target.setSize(size.x, size.y);
 
   camera.updateMatrixWorld();

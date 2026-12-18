@@ -25,6 +25,7 @@ import { MASTS, mastSpots } from '../core/scatter.ts';
 import { seededRandom } from '../core/sky.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
 import { show } from '../state/overture.ts';
+import { QUALITY_OF } from '../state/tier.ts';
 import { useShow } from './useShow.ts';
 
 const MAST_SPOTS = mastSpots();
@@ -320,17 +321,18 @@ export function Atmosphere() {
   return (
     <>
       <primitive object={air.cones} />
-      <primitive object={air.motes} />
+      {QUALITY_OF.motes && <primitive object={air.motes} />}
       <mesh geometry={air.spill.geometry} material={air.spill.material} renderOrder={2} />
-      {AIR.mist.heights.map((y) => (
-        <mesh
-          key={y}
-          position={[0, y, 0]}
-          geometry={air.mist.geometry}
-          material={air.mist.material}
-          renderOrder={1}
-        />
-      ))}
+      {QUALITY_OF.mist &&
+        AIR.mist.heights.map((y) => (
+          <mesh
+            key={y}
+            position={[0, y, 0]}
+            geometry={air.mist.geometry}
+            material={air.mist.material}
+            renderOrder={1}
+          />
+        ))}
     </>
   );
 }

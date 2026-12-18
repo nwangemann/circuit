@@ -39,6 +39,7 @@ import { clock, show } from '../state/overture.ts';
 import { useShow } from './useShow.ts';
 import { toGeometry } from './flatGeometry.ts';
 import { grassMaterial } from './grassMaterial.ts';
+import { QUALITY_OF } from '../state/tier.ts';
 
 /** The grass, 600 m square, centred on the origin. */
 const GRASS_SIZE = 600;
@@ -382,7 +383,7 @@ function makeVerge() {
 
 /** The grass of the lit look: patterned and wet, with the darker verge along the track. */
 function LitGrass() {
-  const material = useMemo(() => grassMaterial(), []);
+  const material = useMemo(() => grassMaterial(QUALITY_OF.grass === 'dew'), []);
   const verge = useMemo(() => makeVerge(), []);
   useEffect(
     () => () => {

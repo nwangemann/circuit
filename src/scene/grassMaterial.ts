@@ -88,7 +88,7 @@ function colour(key: keyof typeof PALETTE, w: number): Vector4 {
  * The grass of the lit look (`GRASS_LOOK`): three's Lambert material, so the scene's lights and
  * fog act on it as on everything else, with the pattern and the dew worked into its shader.
  */
-export function grassMaterial(): MeshLambertMaterial {
+export function grassMaterial(dew = true): MeshLambertMaterial {
   const { mow, mottle, sheen, glint } = GRASS_LOOK;
   // Each uniform packs a few numbers: `uMow` the stripes' direction over their width and their
   // depth; `uMottle` 1 / span, depth, 1 / fine span, fine depth; `uSheen` and `uGlint` a colour
@@ -106,7 +106,9 @@ export function grassMaterial(): MeshLambertMaterial {
     uSheen: { value: colour(sheen.colour, sheen.grazing) },
     uSheenFall: { value: [sheen.power, sheen.dry] },
     uGlint: { value: colour(glint.colour, glint.strength) },
-    uDrops: { value: new Vector4(1 / glint.cell, glint.share, glint.radius, glint.reach) },
+    uDrops: {
+      value: new Vector4(1 / glint.cell, glint.share, glint.radius, dew ? glint.reach : 0),
+    },
   };
   const material = new MeshLambertMaterial({ color: PALETTE.grass });
   material.onBeforeCompile = (shader) => {

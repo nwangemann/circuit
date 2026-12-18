@@ -15,6 +15,7 @@ import {
   wetMirror,
 } from './look.ts';
 import { CAR } from './car.ts';
+import { TIERS } from './quality.ts';
 import { trackLength } from './track.ts';
 
 describe('shoulder', () => {
@@ -57,6 +58,9 @@ describe('wetMirror', () => {
   it('lies between the tarmac and the paint', () => {
     expect(WET_LOOK.y).toBeGreaterThan(0.02);
     expect(WET_LOOK.y).toBeLessThan(0.03);
+  });
+  it("keeps the mirror's size as the high tier's", () => {
+    expect(WET_LOOK.scale).toBe(TIERS.high.mirrorScale);
   });
 });
 

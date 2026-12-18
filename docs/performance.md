@@ -67,7 +67,7 @@ The medians did not move by more than the run-to-run spread. Draw calls count bo
 
 ### The lit look's grass
 
-Taken on 2026-12-18 in the development server with `?look`, the camera held at three poses, with the patterned grass and with the flat green (`?grass=off`), turn about, three runs each. The grass is still one surface, so the cost is a little arithmetic for each of its pixels and one draw call for the band beside the track.
+Taken on 2026-12-18 in the development server with `?look`, the camera held at three poses, with the patterned grass and with the flat green (`?grass=off`, removed when the tiers came), turn about, three runs each. The grass is still one surface, so the cost is a little arithmetic for each of its pixels and one draw call for the band beside the track.
 
 | View                        | Frame work, median, flat | Patterned     | Draw calls, flat | Patterned |
 | --------------------------- | ------------------------ | ------------- | ---------------- | --------- |

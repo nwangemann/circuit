@@ -4,7 +4,7 @@ import { Suspense, lazy, useCallback, useEffect, useRef, useSyncExternalStore } 
 import { CHASE } from '../core/chase.ts';
 import { PALETTE } from '../core/palette.ts';
 import { FOG } from '../core/sky.ts';
-import { LOOK_ON } from '../state/look.ts';
+import { LIT, LOOK_ON } from '../state/look.ts';
 import type { Stick } from '../core/steering.ts';
 import {
   sceneVisibility,
@@ -48,6 +48,7 @@ function announceFirstFrames() {
 }
 
 /** The lit look under trial (`?look`): its own chunk, so the page as shipped does not carry it. */
+import { CameraHold } from './CameraHold.tsx';
 const Look = lazy(() => import('./Look.tsx'));
 
 /** `?perf` shows draw calls and frame times over the scene. */
@@ -107,7 +108,8 @@ export default function Scene({ stick }: { stick: Stick }) {
         <ContextWatch />
         <QualityGovernor />
         <CompileAhead />
-        {LOOK_ON && (
+        {LOOK_ON && <CameraHold />}
+        {LIT && (
           <Suspense>
             <Look />
           </Suspense>

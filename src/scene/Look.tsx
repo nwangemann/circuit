@@ -24,13 +24,6 @@ import { WetMirror } from './Wet.tsx';
 /** After everything else in the frame. A positive priority also hands the drawing to this. */
 const DRAW_PRIORITY = 1;
 
-/** After the camera director (−1), before the frame is drawn. */
-const HOLD_PRIORITY = -0.5;
-const HELD_CAMERA = (() => {
-  const v = new URLSearchParams(window.location.search).get('cam')?.split(',').map(Number);
-  return v?.length === 6 && v.every(Number.isFinite) ? v : null;
-})();
-
 const GRADE_VERTEX = /* glsl */ `
 varying vec2 vUv;
 void main() {
@@ -155,15 +148,6 @@ export default function Look() {
     const later = window.setTimeout(() => boostUnlit(scene), 1500);
     return () => window.clearTimeout(later);
   }, [scene]);
-
-  // For judging a frame the site's own camera never takes: `?cam=x,y,z,tx,ty,tz` holds the
-  // camera there, after the director has placed it.
-  useFrame(({ camera }) => {
-    if (!HELD_CAMERA) return;
-    const [x, y, z, tx, ty, tz] = HELD_CAMERA;
-    camera.position.set(x!, y!, z!);
-    camera.lookAt(tx!, ty!, tz!);
-  }, HOLD_PRIORITY);
 
   useFrame(({ gl, scene: s, camera }) => {
     resize(pipeline, gl, size);
