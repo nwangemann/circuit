@@ -622,7 +622,9 @@ export function towerSlabs(years: readonly string[]): TowerSlab[] {
  * lap's heading `at` of the way round, a quarter-turn on). `width` is its width, `letter` the
  * height of a capital and `lineGap` the space under a line, for at most `lines` lines; its
  * height is `lines` × (`letter` + `lineGap`). Names are set in `advance` metres a letter, with
- * `gap` letters between two on a line. Not solid: it is more than 8 m from the tarmac.
+ * `gap` letters between two on a line. `leaveOut` names the skill groups the wall does not carry
+ * (the languages: the wall shows the work, not the tools). Not solid: it is more than 8 m from
+ * the tarmac.
  */
 export const SKILL_WALL = {
   x: 46,
@@ -637,6 +639,7 @@ export const SKILL_WALL = {
   gap: 2,
   posts: 4,
   post: 0.3,
+  leaveOut: ['Languages and frameworks'],
 } as const;
 
 /** The wall's height, metres. */

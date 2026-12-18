@@ -13,9 +13,15 @@ import { box, mergeParts } from './mergeParts.ts';
 
 const SPOT = skillWallSpot();
 
-/** The wall's names: the skills in order, set in lines (`core/signs.ts`); too long or too many are left off. */
+/**
+ * The wall's names: the skills in order, less the groups `SKILL_WALL.leaveOut` names, set in lines
+ * (`core/signs.ts`); too long or too many are left off.
+ */
 const LINES = wallLines(
-  boardSkills(SKILLS, Infinity),
+  boardSkills(
+    SKILLS.filter((g) => !(SKILL_WALL.leaveOut as readonly string[]).includes(g.name)),
+    Infinity,
+  ),
   SKILL_WALL_COLUMNS,
   SKILL_WALL.gap,
   SKILL_WALL.lines,
