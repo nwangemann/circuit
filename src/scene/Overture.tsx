@@ -8,6 +8,7 @@ import { answer, clock, show } from '../state/overture.ts';
 import { currentPreview, setPreview } from '../state/preview.ts';
 import { currentRoute } from '../state/route.ts';
 import { drawnAt } from '../state/visibility.ts';
+import { Fireworks } from './Fireworks.tsx';
 import { Swarm } from './Swarm.tsx';
 
 /** Before the `Driver` (−2) and the camera (−1), which read what this writes. */
@@ -44,8 +45,9 @@ const HELD_PREVIEW = (() => {
 /** Whether the page was last told the show is playing (`data-show-playing` on the root). */
 let shown = false;
 
+/** Skipping goes to the very end: the volley's tail too, so no spark is left. */
 function skip() {
-  clock.time = OVERTURE.duration;
+  clock.time = OVERTURE.volley.to;
 }
 
 /**
@@ -55,8 +57,10 @@ function skip() {
  * the resume. Any key, press, touch or scroll skips to the end; with
  * reduced motion, or when the page opens anywhere else, the show starts at its end. Once it is
  * over, the destination pointed at on the title card lights its place (`previewAt`). Renders
- * the show's swarm (`Swarm.tsx`) while the show plays, and nothing once it has ended, or at all
- * when it never plays: the swarm's mesh and geometry go with it.
+ * the show's swarm (`Swarm.tsx`) while the show plays and its volley (`Fireworks.tsx`) until the
+ * last spark has faded, a little after the show proper: the clock runs on to `OVERTURE.volley.to`
+ * while the card already takes input. Nothing is rendered once they have ended, or at all when
+ * the show never plays: the meshes and their geometry go with them.
  */
 export function Overture() {
   const width = useThree((s) => s.size.width);
@@ -67,10 +71,13 @@ export function Overture() {
     () => currentRoute().space === 'landing' && !prefersReducedMotion(),
   );
   const swarmed = useRef(swarming);
+  // Whether the volley is mounted: until its last spark has faded, a little after the show.
+  const [sparking, setSparking] = useState(swarming);
+  const sparked = useRef(sparking);
 
   useEffect(() => {
     const plays = currentRoute().space === 'landing' && !prefersReducedMotion();
-    clock.time = plays ? (HELD_AT ?? 0) : OVERTURE.duration;
+    clock.time = plays ? (HELD_AT ?? 0) : OVERTURE.volley.to;
     clock.playing = plays;
     if (HELD_PREVIEW) setPreview(HELD_PREVIEW);
     if (!plays || HELD_AT !== null) return;
@@ -82,7 +89,9 @@ export function Overture() {
   }, []);
 
   useFrame((_, dt) => {
-    if (clock.playing) {
+    // After the show proper the clock runs on while sparks are still falling.
+    const tailing = sparked.current && !clock.playing;
+    if (clock.playing || tailing) {
       // Leaving the landing by a link ends the show too.
       if (currentRoute().space !== 'landing') skip();
       // Held at its start while the page hands over from the resume to the scene.
@@ -90,11 +99,15 @@ export function Overture() {
         clock.time += Math.min(dt, LONGEST_STEP);
       }
     }
-    if (clock.playing || !show.done) overtureAt(clock.time, rest, show);
+    if (clock.playing || tailing || !show.done) overtureAt(clock.time, rest, show);
     clock.playing = clock.playing && (!show.done || HELD_AT !== null);
     if (swarmed.current && !clock.playing) {
       swarmed.current = false;
       setSwarming(false);
+    }
+    if (sparked.current && !clock.playing && clock.time >= OVERTURE.volley.to) {
+      sparked.current = false;
+      setSparking(false);
     }
     // The page hides the corner's buttons, except the plain resume, while the show plays.
     if (shown !== clock.playing) {
@@ -103,7 +116,12 @@ export function Overture() {
     }
     if (!clock.playing) answerPreview(dt);
   }, SHOW_PRIORITY);
-  return swarming ? <Swarm /> : null;
+  return (
+    <>
+      {swarming && <Swarm />}
+      {sparking && <Fireworks />}
+    </>
+  );
 }
 
 /**

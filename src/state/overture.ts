@@ -12,7 +12,7 @@ import { LAP_ORDER } from './known.ts';
  */
 export const show = createOverture(MASTS.count, LAP_ORDER.length, BAY_COUNT);
 
-export const clock = { time: OVERTURE.duration as number, playing: false, previewing: false };
+export const clock = { time: OVERTURE.volley.to as number, playing: false, previewing: false };
 
 /**
  * The answer to a destination pointed at on the title card (`state/preview.ts`), once the show

@@ -42,6 +42,13 @@ export const OVERTURE = {
   /** The title card rises. */
   card: { from: 6.2, rise: 0.7 },
   /**
+   * The volley of sparks (`core/fireworks.ts`): the first shell goes up at `from`, so that it
+   * bursts as the lamps go out, and the sparks fall away until `to`, which is after `duration`:
+   * the card is in place and takes input while the last sparks fade, and the show's clock runs
+   * on to `to` without holding `done` back.
+   */
+  volley: { from: 5.8, to: 9 },
+  /**
    * The camera: it holds at `from`, looking at `lookFrom`, until `start`, then comes down one
    * curve and stops at the resting view at `settle`. `swing` bends the curve round the south of
    * the circuit; the last stretch comes in from `back` metres behind the resting view and `up`
@@ -89,6 +96,11 @@ export interface Overture {
   lamps: Float32Array;
   /** The title card: 0 hidden, 1 in place. */
   card: number;
+  /**
+   * How far through the volley the show is: 0 before the first shell goes up, 1 once the last spark has
+   * faded, over `OVERTURE.volley`. Unlike the rest, it runs on past `duration`, to `volley.to`.
+   */
+  volley: number;
   /** Where the camera is… */
   position: Triple;
   /** …and what it looks at. */
@@ -111,6 +123,7 @@ export function createOverture(masts: number, boards: number, bays: number, lamp
     garage: 0,
     lamps: new Float32Array(lamps),
     card: 0,
+    volley: 0,
     position: [0, 0, 0],
     target: [0, 0, 0],
     done: false,
@@ -152,12 +165,13 @@ function curve(a: number, b: number, c: number, d: number, u: number): number {
 
 /**
  * The show at `time` seconds, written into `out`. `rest` is the resting view the camera ends at.
- * Any time at or past `OVERTURE.duration` gives the end, which is how the show is skipped.
- * Allocates nothing.
+ * Any time at or past `OVERTURE.duration` gives the end (the volley of sparks alone runs on to
+ * `OVERTURE.volley.to`), and any time at or past that is how the show is skipped. Allocates
+ * nothing.
  */
 export function overtureAt(time: number, rest: Station, out: Overture): Overture {
   const t = Math.min(Math.max(time, 0), OVERTURE.duration);
-  const { pulse, name, swarm, bays, ring, lamps, card, camera } = OVERTURE;
+  const { pulse, name, swarm, bays, ring, lamps, card, camera, volley } = OVERTURE;
 
   out.pulse = ramp(t, pulse.from, pulse.to - pulse.from);
   out.pulseGlow = out.pulse > 0 ? 1 - ramp(t, pulse.to, pulse.fade) : 0;
@@ -177,6 +191,7 @@ export function overtureAt(time: number, rest: Station, out: Overture): Overture
     out.lamps[i] = t >= lamps.out ? lamps.rest : t >= lamps.from + i * lamps.gap ? 1 : 0;
   }
   out.card = ease(ramp(t, card.from, card.rise));
+  out.volley = ramp(time, volley.from, volley.to - volley.from);
 
   // The camera: one cubic curve from the high start to the resting view. The third control
   // point is behind and above the resting view, on the line it looks along, so the curve ends
@@ -242,6 +257,7 @@ export function previewAt(
   out.ring = 1;
   out.garage = 1;
   out.card = 1;
+  // `volley` is left alone: sparks still falling when a destination is pointed at keep falling.
   out.pulse = 1;
   out.pulseGlow = 0;
   out.pulseHold = 1;
