@@ -20,6 +20,7 @@ The first version of the site.
 - The paddock: six open bays in an arc, one per project pinned on GitHub, each with a small moving model of its project (a sun and planets, element tiles, a box of bubbles, a globe with a river, a constellation, a golf green, or a lit crate for a project with no model of its own) and its title on a board.
 - The control tower: a slim shaft with a glazed cabin, a slowly pulsing ring of light, a blinking aerial lamp and a "Contact" board.
 - Seven numbered lap boards round the circuit, one per career stop in order, so a lap ends at the current role, and skill boards along the straights.
+- A white line round each place's area (the garage's floor, the paddock pad and the tower's forecourt), where stopping opens the place.
 - Two painted arrows in front of the garage, one turning right off the apron and one on the main straight, show which way the lap is driven.
 - An arrival: the camera starts high over the garage and comes down to the first view in about two seconds.
 

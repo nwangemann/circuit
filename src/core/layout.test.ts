@@ -200,7 +200,7 @@ describe('the place boxes', () => {
   });
 
   it('are wholly on tarmac and clear of every solid thing', () => {
-    // The painted box and a margin round it, 2.8 m each way from its centre.
+    // The parking spot and a margin round it, 2.8 m each way from its centre.
     const reach = 2.8;
     for (const b of PLACE_BOXES) {
       for (const [dx, dz] of [

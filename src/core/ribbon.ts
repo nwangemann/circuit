@@ -133,55 +133,52 @@ export function faceUp(m: FlatMesh, triangle: number): number {
   return uz * vx - ux * vz;
 }
 
-/** A box to outline: its centre and the heading its long sides follow. */
+/** A pose on the ground: a point and a heading. */
 export interface Placed {
   x: number;
   z: number;
   heading: number;
 }
 
+/** A circle to outline: its centre and its radius. */
+export interface Ring {
+  x: number;
+  z: number;
+  r: number;
+}
+
+/** How many sides a painted ring has: more than a paved circle, since a line shows its corners. */
+export const RING_SEGMENTS = 96;
+
 /**
- * Painted outlines of rectangles `2 × halfAcross` wide and `2 × halfAlong` long, along each
- * box's heading, with lines `line` wide inside the edge, at height `y`: four strips per box, all
- * in one mesh. Heading 0 faces +Z and grows toward +X.
+ * Painted outlines of circles: a line `line` wide, its outer edge `inset` inside each circle, at
+ * height `y`, all in one mesh. Two vertices per step round each ring: the outer, then the inner.
  */
-export function boxOutlines(
-  boxes: readonly Placed[],
-  halfAcross: number,
-  halfAlong: number,
+export function ringOutlines(
+  rings: readonly Ring[],
+  inset: number,
   line: number,
   y: number,
 ): FlatMesh {
-  const positions = new Float32Array(boxes.length * 4 * 4 * 3);
-  const indices = new Uint32Array(boxes.length * 4 * 6);
-  // Each strip as [minAcross, maxAcross, minAlong, maxAlong] in the square's own frame.
-  const w = halfAcross;
-  const l = halfAlong;
-  const strips = [
-    [-w, w, l - line, l],
-    [-w, w, -l, -l + line],
-    [-w, -w + line, -l + line, l - line],
-    [w - line, w, -l + line, l - line],
-  ] as const;
+  const n = RING_SEGMENTS;
+  const positions = new Float32Array(rings.length * n * 2 * 3);
+  const indices = new Uint32Array(rings.length * n * 6);
   let v = 0;
   let k = 0;
-  for (const s of boxes) {
-    // Along is the heading, (sin h, cos h); across is the left of it, (cos h, −sin h).
-    const ax = Math.sin(s.heading);
-    const az = Math.cos(s.heading);
-    const cx = Math.cos(s.heading);
-    const cz = -Math.sin(s.heading);
-    for (const [a0, a1, l0, l1] of strips) {
-      const corner = (across: number, along: number) => {
-        positions.set([s.x + cx * across + ax * along, y, s.z + cz * across + az * along], v * 3);
-        v++;
-      };
-      const first = v;
-      corner(a0, l0);
-      corner(a1, l0);
-      corner(a1, l1);
-      corner(a0, l1);
-      indices.set([first, first + 2, first + 1, first, first + 3, first + 2], k);
+  for (const ring of rings) {
+    const outer = ring.r - inset;
+    const inner = outer - line;
+    const base = v;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2;
+      const c = Math.cos(a);
+      const s = Math.sin(a);
+      positions.set([ring.x + c * outer, y, ring.z + s * outer], v * 3);
+      positions.set([ring.x + c * inner, y, ring.z + s * inner], (v + 1) * 3);
+      v += 2;
+      const o0 = base + i * 2;
+      const o1 = base + ((i + 1) % n) * 2;
+      indices.set([o0, o0 + 1, o1 + 1, o0, o1 + 1, o1], k);
       k += 6;
     }
   }

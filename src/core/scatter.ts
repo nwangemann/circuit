@@ -98,7 +98,7 @@ function colliderDistance(c: Collider, x: number, z: number): number {
 function clearOfThings(x: number, z: number, margin: number): boolean {
   for (const shape of Object.values(PAVED)) if (pavedDistance(shape, x, z) < margin) return false;
   for (const c of COLLIDERS) if (colliderDistance(c, x, z) < margin) return false;
-  // A place box is 3 × 4.4; 2.2 is its half-length.
+  // A car parked in a place's box reaches about 2.2 m from its centre.
   for (const b of PLACE_BOXES) if (Math.hypot(x - b.x, z - b.z) < margin + 2.2) return false;
   return true;
 }

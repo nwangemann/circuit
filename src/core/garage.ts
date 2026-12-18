@@ -50,7 +50,29 @@ export const BEAMS = { z: [-4.5, -1.5, 1.5, 4.5], height: 0.35, depth: 0.3 } as 
 /** The centre lane on the floor: where the car stands and drives out. */
 export const LANE = { width: 3.4, line: 0.1 } as const;
 
-/** Walls, roof, liners, floor, beams and fascia: everything solid-looking that never moves. */
+/**
+ * The outline of the place area, painted on the floor: a white line this far inside the room's
+ * walls and its opening. Stopping anywhere on the floor opens Career.
+ */
+export const AREA_LINE = { inset: 0.2, line: 0.15 } as const;
+
+/** The four strips of the floor's outline: back, front, and the two sides between them. */
+function areaOutline(): BoxPart[] {
+  const { inset, line } = AREA_LINE;
+  const halfX = ROOM.halfX - inset;
+  const back = ROOM.backZ + inset;
+  const front = ROOM.frontZ - inset;
+  const sideDepth = front - back - 2 * line;
+  const midZ = (back + front) / 2;
+  return [
+    box([0, 0.05, back + line / 2], [2 * halfX, 0.012, line], 'kerbWhite'),
+    box([0, 0.05, front - line / 2], [2 * halfX, 0.012, line], 'kerbWhite'),
+    box([-halfX + line / 2, 0.05, midZ], [line, 0.012, sideDepth], 'kerbWhite'),
+    box([halfX - line / 2, 0.05, midZ], [line, 0.012, sideDepth], 'kerbWhite'),
+  ];
+}
+
+/** Walls, roof, liners, floor and its paint, beams and fascia: everything solid-looking that never moves. */
 export function shellBoxes(): BoxPart[] {
   const { halfX, backZ, high, liner } = ROOM;
   const wall = GARAGE.wall;
@@ -72,6 +94,7 @@ export function shellBoxes(): BoxPart[] {
     box([0, 0.045, midZ], [LANE.width, 0.01, roomDepth], 'tarmac'),
     box([-LANE.width / 2, 0.05, midZ], [LANE.line, 0.012, roomDepth], 'kerbWhite'),
     box([LANE.width / 2, 0.05, midZ], [LANE.line, 0.012, roomDepth], 'kerbWhite'),
+    ...areaOutline(),
     // Roof beams and the fascia over the opening.
     ...BEAMS.z.map((z) =>
       box([0, high - BEAMS.height / 2, z], [2 * halfX, BEAMS.height, BEAMS.depth], 'carDark'),

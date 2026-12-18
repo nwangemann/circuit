@@ -2,14 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { PAVED, type PavedShape } from './layout.ts';
 import {
   CIRCLE_SEGMENTS,
+  RING_SEGMENTS,
   arrowMesh,
   band,
-  boxOutlines,
   faceUp,
   joined,
   keepWhere,
   pavedMesh,
   ribbon,
+  ringOutlines,
   turnPath,
 } from './ribbon.ts';
 import { TRACK, TRACK_HALF_WIDTH, nearestOnTrack } from './track.ts';
@@ -90,30 +91,25 @@ describe('pavedMesh', () => {
   });
 });
 
-describe('boxOutlines', () => {
-  const boxes = [
-    { x: 0, z: 0, heading: 0 },
-    { x: 10, z: -4, heading: 0.7 },
+describe('ringOutlines', () => {
+  const rings = [
+    { x: 0, z: 0, r: 14 },
+    { x: 18, z: -28, r: 26 },
   ];
-  const m = boxOutlines(boxes, 1.5, 2.2, 0.15, 0.03);
+  const m = ringOutlines(rings, 0.3, 0.2, 0.03);
 
-  it('makes four strips per box, facing up', () => {
-    expect(m.indices.length).toBe(boxes.length * 4 * 6);
+  it('makes one closed band per ring, facing up', () => {
+    expect(m.indices.length).toBe(rings.length * RING_SEGMENTS * 6);
+    expect(Math.max(...m.indices)).toBe(m.positions.length / 3 - 1);
     expect(allUp(m)).toBe(true);
   });
 
-  it('keeps every corner on the edge band of its box, turned by its heading', () => {
+  it('keeps every vertex on the line: inside its circle by the inset, and no further than the line', () => {
     for (let v = 0; v < m.positions.length / 3; v++) {
-      const s = boxes[Math.floor(v / 16)]!;
-      const dx = m.positions[v * 3]! - s.x;
-      const dz = m.positions[v * 3 + 2]! - s.z;
-      const along = Math.sin(s.heading) * dx + Math.cos(s.heading) * dz;
-      const across = Math.cos(s.heading) * dx - Math.sin(s.heading) * dz;
-      expect(Math.abs(along)).toBeLessThanOrEqual(2.2 + 1e-5);
-      expect(Math.abs(across)).toBeLessThanOrEqual(1.5 + 1e-5);
-      // On the line band: within 0.15 of one of the four edges.
-      const fromEdge = Math.min(2.2 - Math.abs(along), 1.5 - Math.abs(across));
-      expect(fromEdge).toBeLessThanOrEqual(0.15 + 1e-5);
+      const ring = rings[Math.floor(v / (RING_SEGMENTS * 2))]!;
+      const d = Math.hypot(m.positions[v * 3]! - ring.x, m.positions[v * 3 + 2]! - ring.z);
+      expect(d).toBeCloseTo(v % 2 === 0 ? ring.r - 0.3 : ring.r - 0.5, 4);
+      expect(m.positions[v * 3 + 1]).toBeCloseTo(0.03);
     }
   });
 });

@@ -6,17 +6,17 @@ import {
   GANTRY,
   GRID_POSE,
   PAVED,
-  PLACE_BOXES,
+  PLACE_AREAS,
   TRACK_ARROW_PATH,
 } from '../core/layout.ts';
 import { PALETTE } from '../core/palette.ts';
 import {
   arrowMesh,
   band,
-  boxOutlines,
   joined,
   pavedMesh,
   ribbon,
+  ringOutlines,
   turnPath,
   type FlatMesh,
 } from '../core/ribbon.ts';
@@ -45,11 +45,17 @@ const EDGE_LINE = { width: 0.2, inset: 0.3 } as const;
 const START_LINE = { across: 11, along: 0.6, squaresAcross: 22, squaresAlong: 2 } as const;
 
 /**
- * The painted box at each place: a white outline 0.15 wide, 3 across and 4.4 long along the
- * parked heading, round a car 1.9 × 3.6. Narrower than the parking zone, so the six bay boxes,
- * 5.8 m apart, stand clear of each other.
+ * The outline of a round place area (the paddock pad, the tower's forecourt): a white line the
+ * width of the track's edge lines, the same way in from the area's edge. The garage paints its
+ * own floor.
  */
-const PLACE_BOX = { halfAcross: 1.5, halfAlong: 2.2, line: 0.15 } as const;
+const AREA_LINE = EDGE_LINE;
+
+/** The outlines of the round place areas. */
+function areaOutlines(): FlatMesh {
+  const rings = PLACE_AREAS.map((a) => a.shape).filter((s) => s.kind === 'circle');
+  return ringOutlines(rings, AREA_LINE.inset, AREA_LINE.width, PAINT_Y);
+}
 
 /**
  * The grid slot: a white bracket round the front of the car on the grid. A bar across, just
@@ -79,18 +85,7 @@ function makeGround() {
   return {
     track: toGeometry(ribbon(TRACK, TRACK_HALF_WIDTH, TRACK_Y)),
     paved: toGeometry(pavedMesh(Object.values(PAVED), PAVED_Y)),
-    lines: toGeometry(
-      joined(
-        joined(edgeLines(), directionArrows()),
-        boxOutlines(
-          PLACE_BOXES,
-          PLACE_BOX.halfAcross,
-          PLACE_BOX.halfAlong,
-          PLACE_BOX.line,
-          PAINT_Y,
-        ),
-      ),
-    ),
+    lines: toGeometry(joined(joined(edgeLines(), directionArrows()), areaOutlines())),
   };
 }
 
@@ -160,7 +155,7 @@ function StartAndGrid() {
 /**
  * The ground: grass, the tarmac ribbon round the lap, and the paved shapes beside it (the apron,
  * the paddock pad, the tower pad and their links), in flat colours; and the paint on it: white
- * edge lines round the lap, a box at every place and the two direction arrows that show which
+ * edge lines round the lap, the outline of each round place area and the two direction arrows that show which
  * way the lap is driven as the car leaves the garage (one mesh together), the chequered start
  * line at the gantry and the grid slot.
  */

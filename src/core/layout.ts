@@ -262,7 +262,7 @@ export interface PlaceBox {
 }
 
 /**
- * Every place's painted box: inside the garage facing out of its opening, in the middle of the
+ * Every place's parking spot (its box; nothing is painted there): inside the garage facing out of its opening, in the middle of the
  * paddock, in front of each of the six bays facing the middle, and in front of the tower facing
  * away from it.
  */

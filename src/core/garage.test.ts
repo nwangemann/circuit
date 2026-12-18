@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { PROFILE } from '../content/resume.ts';
 import {
+  AREA_LINE,
   BEAMS,
   LAMPS,
   PROP_CLEAR,
@@ -18,7 +19,16 @@ import {
   shellBoxes,
 } from './garage.ts';
 import { signHeight, signLines, signWidth } from './glyphs.ts';
-import { FASCIA, GARAGE, NAME_WALL, PLACE_BOXES, SIGN, SOLIDS, START_POSE } from './layout.ts';
+import {
+  FASCIA,
+  GARAGE,
+  NAME_WALL,
+  PLACE_BOXES,
+  SIGN,
+  SOLIDS,
+  START_POSE,
+  areaIndexAt,
+} from './layout.ts';
 import { PALETTE } from './palette.ts';
 
 describe('the garage frame', () => {
@@ -55,6 +65,31 @@ describe('the shell', () => {
       const narrow = b.size[0] < 1;
       if (front && low && !narrow) expect(b.size[1], b.colour).toBeLessThan(0.1);
     }
+  });
+
+  it('paints the outline of the place area on the floor, inside the walls and the opening', () => {
+    const strips = shellBoxes().filter(
+      (b) => b.colour === 'kerbWhite' && Math.min(b.size[0], b.size[2]) === AREA_LINE.line,
+    );
+    expect(strips).toHaveLength(4);
+    const reach = { x: 0, back: 0, front: 0 };
+    for (const b of strips) {
+      // On top of the floor, and every corner in Career's area.
+      expect(b.at[1] - b.size[1] / 2).toBeGreaterThan(0.04);
+      for (const sx of [-1, 1]) {
+        for (const sz of [-1, 1]) {
+          const x = b.at[0] + (sx * b.size[0]) / 2;
+          const z = b.at[2] + (sz * b.size[2]) / 2;
+          expect(areaIndexAt(...garageToWorld(x, z))).toBe(0);
+          reach.x = Math.max(reach.x, Math.abs(x));
+          reach.back = Math.min(reach.back, z);
+          reach.front = Math.max(reach.front, z);
+        }
+      }
+    }
+    expect(reach.x).toBeCloseTo(ROOM.halfX - AREA_LINE.inset);
+    expect(reach.back).toBeCloseTo(ROOM.backZ + AREA_LINE.inset);
+    expect(reach.front).toBeCloseTo(ROOM.frontZ - AREA_LINE.inset);
   });
 
   it('uses palette colours only', () => {
