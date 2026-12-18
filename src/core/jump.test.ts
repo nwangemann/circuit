@@ -12,7 +12,7 @@ import {
   stepJump,
   type Ramp,
 } from './jump.ts';
-import { GRID_POSE, JUMP_RAMP, WORLD, surfaceAt } from './layout.ts';
+import { GRID_POSE, JUMP_RAMPS, WORLD, surfaceAt } from './layout.ts';
 import { advance, createSim, heightForRender, placeSim } from './sim.ts';
 import { poseAt, trackLength } from './track.ts';
 
@@ -138,7 +138,7 @@ describe('the jump', () => {
 
 /** Drives the test driver for `seconds` from the grid, with the ramp in. */
 function lapWithRamp(seconds: number, jumpOn: boolean) {
-  const sim = createSim(WORLD, surfaceAt, GRID_POSE, JUMP_RAMP);
+  const sim = createSim(WORLD, surfaceAt, GRID_POSE, JUMP_RAMPS);
   sim.jumpOn = jumpOn;
   const input: CarInput = { throttle: 0, steer: 0 };
   let air = 0;
@@ -165,21 +165,25 @@ function lapWithRamp(seconds: number, jumpOn: boolean) {
 }
 
 describe('the jump on the lap', () => {
-  it('stands on a straight piece of road, with the flight over before the last corner', () => {
+  it('puts every ramp on a straight piece of road, with the flight over before the road bends', () => {
     const pose = { x: 0, z: 0, heading: 0 };
-    const at = (d: number) => poseAt(JUMP_RAMP.lip + d, pose).heading;
-    const lip = at(0);
     const reach = CAR.maxSpeed * airTime(CAR.maxSpeed);
-    // The road turns less than 9° over the ramp and less than 17° over the longest flight.
-    expect(Math.abs(at(-JUMP.rise) - lip)).toBeLessThan(0.16);
-    expect(Math.abs(at(reach) - lip)).toBeLessThan(0.3);
-    expect(JUMP_RAMP.lapLength).toBe(trackLength);
+    expect(JUMP_RAMPS.length).toBeGreaterThan(0);
+    for (const ramp of JUMP_RAMPS) {
+      const at = (d: number) => poseAt(ramp.lip + d, pose).heading;
+      const lip = at(0);
+      // The road turns less than 9° over the ramp and less than 17° over the longest flight.
+      expect(Math.abs(at(-JUMP.rise) - lip)).toBeLessThan(0.16);
+      expect(Math.abs(at(reach) - lip)).toBeLessThan(0.3);
+      expect(ramp.lapLength).toBe(trackLength);
+    }
   });
 
   it('is taken flat out on a lap that stays on the tarmac, with no steering or drive in the air', () => {
     const { air, worst, grass, turnedInAir, slowedInAir, highest } = lapWithRamp(30, true);
-    expect(air).toBeGreaterThan(0.6);
-    expect(air).toBeLessThan(0.85);
+    // One flight at top speed lasts about 0.72 s.
+    expect(air).toBeGreaterThan(0.6 * JUMP_RAMPS.length);
+    expect(air).toBeLessThan(0.85 * JUMP_RAMPS.length);
     expect(highest).toBeGreaterThan(1);
     expect(worst).toBeLessThan(3.5);
     expect(grass).toBe(0);
@@ -195,7 +199,7 @@ describe('the jump on the lap', () => {
   });
 
   it('draws the height between steps, and forgets a flight when the car is placed', () => {
-    const sim = createSim(WORLD, surfaceAt, GRID_POSE, JUMP_RAMP);
+    const sim = createSim(WORLD, surfaceAt, GRID_POSE, JUMP_RAMPS);
     const input: CarInput = { throttle: 0, steer: 0 };
     for (let i = 0; i < 120 * 30 && !sim.jump.airborne; i++) {
       followTrack(sim.state, 1, input);

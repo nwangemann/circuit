@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { CAREER } from '../src/content/resume.ts';
-import { BOOST_STRIP, JUMP_RAMP } from '../src/core/layout.ts';
+import { BOOST_STRIP, JUMP_RAMPS } from '../src/core/layout.ts';
 import { poseAt } from '../src/core/track.ts';
 
 /** Parking in the garage opens Career at the current role. */
@@ -128,7 +128,7 @@ test('under reduced motion the lap still draws, with the ramp and the boost stri
   });
   page.on('pageerror', (e) => problems.push(e.message));
   const frames = async () => Number(await page.locator('output.perf').getAttribute('data-frames'));
-  for (const along of [JUMP_RAMP.lip - 6, BOOST_STRIP.from + 10]) {
+  for (const along of [...JUMP_RAMPS.map((ramp) => ramp.lip - 6), BOOST_STRIP.from + 10]) {
     const at = poseAt(along, { x: 0, z: 0, heading: 0 });
     const cam = [at.x, 25, at.z, at.x, 0, at.z].map((n) => n.toFixed(2)).join(',');
     await page.goto(`/?perf&quality=off&cam=${cam}#/drive`);

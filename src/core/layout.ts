@@ -473,12 +473,12 @@ export function finSpots(): FinSpot[] {
  * loop. Its lip is at `at` of the lap, where the straight still has room for the flight and the
  * landing before the last corner begins.
  */
-export const JUMP_AT = 0.81;
-export const JUMP_RAMP: Readonly<Ramp> = {
-  lip: JUMP_AT * trackLength,
+export const JUMP_ATS: readonly number[] = [0.81];
+export const JUMP_RAMPS: readonly Readonly<Ramp>[] = JUMP_ATS.map((at) => ({
+  lip: at * trackLength,
   halfWidth: TRACK_HALF_WIDTH,
   lapLength: trackLength,
-};
+}));
 
 /**
  * The boost strip (`BOOST` in `core/car.ts`): the road's whole width for `length` metres from

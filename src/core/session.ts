@@ -2,7 +2,7 @@ import { wrapAngle, type CarInput } from './car.ts';
 import { stepSpring, type Spring } from './damp.ts';
 import {
   GRID_POSE,
-  JUMP_RAMP,
+  JUMP_RAMPS,
   LEAVE,
   PLACE_BOXES,
   START_POSE,
@@ -118,7 +118,7 @@ const spring = (): Spring => ({ value: 0, velocity: 0 });
 
 export function createSession(): Session {
   return {
-    sim: createSim(WORLD, surfaceAt, START_POSE, JUMP_RAMP, BOOST_STRIP),
+    sim: createSim(WORLD, surfaceAt, START_POSE, JUMP_RAMPS, BOOST_STRIP),
     started: false,
     visiting: -1,
     disarmed: CAREER_AREA,

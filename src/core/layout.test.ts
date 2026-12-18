@@ -72,7 +72,7 @@ import {
   ARROW,
   TRACK_ARROW_PATH,
   BOOST_STRIP,
-  JUMP_RAMP,
+  JUMP_RAMPS,
   YEAR_MARKS,
   yearMarkSize,
   yearMarkSpots,
@@ -1356,7 +1356,7 @@ describe('the year marks', () => {
       [grid - 3, grid + 3],
       [arrow - 3, arrow + 3],
       [BOOST_STRIP.from, BOOST_STRIP.from + BOOST_STRIP.length],
-      [JUMP_RAMP.lip - 5, JUMP_RAMP.lip + 1],
+      ...JUMP_RAMPS.map((ramp) => [ramp.lip - 5, ramp.lip + 1.5] as const),
     ] as const;
     const { length } = yearMarkSize();
     for (const mark of marks) {
@@ -1589,6 +1589,56 @@ describe('the skill wall', () => {
         expect(n.letters).toBe(n.name.length);
         expect(n.column).toBeGreaterThanOrEqual(0);
         expect(n.column + n.letters).toBeLessThanOrEqual(SKILL_WALL_COLUMNS + 1e-9);
+      }
+    }
+  });
+});
+
+/** The stretch of the lap a ramp covers: its slope and its back. */
+const reach = (ramp: { lip: number }) => [ramp.lip - 5, ramp.lip + 1.5] as const;
+
+describe('the ramps', () => {
+  const near = { index: 0, distance: 0, along: 0 };
+  const years = CAREER.map((stop) => stop.start.slice(0, 4));
+  const { length } = yearMarkSize();
+
+  it('keeps every ramp 12 m from the start line, the grid, the boost strip, the tunnel, the monogram eye and the year marks', () => {
+    const grid = nearestOnTrack(GRID_POSE.x, GRID_POSE.z, near).along;
+    const keep = [
+      [0, 0.6],
+      [grid - 3, grid + 3],
+      [BOOST_STRIP.from, BOOST_STRIP.from + BOOST_STRIP.length],
+      [TUNNEL.from * trackLength, TUNNEL.to * trackLength],
+      [MONOGRAM_WORK.at * trackLength, MONOGRAM_WORK.at * trackLength],
+      ...yearMarkSpots(years).map((mark) => [mark.from, mark.from + length] as const),
+    ] as const;
+    for (const ramp of JUMP_RAMPS) {
+      const [a, b] = reach(ramp);
+      for (const [from, to] of keep) expect(gapBetween(a, b, from, to)).toBeGreaterThanOrEqual(12);
+    }
+  });
+
+  it('keeps every ramp out of the landing frame, and apart from the other ramps by a flight and its landing', () => {
+    const pose = { x: 0, z: 0, heading: 0 };
+    for (const ramp of JUMP_RAMPS) {
+      poseAt(ramp.lip, pose);
+      for (const aspect of [0.46, 0.6, 1.3, 1.78]) {
+        const station = landingStation({ aspect });
+        for (const z of [-5, 1.5]) {
+          for (const side of [-5.5, 5.5]) {
+            const x = pose.x + Math.cos(pose.heading) * side + Math.sin(pose.heading) * z;
+            const y = pose.z - Math.sin(pose.heading) * side + Math.cos(pose.heading) * z;
+            const p = projectPoint(station.position, station.target, 50, aspect, [x, 0.2, y]);
+            expect(p.ahead && Math.abs(p.x) < 1 && Math.abs(p.y) < 1).toBe(false);
+          }
+        }
+      }
+    }
+    for (const [i, a] of JUMP_RAMPS.entries()) {
+      for (const b of JUMP_RAMPS.slice(i + 1)) {
+        const [a0, a1] = reach(a);
+        const [b0, b1] = reach(b);
+        expect(gapBetween(a0, a1, b0, b1)).toBeGreaterThan(40);
       }
     }
   });

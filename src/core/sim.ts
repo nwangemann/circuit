@@ -13,7 +13,7 @@ import {
   type Surface,
   type World,
 } from './car.ts';
-import { createJump, resetJump, stepJump, type Jump, type Ramp } from './jump.ts';
+import { createJump, fromLip, resetJump, stepJump, type Jump, type Ramp } from './jump.ts';
 import type { TrackNearest } from './track.ts';
 
 /**
@@ -45,7 +45,9 @@ export interface Sim {
   nearest: TrackNearest;
   /** The surface under `state`, which the next step drives on. */
   surface: Surface;
-  /** The ramp on the lap, if there is one. */
+  /** The ramps on the lap, if any. */
+  ramps: readonly Readonly<Ramp>[];
+  /** The ramp the car is on or in flight from: the nearest one, and the one that launched it while it is in the air. */
   ramp: Readonly<Ramp> | null;
   /** Whether the ramp throws the car. Off (reduced motion), the ramp is flat paint. */
   jumpOn: boolean;
@@ -85,7 +87,7 @@ export function createSim(
   world: World,
   surfaceAt: SurfaceAt,
   start: Readonly<Pose>,
-  ramp: Readonly<Ramp> | null = null,
+  ramps: readonly Readonly<Ramp>[] = [],
   strip: Readonly<Strip> | null = null,
 ): Sim {
   const state: CarState = { x: start.x, z: start.z, heading: start.heading, speed: 0, steer: 0 };
@@ -99,7 +101,8 @@ export function createSim(
     contact: createContact(),
     nearest,
     surface: surfaceAt(state.x, state.z, nearest),
-    ramp,
+    ramps,
+    ramp: ramps[0] ?? null,
     jumpOn: true,
     jump: createJump(),
     previousY: 0,
@@ -128,6 +131,20 @@ export function placeSim(sim: Sim, pose: Readonly<Pose>): void {
 }
 
 const stepContact = createContact();
+
+/** The ramp whose lip is nearest `along`, the short way round the lap. */
+function nearestRamp(ramps: readonly Readonly<Ramp>[], along: number): Readonly<Ramp> {
+  let best = ramps[0]!;
+  let bestGap = Math.abs(fromLip(along, best));
+  for (let i = 1; i < ramps.length; i++) {
+    const gap = Math.abs(fromLip(along, ramps[i]!));
+    if (gap < bestGap) {
+      best = ramps[i]!;
+      bestGap = gap;
+    }
+  }
+  return best;
+}
 
 /** What the driver can do in the air: nothing. */
 const NO_INPUT: Readonly<CarInput> = { throttle: 0, steer: 0 };
@@ -165,9 +182,11 @@ export function advance(sim: Sim, input: Readonly<CarInput>, frameDt: number): n
     if (sim.jump.airborne) stepInAir(sim);
     else stepCar(sim.state, input, STEP, sim.surface, sim.world, stepContact, tarmacTop(sim.boost));
     sim.surface = sim.surfaceAt(sim.state.x, sim.state.z, sim.nearest);
-    if (sim.ramp && sim.jumpOn) {
+    if (sim.ramps.length > 0 && sim.jumpOn) {
       const { along, distance } = sim.nearest;
-      stepJump(sim.jump, sim.ramp, alongBefore, along, distance, sim.state.speed, STEP);
+      if (!sim.jump.airborne) sim.ramp = nearestRamp(sim.ramps, along);
+      // `ramp` is set whenever `ramps` is not empty.
+      stepJump(sim.jump, sim.ramp!, alongBefore, along, distance, sim.state.speed, STEP);
     } else if (sim.jump.y !== 0 || sim.jump.airborne) resetJump(sim.jump);
     // Driving forward over the strip fills the boost; anywhere else it runs down.
     const filling =
