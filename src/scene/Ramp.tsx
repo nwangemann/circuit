@@ -1,10 +1,11 @@
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
-import { BufferGeometry, Color, Float32BufferAttribute, type Mesh } from 'three';
+import { type BufferGeometry, Color, type Mesh } from 'three';
 import { JUMP } from '../core/jump.ts';
 import { JUMP_AT, JUMP_RAMP } from '../core/layout.ts';
 import { PALETTE } from '../core/palette.ts';
 import { poseAt } from '../core/track.ts';
+import { arrowheads, fromTriangles, patch } from './roadPaint.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
 import { clock, show as opening } from '../state/overture.ts';
 
@@ -33,24 +34,7 @@ function heightAt(z: number, flat: boolean): number {
   return JUMP.height * (z <= 0 ? 1 + z / JUMP.rise : 1 - z / JUMP.fall);
 }
 
-/** A flat-shaded geometry from corner points, three to a triangle. */
-function fromTriangles(points: number[]): BufferGeometry {
-  const geometry = new BufferGeometry();
-  geometry.setAttribute('position', new Float32BufferAttribute(points, 3));
-  geometry.computeVertexNormals();
-  return geometry;
-}
-
-/**
- * Adds a four-sided patch lying on the ramp, facing up. Its `[x, z]` corners go round from +X
- * toward −X by way of larger z.
- */
-function patch(points: number[], corners: [number, number][], flat: boolean, above: number): void {
-  for (const i of [0, 2, 1, 0, 3, 2]) {
-    const [x, z] = corners[i]!;
-    points.push(x, heightAt(z, flat) + above, z);
-  }
-}
+const slope = (z: number): number => heightAt(z, false);
 
 /** The wedge: the slope up to the lip, the back, and the two sides. */
 function wedgeGeometry(): BufferGeometry {
@@ -64,8 +48,7 @@ function wedgeGeometry(): BufferGeometry {
       [-w, 0],
       [-w, -JUMP.rise],
     ],
-    false,
-    0,
+    slope,
   );
   patch(
     points,
@@ -75,8 +58,7 @@ function wedgeGeometry(): BufferGeometry {
       [-w, JUMP.fall],
       [-w, 0],
     ],
-    false,
-    0,
+    slope,
   );
   for (const side of [1, -1]) {
     const x = side * w;
@@ -91,20 +73,8 @@ function wedgeGeometry(): BufferGeometry {
 /** The paint, lying on the slope, or on the flat road when `flat`. */
 function paintGeometry(flat: boolean): BufferGeometry {
   const points: number[] = [];
-  const half = PAINT.width / 2;
-  for (const before of PAINT.at) {
-    const ends = -before;
-    const tip = ends + PAINT.lead;
-    for (const side of [1, -1]) {
-      const arm: [number, number][] = [
-        [side * half, ends],
-        [side * half, ends + PAINT.arm],
-        [0, tip + PAINT.arm],
-        [0, tip],
-      ];
-      patch(points, side > 0 ? arm : arm.toReversed(), flat, PAINT.above);
-    }
-  }
+  const y = (z: number): number => heightAt(z, flat) + PAINT.above;
+  arrowheads(points, { ...PAINT, at: PAINT.at.map((before) => -before) }, y);
   const w = JUMP_RAMP.halfWidth - PAINT.inset;
   patch(
     points,
@@ -114,8 +84,7 @@ function paintGeometry(flat: boolean): BufferGeometry {
       [-w, 0],
       [-w, -PAINT.lip],
     ],
-    flat,
-    PAINT.above,
+    y,
   );
   return fromTriangles(points);
 }

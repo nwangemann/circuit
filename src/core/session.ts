@@ -7,6 +7,7 @@ import {
   PLACE_BOXES,
   START_POSE,
   WORLD,
+  BOOST_STRIP,
   areaIndexAt,
   areaOfBox,
   boxIndexFor,
@@ -53,7 +54,7 @@ export interface SessionContext {
   known: Known;
   /** Reduced motion: the valet places the car instead of gliding it, and the ramp is flat. */
   reduced: boolean;
-  /** False when the ramp is not in the scene; taken as true when left out. */
+  /** False when the ramp and the boost strip are not in the scene; taken as true when left out. */
   ramp?: boolean;
 }
 
@@ -117,7 +118,7 @@ const spring = (): Spring => ({ value: 0, velocity: 0 });
 
 export function createSession(): Session {
   return {
-    sim: createSim(WORLD, surfaceAt, START_POSE, JUMP_RAMP),
+    sim: createSim(WORLD, surfaceAt, START_POSE, JUMP_RAMP, BOOST_STRIP),
     started: false,
     visiting: -1,
     disarmed: CAREER_AREA,
@@ -338,6 +339,7 @@ export function stepSession(
 ): SessionEvent {
   const index = boxIndexFor(route, ctx.known);
   session.sim.jumpOn = !ctx.reduced && ctx.ramp !== false;
+  session.sim.stripOn = ctx.ramp !== false;
   const event =
     route.space === 'landing'
       ? stepLanding(session, input, dt)

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { CAR, type CarInput } from './car.ts';
+import { BOOST, CAR, type CarInput } from './car.ts';
 import { aheadFor, followTrack, steerToward } from './driver.ts';
-import { GRID_POSE, WORLD, surfaceAt } from './layout.ts';
+import { BOOST_STRIP, GRID_POSE, JUMP_RAMP, WORLD, surfaceAt } from './layout.ts';
 import { advance, createSim } from './sim.ts';
 import { nearestOnTrack, trackLength } from './track.ts';
 
@@ -68,5 +68,41 @@ describe('drivability', () => {
     const { time, worst } = lap(0.5);
     expect(time).toBeLessThan(120);
     expect(worst).toBeLessThan(3.5);
+  });
+
+  it('takes the boost and the jump flat out, makes every corner after them and is quicker for it', () => {
+    const sim = createSim(WORLD, surfaceAt, GRID_POSE, JUMP_RAMP, BOOST_STRIP);
+    const input: CarInput = { throttle: 0, steer: 0 };
+    const step = 1 / CAR.stepHz;
+    let top = 0;
+    let worst = 0;
+    let offTarmac = 0;
+    let lines = 0;
+    let last = sim.nearest.along;
+    let started = 0;
+    let lapTime = 0;
+    let afterBoost = 0;
+    for (let time = 0; time < 60 && lines < 2; time += step) {
+      followTrack(sim.state, 1, input);
+      advance(sim, input, step);
+      if (sim.nearest.along < last - trackLength / 2) {
+        lines++;
+        if (lines === 1) started = time;
+        else lapTime = time - started;
+      }
+      last = sim.nearest.along;
+      if (lines !== 1) continue;
+      top = Math.max(top, sim.state.speed);
+      worst = Math.max(worst, sim.nearest.distance);
+      if (sim.surface === 'grass') offTarmac++;
+      if (!afterBoost && last >= 0.55 * trackLength) afterBoost = sim.state.speed;
+    }
+    expect(top).toBeCloseTo(CAR.maxSpeed * BOOST.top, 1);
+    expect(worst).toBeLessThan(3.5);
+    expect(offTarmac).toBe(0);
+    // The boost is spent, and its speed gone, half way round the lap.
+    expect(afterBoost).toBeCloseTo(CAR.maxSpeed, 1);
+    expect(lapTime).toBeGreaterThan(20.5);
+    expect(lapTime).toBeLessThan(22.4);
   });
 });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CAR } from './car.ts';
-import { CHASE, createChase, stepChase, type Chase } from './chase.ts';
+import { CHASE, chaseFov, createChase, stepChase, type Chase } from './chase.ts';
 import { GRID_POSE, SIGN } from './layout.ts';
 
 const at = (x: number, z: number, heading: number, speed = 0) => ({ x, z, heading, speed });
@@ -134,5 +134,16 @@ describe('chase camera', () => {
     // The car's roof, 1.2 m over its wheels, is still inside the view at the top of the arc.
     const roof = project(up, 16 / 9, 0, 1.3 + 1.2, 0);
     expect(Math.abs(roof.y)).toBeLessThan(0.8);
+  });
+
+  it('widens a little under a boost, comes back after, and holds still under reduced motion', () => {
+    let fov: number = CHASE.fovDeg;
+    for (let i = 0; i < 120; i++) fov = chaseFov(fov, 1, DT, false);
+    expect(fov).toBeCloseTo(CHASE.fovDeg + CHASE.boostFov, 1);
+    const first = chaseFov(CHASE.fovDeg, 1, DT, false);
+    expect(first - CHASE.fovDeg).toBeLessThan(0.5);
+    for (let i = 0; i < 120; i++) fov = chaseFov(fov, 0, DT, false);
+    expect(fov).toBeCloseTo(CHASE.fovDeg, 1);
+    expect(chaseFov(CHASE.fovDeg + 3, 1, DT, true)).toBe(CHASE.fovDeg);
   });
 });

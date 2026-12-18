@@ -1,5 +1,5 @@
 import type { AnamorphSetup } from './anamorph.ts';
-import type { Collider, Surface, World } from './car.ts';
+import type { Collider, Strip, Surface, World } from './car.ts';
 import type { Ramp } from './jump.ts';
 import { CHASE } from './chase.ts';
 import type { Known, Route, Space } from './route.ts';
@@ -440,6 +440,19 @@ export function finSpots(): FinSpot[] {
 export const JUMP_AT = 0.81;
 export const JUMP_RAMP: Readonly<Ramp> = {
   lip: JUMP_AT * trackLength,
+  halfWidth: TRACK_HALF_WIDTH,
+  lapLength: trackLength,
+};
+
+/**
+ * The boost strip (`BOOST` in `core/car.ts`): the road's whole width for `length` metres from
+ * `at` of the lap, at the start of the top straight, so the boost is spent along it and is over
+ * before the monogram lines up at the straight's end.
+ */
+export const BOOST_AT = { at: 0.235, length: 6 } as const;
+export const BOOST_STRIP: Readonly<Strip> = {
+  from: BOOST_AT.at * trackLength,
+  length: BOOST_AT.length,
   halfWidth: TRACK_HALF_WIDTH,
   lapLength: trackLength,
 };

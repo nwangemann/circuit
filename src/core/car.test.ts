@@ -1,11 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import {
+  BOOST,
   CAR,
+  boostLevel,
   createContact,
+  onStrip,
   stepCar,
+  tarmacTop,
   wrapAngle,
   type CarInput,
   type CarState,
+  type Strip,
   type World,
 } from './car.ts';
 
@@ -362,5 +367,54 @@ describe('solid things', () => {
     stepCar(s, input, DT, 'tarmac', WALLED);
     expect(input).toEqual({ throttle: 1, steer: 0.5 });
     expect(s.z).toBeGreaterThan(0);
+  });
+});
+
+describe('the boost', () => {
+  const STRIP: Strip = { from: 395, length: 6, halfWidth: 5, lapLength: 400 };
+
+  it('knows its strip, across the start line too, and only as wide as it is', () => {
+    expect(onStrip(396, 0, STRIP)).toBe(true);
+    expect(onStrip(0.5, 4.9, STRIP)).toBe(true);
+    expect(onStrip(1.5, 0, STRIP)).toBe(false);
+    expect(onStrip(394, 0, STRIP)).toBe(false);
+    expect(onStrip(396, 5.1, STRIP)).toBe(false);
+  });
+
+  it('lifts the tarmac limit by about 30% while there is boost in hand', () => {
+    expect(tarmacTop(0)).toBe(CAR.maxSpeed);
+    expect(tarmacTop(0.01)).toBeCloseTo(CAR.maxSpeed * BOOST.top);
+    expect(BOOST.top).toBeGreaterThan(1.2);
+    expect(BOOST.top).toBeLessThan(1.4);
+  });
+
+  it('shows in full until its last half second, then lets go', () => {
+    expect(boostLevel(BOOST.seconds)).toBe(1);
+    expect(boostLevel(BOOST.fade / 2)).toBeCloseTo(0.5);
+    expect(boostLevel(0)).toBe(0);
+  });
+
+  it('lets the car pass its top speed under the lifted limit, and no further', () => {
+    const state: CarState = { x: 0, z: 0, heading: 0, speed: CAR.maxSpeed, steer: 0 };
+    const input = { throttle: 1, steer: 0 };
+    const dt = 1 / CAR.stepHz;
+    for (let i = 0; i < CAR.stepHz * 2; i++) {
+      stepCar(state, input, dt, 'tarmac', OPEN, undefined, tarmacTop(1));
+    }
+    expect(state.speed).toBeCloseTo(CAR.maxSpeed * BOOST.top, 1);
+    // Once the boost is spent the extra speed comes off gradually, never in one step.
+    stepCar(state, input, dt, 'tarmac', OPEN);
+    expect(state.speed).toBeGreaterThan(CAR.maxSpeed * BOOST.top - 0.2);
+    for (let i = 0; i < CAR.stepHz * 3; i++) stepCar(state, input, dt, 'tarmac', OPEN);
+    expect(state.speed).toBeCloseTo(CAR.maxSpeed, 5);
+  });
+
+  it('does nothing on grass', () => {
+    const state: CarState = { x: 0, z: 0, heading: 0, speed: CAR.grassSpeed, steer: 0 };
+    const dt = 1 / CAR.stepHz;
+    for (let i = 0; i < CAR.stepHz; i++) {
+      stepCar(state, { throttle: 1, steer: 0 }, dt, 'grass', OPEN, undefined, tarmacTop(1));
+    }
+    expect(state.speed).toBeCloseTo(CAR.grassSpeed, 5);
   });
 });

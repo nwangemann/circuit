@@ -20,6 +20,9 @@ export const CHASE = {
   /** The share of the car's height off the ground (a jump) the camera and its aim rise by. */
   liftCamera: 0.35,
   liftTarget: 0.6,
+  /** Degrees the view widens by under a boost, and how fast it follows, 1/s. */
+  boostFov: 6,
+  fovLambda: 4,
 } as const;
 
 /** The chase camera's own state: its lazy yaw, where it stands and what it looks at. */
@@ -92,4 +95,13 @@ export function stepChase(
   c.targetZ = car.z + Math.cos(car.heading) * CHASE.ahead;
   c.ready = true;
   return c;
+}
+
+/**
+ * The chase camera's field of view a frame of `dt` seconds on from `fov`: it widens a little
+ * while a boost shows (`boost`, 0 to 1) and comes back after. Under reduced motion it stays put.
+ */
+export function chaseFov(fov: number, boost: number, dt: number, reduced: boolean): number {
+  if (reduced) return CHASE.fovDeg;
+  return damp(fov, CHASE.fovDeg + CHASE.boostFov * boost, CHASE.fovLambda, dt);
 }

@@ -9,7 +9,7 @@ import { createSession, resetSession, stepSession, type Session } from '../core/
 import { squashAt } from '../core/jump.ts';
 import { heightForRender, poseForRender } from '../core/sim.ts';
 import { DUST, dustSource } from '../core/smoke.ts';
-import { createContact } from '../core/car.ts';
+import { boostLevel, createContact } from '../core/car.ts';
 import { PALETTE } from '../core/palette.ts';
 import { createStick, type Stick } from '../core/steering.ts';
 import { carPose } from '../state/carPose.ts';
@@ -48,6 +48,7 @@ function writePose(session: Session, throttle: number): void {
   carPose.ground = Math.min(jump.ground, carPose.y);
   carPose.climb = jump.climb;
   carPose.squash = squashAt(jump.sinceLanding, jump.impact);
+  carPose.boost = boostLevel(sim.boost);
 }
 
 function makeSession(): Session {
@@ -58,7 +59,7 @@ function makeSession(): Session {
 
 /** The session's context, one object reused every frame. */
 function makeContext() {
-  // The ramp stands with the lit look only (`Scene.tsx`).
+  // The ramp and the boost strip are there with the lit look only (`Scene.tsx`).
   return { known: KNOWN, reduced: false, ramp: LOOK_ON };
 }
 

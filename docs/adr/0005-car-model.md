@@ -19,7 +19,8 @@ The car has to be enjoyable in the first five seconds for someone who did not co
 - No damage, no spin, no way to get stuck. `R` puts the car back on the grid.
 - The simulation advances in fixed steps of 1/120 s whatever the frame rate (`src/core/sim.ts`), with at most twelve steps in one frame, and the picture is interpolated between the last two steps.
 - The jump (added 2026-12-18) keeps to this model: the world stays flat and the car's motion over it stays two-dimensional. `src/core/jump.ts` adds only a height for the picture (the ramp's surface, then a ballistic arc from its lip) and the fact that the car is in the air, during which a step takes no steering, throttle or brake and keeps the heading and speed. Collisions do not know about the height.
-- A test driver (`src/core/driver.ts`) steers along the centre line at full throttle. A unit test requires it to finish a lap in 22 to 25 seconds without straying more than 3.5 m from the centre line.
+- The boost (added 2026-12-18) is a timed lift of the tarmac's speed limit, by 30% for two seconds after the car drives over its strip. It changes no other handling number: the turning circle simply goes on widening with speed, and the extra speed comes off at the rate speed does on grass.
+- A test driver (`src/core/driver.ts`) steers along the centre line at full throttle. A unit test requires it to finish a lap in 22 to 25 seconds without straying more than 3.5 m from the centre line, and another to do the same over the jump and with the boost taken, in 20.5 to 22.4 seconds.
 
 ## Consequences
 

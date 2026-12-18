@@ -1,6 +1,8 @@
 import { useFrame, useThree } from '@react-three/fiber';
 import { useLayoutEffect, useMemo, useRef, useSyncExternalStore } from 'react';
+import type { PerspectiveCamera } from 'three';
 import { CAR } from '../core/car.ts';
+import { CHASE, chaseFov } from '../core/chase.ts';
 import { createDirector, followPath, startMove, stepDirector } from '../core/director.ts';
 import {
   NO_INSET,
@@ -21,6 +23,12 @@ import { hasMoved, subscribeMoved } from '../state/moved.ts';
 import { clock, show } from '../state/overture.ts';
 import { currentPreview, subscribePreview } from '../state/preview.ts';
 import { currentRoute, subscribeRoute } from '../state/route.ts';
+
+/** Sets the camera's field of view, through a call so per-frame code mutates no hook value. */
+function widen(camera: PerspectiveCamera, fov: number): void {
+  camera.fov = fov;
+  camera.updateProjectionMatrix();
+}
 
 /** Runs after the `Driver`, which writes the pose this reads, and before the frame is drawn. */
 const CAMERA_PRIORITY = -1;
@@ -68,6 +76,7 @@ export function CameraDirector() {
   // Before the first frame draws with the new station: a route that leaves or reaches the
   // landing starts a timed move from where the camera is now.
   const last = useRef(route.space);
+  const fov = useRef<number>(CHASE.fovDeg);
   useLayoutEffect(() => {
     const from = last.current;
     last.current = route.space;
@@ -91,6 +100,10 @@ export function CameraDirector() {
     const { position, target } = director;
     camera.position.set(position[0], position[1], position[2]);
     camera.lookAt(target[0], target[1], target[2]);
+    // A boost widens the view a little; only a visible change costs a new projection.
+    const wide = chaseFov(fov.current, carPose.boost, dt, prefersReducedMotion());
+    fov.current = wide;
+    if ('fov' in camera && Math.abs(camera.fov - wide) > 0.01) widen(camera, wide);
   }, CAMERA_PRIORITY);
   return null;
 }

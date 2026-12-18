@@ -21,6 +21,8 @@ export interface CarPose {
   climb: number;
   /** The body's squash after a landing, as a share of its height. */
   squash: number;
+  /** How strongly a boost shows, 0 to 1. */
+  boost: number;
 }
 
 export const carPose: CarPose = {
@@ -34,4 +36,5 @@ export const carPose: CarPose = {
   ground: 0,
   climb: 0,
   squash: 0,
+  boost: 0,
 };

@@ -34,6 +34,46 @@ export const CAR = {
   stepHz: 120,
 } as const;
 
+/**
+ * The boost: driving over its strip lifts the tarmac's speed limit for a while. The car still
+ * has to accelerate into the room that gives it, and the extra speed comes off as gently as
+ * speed does on grass once the time is up.
+ */
+export const BOOST = {
+  /** The tarmac limit while boosted, as a multiple of `maxSpeed`. */
+  top: 1.3,
+  /** Seconds the lift lasts after the car leaves the strip. */
+  seconds: 2,
+  /** The last seconds of it, over which what shows it (the camera) lets go. */
+  fade: 0.5,
+} as const;
+
+/** A boost strip: a stretch of road, from `from` metres along the lap for `length` metres. */
+export interface Strip {
+  from: number;
+  length: number;
+  /** Half its width across the road. */
+  halfWidth: number;
+  lapLength: number;
+}
+
+/** Whether a place, as metres along the lap and metres from the centre line, is on the strip. */
+export function onStrip(along: number, distance: number, strip: Readonly<Strip>): boolean {
+  if (distance > strip.halfWidth) return false;
+  const d = (((along - strip.from) % strip.lapLength) + strip.lapLength) % strip.lapLength;
+  return d <= strip.length;
+}
+
+/** The tarmac's speed limit with `boostLeft` seconds of boost in hand. */
+export function tarmacTop(boostLeft: number): number {
+  return boostLeft > 0 ? CAR.maxSpeed * BOOST.top : CAR.maxSpeed;
+}
+
+/** How strongly a boost shows, 0 to 1: full until its last `fade` seconds, then letting go. */
+export function boostLevel(boostLeft: number): number {
+  return Math.max(0, Math.min(1, boostLeft / BOOST.fade));
+}
+
 export interface CarState {
   x: number;
   z: number;
@@ -210,7 +250,9 @@ function deflect(state: CarState, contact: Contact | undefined): void {
 
 /**
  * Advances the car by `dt` seconds on `surface`, changing `state` in place. It allocates
- * nothing. Given a `contact`, it records there what the car touched in this step. Call it in fixed steps (`core/sim.ts`): the result depends on the step length.
+ * nothing. Given a `contact`, it records there what the car touched in this step. `tarmacLimit`
+ * is the top speed on tarmac, for a boost (`tarmacTop`). Call it in fixed steps (`core/sim.ts`):
+ * the result depends on the step length.
  */
 export function stepCar(
   state: CarState,
@@ -219,6 +261,7 @@ export function stepCar(
   surface: Surface,
   world: World,
   contact?: Contact,
+  tarmacLimit: number = CAR.maxSpeed,
 ): void {
   if (contact) {
     contact.touching = false;
@@ -241,7 +284,7 @@ export function stepCar(
   }
 
   // 3. The surface's limit: speed above it comes off gradually, never at once.
-  const top = surface === 'grass' ? CAR.grassSpeed : CAR.maxSpeed;
+  const top = surface === 'grass' ? CAR.grassSpeed : tarmacLimit;
   if (state.speed > top) state.speed = Math.max(top, state.speed - CAR.grassDrag * dt);
   if (state.speed < -CAR.reverseSpeed) state.speed = -CAR.reverseSpeed;
 

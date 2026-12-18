@@ -1,11 +1,15 @@
 import {
+  BOOST,
   CAR,
   createContact,
+  onStrip,
   stepCar,
+  tarmacTop,
   wrapAngle,
   type CarInput,
   type CarState,
   type Contact,
+  type Strip,
   type Surface,
   type World,
 } from './car.ts';
@@ -49,6 +53,12 @@ export interface Sim {
   jump: Jump;
   /** That height one step earlier. */
   previousY: number;
+  /** The boost strip on the lap, if there is one. */
+  strip: Readonly<Strip> | null;
+  /** Whether the strip boosts. Off when it is not in the scene. */
+  stripOn: boolean;
+  /** Seconds of boost in hand: `BOOST.seconds` on the strip, running down after it. */
+  boost: number;
 }
 
 export interface Pose {
@@ -76,6 +86,7 @@ export function createSim(
   surfaceAt: SurfaceAt,
   start: Readonly<Pose>,
   ramp: Readonly<Ramp> | null = null,
+  strip: Readonly<Strip> | null = null,
 ): Sim {
   const state: CarState = { x: start.x, z: start.z, heading: start.heading, speed: 0, steer: 0 };
   const nearest: TrackNearest = { index: 0, distance: 0, along: 0 };
@@ -92,6 +103,9 @@ export function createSim(
     jumpOn: true,
     jump: createJump(),
     previousY: 0,
+    strip,
+    stripOn: true,
+    boost: 0,
   };
 }
 
@@ -110,6 +124,7 @@ export function placeSim(sim: Sim, pose: Readonly<Pose>): void {
   sim.surface = sim.surfaceAt(sim.state.x, sim.state.z, sim.nearest);
   resetJump(sim.jump);
   sim.previousY = 0;
+  sim.boost = 0;
 }
 
 const stepContact = createContact();
@@ -148,12 +163,20 @@ export function advance(sim: Sim, input: Readonly<CarInput>, frameDt: number): n
     const alongBefore = sim.nearest.along;
     sim.previousY = sim.jump.y;
     if (sim.jump.airborne) stepInAir(sim);
-    else stepCar(sim.state, input, STEP, sim.surface, sim.world, stepContact);
+    else stepCar(sim.state, input, STEP, sim.surface, sim.world, stepContact, tarmacTop(sim.boost));
     sim.surface = sim.surfaceAt(sim.state.x, sim.state.z, sim.nearest);
     if (sim.ramp && sim.jumpOn) {
       const { along, distance } = sim.nearest;
       stepJump(sim.jump, sim.ramp, alongBefore, along, distance, sim.state.speed, STEP);
     } else if (sim.jump.y !== 0 || sim.jump.airborne) resetJump(sim.jump);
+    // Driving forward over the strip fills the boost; anywhere else it runs down.
+    const filling =
+      sim.strip !== null &&
+      sim.stripOn &&
+      sim.state.speed > 0 &&
+      sim.surface === 'tarmac' &&
+      onStrip(sim.nearest.along, sim.nearest.distance, sim.strip);
+    sim.boost = filling ? BOOST.seconds : Math.max(0, sim.boost - STEP);
     if (stepContact.touching) {
       contact.touching = true;
       contact.x = stepContact.x;
