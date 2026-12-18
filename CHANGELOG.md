@@ -11,6 +11,8 @@ The first version of the site.
 - With it, wet tarmac: the main straight, the apron and the garage floor mirror the sky, the name, the lamps and the car.
 - With it, light in the air: a cone under each floodlight, motes, the garage's light on the apron and low drifting mist.
 - With it, seven red start lamps on a bar under the gantry's beam.
+- With it, small lights that flash here and there in the crowd.
+- With it, a glossy car body that mirrors the sky, and a rear light that breathes while the car is not braking.
 
 ### The world
 

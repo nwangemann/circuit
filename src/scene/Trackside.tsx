@@ -19,7 +19,7 @@ import {
   SphereGeometry,
 } from 'three';
 import { GANTRY, GRANDSTAND } from '../core/layout.ts';
-import { flagWave } from '../core/motion.ts';
+import { TWINKLE, flagWave, flashLevel } from '../core/motion.ts';
 import { PALETTE } from '../core/palette.ts';
 import { MASTS, TYRE_WALL, mastSpots, treeSpots, tyreWall, type Spot } from '../core/scatter.ts';
 import { seededRandom } from '../core/sky.ts';
@@ -309,6 +309,53 @@ function seatCrowd(mesh: InstancedMesh, t: number | null): void {
   mesh.instanceMatrix.needsUpdate = true;
 }
 
+/** The spectators who hold up a light, in the lit look. */
+const FLASHERS = SEATS.filter((_, i) => i % TWINKLE.every === 3);
+const flash = new Color();
+
+/** The lights' places, just above and in front of their holders, all dark to begin with. */
+function twinkleGeometry(): BufferGeometry {
+  const geometry = new BufferGeometry();
+  const positions = new Float32Array(FLASHERS.length * 3);
+  FLASHERS.forEach((s, i) => positions.set([s.x + 0.3, s.y + 0.25, s.z], i * 3));
+  geometry.setAttribute('position', new BufferAttribute(positions, 3));
+  geometry.setAttribute('color', new BufferAttribute(new Float32Array(FLASHERS.length * 3), 3));
+  return geometry;
+}
+
+/** Sets each light's brightness for time `t`: its colour, above 1 at the peak so it blooms. */
+function flashCrowd(geometry: BufferGeometry, t: number, still: boolean): void {
+  const colour = geometry.getAttribute('color');
+  flash.set(PALETTE.kerbWhite);
+  FLASHERS.forEach((s, i) => {
+    const level = TWINKLE.peak * flashLevel(t, s.phase / (2 * Math.PI), still);
+    colour.setXYZ(i, flash.r * level, flash.g * level, flash.b * level);
+  });
+  colour.needsUpdate = true;
+}
+
+/**
+ * The crowd's twinkle, in the lit look: small lights that flash here and there in the stand.
+ * Dark under reduced motion.
+ */
+function Twinkle() {
+  const geometry = useMemo(() => twinkleGeometry(), []);
+  useEffect(() => () => geometry.dispose(), [geometry]);
+  useFrame(({ clock }) => flashCrowd(geometry, clock.elapsedTime, prefersReducedMotion()));
+  return (
+    <points geometry={geometry}>
+      <pointsMaterial
+        map={glowTexture()}
+        size={TWINKLE.size}
+        vertexColors
+        transparent
+        depthWrite={false}
+        blending={AdditiveBlending}
+      />
+    </points>
+  );
+}
+
 /** The grandstand beside the main straight, facing the track, with its crowd. */
 function Grandstand() {
   const stand = useMemo(() => standGeometry(), []);
@@ -332,6 +379,7 @@ function Grandstand() {
       <instancedMesh ref={crowd} args={[HEAD, undefined, SEATS.length]}>
         <meshLambertMaterial />
       </instancedMesh>
+      {LOOK_ON && <Twinkle />}
     </group>
   );
 }

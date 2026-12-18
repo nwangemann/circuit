@@ -1,6 +1,7 @@
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import {
+  AddOperation,
   ConeGeometry,
   CylinderGeometry,
   MeshBasicMaterial,
@@ -11,9 +12,12 @@ import {
   type Group,
 } from 'three';
 import { CAR_LOOK, createCarLook, stepCarLook } from '../core/carLook.ts';
+import { rearBreath } from '../core/motion.ts';
 import { PALETTE } from '../core/palette.ts';
 import { carPose } from '../state/carPose.ts';
+import { LOOK_ON } from '../state/look.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
+import { environmentTexture } from './environmentTexture.ts';
 import { shadowDiscTexture } from './glowTexture.ts';
 import { box, mergeParts, type V3 } from './mergeParts.ts';
 import { monogramTexture } from './monogramTexture.ts';
@@ -38,9 +42,12 @@ const MONOGRAM_PLATE: { side: number; at: V3; slope: number } = {
 const BRAKE_DIM = 0.4;
 
 /** The brake light's brightness, set through a call so per-frame code mutates no hook value. */
-function setBrake(material: MeshBasicMaterial, lit: boolean): void {
-  material.opacity = lit ? 1 : BRAKE_DIM;
+function setBrake(material: MeshBasicMaterial, lit: boolean, rest: number): void {
+  material.opacity = lit ? 1 : rest;
 }
+
+/** How much of the painted sky the body mirrors, in the lit look, added over its own colour. */
+const GLOSS = 0.3;
 
 /** The wheels: where each sits, its size, and whether it steers. */
 const WHEELS = [
@@ -127,6 +134,17 @@ function wheelGeometry(w: (typeof WHEELS)[number]): BufferGeometry {
 function makeMaterials() {
   return {
     parts: new MeshLambertMaterial({ vertexColors: true }),
+    // The body: glossy in the lit look, mirroring a small painted sky. The tyres stay matt.
+    body: new MeshLambertMaterial(
+      LOOK_ON
+        ? {
+            vertexColors: true,
+            envMap: environmentTexture(),
+            combine: AddOperation,
+            reflectivity: GLOSS,
+          }
+        : { vertexColors: true },
+    ),
     brake: new MeshBasicMaterial({
       color: PALETTE.brake,
       transparent: true,
@@ -169,7 +187,8 @@ export function Car() {
       steers.current[i]?.rotation.set(0, w.front ? look.wheelYaw : 0, 0);
       spins.current[i]?.rotation.set(w.front ? look.frontSpin : look.rearSpin, 0, 0);
     });
-    setBrake(m.brake, look.brakeLit);
+    const rest = LOOK_ON ? rearBreath(clock.elapsedTime, prefersReducedMotion()) : BRAKE_DIM;
+    setBrake(m.brake, look.brakeLit, rest);
   }, CAR_PRIORITY);
 
   return (
@@ -194,7 +213,7 @@ export function Car() {
       </mesh>
 
       <group ref={body}>
-        <mesh geometry={bodyShape} material={m.parts} />
+        <mesh geometry={bodyShape} material={m.body} />
         <mesh
           position={MONOGRAM_PLATE.at}
           rotation={[-Math.PI / 2 + MONOGRAM_PLATE.slope, 0, 0]}
