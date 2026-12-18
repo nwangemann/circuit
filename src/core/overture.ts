@@ -20,8 +20,17 @@ export const OVERTURE = {
   pulse: { from: 0.6, to: 2.6, fade: 1.6 },
   /** How long a mast or a lap board takes to come up once the pulse reaches it. */
   strike: 0.18,
-  /** The name lights letter by letter. */
-  name: { from: 2.6, to: 4.2 },
+  /**
+   * The name lights cube by cube as the swarm's drones land in it (`core/swarm.ts`): the
+   * swarm's drop runs over the same time.
+   */
+  name: { from: 4.2, to: 5.4 },
+  /**
+   * The swarm's stages (`core/swarm.ts`). Each drone rises over `rise` as the pulse passes its
+   * place (so that stage lasts one `rise` longer than the pulse), the swarm streams to the hill
+   * over `form` and hangs there as the monogram until the `drop` into the name begins.
+   */
+  swarm: { rise: 0.5, form: { from: 2.6, span: 1.2 }, drop: { from: 4.2, span: 1.2 } },
   /** The paddock's bays come on one after another, `gap` apart, each over `rise`. */
   bays: { from: 2.8, gap: 0.12, rise: 0.2 },
   /** The tower's ring. */
@@ -65,6 +74,11 @@ export interface Overture {
   boards: Float32Array;
   /** The share of the name's letters that are lit, in reading order. */
   name: number;
+  /**
+   * The swarm's stages, each 0 to 1 over its own window: `lift` (the ribbon rises as the pulse
+   * passes), `form` (it streams to the hill) and `drop` (it falls into the name).
+   */
+  swarm: { lift: number; form: number; drop: number };
   /** Each paddock bay. */
   bays: Float32Array;
   /** The tower's ring. */
@@ -91,6 +105,7 @@ export function createOverture(masts: number, boards: number, bays: number, lamp
     pulseHold: 1,
     boards: new Float32Array(boards),
     name: 0,
+    swarm: { lift: 0, form: 0, drop: 0 },
     bays: new Float32Array(bays),
     ring: 0,
     garage: 0,
@@ -142,7 +157,7 @@ function curve(a: number, b: number, c: number, d: number, u: number): number {
  */
 export function overtureAt(time: number, rest: Station, out: Overture): Overture {
   const t = Math.min(Math.max(time, 0), OVERTURE.duration);
-  const { pulse, name, bays, ring, lamps, card, camera } = OVERTURE;
+  const { pulse, name, swarm, bays, ring, lamps, card, camera } = OVERTURE;
 
   out.pulse = ramp(t, pulse.from, pulse.to - pulse.from);
   out.pulseGlow = out.pulse > 0 ? 1 - ramp(t, pulse.to, pulse.fade) : 0;
@@ -150,6 +165,9 @@ export function overtureAt(time: number, rest: Station, out: Overture): Overture
   strikes(out.masts, t);
   strikes(out.boards, t);
   out.name = ramp(t, name.from, name.to - name.from);
+  out.swarm.lift = ramp(t, pulse.from, pulse.to - pulse.from + swarm.rise);
+  out.swarm.form = ramp(t, swarm.form.from, swarm.form.span);
+  out.swarm.drop = ramp(t, swarm.drop.from, swarm.drop.span);
   for (let i = 0; i < out.bays.length; i++) {
     out.bays[i] = ramp(t, bays.from + i * bays.gap, bays.rise);
   }
@@ -218,6 +236,9 @@ export function previewAt(
   out.bays.fill(1);
   out.lamps.fill(OVERTURE.lamps.rest);
   out.name = 1;
+  out.swarm.lift = 1;
+  out.swarm.form = 1;
+  out.swarm.drop = 1;
   out.ring = 1;
   out.garage = 1;
   out.card = 1;

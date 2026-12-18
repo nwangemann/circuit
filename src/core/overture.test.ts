@@ -104,7 +104,29 @@ describe('overtureAt', () => {
       OVERTURE.garage.peak,
       6,
     );
-    expect(OVERTURE.name.to).toBeLessThanOrEqual(OVERTURE.garage.from);
+    // The name is lit by the swarm landing in it, which runs on past the garage's flare and
+    // the first lamps, and ends before the last lamp.
+    expect(OVERTURE.name.from).toBeGreaterThanOrEqual(OVERTURE.pulse.to);
+    expect(OVERTURE.name.to).toBeLessThan(OVERTURE.lamps.from + 6 * OVERTURE.lamps.gap);
+  });
+
+  it('runs the swarm in its stages: lift with the pulse, form, then the drop with the name', () => {
+    expect(at(0).swarm).toEqual({ lift: 0, form: 0, drop: 0 });
+    const { form, drop, rise } = OVERTURE.swarm;
+    expect(at(OVERTURE.pulse.from).swarm.lift).toBe(0);
+    expect(at(OVERTURE.pulse.to + rise).swarm.lift).toBe(1);
+    expect(at(form.from).swarm.form).toBe(0);
+    expect(at(form.from + form.span / 2).swarm.form).toBeCloseTo(0.5, 6);
+    expect(at(form.from + form.span).swarm.form).toBeCloseTo(1, 9);
+    expect(at(drop.from).swarm.drop).toBe(0);
+    expect(at(drop.from + drop.span).swarm.drop).toBeCloseTo(1, 9);
+    // The drop and the name run over the same time.
+    expect(drop.from).toBe(OVERTURE.name.from);
+    expect(drop.span).toBeCloseTo(OVERTURE.name.to - OVERTURE.name.from, 9);
+    for (const t of times(0.05)) expect(at(t).swarm.drop).toBeCloseTo(at(t).name, 9);
+    // The monogram hangs between the stream and the drop.
+    expect(form.from + form.span).toBeLessThanOrEqual(drop.from);
+    expect(at(OVERTURE.duration).swarm).toEqual({ lift: 1, form: 1, drop: 1 });
   });
 
   it('lights the lamps one by one, then puts them out together', () => {
