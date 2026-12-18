@@ -49,6 +49,34 @@ test('the landing shows the title card, with the dock as its destinations', asyn
   }
 });
 
+test('each destination opens its route by click and by its key', async ({ page }) => {
+  // Eight page loads, each drawn on the CPU.
+  test.slow();
+  const places: { key: string; name: RegExp; hash: RegExp }[] = [
+    { key: '1', name: /Drive/, hash: /#\/drive$/ },
+    { key: '2', name: /Career/, hash: new RegExp(`#/career/${CURRENT.id}$`) },
+    { key: '3', name: /Projects/, hash: /#\/projects$/ },
+    { key: '4', name: /Contact/, hash: /#\/contact$/ },
+  ];
+  for (const place of places) {
+    await page.goto('/?perf');
+    await expect(page.locator('output.perf')).toHaveAttribute('data-frames', /[1-9]/);
+    await page
+      .getByRole('region', { name: 'Introduction' })
+      .getByRole('navigation', { name: 'Sections' })
+      .getByRole('link', { name: place.name })
+      .click();
+    await expect(page).toHaveURL(place.hash);
+    await expect(page.getByRole('region', { name: 'Introduction' })).toHaveCount(0);
+
+    await page.goto('about:blank');
+    await page.goto('/?perf');
+    await expect(page.locator('output.perf')).toHaveAttribute('data-frames', /[1-9]/);
+    await page.keyboard.press(place.key);
+    await expect(page).toHaveURL(place.hash);
+  }
+});
+
 test('a destination leaves the landing and the dock goes back to the foot', async ({ page }) => {
   await page.goto('/?perf');
   await expect(page.locator('output.perf')).toHaveAttribute('data-frames', /[1-9]/);
@@ -72,5 +100,36 @@ test.describe('while the opening show plays', () => {
     await expect(page.locator('html')).toHaveAttribute('data-show-playing', '');
     await expect(page.getByRole('link', { name: 'Plain resume' })).toBeVisible();
     await expect(page.getByRole('button', { name: /Keys/ })).toBeHidden();
+  });
+
+  test('a key or a wheel skips the show, and the card is there', async ({ page }) => {
+    for (const skip of ['key', 'wheel'] as const) {
+      await page.goto('/?perf');
+      await expect(page.locator('output.perf')).toHaveAttribute('data-frames', /[1-9]/);
+      await expect(page.locator('html')).toHaveAttribute('data-show-playing', '');
+      if (skip === 'key') await page.keyboard.press('Shift');
+      else
+        await page.evaluate(() => window.dispatchEvent(new WheelEvent('wheel', { deltaY: 100 })));
+      await expect(page.locator('html')).not.toHaveAttribute('data-show-playing', '');
+      await expect(page.getByRole('region', { name: 'Introduction' })).toBeVisible();
+    }
+  });
+});
+
+test.describe('the high tier', () => {
+  test('starts the scene without console errors', async ({ page }) => {
+    // The software renderer draws the high tier slowly; nothing here is about timing.
+    test.slow();
+    const errors: string[] = [];
+    page.on('console', (m) => {
+      if (m.type() === 'error') errors.push(m.text());
+    });
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto('/?perf&tier=high');
+    await expect(page.locator('canvas')).toBeVisible();
+    await expect(page.locator('output.perf')).toHaveAttribute('data-frames', /[1-9]/, {
+      timeout: 60_000,
+    });
+    expect(errors).toEqual([]);
   });
 });

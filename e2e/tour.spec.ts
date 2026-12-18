@@ -44,9 +44,9 @@ const flatShare = (png: Buffer) => `(async () => {
   return Math.max(...counts.values()) / samples;
 })()`;
 
-for (const route of ROUTES) {
-  const link = formatRoute(route);
-  test(`the tour: ${link}`, async ({ page }) => {
+for (const route of [null, ...ROUTES]) {
+  const link = route ? formatRoute(route) : '';
+  test(`the tour: ${link || 'the bare address (the landing)'}`, async ({ page }) => {
     const problems: string[] = [];
     page.on('console', (m) => {
       if (m.type() === 'error') problems.push(`console: ${m.text()}`);
@@ -58,14 +58,17 @@ for (const route of ROUTES) {
     });
 
     await page.goto(`/?perf${link}`);
-    await expect(page.locator('p[role=status]')).toHaveText(describeRoute(route, NAMES));
+    await expect(page.locator('p[role=status]')).toHaveText(
+      route ? describeRoute(route, NAMES) : /^Start/,
+    );
 
     // The car is parked in the route's box (in Drive, where it starts: in the garage).
     const box =
-      route.space === 'drive'
+      !route || route.space === 'drive'
         ? boxFor({ space: 'career', stop: null }, KNOWN)
         : boxFor(route, KNOWN);
-    const zone = zoneAt(box.x, box.z, KNOWN);
+    // The landing's car waits on the grid, outside every place.
+    const zone = route ? zoneAt(box.x, box.z, KNOWN) : null;
     await expect(page.locator('output.perf')).toHaveAttribute(
       'data-zone',
       zone ? formatRoute(zone) : '',

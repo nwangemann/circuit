@@ -33,6 +33,12 @@ test.describe('without JavaScript', () => {
   });
 });
 
+test('with JavaScript the bare address reaches the landing card', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await expect(page.getByRole('region', { name: 'Introduction' })).toBeVisible();
+});
+
 test('with JavaScript the page takes over the built markup without a warning', async ({ page }) => {
   for (const address of ['/', '/#/drive', '/?plain', '/#/career/hovrtek']) {
     const errors: string[] = [];

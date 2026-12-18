@@ -254,3 +254,16 @@ test('the page has one main heading, named landmarks and a labelled scene', asyn
   await expect(page.locator('p[role=status]')).toHaveText(/^Career: /);
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 });
+
+test('the bare address opens the landing, whose card and destinations the keys reach', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const card = page.getByRole('region', { name: 'Introduction' });
+  await expect(card).toBeVisible();
+  await page.locator('body').focus();
+  for (let i = 0; i < 5; i++) await page.keyboard.press('Tab');
+  await expect(card.getByRole('link', { name: /Contact/ })).toBeFocused();
+  expect((await focused(page)).ring).toBe(true);
+});

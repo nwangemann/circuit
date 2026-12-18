@@ -174,3 +174,16 @@ test('a drag on the scene shows the stick and drives the car out of the garage',
   // Still driving: a drag is not a tap on the garage.
   await expect(page.locator('p[role=status]')).toHaveText(/^Drive/);
 });
+
+test('the landing on a phone: the card is in view and its destinations are thumb-sized', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const card = page.getByRole('region', { name: 'Introduction' });
+  await expect(card).toBeVisible();
+  const b = await box(card);
+  expect(b.x).toBeGreaterThanOrEqual(0);
+  expect(b.x + b.width).toBeLessThanOrEqual(375);
+  await expectThumbSized(card.getByRole('navigation', { name: 'Sections' }).getByRole('link'));
+});
