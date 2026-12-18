@@ -1,9 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { anamorphBars, anamorphFacing, monogramSlats, monogramWidth } from './anamorph.ts';
+import {
+  ANAMORPH,
+  anamorphBars,
+  anamorphFacing,
+  misalignment,
+  monogramSlats,
+  monogramWidth,
+} from './anamorph.ts';
 import { CAR } from './car.ts';
 import { DRIVE, LANDING as LANDING_ROUTE, formatRoute, type Known, type Route } from './route.ts';
 import { SIGN } from './layout.ts';
-import { signHeight, signWidth } from './glyphs.ts';
+import { CHASE } from './chase.ts';
+import { GLYPH_ROWS, signHeight, signWidth } from './glyphs.ts';
 import { advance, createSim } from './sim.ts';
 import {
   BAY_COUNT,
@@ -79,6 +87,7 @@ import {
   LANDSCAPE_VIEW,
   PHONE_VIEW,
   SIGHT_MINIMUM,
+  chaseCameraAt,
   earnsItsPlace,
   sightline,
   type Work,
@@ -1146,5 +1155,56 @@ describe('the anamorphic monogram', () => {
     expect(earnsItsPlace(sightline(work, DESKTOP_VIEW), SIGHT_MINIMUM.desktop)).toBe(true);
     expect(earnsItsPlace(sightline(work, LANDSCAPE_VIEW), SIGHT_MINIMUM.landscape)).toBe(true);
     expect(sightline(work, PHONE_VIEW).road).toBe(0);
+  });
+
+  /**
+   * Seconds, at top speed, during which the chase camera of a window sees every bar within one
+   * slat of its place, and of those, the seconds the whole picture is inside the frame.
+   */
+  function aligned(aspect: number): { seconds: number; whole: number } {
+    const slot = MONOGRAM_WORK.height / GLYPH_ROWS / ANAMORPH.perCell;
+    const width = monogramWidth(2, MONOGRAM_WORK.height);
+    const facing = anamorphFacing(setup);
+    const step = 1;
+    let seconds = 0;
+    let whole = 0;
+    for (let d = -60; d <= 40; d += step) {
+      const { position, target } = chaseCameraAt(MONOGRAM_WORK.at * trackLength + d, aspect);
+      if (misalignment(bars, slats, setup, position).max >= slot) continue;
+      seconds += step / CAR.maxSpeed;
+      const inside = (
+        [
+          [-0.5, 0],
+          [0.5, 0],
+          [-0.5, 1],
+          [0.5, 1],
+        ] as const
+      ).every(([u, v]) => {
+        const p = projectPoint(position, target, CHASE.fovDeg, aspect, [
+          setup.foot.x + Math.cos(facing) * u * width,
+          MONOGRAM_WORK.baseY + v * MONOGRAM_WORK.height,
+          setup.foot.z - Math.sin(facing) * u * width,
+        ]);
+        return p.ahead && Math.abs(p.x) <= 1 && Math.abs(p.y) <= 1;
+      });
+      if (inside) whole += step / CAR.maxSpeed;
+    }
+    return { seconds, whole };
+  }
+
+  it('stays lined up for over a second at top speed, on a desktop and on a phone', () => {
+    const desktop = aligned(DESKTOP_VIEW.aspect);
+    const phone = aligned(PHONE_VIEW.aspect);
+    const landscape = aligned(LANDSCAPE_VIEW.aspect);
+    expect(desktop.seconds).toBeGreaterThan(1.5);
+    expect(phone.seconds).toBeGreaterThan(1.5);
+    expect(landscape.seconds).toBeGreaterThan(1.5);
+    // A wide window holds the whole picture all that time.
+    expect(desktop.whole).toBeCloseTo(desktop.seconds, 5);
+    expect(landscape.whole).toBeCloseTo(landscape.seconds, 5);
+    // The camera pans as the straight curves, and a phone's frame is narrow: it holds the
+    // whole picture for most of a second.
+    expect(phone.whole).toBeGreaterThan(0.75);
+    expect(phone.whole).toBeLessThan(phone.seconds);
   });
 });
