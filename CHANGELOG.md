@@ -2,18 +2,27 @@
 
 ## Unreleased
 
-### Under trial
+### The look
 
-- With the lit look (`?look`), all the tarmac is wet: the whole lap, the paddock and the tower's forecourt mirror the sky, the lamps and the car, as the main straight did.
-- With it, wet grass: mown stripes, uneven patches of green, a pale sheen from the sky at a low angle, a few glinting drops of dew, and darker grass beside the tarmac. `?grass=off` gives the flat green back.
-- With it, a jump on the short straight of the south loop: a low ramp with lit arrowheads. Above 14 m/s the car leaves its lip and flies for up to about 0.7 seconds; slower, it rolls across. Flat paint under reduced motion.
-- With it, a boost strip where the top straight begins: three pink arrowheads on the road. Driving over them lifts the top speed by 30% for two seconds, and the view widens a little while it lasts.
+- The lit look is the site, not an option: lamps, light strips and the name bleed light (bloom), with a gentle tone curve and darker corners, an afterglow sky of violet, rose and ember light with drifting cloud, a crescent moon and a fuller field of stars, light in the air (a cone under each floodlight, motes, the garage's light on the apron and low mist), seven red start lamps under the gantry's beam, small lights that flash in the crowd, and a glossy car body that mirrors the sky.
+- All the tarmac is wet: the whole lap, the paddock and the tower's forecourt mirror the sky, the lamps and the car.
+- The grass is wet too: mown stripes, uneven patches of green, a pale sheen from the sky at a low angle, a few glinting drops of dew, and darker grass beside the tarmac.
+- Three tiers, chosen once when the page loads from what the browser reports: high, medium for a touch device or a modest one, and low for a software renderer, which has no glow, mirror or lit air and a flat green for the grass. The places, controls and works on the track are the same on all three. `?tier=` chooses by hand.
+
+### The landing
+
+- The bare address opens the starting grid with a short show: the circuit's lights come on as a pulse of light runs round it, the name lights letter by letter, the bays, the tower's ring and the garage come on, the gantry's lamps count down, and the camera comes down to rest behind the car. A title card then offers the four places. Any key or a scroll skips it; with reduced motion it does not play.
+
+### On the track
+
+- A jump on the short straight of the south loop: a low ramp with lit arrowheads. Above 14 m/s the car leaves its lip and flies for up to about 0.7 seconds; slower, it rolls across. Flat paint under reduced motion.
+- A boost strip where the top straight begins: three pink arrowheads on the road. Driving over them lifts the top speed by 30% for two seconds, and the view widens a little while it lasts.
 
 ## 0.1.0 — 2026-12-17
 
 The first version of the site.
 
-### Under trial
+### Behind a flag
 
 - A lit look, with `?look`: lamps, light strips and the name bleed light (bloom), with a gentle tone curve and darker corners. It loads only when asked for.
 - With it, an afterglow sky: violet, rose and ember light behind the name sign, drifting streaks of cloud, a crescent moon and a fuller field of stars.

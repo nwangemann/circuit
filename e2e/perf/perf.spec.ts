@@ -13,9 +13,9 @@ const RESUME_PAINT_BUDGET_MS = 1000;
 const SCENE_DRAWN_BUDGET_MS = 2000;
 /** Frame work, GPU included: it must leave most of a 60 Hz frame (16.7 ms) free. */
 const FRAME_WORK_BUDGET_MS = 8;
-/** `TIER=high|medium|low` measures the lit look at that tier; without it, the plain scene. */
+/** `TIER=high|medium|low` measures that tier; without it, the tier the machine picks for itself. */
 const TIER = process.env.TIER ?? '';
-const TIER_QUERY = TIER ? `look&tier=${TIER}` : '';
+const TIER_QUERY = TIER ? `tier=${TIER}` : '';
 /** Per tier: both pictures of the scene (the mirror's too) count on the lit tiers. */
 const DRAW_CALL_BUDGET = TIER === 'high' || TIER === 'medium' ? 280 : 150;
 /** An address with the tier's parameters added to its query. */

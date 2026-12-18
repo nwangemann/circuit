@@ -54,7 +54,7 @@ The adaptive resolution stayed at the device's full pixel ratio throughout.
 
 ### The lit look with all the tarmac wet
 
-Taken on 2026-12-17 in the development server with `?look`, at 1280 × 720 and 2×, before and after the wet ground grew from the main straight to the whole lap and every paved place. The mirror's picture is drawn once a frame either way; what grows is the share of the window the wet surface covers.
+Taken on 2026-12-17 in the development server, at 1280 × 720 and 2×, before and after the wet ground grew from the main straight to the whole lap and every paved place. The mirror's picture is drawn once a frame either way; what grows is the share of the window the wet surface covers.
 
 | View              | Frame work before, median | After, median | 95th percentile after | Draw calls |
 | ----------------- | ------------------------- | ------------- | --------------------- | ---------- |
@@ -67,7 +67,7 @@ The medians did not move by more than the run-to-run spread. Draw calls count bo
 
 ### The lit look's grass
 
-Taken on 2026-12-18 in the development server with `?look`, the camera held at three poses, with the patterned grass and with the flat green (`?grass=off`, removed when the tiers came), turn about, three runs each. The grass is still one surface, so the cost is a little arithmetic for each of its pixels and one draw call for the band beside the track.
+Taken on 2026-12-18 in the development server, the camera held at three poses, with the patterned grass and with the flat green (`?grass=off`, removed when the tiers came), turn about, three runs each. The grass is still one surface, so the cost is a little arithmetic for each of its pixels and one draw call for the band beside the track.
 
 | View                        | Frame work, median, flat | Patterned     | Draw calls, flat | Patterned |
 | --------------------------- | ------------------------ | ------------- | ---------------- | --------- |
@@ -133,7 +133,7 @@ Measured, and too small to change:
 
 ## The tiers
 
-The lit look comes in three tiers (`core/quality.ts`), chosen once when the page loads. `TIER=high npm run perf` (or `medium`, `low`) measures a tier: it adds `look&tier=<tier>` to every address the spec opens. Taken on 2026-12-18 on the same machine and settings as above. Budgets: 8 ms at the 95th percentile in every view; draw calls 280 on high and medium (the mirror's second picture is counted), 150 on low. Every view of every tier passed, so no setting was lowered.
+The lit look comes in three tiers (`core/quality.ts`), chosen once when the page loads. `TIER=high npm run perf` (or `medium`, `low`) measures a tier: it adds `tier=<tier>` to every address the spec opens. Taken on 2026-12-18 on the same machine and settings as above. Budgets: 8 ms at the 95th percentile in every view; draw calls 280 on high and medium (the mirror's second picture is counted), 150 on low. Every view of every tier passed, so no setting was lowered.
 
 ### Stations, 95th percentile frame work and draw calls
 

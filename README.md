@@ -1,25 +1,26 @@
 # circuit
 
-An interactive 3D resume for the browser. A small cartoon race circuit at blue hour that the visitor drives round in a generic open-wheel car: the site opens on the career, at the current role, in a lit garage under the visitor's name, the six projects pinned on GitHub are bays in the paddock, and contact details are at the control tower. The career, skills and contact are always there as a plain page, which is what loads first and what prints.
+An interactive 3D resume for the browser. A small cartoon race circuit at blue hour that the visitor drives round in a generic open-wheel car: the site opens with a short show of lights on the starting grid and a title card, the career is a lit garage under the visitor's name, the six projects pinned on GitHub are bays in the paddock, and contact details are at the control tower. The career, skills and contact are always there as a plain page, which is what loads first and what prints.
 
 **Live:** https://nwangemann.github.io/circuit/
 
-![The first view: the car in its garage, nose out, under the name in lit letters, with the panel for the current role beside it](docs/images/home.png)
+![The first view: the car on the starting grid under the gantry, the name in lit letters on the hill beyond a wet road, and the title card with the four places](docs/images/home.png)
 
 ## What is in it
 
-- **Career**, the first view: the garage, with the car parked nose out under the name. A summary and headline facts, then seven stops shown as laps 1 to 7 in the order they happened, opening at lap 7, the current role, with a lap chart, a panel for each stop, start lamps that light up to the open stop, and seven numbered boards round the lap.
+- **The opening:** the circuit's lights come on one after another and the name lights up on the hill, then a title card offers the four places. Any key or a scroll skips it, and with reduced motion it is not played.
+- **Career:** the garage, with the car parked nose out under the name. A summary and headline facts, then seven stops shown as laps 1 to 7 in the order they happened, opening at lap 7, the current role, with a lap chart, a panel for each stop, start lamps that light up to the open stop, and seven numbered boards round the lap.
 - **Drive:** the panels close and the car can be driven anywhere, with only a key hint, a mini-map and the lap time on screen.
 - **Projects:** the six repositories pinned on GitHub, one per paddock bay, each with a small moving model and a panel with its screenshots and links.
 - **Contact:** the control tower, with links to GitHub and LinkedIn.
 
-| Driving                                                                                                                                 | The career                                                                                                                        |
-| --------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| ![The car on the link road, driving toward the paddock bays and their models, with the mini-map in the corner](docs/images/driving.png) | ![The garage from the apron, with the career overview: the summary, the headline facts and the lap chart](docs/images/career.png) |
+| Driving                                                                                                                                  | The career                                                                                                                        |
+| ---------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| ![The car driving round a bend of the circuit, with the name on the hill beyond and the mini-map in the corner](docs/images/driving.png) | ![The garage from the apron, with the career overview: the summary, the headline facts and the lap chart](docs/images/career.png) |
 
-| A project                                                                                                                       | Contact                                                                                    | On a phone                                                                                                            |
-| ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
-| ![The car parked before a bay that holds a small model of the solar system, with the project's panel](docs/images/projects.png) | ![The car parked before the control tower, with the contact card](docs/images/contact.png) | ![The first view on a phone: the garage above, the current role in a sheet and the dock below](docs/images/phone.png) |
+| A project                                                                                                                       | Contact                                                                                    | On a phone                                                                                                                 |
+| ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| ![The car parked before a bay that holds a small model of the solar system, with the project's panel](docs/images/projects.png) | ![The car parked before the control tower, with the contact card](docs/images/contact.png) | ![The first view on a phone: the grid above, and the name, the title and the dock in a sheet below](docs/images/phone.png) |
 
 ## How to get about
 
@@ -36,8 +37,9 @@ An interactive 3D resume for the browser. A small cartoon race circuit at blue h
 - **The car's handling is a small arcade model written here**, pure TypeScript stepped 120 times a second, so it drives the same on every screen. A test driver laps the circuit at full throttle to prove the track and the handling fit each other. No physics engine.
 - **The resume is in the HTML.** It is rendered into the page at build time, so it shows before any script runs and the page is the whole resume with JavaScript off. The scene loads over it and they cross-fade.
 - **The address is the source of truth.** Controls change the route; the car is parked at the route's place and one camera follows: a chase camera while driving, a fixed station at each place, framed for any screen shape and kept clear of the panel.
+- **It draws what the device can afford.** The glow, the wet road and the lit air come in three levels, chosen once from what the browser reports: the full look on a recent computer, a lighter one on a phone or a modest machine, and a plain one with no glow or mirror where only a software renderer is available. The places, the controls and the content are the same in all three.
 - **It degrades on purpose.** Without WebGL, or if the graphics context is lost, the plain resume stands in. With reduced motion the camera cuts and the scene holds still. Every place can be reached and read by keyboard alone, without driving.
-- **It is measured.** On a recent laptop a frame costs under 5 ms at the 95th percentile and the busiest moment is 81 draw calls; the scene is on screen 0.6 s after a cold load on a fast connection; all the JavaScript is 305 KB gzipped. See [performance](docs/performance.md).
+- **It is measured.** On a recent laptop a frame costs under 5 ms at the 95th percentile and the busiest moment is 157 draw calls; the scene is on screen 0.6 s after a cold load on a fast connection; all the JavaScript is 331 KB gzipped. See [performance](docs/performance.md).
 
 This is the same resume as the sibling project trail, with the same content and the same links, shown as a different world. Nothing in the scene copies a real racing series, team, circuit, car or sponsor.
 
