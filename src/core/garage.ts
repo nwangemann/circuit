@@ -17,6 +17,11 @@ export function garageToWorld(x: number, z: number): [number, number] {
   return [GARAGE.x - z, GARAGE.z + x];
 }
 
+/** A point on the world's ground in the garage's frame, as [x, z]: the inverse of `garageToWorld`. */
+export function worldToGarage(x: number, z: number): [number, number] {
+  return [z - GARAGE.z, GARAGE.x - x];
+}
+
 /** The ring painted on the floor round the career box: where the car stands, and turns. */
 export const TURNTABLE = { r: 2.6, line: 0.12, y: 0.05, z: 2 };
 
