@@ -10,6 +10,7 @@ The first version of the site.
 - With it, an afterglow sky: violet, rose and ember light behind the name sign, drifting streaks of cloud, a crescent moon and a fuller field of stars.
 - With it, wet tarmac: the main straight, the apron and the garage floor mirror the sky, the name, the lamps and the car.
 - With it, light in the air: a cone under each floodlight, motes, the garage's light on the apron and low drifting mist.
+- With it, seven red start lamps on a bar under the gantry's beam.
 
 ### The world
 

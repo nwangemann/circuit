@@ -23,6 +23,7 @@ import { flagWave } from '../core/motion.ts';
 import { PALETTE } from '../core/palette.ts';
 import { MASTS, TYRE_WALL, mastSpots, treeSpots, tyreWall, type Spot } from '../core/scatter.ts';
 import { seededRandom } from '../core/sky.ts';
+import { LOOK_ON } from '../state/look.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
 import { glowTexture } from './glowTexture.ts';
 import { box, mergeParts, type Part, type V3 } from './mergeParts.ts';
@@ -91,11 +92,40 @@ const GANTRY_PARTS = {
   staff: 1.5,
   flag: [1.5, 0.9] as readonly [number, number],
   flagSegments: 8,
+  /**
+   * The start lamps of the lit look: a dark bar hung under the beam, flush with the face the
+   * grid sees, and seven red lamps along it.
+   */
+  lampBar: [7, 0.7, 0.15] as V3,
+  lampBarDrop: 0.25,
+  startLampR: 0.22,
+  startLampXs: [-3, -2, -1, 0, 1, 2, 3],
 } as const;
+
+/** The middle of the start lamps' bar, in the gantry's frame. */
+function lampBarAt(): V3 {
+  const g = GANTRY_PARTS;
+  return [
+    0,
+    g.beamY - g.beam[1] / 2 - g.lampBarDrop - g.lampBar[1] / 2,
+    -g.beam[2] / 2 + g.lampBar[2] / 2,
+  ];
+}
 
 function gantryFrame() {
   const g = GANTRY_PARTS;
+  const bar = lampBarAt();
+  const hangerY = g.beamY - g.beam[1] / 2 - g.lampBarDrop / 2;
+  const hangerX = g.lampBar[0] / 2 - 0.4;
+  const startLamps: Part[] = LOOK_ON
+    ? [
+        box(g.lampBar, bar, PALETTE.carDark),
+        box([0.12, g.lampBarDrop, 0.12], [hangerX, hangerY, bar[2]], PALETTE.carDark),
+        box([0.12, g.lampBarDrop, 0.12], [-hangerX, hangerY, bar[2]], PALETTE.carDark),
+      ]
+    : [];
   return mergeParts([
+    ...startLamps,
     box(g.post, [g.span, g.post[1] / 2, 0], PALETTE.carDark),
     box(g.post, [-g.span, g.post[1] / 2, 0], PALETTE.carDark),
     box(g.beam, [0, g.beamY, 0], PALETTE.carDark),
@@ -114,19 +144,28 @@ function flagGeometry() {
 
 function gantryLamps() {
   const g = GANTRY_PARTS;
-  return mergeParts(
-    g.lampXs.map((x) => ({
-      geometry: new SphereGeometry(g.lampR, 12, 8),
-      colour: PALETTE.lampOn,
-      at: [x, g.beamY + g.beam[1] / 2 + g.lampR, 0] as V3,
-    })),
-  );
+  const top = g.lampXs.map((x): Part => ({
+    geometry: new SphereGeometry(g.lampR, 12, 8),
+    colour: PALETTE.lampOn,
+    at: [x, g.beamY + g.beam[1] / 2 + g.lampR, 0],
+  }));
+  if (!LOOK_ON) return mergeParts(top);
+  const bar = lampBarAt();
+  const start = g.startLampXs.map((x): Part => ({
+    geometry: new SphereGeometry(g.startLampR, 12, 8),
+    colour: PALETTE.brake,
+    at: [x, bar[1], bar[2] - g.lampBar[2] / 2],
+  }));
+  return mergeParts([...top, ...start]);
 }
+
+/** The flags are cloth, not lamps: the lit look leaves their colours as they are. */
+const PAINT = { boosted: true } as const;
 
 /**
  * The start gantry over the start line (`GANTRY`): two posts and a beam, five lamps along the
  * top, the monogram on the face the cars drive toward, and a flag waving on a staff on each
- * post (still under reduced motion).
+ * post (still under reduced motion). With the lit look, seven red start lamps hang under the beam.
  */
 function Gantry() {
   const g = GANTRY_PARTS;
@@ -154,10 +193,10 @@ function Gantry() {
       </mesh>
       {/* The flags fly outward from their staffs, face-on to the cars coming up the straight. */}
       <mesh geometry={flag} position={[g.span, flagY, 0]}>
-        <meshBasicMaterial color={PALETTE.liveryAccent} side={DoubleSide} />
+        <meshBasicMaterial color={PALETTE.liveryAccent} side={DoubleSide} userData={PAINT} />
       </mesh>
       <mesh geometry={flag} position={[-g.span, flagY, 0]} rotation={[0, Math.PI, 0]}>
-        <meshBasicMaterial color={PALETTE.livery} side={DoubleSide} />
+        <meshBasicMaterial color={PALETTE.livery} side={DoubleSide} userData={PAINT} />
       </mesh>
       <mesh position={[0, g.beamY, -g.beam[2] / 2 - 0.01]} rotation={[0, Math.PI, 0]}>
         <planeGeometry args={[g.monogram, g.monogram]} />
