@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Removed code that nothing used: eight helpers in `src/core` and the tests that covered only them.
+- A trial of a lit car behind `?car=lit`: a rear light bar, lit wing edges, a faint glow on the road and short light trails at speed.
 
 ## 0.3.0 — 2026-12-18
 

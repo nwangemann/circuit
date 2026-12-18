@@ -4,6 +4,7 @@ import { Suspense, lazy, useCallback, useEffect, useRef, useSyncExternalStore } 
 import { CHASE } from '../core/chase.ts';
 import { PALETTE } from '../core/palette.ts';
 import { FOG } from '../core/sky.ts';
+import { CAR_LIT } from '../state/carLit.ts';
 import { LIT } from '../state/look.ts';
 import type { Stick } from '../core/steering.ts';
 import {
@@ -14,6 +15,7 @@ import {
 } from '../state/visibility.ts';
 import { SkillWall } from './SkillWall.tsx';
 import { CareerTower } from './CareerTower.tsx';
+import { CarTrails } from './CarTrails.tsx';
 import { BoostStrip } from './BoostStrip.tsx';
 import { CameraDirector } from './CameraDirector.tsx';
 import { Driver } from './Driver.tsx';
@@ -113,6 +115,7 @@ export default function Scene({ stick }: { stick: Stick }) {
         <Overture />
         <Driver stick={stick} />
         <OtherCar />
+        {CAR_LIT && <CarTrails />}
         <CameraDirector />
         <ContextWatch />
         <QualityGovernor />
