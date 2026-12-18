@@ -307,3 +307,50 @@ export function stepCar(
   if (keepInside(state, world.bounds)) touched = true;
   if (touched) deflect(state, contact);
 }
+
+/** A moving circle another thing occupies: the other car, or the camera. */
+export interface Body {
+  on: boolean;
+  x: number;
+  z: number;
+  vx: number;
+  vz: number;
+  r: number;
+}
+
+/**
+ * Pushes the car out of `other`'s circle and takes off only the speed at which the two were
+ * closing: a tap from behind matches speeds, a touch side by side costs nothing. The heading
+ * does not change and `other` is never moved. Returns whether they overlapped. Given a
+ * `contact`, it records the touch there like a solid one.
+ */
+export function bumpCar(state: CarState, other: Readonly<Body>, contact?: Contact): boolean {
+  const reach = other.r + CAR.radius;
+  const dx = state.x - other.x;
+  const dz = state.z - other.z;
+  const distSq = dx * dx + dz * dz;
+  if (distSq >= reach * reach) return false;
+  const fx = Math.sin(state.heading);
+  const fz = Math.cos(state.heading);
+  const dist = Math.sqrt(distSq);
+  // At the same point there is no way out of its own: leave the way the car faces.
+  const nx = dist > 1e-9 ? dx / dist : fx;
+  const nz = dist > 1e-9 ? dz / dist : fz;
+  state.x = other.x + nx * reach;
+  state.z = other.z + nz * reach;
+  const vx = fx * state.speed;
+  const vz = fz * state.speed;
+  const closing = -((vx - other.vx) * nx + (vz - other.vz) * nz);
+  if (closing > 0) {
+    const along = (vx + closing * nx) * fx + (vz + closing * nz) * fz;
+    state.speed = Math.max(-CAR.reverseSpeed, along);
+  }
+  if (contact) {
+    contact.touching = true;
+    contact.x = state.x - nx * CAR.radius;
+    contact.z = state.z - nz * CAR.radius;
+    contact.impact = Math.max(contact.impact, Math.max(0, closing));
+    contact.scrape = Math.abs(state.speed);
+  }
+  return true;
+}

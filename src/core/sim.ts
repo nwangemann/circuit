@@ -1,11 +1,13 @@
 import {
   BOOST,
+  bumpCar,
   CAR,
   createContact,
   onStrip,
   stepCar,
   tarmacTop,
   wrapAngle,
+  type Body,
   type CarInput,
   type CarState,
   type Contact,
@@ -61,6 +63,8 @@ export interface Sim {
   stripOn: boolean;
   /** Seconds of boost in hand: `BOOST.seconds` on the strip, running down after it. */
   boost: number;
+  /** The other car, when there is one. While it is `on`, the car is pushed out of it each step. */
+  other: Readonly<Body> | null;
 }
 
 export interface Pose {
@@ -109,6 +113,7 @@ export function createSim(
     strips,
     stripOn: true,
     boost: 0,
+    other: null,
   };
 }
 
@@ -181,6 +186,7 @@ export function advance(sim: Sim, input: Readonly<CarInput>, frameDt: number): n
     sim.previousY = sim.jump.y;
     if (sim.jump.airborne) stepInAir(sim);
     else stepCar(sim.state, input, STEP, sim.surface, sim.world, stepContact, tarmacTop(sim.boost));
+    if (sim.other?.on) bumpCar(sim.state, sim.other, stepContact);
     sim.surface = sim.surfaceAt(sim.state.x, sim.state.z, sim.nearest);
     if (sim.ramps.length > 0 && sim.jumpOn) {
       const { along, distance } = sim.nearest;

@@ -2,11 +2,13 @@ import { describe, expect, it } from 'vitest';
 import {
   BOOST,
   CAR,
+  bumpCar,
   createContact,
   onStrip,
   stepCar,
   tarmacTop,
   wrapAngle,
+  type Body,
   type CarInput,
   type CarState,
   type Strip,
@@ -245,5 +247,39 @@ describe('the boost', () => {
     expect(state.speed).toBeGreaterThan(CAR.maxSpeed * BOOST.top - 0.2);
     for (let i = 0; i < CAR.stepHz * 3; i++) stepCar(state, input, dt, 'tarmac', OPEN);
     expect(state.speed).toBeCloseTo(CAR.maxSpeed, 5);
+  });
+});
+
+const other = (over: Partial<Body>): Body => ({
+  on: true,
+  x: 0,
+  z: 0,
+  vx: 0,
+  vz: 0,
+  r: 1.1,
+  ...over,
+});
+
+describe('bumpCar', () => {
+  it('takes only the closing speed: a run into the back of a slower car matches its speed', () => {
+    const state = car({ z: 0, speed: 26 });
+    const ahead = other({ z: 2.1, vz: 20 });
+    expect(bumpCar(state, ahead)).toBe(true);
+    expect(Math.abs(state.speed - 20)).toBeLessThan(0.5);
+    expect(Math.hypot(state.x - ahead.x, state.z - ahead.z)).toBeGreaterThanOrEqual(2.2 - 1e-9);
+  });
+
+  it('separates two cars side by side at the same speed without slowing either', () => {
+    const state = car({ x: 0, speed: 20 });
+    const beside = other({ x: -2.0, vz: 20 }); // reach 2.2, so they overlap by 0.2
+    expect(bumpCar(state, beside)).toBe(true);
+    expect(state.x - beside.x).toBeCloseTo(2.2, 6);
+    expect(Math.abs(state.speed - 20)).toBeLessThan(0.2);
+  });
+
+  it('sends a head-on touch at 26 against 26 back at the reverse limit', () => {
+    const state = car({ speed: 26 });
+    expect(bumpCar(state, other({ z: 2, vz: -26 }))).toBe(true);
+    expect(state.speed).toBe(-CAR.reverseSpeed);
   });
 });

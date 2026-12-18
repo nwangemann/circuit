@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CAR, stepCar, type CarInput, type CarState, type World } from './car.ts';
+import { CAR, stepCar, type Body, type CarInput, type CarState, type World } from './car.ts';
 import { advance, createSim, poseForRender } from './sim.ts';
 
 const STEP = 1 / CAR.stepHz;
@@ -120,5 +120,19 @@ describe('poseForRender', () => {
       expect(moves[i]! / moves[i - 1]!).toBeGreaterThan(0.9);
       expect(moves[i]! / moves[i - 1]!).toBeLessThan(1.1);
     }
+  });
+});
+
+const runWith = (other: Body | null) => {
+  const sim = createSim(OPEN, tarmac, START);
+  sim.other = other;
+  for (let i = 0; i < 1200; i++) advance(sim, inputAt(i), STEP);
+  return sim.state;
+};
+
+describe('the other car', () => {
+  it('changes nothing while it is off or absent', () => {
+    const off: Body = { on: false, x: 0, z: 5, vx: 0, vz: 0, r: 1.1 };
+    expect(runWith(off)).toEqual(runWith(null));
   });
 });
