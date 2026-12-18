@@ -315,7 +315,9 @@ const tall = (c: (typeof COLLIDERS)[number]): number =>
         ? 12.4
         : c === SOLIDS.grandstand
           ? 7.5
-          : 9.5;
+          : c === SOLIDS.careerTower
+            ? 24.6
+            : 9.5;
 const gap = (c: (typeof COLLIDERS)[number], x: number, z: number) =>
   c.kind === 'circle'
     ? Math.hypot(x - c.x, z - c.z) - c.r

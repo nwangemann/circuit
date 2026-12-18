@@ -91,6 +91,9 @@ import {
   GATE_OPENING,
   gateLights,
   gateSpot,
+  CAREER_TOWER,
+  CAREER_TOWER_HEIGHT,
+  towerSlabs,
 } from './layout.ts';
 import { projectPoint } from './project.ts';
 import {
@@ -183,8 +186,8 @@ const overlaps = (x: number, z: number, margin: number) =>
   );
 
 describe('the colliders', () => {
-  it("are the garage's three walls, six bays, the tower, the grandstand and two gantry posts", () => {
-    expect(COLLIDERS).toHaveLength(3 + BAY_COUNT + 1 + 1 + 2);
+  it("are the garage's three walls, six bays, the tower, the grandstand, two gantry posts and the career tower", () => {
+    expect(COLLIDERS).toHaveLength(3 + BAY_COUNT + 1 + 1 + 2 + 1);
   });
 
   it('leave the whole racing line clear', () => {
@@ -1419,6 +1422,103 @@ describe('the tunnel', () => {
       nearestOnTrack(f.x, f.z, near);
       expect(near.distance).toBeLessThan(0.05);
       for (const bar of bars) expect(Math.hypot(bar.x - f.x, bar.z - f.z)).toBeGreaterThan(8);
+    }
+  });
+});
+
+describe('the career tower', () => {
+  const years = CAREER.map((stop) => stop.start.slice(0, 4));
+  const slabs = towerSlabs(years);
+  const near = { index: 0, distance: 0, along: 0 };
+  const half = CAREER_TOWER.half;
+
+  it('has a slab for each role, in lap order from the ground up, each the role’s start year', () => {
+    expect(slabs).toHaveLength(7);
+    expect(slabs.map((s) => s.year)).toEqual(years);
+    for (let i = 1; i < slabs.length; i++)
+      expect(slabs[i]!.baseY).toBeGreaterThan(slabs[i - 1]!.baseY);
+    expect(CAREER_TOWER_HEIGHT).toBeCloseTo(24.6, 6);
+  });
+
+  it('widens by a metre a slab from 6 m and turns 12° from the one below', () => {
+    slabs.forEach((s, i) => {
+      expect(s.width).toBeCloseTo(6 + i, 9);
+      if (i > 0) {
+        const turn = (s.face - slabs[i - 1]!.face) % (Math.PI / 2);
+        // Each slab's face is the nearest of four, so the turn is 12° or a quarter-turn away from it.
+        const wrapped = Math.min(Math.abs(turn), Math.abs(Math.abs(turn) - Math.PI / 2));
+        expect(wrapped).toBeCloseTo((12 * Math.PI) / 180, 6);
+      }
+      // A year of lit cubes that fits the slab's face and thickness.
+      expect(s.cells.length).toBeGreaterThan(20);
+      for (const c of s.cells) {
+        expect(Math.abs(c.x) + s.cube / 2).toBeLessThanOrEqual(s.width / 2);
+        expect(Math.abs(c.y) + s.cube / 2).toBeLessThan(1.5);
+      }
+    });
+  });
+
+  it('puts every year on the face that looks toward the run in', () => {
+    const eye = chaseCameraAt(CAREER_TOWER.eyeAt * trackLength, DESKTOP_VIEW.aspect).position;
+    for (const s of slabs) {
+      const toward =
+        Math.sin(s.face) * (eye[0] - CAREER_TOWER.x) + Math.cos(s.face) * (eye[2] - CAREER_TOWER.z);
+      expect(toward).toBeGreaterThan(0);
+    }
+  });
+
+  it('is solid as a box 12 m square, clear of the tarmac and of every place area and paved shape', () => {
+    expect(COLLIDERS).toContain(SOLIDS.careerTower);
+    expect(SOLIDS.careerTower).toMatchObject({ kind: 'box', halfX: half, halfZ: half });
+    // The slabs above the collider's reach, turned, overhang it; they are over 10 m up.
+    for (const s of slabs) {
+      const reach = (s.width / 2) * (Math.abs(Math.cos(s.face)) + Math.abs(Math.sin(s.face)));
+      if (reach > half) expect(s.baseY).toBeGreaterThan(5);
+    }
+    let edge = Infinity;
+    for (const dx of [-half, 0, half]) {
+      for (const dz of [-half, 0, half]) {
+        edge = Math.min(
+          edge,
+          nearestOnTrack(CAREER_TOWER.x + dx, CAREER_TOWER.z + dz, near).distance -
+            TRACK_HALF_WIDTH,
+        );
+        expect(onPaved(CAREER_TOWER.x + dx, CAREER_TOWER.z + dz)).toBe(false);
+      }
+    }
+    expect(edge).toBeGreaterThanOrEqual(12);
+    for (const box of PLACE_BOXES) {
+      expect(Math.hypot(box.x - CAREER_TOWER.x, box.z - CAREER_TOWER.z)).toBeGreaterThan(half + 8);
+    }
+    for (const { shape } of PLACE_AREAS) {
+      const gap =
+        shape.kind === 'circle'
+          ? Math.hypot(shape.x - CAREER_TOWER.x, shape.z - CAREER_TOWER.z) - shape.r
+          : Math.hypot(
+              Math.max(shape.minX - CAREER_TOWER.x, 0, CAREER_TOWER.x - shape.maxX),
+              Math.max(shape.minZ - CAREER_TOWER.z, 0, CAREER_TOWER.z - shape.maxZ),
+            );
+      // The collider's corner reaches half × √2 from its middle.
+      expect(gap).toBeGreaterThan(half * Math.SQRT2);
+    }
+    expect(CAREER_TOWER.x - half - 2.5).toBeGreaterThan(BOUNDS.minX);
+    expect(CAREER_TOWER.z + half).toBeLessThan(BOUNDS.maxZ);
+  });
+
+  it('shows long and large to the chase camera at all three sizes, never over the road', () => {
+    const work: Work = {
+      x: CAREER_TOWER.x,
+      z: CAREER_TOWER.z,
+      baseY: 0,
+      height: CAREER_TOWER_HEIGHT,
+      width: 12,
+    };
+    for (const [view, minimum] of [
+      [DESKTOP_VIEW, SIGHT_MINIMUM.desktop],
+      [PHONE_VIEW, SIGHT_MINIMUM.phone],
+      [LANDSCAPE_VIEW, SIGHT_MINIMUM.landscape],
+    ] as const) {
+      expect(earnsItsPlace(sightline(work, view), minimum)).toBe(true);
     }
   });
 });

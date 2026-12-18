@@ -13,6 +13,7 @@ import {
   subscribeVisibility,
 } from '../state/visibility.ts';
 import { Boards } from './Boards.tsx';
+import { CareerTower } from './CareerTower.tsx';
 import { YearMarks } from './YearMarks.tsx';
 import { BoostStrip } from './BoostStrip.tsx';
 import { CameraDirector } from './CameraDirector.tsx';
@@ -102,6 +103,7 @@ export default function Scene({ stick }: { stick: Stick }) {
         <Trackside />
         <Boards />
         <Gates />
+        <CareerTower />
         <Monogram />
         <Fins />
         <Tunnel />

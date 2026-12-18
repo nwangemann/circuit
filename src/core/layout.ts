@@ -197,6 +197,33 @@ export const GANTRY = {
 export const GANTRY_LAMPS_Y = 8.3;
 export const GANTRY_LAMPS_HALF = 3;
 
+/**
+ * The career tower (docs/world.md, "Around the lap"): one slab for each role, stacked in lap
+ * order from the ground up, in the south-west corner where the car points as it leaves the far
+ * sweep. Each slab is `thick` tall with a `gap` of air above it; the lowest is `base` square and
+ * each is `grow` wider than the one below and turned `turn` radians from it. `strip` is the
+ * thickness of the light round a slab's edges. A slab's start year is in lit cubes on the face
+ * that looks toward the chase camera `eyeAt` of the way round the lap. `half` is the collider's
+ * half-width: the slabs that reach past it are over 10 m up.
+ */
+export const CAREER_TOWER = {
+  x: -110,
+  z: 66,
+  slabs: 7,
+  thick: 3,
+  gap: 0.6,
+  base: 6,
+  grow: 1,
+  turn: (12 * Math.PI) / 180,
+  strip: 0.14,
+  eyeAt: 0.58,
+  half: 6,
+} as const;
+
+/** The tower's height, to the top of its highest slab. */
+export const CAREER_TOWER_HEIGHT =
+  CAREER_TOWER.slabs * CAREER_TOWER.thick + (CAREER_TOWER.slabs - 1) * CAREER_TOWER.gap;
+
 /** The solid things, by what they are. `COLLIDERS` is all of them in one list. */
 export const SOLIDS = {
   /** The garage's back wall and two side walls. The −X side is open: the car drives in. */
@@ -220,6 +247,13 @@ export const SOLIDS = {
   tower: { kind: 'circle', x: TOWER.x, z: TOWER.z, r: 3.5 },
   grandstand: { kind: 'box', x: GRANDSTAND.x, z: GRANDSTAND.z, halfX: 4, halfZ: 20 },
   gantryPosts: GANTRY.posts.map((p): Collider => ({ kind: 'circle', x: p.x, z: p.z, r: 0.5 })),
+  careerTower: {
+    kind: 'box',
+    x: CAREER_TOWER.x,
+    z: CAREER_TOWER.z,
+    halfX: CAREER_TOWER.half,
+    halfZ: CAREER_TOWER.half,
+  },
 } as const satisfies Record<string, Collider | readonly Collider[]>;
 
 /** Everything solid the car can touch, apart from the boundary. */
@@ -229,6 +263,7 @@ export const COLLIDERS: readonly Collider[] = [
   SOLIDS.tower,
   SOLIDS.grandstand,
   ...SOLIDS.gantryPosts,
+  SOLIDS.careerTower,
 ];
 
 /**
@@ -495,6 +530,72 @@ export function tunnelFrames(): TunnelFrame[] {
     const along = first + i * step;
     poseAt(along, at);
     return { along, x: at.x, z: at.z, heading: at.heading, half };
+  });
+}
+
+/** One slab of the career tower, in the tower's own frame (its middle on the ground at the tower's spot). */
+export interface TowerSlab {
+  /** Its role's start year. */
+  year: string;
+  /** Height of its underside, and its side, metres. */
+  baseY: number;
+  width: number;
+  /** Its turn about +Y, radians: the heading of the normal of the face that carries the year. */
+  face: number;
+  /** The distance between the year's lit cubes, metres, and the cube's edge. */
+  pitch: number;
+  cube: number;
+  /** The year's lit cells: x across the face to the viewer's right, y up from the slab's middle, as `signCubes` gives. */
+  cells: { x: number; y: number }[];
+}
+
+/**
+ * The seven slabs for the roles' start years, in lap order from the ground up. Each year is on
+ * the face (of the four, at right angles) whose normal looks nearest toward the chase camera
+ * `CAREER_TOWER.eyeAt` of the way round the lap, so it reads from the run toward the tower. The
+ * year fills 0.84 of the slab's width, or the slab's thickness less 0.6 m, whichever is smaller.
+ */
+export function towerSlabs(years: readonly string[]): TowerSlab[] {
+  const t = CAREER_TOWER;
+  const eye = chaseCameraAt(t.eyeAt * trackLength, DESKTOP_VIEW.aspect).position;
+  const wantX = eye[0] - t.x;
+  const wantZ = eye[2] - t.z;
+  const columns = 4 * GLYPH_COLS + 3;
+  return years.map((year, i) => {
+    const width = t.base + t.grow * i;
+    const turn = t.turn * i;
+    let face = turn;
+    let best = -Infinity;
+    for (let k = 0; k < 4; k++) {
+      const heading = turn + (k * Math.PI) / 2;
+      const score = Math.sin(heading) * wantX + Math.cos(heading) * wantZ;
+      if (score > best) {
+        best = score;
+        face = heading;
+      }
+    }
+    const pitch = Math.min((0.84 * width) / (columns - 1), (t.thick - 0.6) / (GLYPH_ROWS - 1));
+    const cells: { x: number; y: number }[] = [];
+    for (let row = 0; row < GLYPH_ROWS; row++) {
+      for (let col = 0; col < columns; col++) {
+        const digit = Math.floor(col / (GLYPH_COLS + 1));
+        const at = col - digit * (GLYPH_COLS + 1);
+        if (at >= GLYPH_COLS || GLYPHS[year[digit] ?? ' ']?.[row]?.[at] !== '#') continue;
+        cells.push({
+          x: (col - (columns - 1) / 2) * pitch,
+          y: ((GLYPH_ROWS - 1) / 2 - row) * pitch,
+        });
+      }
+    }
+    return {
+      year,
+      baseY: i * (t.thick + t.gap),
+      width,
+      face,
+      pitch,
+      cube: pitch * 0.85,
+      cells,
+    };
   });
 }
 
