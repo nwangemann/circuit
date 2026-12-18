@@ -116,7 +116,8 @@ A link, a key press, a click and parking all change the same address, so they al
 - `motion.ts`: the reduced-motion setting.
 - `visibility.ts`: whether the page is hidden, whether the WebGL context is lost, and whether the scene has drawn its first frames (when the resume gives way to it).
 - `moved.ts`: whether the visitor has driven yet. False until the first throttle, brake or steering input or the first visit to a place, which the `Driver` reports with `markMoved` (it notifies once), then true for the rest of the visit. The first view in Drive lasts until then.
-- `overture.ts`: the opening show's values this frame and its clock, written by the scene's `Overture` and read by the camera.
+- `overture.ts`: the opening show's values this frame and its clock, written by the scene's `Overture` and read by the camera and the title card.
+- `preview.ts`: the destination pointed at or focused on the landing's title card (a space, or none), written by the card and the dock while the landing shows.
 - `lap.ts`: the lap timer's state, one mutable object the `Driver` steps and the display reads.
 - `carPose.ts`: the car as drawn this frame (`x`, `z`, `heading`, `speed`, `steer`, `throttle`). One plain mutable object that the `Driver` writes every frame and other per-frame code reads; not React state, with no subscribers.
 
@@ -164,7 +165,7 @@ A link, a key press, a click and parking all change the same address, so they al
 - `Resume.tsx`: the plain resume (profile, career, skills and contact; the pinned projects are only in the scene): the page's first render, `?plain`, wherever the scene cannot draw, and what prints. It offers "Print or save as PDF" once the script has run.
 - `SceneLoader.tsx`: the sign that the scene is loading: seven lamps lighting in turn and "Loading the 3D scene", a polite status, shown only while the scene is really on its way.
 - `SceneBoundary.tsx`: catches a scene that cannot start and tells the page, which keeps the resume up.
-- `TitleBlock.tsx`: at every place, the name and the title, small, in the top left corner; hidden on a phone, where the garage wall carries the name. Drive leaves the corner to its hint. It takes no pointer input, and the page's heading stays the visually hidden `h1` in `App`. The summary and headline facts are at the top of the Career overview (`StopPanel.tsx`).
+- `TitleBlock.tsx`: at every place, the name and the title, small, in the top left corner; hidden on a phone, where the garage wall carries the name. Drive leaves the corner to its hint, and the landing to its title card. It takes no pointer input, and the page's heading stays the visually hidden `h1` in `App`. The summary and headline facts are at the top of the Career overview (`StopPanel.tsx`).
 - `DriveHint.tsx`: Drive's one line in the top left corner: the driving keys, `R`, `Esc` and `?`, or the touch wording.
 - `Hint.tsx`: `COARSE`, whether the main pointer is a finger, for the touch wording.
 - `Overlay.tsx`: what shows over the scene only for some routes or moments: the panel for the open place, the place button, the mini-map and the key list.
@@ -180,7 +181,8 @@ A link, a key press, a click and parking all change the same address, so they al
 - `KeyCap.tsx`: the key that does what a control does, shown on the control; hidden from assistive technology and on touch-only screens.
 - `KeyHelp.tsx`: the key list, a small dialog that `?` shows and hides (`state/help.ts`); it takes focus while open and gives it back.
 - `PlaceButton.tsx`: shows while the car is in a place's armed box in Drive and names the place ("Open Career"). A click or tap opens it (`Enter` and `Space` from the page do the same, through `useKeys`). Part of the overlay.
-- `Dock.tsx`: four links to the spaces, always on screen; the current one is marked.
+- `Dock.tsx`: four links to the spaces, always on screen; the current one is marked. On the landing the title card holds it, Drive is the primary choice, and pointing at or focusing a link sets `state/preview.ts`. It is one element with `view-transition-name: dock` wherever it sits.
+- `Landing.tsx`: the landing's title card, over the resting frame: a label, the name and title, a link to the current role, and the dock. Bottom left on a wide window, the lower third otherwise, smaller on a short window. While the opening show plays its opacity follows the show's `card`, written each frame to its style; otherwise it shows at once.
 - `useKeys.ts`: every keyboard control except the held driving keys. It looks each press up in the keymap (`core/keys.ts`) and changes the route, opens the place the car is at, or asks for the car to be put back in the garage. A held key's repeats are ignored.
 - `keyFocus.ts`: where a key press landed (text field, scroller, page or control), the one test both keyboard hooks share.
 - `useGestures.ts`: wheel, trackpad and swipe stepping. It counts only input that lands on the 3D view.

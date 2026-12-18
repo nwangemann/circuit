@@ -287,6 +287,8 @@ html.scene-loading .scene-loader {
   background: color-mix(in srgb, var(--panel) 88%, transparent);
   /* Over the bottom sheet, which comes later in the page. */
   z-index: 1;
+  /* One element wherever it sits, so a view transition can move it from the title card. */
+  view-transition-name: dock;
 }
 
 .dock a,
@@ -547,6 +549,145 @@ html.scene-loading .scene-loader {
   color: var(--accent);
   font-size: 0.85rem;
   font-weight: 600;
+}
+
+/* The landing's title card: bottom left on a wide window, the lower third otherwise
+   (dev/specs.md, "Title card"). Its opacity follows the opening show (ui/Landing.tsx). */
+.landing-card {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 1.25rem calc(1.25rem + env(safe-area-inset-right))
+    calc(1.25rem + env(safe-area-inset-bottom)) calc(1.25rem + env(safe-area-inset-left));
+  /* Solid under the text, then a soft edge that fades into the picture over about 3rem. */
+  background-color: color-mix(in srgb, var(--panel) 88%, transparent);
+  box-shadow: 0 0 3rem 1.5rem color-mix(in srgb, var(--panel) 88%, transparent);
+  text-shadow: 0 1px 2px rgb(0 0 0 / 50%);
+  z-index: 1;
+}
+
+.landing-card p {
+  margin: 0;
+}
+
+.landing-label {
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.landing-name {
+  margin-top: 0.35rem !important;
+  font-size: clamp(1.75rem, min(6vw, 9dvh), 3.25rem);
+  font-weight: 800;
+  line-height: 1.05;
+}
+
+.landing-title {
+  margin-top: 0.3rem !important;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.landing-now {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.5rem;
+  min-height: 44px;
+  margin-top: 0.4rem;
+  color: var(--text);
+  font-size: 0.95rem;
+  text-decoration: none;
+}
+
+.landing-now:hover span:last-child {
+  text-decoration: underline;
+}
+
+.landing-now-label {
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* The card holds the dock: in its flow, not fixed to the screen. */
+.dock.on-card {
+  position: static;
+  transform: none;
+  width: fit-content;
+  margin-top: 0.75rem;
+}
+
+.dock.on-card a.primary {
+  background: var(--accent);
+  color: var(--panel);
+  font-weight: 700;
+}
+
+.dock.on-card a.primary:hover {
+  background: color-mix(in srgb, var(--accent) 85%, var(--text));
+}
+
+@media (min-width: 720px) and (min-aspect-ratio: 1/1) {
+  .landing-card {
+    right: auto;
+    left: calc(1.5rem + env(safe-area-inset-left));
+    bottom: calc(1.5rem + env(safe-area-inset-bottom));
+    max-width: 30rem;
+    padding: 1.25rem 1.5rem;
+    border-radius: var(--radius-large);
+  }
+}
+
+/* A short window (a phone on its side): a smaller card, the role on one line, no key caps. */
+@media (max-height: 30rem) {
+  .landing-card {
+    max-width: 22rem;
+    padding: 0.9rem 1rem;
+  }
+
+  .landing-name {
+    font-size: 1.6rem;
+  }
+
+  .landing-title {
+    font-size: 0.95rem;
+  }
+
+  .landing-now {
+    flex-wrap: nowrap;
+    font-size: 0.85rem;
+  }
+
+  .landing-now span:last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .dock.on-card {
+    margin-top: 0.4rem;
+  }
+
+  .dock.on-card a {
+    padding: 0 0.6rem;
+  }
+
+  .dock.on-card .key-cap {
+    display: none;
+  }
+}
+
+/* In the lower third the four destinations share the width. */
+@media not ((min-width: 720px) and (min-aspect-ratio: 1/1)) {
+  .dock.on-card {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    width: auto;
+  }
 }
 
 /* Drive's one line of keys, in the same corner. */
