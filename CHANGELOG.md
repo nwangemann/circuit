@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 — 2026-12-18
 
 ### The look
 
@@ -15,7 +15,7 @@
 
 ### On the track
 
-- A second car laps the circuit on its own, the same model in orange with violet trim. It takes the boost strips and the ramps, slows for corners, gives way to the visitor's car and the camera (passing on the side, or stopping short if it cannot), and holds back a little when the visitor is close behind or ahead so they can catch it. A touch pushes the visitor's car clear and costs only the speed the two were closing at. It is not there during the opening show or under reduced motion. `?other=off` removes it.
+- A second car laps the circuit on its own, the same model in orange with violet trim. It takes the boost strips and the ramps, slows for corners, gives way to the visitor's car and the camera (passing on the side, or stopping short if it cannot), and holds back a little when the visitor is close behind or ahead so they can catch it. A touch pushes the visitor's car clear and costs only the speed the two were closing at. It is not there during the opening show or under reduced motion; when the show ends it rolls in from behind the grid and passes it within a few seconds. `?other=off` removes it.
 - Stopping in a place always ends with the car turned nose out in its spot, wherever it was pointing, so holding the throttle drives straight clear. A white ring on the garage floor marks where it stands.
 
 - A jump on the short straight of the south loop: a low ramp with lit arrowheads. Above 14 m/s the car leaves its lip and flies for up to about 0.7 seconds; slower, it rolls across. Flat paint under reduced motion.
@@ -23,9 +23,9 @@
 - A second jump on the main straight just before the grid, straight after a second boost strip: the car meets its lip still boosted, flies about 0.85 seconds and about 27 m, and lands on the road just past the start line.
 - A third jump on the main straight just past the start line: the car arrives at it still carrying the boost from the last one and flies about 30 m, down well before the first corner.
 - A boost strip where the top straight begins: three pink arrowheads on the road. Driving over them lifts the top speed by 30% for two seconds, and the view widens a little while it lasts.
-- The skills are one poster outside the last corner, 30 m wide, in 2 m letters on thin posts facing the track, in place of the low skill boards along the straights.
-- The works wake up as the visit goes on: the gate, tunnel, monogram, fins, field and tower start at under half their light and come up with each lap completed and each role opened (a slab is at full once its role has been opened). Completing a lap sends a short pulse of extra light round them in the order of the lap; under reduced motion they all brighten together for a second.
-- A career tower in the south-west corner: seven dark slabs, one for each role, stacked and twisting up to about 25 m, each with a line of light round its edges and its start year in lit cubes facing the run in. It is solid.
+- The skills are one poster outside the last corner, 30 m wide, in 2 m letters on thin posts facing the track, in place of the low skill boards along the straights. It carries the leadership and architecture skills; languages and frameworks are in the resume.
+- The works wake up as the visit goes on: the gate, tunnel, monogram, fins, field and tower start at under half their light and come up with each lap completed and each role opened (a slab is at full once a role that takes in its year has been opened). Completing a lap sends a short pulse of extra light round them in the order of the lap; under reduced motion they all brighten together for a second.
+- A career tower in the south-west corner: seven dark slabs, one for each year from 2020 to 2026, stacked and twisting up to about 25 m, each with a line of light round its edges and its year in lit cubes facing the run in. It is solid.
 - A gate over the track just before the start line: a dark portal 14 m tall carrying a chain of spirals in lit cubes, with a band of light running along it.
 - The tunnel: 26 square frames of teal light over the top straight, each flaring as the car passes under it.
 - The monogram: the initials, 12 m tall, in 70 bars hung over the north-west lawn that look scattered from most of the lap and line up into the letters for about a second and a half as the car comes along the top straight.
