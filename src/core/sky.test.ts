@@ -28,11 +28,11 @@ describe('the sky gradient', () => {
   });
 });
 describe('the stars', () => {
-  const field = createStarfield();
+  const field = createStarfield(400);
 
   it('puts every star on the unit sphere, above the bright low sky', () => {
     const floor = Math.sin((STARS.minElevationDeg * Math.PI) / 180);
-    for (let i = 0; i < STARS.count; i++) {
+    for (let i = 0; i < 400; i++) {
       const x = field.positions[i * 3]!;
       const y = field.positions[i * 3 + 1]!;
       const z = field.positions[i * 3 + 2]!;

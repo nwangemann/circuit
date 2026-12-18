@@ -21,7 +21,7 @@ const SWARMING = buildSwarm(CUBES, initials(PROFILE.name));
 const N = SWARMING.count;
 const WIDE = landingStation({ aspect: 16 / 9 });
 const PHONE = landingStation({ aspect: 0.46 });
-const show = (t: number, rest = WIDE) => overtureAt(t, rest, createOverture(10, 7, 6));
+const show = (t: number, rest = WIDE) => overtureAt(t, rest, createOverture(10, 6));
 const where = (d: number, t: number) => dronePosition(SWARMING, d, show(t).swarm, [0, 0, 0]);
 
 describe('the swarm', () => {

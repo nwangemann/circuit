@@ -159,7 +159,7 @@ describe('the opening show', () => {
     const d = createDirector();
     const rest = landingStation({ aspect: WIDE });
     const car: ChaseSubject = { ...GRID_POSE, speed: 0 };
-    const show = createOverture(10, 7, 6);
+    const show = createOverture(10, 6);
     let before: number[] | null = null;
     for (let t = 0; t <= OVERTURE.duration + 1; t += DT) {
       stepDirector(d, car, rest, WIDE, DT, false, CAR.maxSpeed);

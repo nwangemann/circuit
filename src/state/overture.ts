@@ -2,7 +2,6 @@ import { BAY_COUNT } from '../core/layout.ts';
 import { OVERTURE, createOverture } from '../core/overture.ts';
 import type { Space } from '../core/route.ts';
 import { MASTS } from '../core/scatter.ts';
-import { LAP_ORDER } from './known.ts';
 
 /**
  * The opening show's values this frame (`core/overture.ts`), for the scene to read: one object,
@@ -10,7 +9,7 @@ import { LAP_ORDER } from './known.ts';
  * the show runs; the rest of the time the values are the show's end, with everything lit, and
  * the answer to the title card's destinations on top (`previewAt`).
  */
-export const show = createOverture(MASTS.count, LAP_ORDER.length, BAY_COUNT);
+export const show = createOverture(MASTS.count, BAY_COUNT);
 
 export const clock = { time: OVERTURE.volley.to as number, playing: false, previewing: false };
 

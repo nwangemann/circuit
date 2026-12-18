@@ -34,26 +34,10 @@ export const SKY_STOPS: readonly SkyStop[] = [
   { h: 0.55, colour: 'skyHigh' },
 ];
 
-/**
- * The glow low in the sky toward −Z, behind the name sign at the end of the main straight: the
- * last light of the day, half as strong as a sunset's.
- */
-export const GLOW = {
-  colour: 'skyGlow',
-  /** Degrees above the horizon of its centre; negative, because the sun is well down. */
-  elevationDeg: -1,
-  /** Angle across the glow, in degrees, to where it has all but faded. */
-  widthDeg: 25,
-  /** How far the glow spreads sideways for each degree it rises: it lies along the horizon. */
-  spread: 2.4,
-  /** Share of the glow's colour at its centre, 0 to 1. */
-  strength: 0.425,
-} as const satisfies Record<string, number | PaletteKey>;
-
 const RAD = Math.PI / 180;
 
 /** Unit vector from the camera toward the centre of the glow. */
-export function glowDirection(elevationDeg: number = GLOW.elevationDeg): Vec3 {
+export function glowDirection(elevationDeg: number): Vec3 {
   const e = elevationDeg * RAD;
   return [0, Math.sin(e), -Math.cos(e)];
 }
@@ -61,7 +45,6 @@ export function glowDirection(elevationDeg: number = GLOW.elevationDeg): Vec3 {
 /** The stars: where they may appear, how large they are drawn and how they twinkle. */
 export const STARS = {
   colour: 'star',
-  count: 400,
   /** No star below this elevation, degrees: the low sky is too bright for them. */
   minElevationDeg: 6,
   /** Stars reach full brightness at this elevation, degrees, rising from none at the minimum. */
@@ -109,11 +92,7 @@ export function seededRandom(seed: number): () => number {
  * `count` stars spread evenly over the part of the sky above `STARS.minElevationDeg`. Most are
  * small and a few are large. The same seed always gives the same sky.
  */
-export function createStarfield(
-  count: number = STARS.count,
-  seed = 1,
-  cluster?: StarCluster,
-): Starfield {
+export function createStarfield(count: number, seed = 1, cluster?: StarCluster): Starfield {
   const rand = seededRandom(seed);
   const total = count + (cluster?.stars ?? 0);
   const positions = new Float32Array(total * 3);
@@ -146,7 +125,7 @@ export function createStarfield(
   return { positions, sizes, phases };
 }
 
-/** One lobe of light low in the sky, shaped as `GLOW` is: toward −Z unless it has a bearing. */
+/** One lobe of light low in the sky, toward −Z unless it has a bearing. */
 export interface GlowLobe {
   colour: PaletteKey;
   /** Bearing of its centre, degrees from −Z toward +X; 0 when left out. */

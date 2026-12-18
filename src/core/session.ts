@@ -53,8 +53,6 @@ export interface SessionContext {
   known: Known;
   /** Reduced motion: the valet places the car instead of gliding it, and the ramp is flat. */
   reduced: boolean;
-  /** False when the ramp and the boost strip are not in the scene; taken as true when left out. */
-  ramp?: boolean;
 }
 
 export interface Session {
@@ -336,8 +334,7 @@ export function stepSession(
   ctx: Readonly<SessionContext>,
 ): SessionEvent {
   const index = boxIndexFor(route, ctx.known);
-  session.sim.jumpOn = !ctx.reduced && ctx.ramp !== false;
-  session.sim.stripOn = ctx.ramp !== false;
+  session.sim.jumpOn = !ctx.reduced;
   const event =
     route.space === 'landing'
       ? stepLanding(session, input, dt)

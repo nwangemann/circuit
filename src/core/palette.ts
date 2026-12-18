@@ -9,7 +9,6 @@ export const PALETTE = {
   skyLow: '#1c5d99',
   skyMid: '#16306e',
   skyHigh: '#0a0f2c',
-  skyGlow: '#7ff2e3',
   /** The light the sky casts on the ground. */
   skyLight: '#9fb4ff',
   star: '#eef4ff',

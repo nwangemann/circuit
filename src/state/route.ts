@@ -10,8 +10,6 @@ import { prefersReducedMotion } from './motion.ts';
  * `useSyncExternalStore`; the route object keeps its identity until the route changes.
  */
 let route: Route = defaultRoute();
-/** The last place open before Drive, where Escape in Drive returns. */
-let place: Route = route;
 let started = false;
 /** The last change that left the landing or came back to it, and when (`performance.now()`). */
 let crossing: { from: Route['space']; to: Route['space']; at: number } | null = null;
@@ -24,11 +22,6 @@ function canonicalise() {
   // A bare address is already the default view: leave it clean.
   if (hash === link || (hash === '' && sameRoute(route, defaultRoute()))) return;
   window.history.replaceState(window.history.state, '', link);
-}
-
-/** Remembers a place as the one to come back to from Drive. */
-function remember(next: Route) {
-  if (next.space !== 'drive' && next.space !== 'landing') place = next;
 }
 
 /** Tells everything that reads the route, at once. */
@@ -48,7 +41,6 @@ function change(next: Route) {
   const crosses = (route.space === 'landing') !== (next.space === 'landing');
   if (crosses) crossing = { from: route.space, to: next.space, at: performance.now() };
   route = next;
-  remember(next);
   if (crosses && !prefersReducedMotion() && 'startViewTransition' in document) {
     document.startViewTransition(() => flushSync(notify));
   } else notify();
@@ -64,7 +56,6 @@ function start() {
   if (started) return;
   started = true;
   route = parseRoute(window.location.hash, KNOWN);
-  remember(route);
   canonicalise();
   window.addEventListener('hashchange', onHashChange);
 }
@@ -94,15 +85,6 @@ export function go(next: Route, options?: { replace?: boolean }): void {
   if (options?.replace) window.history.replaceState(window.history.state, '', link);
   else window.history.pushState(window.history.state, '', link);
   change(next);
-}
-
-/**
- * The place Escape in Drive goes back to: the last one open before it, or the default view when
- * the visit started in Drive.
- */
-export function lastPlace(): Route {
-  start();
-  return place;
 }
 
 export function subscribeRoute(onChange: () => void): () => void {

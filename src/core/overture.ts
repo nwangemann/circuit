@@ -14,11 +14,11 @@ export const OVERTURE = {
   /** The whole show. At and after this, everything rests. */
   duration: 7,
   /**
-   * The pulse runs once round the lap; masts and lap boards light as it passes them. Once it is
+   * The pulse runs once round the lap; masts light as it passes them. Once it is
    * home the circuit it drew goes out over `fade`.
    */
   pulse: { from: 0.6, to: 2.6, fade: 1.6 },
-  /** How long a mast or a lap board takes to come up once the pulse reaches it. */
+  /** How long a mast takes to come up once the pulse reaches it. */
   strike: 0.18,
   /**
    * The name lights cube by cube as the swarm's drones land in it (`core/swarm.ts`): the
@@ -77,8 +77,6 @@ export interface Overture {
   pulseGlow: number;
   /** How much of its brightness the drawn part behind the head keeps: 1 in the opening show. */
   pulseHold: number;
-  /** Each lap board, in order round the lap. */
-  boards: Float32Array;
   /** The share of the name's letters that are lit, in reading order. */
   name: number;
   /**
@@ -109,13 +107,12 @@ export interface Overture {
   done: boolean;
 }
 
-export function createOverture(masts: number, boards: number, bays: number, lamps = 7): Overture {
+export function createOverture(masts: number, bays: number, lamps = 7): Overture {
   return {
     masts: new Float32Array(masts),
     pulse: 0,
     pulseGlow: 0,
     pulseHold: 1,
-    boards: new Float32Array(boards),
     name: 0,
     swarm: { lift: 0, form: 0, drop: 0 },
     bays: new Float32Array(bays),
@@ -177,7 +174,6 @@ export function overtureAt(time: number, rest: Station, out: Overture): Overture
   out.pulseGlow = out.pulse > 0 ? 1 - ramp(t, pulse.to, pulse.fade) : 0;
   out.pulseHold = 1;
   strikes(out.masts, t);
-  strikes(out.boards, t);
   out.name = ramp(t, name.from, name.to - name.from);
   out.swarm.lift = ramp(t, pulse.from, pulse.to - pulse.from + swarm.rise);
   out.swarm.form = ramp(t, swarm.form.from, swarm.form.span);
@@ -247,7 +243,6 @@ export function previewAt(
   out: Overture,
 ): Overture {
   out.masts.fill(1);
-  out.boards.fill(1);
   out.bays.fill(1);
   out.lamps.fill(OVERTURE.lamps.rest);
   out.name = 1;

@@ -61,7 +61,7 @@ function makeSession(): Session {
 
 /** The session's context, one object reused every frame. */
 function makeContext() {
-  return { known: KNOWN, reduced: false, ramp: true };
+  return { known: KNOWN, reduced: false };
 }
 
 function setReduced(ctx: { reduced: boolean }, reduced: boolean): void {

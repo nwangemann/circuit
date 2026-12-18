@@ -15,7 +15,7 @@ const { shells, trail, burst } = FIREWORKS;
 
 const FULL = buildVolley(sparksFor(TIERS.high.sparks));
 
-const at = (t: number) => overtureAt(t, WIDE, createOverture(10, 7, 6));
+const at = (t: number) => overtureAt(t, WIDE, createOverture(10, 6));
 
 describe('the volley', () => {
   it('is the same show from the same seed, and another from another', () => {

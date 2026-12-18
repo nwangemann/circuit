@@ -4,13 +4,11 @@ import { OVERTURE, PREVIEW, createOverture, overtureAt, previewAt } from './over
 import type { Space } from './route.ts';
 import { MASTS, mastSpots } from './scatter.ts';
 
-const BOARDS = 7;
-
 /** The landing's resting view on a wide window and on a phone: where the show ends. */
 const WIDE = landingStation({ aspect: 16 / 9 });
 const PHONE = landingStation({ aspect: 0.46 });
 
-const make = () => createOverture(MASTS.count, BOARDS, BAY_COUNT);
+const make = () => createOverture(MASTS.count, BAY_COUNT);
 const at = (t: number, rest: Station = WIDE) => overtureAt(t, rest, make());
 const times = (step = 0.01) =>
   Array.from({ length: Math.round(OVERTURE.duration / step) + 1 }, (_, i) => i * step);
@@ -18,7 +16,7 @@ const times = (step = 0.01) =>
 describe('overtureAt', () => {
   it('is dark at the start, with the camera high at its first pose', () => {
     const o = at(0);
-    for (const levels of [o.masts, o.boards, o.bays, o.lamps]) {
+    for (const levels of [o.masts, o.bays, o.lamps]) {
       expect(Array.from(levels).every((v) => v === 0)).toBe(true);
     }
     expect([o.pulse, o.name, o.ring, o.garage, o.card]).toEqual([0, 0, 0, 0, 0]);
@@ -30,7 +28,7 @@ describe('overtureAt', () => {
   it('is fully lit at the end, with the lamps out and the camera at the resting view', () => {
     for (const rest of [WIDE, PHONE]) {
       const o = at(OVERTURE.duration, rest);
-      for (const levels of [o.masts, o.boards, o.bays]) {
+      for (const levels of [o.masts, o.bays]) {
         expect(Array.from(levels).every((v) => v === 1)).toBe(true);
       }
       expect([o.pulse, o.name, o.ring, o.garage, o.card]).toEqual([1, 1, 1, 1, 1]);
@@ -45,7 +43,7 @@ describe('overtureAt', () => {
     let before = at(0);
     for (const t of times()) {
       const o = at(t);
-      for (const key of ['masts', 'boards', 'bays'] as const) {
+      for (const key of ['masts', 'bays'] as const) {
         o[key].forEach((v, i) => expect(v).toBeGreaterThanOrEqual(before[key][i]!));
       }
       for (const key of ['pulse', 'name', 'ring', 'card'] as const) {

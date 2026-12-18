@@ -48,7 +48,6 @@ uniform vec3 uLobeColour[LOBES];
 // Per lobe: elevation of its centre, radius, sideways spread, strength.
 uniform vec4 uLobe[LOBES];
 uniform float uLobeBearing[LOBES];
-#ifdef AFTERGLOW
 uniform float uTime;
 uniform vec3 uCloudLit;
 uniform vec3 uCloudDark;
@@ -110,7 +109,6 @@ vec3 curtain(float u, float elevation, float seed, float t) {
   float lit = smoothstep(0.0, 0.1, h) * exp(-3.2 * max(h, 0.0)) * rays * along;
   return mix(uAuroraLow, uAuroraHigh * 1.5, smoothstep(0.0, 0.45, h)) * lit;
 }
-#endif
 varying vec3 vDirection;
 
 void main() {
@@ -132,7 +130,6 @@ void main() {
     if (i == LIT_BY) lit = reach;
   }
 
-#ifdef AFTERGLOW
   // A sky for each heading: the east is the darkest, and curtains of aurora stand in the south.
   vec2 level = d.xz / max(length(d.xz), 1e-4);
   float east = smoothstep(uEast.x, uEast.y, level.x);
@@ -173,7 +170,6 @@ void main() {
     * smoothstep(uMoon.x - edge, uMoon.x, fromCut);
   float halo = fromMoon / uMoon.y;
   colour += uMoonColour * (crescent * 1.5 + uMoon.z * exp(-4.0 * halo * halo));
-#endif
 
   gl_FragColor = vec4(colour, 1.0);
   #include <colorspace_fragment>
@@ -236,7 +232,6 @@ function skyMaterial() {
       STOPS: SKY_STOPS.length,
       LOBES: lobes.length,
       LIT_BY: AFTERGLOW.litBy,
-      AFTERGLOW: 1,
     },
     uniforms: {
       uColours: { value: SKY_STOPS.map((s) => new Color(PALETTE[s.colour])) },
