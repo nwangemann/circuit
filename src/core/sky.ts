@@ -74,6 +74,16 @@ export const STARS = {
   twinkleDepth: 0.35,
 } as const satisfies Record<string, number | PaletteKey>;
 
+/** More stars in one quarter of the sky, after the even field: see `QUARTERS.east`. */
+export interface StarCluster {
+  stars: number;
+  bearingDeg: number;
+  /** No star of the cluster further than this from its bearing, degrees. */
+  outerDeg: number;
+  minElevationDeg: number;
+  maxElevationDeg: number;
+}
+
 export interface Starfield {
   /** xyz per star, on the unit sphere. */
   positions: Float32Array;
@@ -99,11 +109,16 @@ export function seededRandom(seed: number): () => number {
  * `count` stars spread evenly over the part of the sky above `STARS.minElevationDeg`. Most are
  * small and a few are large. The same seed always gives the same sky.
  */
-export function createStarfield(count: number = STARS.count, seed = 1): Starfield {
+export function createStarfield(
+  count: number = STARS.count,
+  seed = 1,
+  cluster?: StarCluster,
+): Starfield {
   const rand = seededRandom(seed);
-  const positions = new Float32Array(count * 3);
-  const sizes = new Float32Array(count);
-  const phases = new Float32Array(count);
+  const total = count + (cluster?.stars ?? 0);
+  const positions = new Float32Array(total * 3);
+  const sizes = new Float32Array(total);
+  const phases = new Float32Array(total);
   const floor = Math.sin(STARS.minElevationDeg * RAD);
   for (let i = 0; i < count; i++) {
     // Even over the cap: uniform in height and in bearing.
@@ -116,12 +131,26 @@ export function createStarfield(count: number = STARS.count, seed = 1): Starfiel
     sizes[i] = STARS.minSize + (STARS.maxSize - STARS.minSize) * rand() ** 3;
     phases[i] = 2 * Math.PI * rand();
   }
+  // The cluster comes after the even field, so the even field is the same with or without it.
+  if (!cluster) return { positions, sizes, phases };
+  for (let i = count; i < total; i++) {
+    // Thickest toward the middle of the quarter, and even in height over its band.
+    const bearing = cluster.bearingDeg + cluster.outerDeg * (rand() + rand() - 1);
+    const low = Math.sin(cluster.minElevationDeg * RAD);
+    const high = Math.sin(cluster.maxElevationDeg * RAD);
+    const elevation = Math.asin(low + (high - low) * rand()) / RAD;
+    positions.set(skyDirection(bearing, elevation), i * 3);
+    sizes[i] = STARS.minSize + (STARS.maxSize - STARS.minSize) * rand() ** 3;
+    phases[i] = 2 * Math.PI * rand();
+  }
   return { positions, sizes, phases };
 }
 
-/** One lobe of light low in the sky toward −Z, shaped as `GLOW` is. */
+/** One lobe of light low in the sky, shaped as `GLOW` is: toward −Z unless it has a bearing. */
 export interface GlowLobe {
   colour: PaletteKey;
+  /** Bearing of its centre, degrees from −Z toward +X; 0 when left out. */
+  bearingDeg?: number;
   elevationDeg: number;
   widthDeg: number;
   spread: number;
@@ -195,4 +224,86 @@ export function moonDirections(): { moon: Vec3; cut: Vec3 } {
     moon: skyDirection(b, e),
     cut: skyDirection(b + (cutDeg * b) / away, e + (cutDeg * (e - sunE)) / away),
   };
+}
+
+/**
+ * A sky for each heading, in the lit look. The afterglow keeps the north. The other three
+ * quarters each have their own light, so a lap turns through four skies and the wet road has
+ * something to mirror on every stretch: a cold band low in the west, behind the tower; slow
+ * curtains of aurora in the south; and in the east the darkest sky, with the most stars.
+ * Bearings are degrees from −Z toward +X, as `skyDirection` counts them.
+ *
+ * None of them reaches the north: all have faded out `NORTH_CLEAR_DEG` either side of the name
+ * sign, which is wider than the widest view toward it, so the opening is the afterglow alone.
+ */
+export const NORTH_CLEAR_DEG = 50;
+
+export const QUARTERS = {
+  /** A fourth lobe of glow, colder than the three of the sunset. */
+  west: {
+    colour: 'skyLight',
+    bearingDeg: -90,
+    elevationDeg: 2,
+    widthDeg: 16,
+    spread: 4.5,
+    strength: 0.7,
+  },
+  south: {
+    /** A curtain is `low` at its foot and turns to `high` as it fades upward. */
+    low: 'signCool',
+    high: 'skyViolet',
+    bearingDeg: 180,
+    /** Full within `innerDeg` of the bearing, gone by `outerDeg`. */
+    innerDeg: 30,
+    outerDeg: 58,
+    /** Elevation of a curtain's foot, degrees, about which it wanders, and how tall it stands. */
+    footDeg: 6,
+    heightDeg: 12,
+    /** Share of the colour added where a curtain is brightest. */
+    strength: 0.9,
+    /** Share of the cloud that is cleared away in front of it. */
+    clear: 0.75,
+    /** Folds of a curtain, and the fine rays in it, for each radian of bearing. */
+    folds: 2.6,
+    rays: 34,
+    /** Seconds for a fold to drift its own width; still under reduced motion. */
+    driftPeriod: 50,
+  },
+  east: {
+    bearingDeg: 90,
+    innerDeg: 18,
+    outerDeg: 40,
+    /** Share of the top-of-sky colour laid over the gradient, full from height `fromH` up. */
+    dark: 0.8,
+    fromH: 0.1,
+    /** The extra stars of this quarter, and how low they come out (the rest wait until 6°). */
+    stars: 550,
+    minElevationDeg: 2,
+    fullElevationDeg: 7,
+    maxElevationDeg: 40,
+  },
+} as const satisfies {
+  west: GlowLobe;
+  south: Record<string, number | PaletteKey>;
+  east: StarCluster & Record<string, number>;
+};
+
+/** How far from its own bearing a lobe of glow reaches before it has all but faded, degrees. */
+export function lobeReachDeg(lobe: GlowLobe): number {
+  return (lobe.widthDeg / 2) * lobe.spread;
+}
+
+/**
+ * How much of a quarter's sky shows at a bearing, 0 to 1: all of it within `innerDeg` of the
+ * quarter's own bearing, none beyond `outerDeg`, easing between (on the cosine of the angle, as
+ * the shaders measure it).
+ */
+export function quarterShare(
+  bearingDeg: number,
+  quarter: { bearingDeg: number; innerDeg: number; outerDeg: number },
+): number {
+  const c = Math.cos((bearingDeg - quarter.bearingDeg) * RAD);
+  const from = Math.cos(quarter.outerDeg * RAD);
+  const t = Math.min(1, Math.max(0, (c - from) / (Math.cos(quarter.innerDeg * RAD) - from)));
+  return t * t * (3 - 2 * t);
 }

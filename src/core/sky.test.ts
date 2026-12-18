@@ -5,12 +5,16 @@ import {
   AFTERGLOW,
   FOG,
   GLOW,
+  NORTH_CLEAR_DEG,
+  QUARTERS,
   SKY_RADIUS,
   SKY_STOPS,
   STARS,
   createStarfield,
   glowDirection,
+  lobeReachDeg,
   moonDirections,
+  quarterShare,
   skyDirection,
 } from './sky.ts';
 import { GRID } from './track.ts';
@@ -163,5 +167,77 @@ describe('the afterglow', () => {
     const apart = (Math.acos(dot(moon, cut)) * 180) / Math.PI;
     expect(apart).toBeGreaterThan(0.5 * AFTERGLOW.moon.cutDeg);
     expect(apart).toBeLessThan(AFTERGLOW.moon.radiusDeg);
+  });
+});
+
+const fromNorth = (bearingDeg: number) => Math.abs(((bearingDeg + 540) % 360) - 180);
+
+describe('a sky for each heading', () => {
+  const { west, south, east } = QUARTERS;
+
+  it('faces west, south and east, a quarter apart', () => {
+    expect(skyDirection(west.bearingDeg, 0)[0]).toBeCloseTo(-1, 10);
+    expect(skyDirection(south.bearingDeg, 0)[2]).toBeCloseTo(1, 10);
+    expect(skyDirection(east.bearingDeg, 0)[0]).toBeCloseTo(1, 10);
+  });
+
+  it('leaves the north, and every view of the name sign, to the afterglow', () => {
+    expect(fromNorth(west.bearingDeg) - lobeReachDeg(west)).toBeGreaterThanOrEqual(NORTH_CLEAR_DEG);
+    for (const quarter of [south, east]) {
+      expect(fromNorth(quarter.bearingDeg) - quarter.outerDeg).toBeGreaterThanOrEqual(
+        NORTH_CLEAR_DEG,
+      );
+      for (const bearing of [0, NORTH_CLEAR_DEG, -NORTH_CLEAR_DEG]) {
+        expect(quarterShare(bearing, quarter)).toBe(0);
+      }
+    }
+  });
+
+  it('shows all of a quarter toward its own bearing and eases out to either side', () => {
+    for (const quarter of [south, east]) {
+      const b = quarter.bearingDeg;
+      expect(quarterShare(b, quarter)).toBe(1);
+      expect(quarterShare(b + quarter.innerDeg - 1, quarter)).toBe(1);
+      const mid = (quarter.innerDeg + quarter.outerDeg) / 2;
+      expect(quarterShare(b + mid, quarter)).toBeGreaterThan(0);
+      expect(quarterShare(b + mid, quarter)).toBeLessThan(1);
+      expect(quarterShare(b - mid, quarter)).toBeCloseTo(quarterShare(b + mid, quarter), 10);
+      expect(quarterShare(b + quarter.outerDeg + 1, quarter)).toBe(0);
+      expect(quarterShare(b + 360, quarter)).toBeCloseTo(1, 10);
+    }
+  });
+
+  it('keeps the western band colder and fainter than the sunset, low on the horizon', () => {
+    expect(west.colour).toBe('skyLight');
+    expect(west.strength).toBeLessThan(AFTERGLOW.lobes.at(-1)!.strength);
+    expect(west.elevationDeg).toBeLessThan(5);
+  });
+
+  it('stands the aurora low enough for the chase camera, in the sign teal and the violet', () => {
+    expect([south.low, south.high]).toEqual(['signCool', 'skyViolet']);
+    expect(south.footDeg).toBeGreaterThan(0);
+    expect(south.footDeg + south.heightDeg).toBeLessThan(25);
+    expect(south.driftPeriod).toBeGreaterThanOrEqual(30);
+  });
+
+  it('adds the eastern stars after the even field, inside their quarter and low in it', () => {
+    const plain = createStarfield(AFTERGLOW.stars);
+    const field = createStarfield(AFTERGLOW.stars, 1, east);
+    expect(field.sizes.length).toBe(AFTERGLOW.stars + east.stars);
+    expect(field.positions.slice(0, AFTERGLOW.stars * 3)).toEqual(plain.positions);
+    const lowest = Math.sin((east.minElevationDeg * Math.PI) / 180);
+    const highest = Math.sin((east.maxElevationDeg * Math.PI) / 180);
+    const edge = Math.cos((east.outerDeg * Math.PI) / 180);
+    for (let i = AFTERGLOW.stars; i < field.sizes.length; i++) {
+      const x = field.positions[i * 3]!;
+      const y = field.positions[i * 3 + 1]!;
+      const z = field.positions[i * 3 + 2]!;
+      expect(Math.hypot(x, y, z)).toBeCloseTo(1, 5);
+      expect(y).toBeGreaterThanOrEqual(lowest - 1e-6);
+      expect(y).toBeLessThanOrEqual(highest + 1e-6);
+      expect(x / Math.hypot(x, z)).toBeGreaterThanOrEqual(edge - 1e-6);
+    }
+    expect(east.fullElevationDeg).toBeLessThan(STARS.fullElevationDeg);
+    expect(east.dark).toBeGreaterThan(0.5);
   });
 });
