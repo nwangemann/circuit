@@ -1,11 +1,5 @@
 import { useEffect, useMemo } from 'react';
-import {
-  BufferAttribute,
-  BufferGeometry,
-  CanvasTexture,
-  NearestFilter,
-  SRGBColorSpace,
-} from 'three';
+import { CanvasTexture, NearestFilter, SRGBColorSpace } from 'three';
 import {
   APRON_ARROW,
   ARROW,
@@ -20,12 +14,14 @@ import {
   arrowMesh,
   band,
   boxOutlines,
+  joined,
   pavedMesh,
   ribbon,
   turnPath,
   type FlatMesh,
 } from '../core/ribbon.ts';
 import { TRACK, TRACK_HALF_WIDTH } from '../core/track.ts';
+import { toGeometry } from './flatGeometry.ts';
 
 /** The grass, 600 m square, centred on the origin. */
 const GRASS_SIZE = 600;
@@ -61,33 +57,10 @@ const PLACE_BOX = { halfAcross: 1.5, halfAlong: 2.2, line: 0.15 } as const;
  */
 const GRID_SLOT = { across: 2.6, line: 0.15, ahead: 2.1, legs: 1 } as const;
 
-function toGeometry(m: FlatMesh): BufferGeometry {
-  const g = new BufferGeometry();
-  g.setAttribute('position', new BufferAttribute(m.positions, 3));
-  const normals = new Float32Array(m.positions.length);
-  for (let i = 1; i < normals.length; i += 3) normals[i] = 1;
-  g.setAttribute('normal', new BufferAttribute(normals, 3));
-  g.setIndex(new BufferAttribute(m.indices, 1));
-  g.computeBoundingSphere();
-  return g;
-}
-
-/** Two flat meshes as one, for one draw call. */
-function merge(a: FlatMesh, b: FlatMesh): FlatMesh {
-  const positions = new Float32Array(a.positions.length + b.positions.length);
-  positions.set(a.positions);
-  positions.set(b.positions, a.positions.length);
-  const indices = new Uint32Array(a.indices.length + b.indices.length);
-  indices.set(a.indices);
-  const shift = a.positions.length / 3;
-  for (let i = 0; i < b.indices.length; i++) indices[a.indices.length + i] = b.indices[i]! + shift;
-  return { positions, indices };
-}
-
 function edgeLines(): FlatMesh {
   const outer = TRACK_HALF_WIDTH - EDGE_LINE.inset;
   const inner = outer - EDGE_LINE.width;
-  return merge(band(TRACK, outer, inner, PAINT_Y), band(TRACK, -inner, -outer, PAINT_Y));
+  return joined(band(TRACK, outer, inner, PAINT_Y), band(TRACK, -inner, -outer, PAINT_Y));
 }
 
 /** How many pieces the apron arrow's turn is cut into. */
@@ -96,7 +69,7 @@ const ARROW_TURN_STEPS = 10;
 /** The two direction arrows: the turn on the apron and the one on the main straight. */
 function directionArrows(): FlatMesh {
   const { from, ...turn } = APRON_ARROW;
-  return merge(
+  return joined(
     arrowMesh(turnPath(from, turn, ARROW_TURN_STEPS), ARROW, PAINT_Y),
     arrowMesh(TRACK_ARROW_PATH, ARROW, PAINT_Y),
   );
@@ -107,8 +80,8 @@ function makeGround() {
     track: toGeometry(ribbon(TRACK, TRACK_HALF_WIDTH, TRACK_Y)),
     paved: toGeometry(pavedMesh(Object.values(PAVED), PAVED_Y)),
     lines: toGeometry(
-      merge(
-        merge(edgeLines(), directionArrows()),
+      joined(
+        joined(edgeLines(), directionArrows()),
         boxOutlines(
           PLACE_BOXES,
           PLACE_BOX.halfAcross,

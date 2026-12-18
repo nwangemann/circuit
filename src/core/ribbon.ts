@@ -78,6 +78,49 @@ export function pavedMesh(shapes: readonly PavedShape[], y: number): FlatMesh {
   return { positions: new Float32Array(positions), indices: new Uint32Array(indices) };
 }
 
+/** Two flat meshes as one, for one draw call. */
+export function joined(a: FlatMesh, b: FlatMesh): FlatMesh {
+  const positions = new Float32Array(a.positions.length + b.positions.length);
+  positions.set(a.positions);
+  positions.set(b.positions, a.positions.length);
+  const indices = new Uint32Array(a.indices.length + b.indices.length);
+  indices.set(a.indices);
+  const shift = a.positions.length / 3;
+  for (let i = 0; i < b.indices.length; i++) indices[a.indices.length + i] = b.indices[i]! + shift;
+  return { positions, indices };
+}
+
+/**
+ * The triangles of a flat mesh whose middle passes `keep`, with the vertices they use: a part
+ * of the track ribbon, for one.
+ */
+export function keepWhere(m: FlatMesh, keep: (x: number, z: number) => boolean): FlatMesh {
+  const remap = new Map<number, number>();
+  const positions: number[] = [];
+  const indices: number[] = [];
+  for (let t = 0; t < m.indices.length; t += 3) {
+    let x = 0;
+    let z = 0;
+    for (let k = 0; k < 3; k++) {
+      const v = m.indices[t + k]! * 3;
+      x += m.positions[v]! / 3;
+      z += m.positions[v + 2]! / 3;
+    }
+    if (!keep(x, z)) continue;
+    for (let k = 0; k < 3; k++) {
+      const v = m.indices[t + k]!;
+      let to = remap.get(v);
+      if (to === undefined) {
+        to = positions.length / 3;
+        remap.set(v, to);
+        positions.push(m.positions[v * 3]!, m.positions[v * 3 + 1]!, m.positions[v * 3 + 2]!);
+      }
+      indices.push(to);
+    }
+  }
+  return { positions: new Float32Array(positions), indices: new Uint32Array(indices) };
+}
+
 /** The `y` of a triangle's face normal, unnormalised: positive when it faces up. */
 export function faceUp(m: FlatMesh, triangle: number): number {
   const p = m.positions;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LOOK, shoulder, vignetteAt } from './look.ts';
+import { LOOK, WET_LOOK, shoulder, vignetteAt, wetMirror } from './look.ts';
 
 describe('shoulder', () => {
   it('leaves colours up to the knee unchanged', () => {
@@ -27,5 +27,19 @@ describe('vignetteAt', () => {
     expect(vignetteAt(LOOK.vignetteFrom)).toBe(1);
     expect(vignetteAt(0.71)).toBeLessThan(1);
     expect(vignetteAt(2)).toBeCloseTo(1 - LOOK.vignette);
+  });
+});
+
+describe('wetMirror', () => {
+  it('mirrors least from above and most along the ground, never more than all the light', () => {
+    expect(wetMirror(1)).toBe(WET_LOOK.facing);
+    expect(wetMirror(0)).toBeCloseTo(WET_LOOK.facing + WET_LOOK.grazing);
+    expect(wetMirror(0)).toBeLessThanOrEqual(1);
+    expect(wetMirror(0.2)).toBeGreaterThan(wetMirror(0.6));
+    expect(wetMirror(-1)).toBe(wetMirror(0));
+  });
+  it('lies between the tarmac and the paint', () => {
+    expect(WET_LOOK.y).toBeGreaterThan(0.02);
+    expect(WET_LOOK.y).toBeLessThan(0.03);
   });
 });

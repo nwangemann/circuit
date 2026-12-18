@@ -159,7 +159,7 @@ Everything is built in code from simple shapes. No model, texture or font files.
 ## Look
 
 - **Sky:** deep blue above, fading to teal at the horizon, brightest behind the name sign; stars overhead (`core/sky.ts`). With the lit look (`?look`) it is an afterglow: violet, rose and ember light along the horizon behind the sign, thin streaks of cloud that catch it, a crescent moon and more stars.
-- **Ground:** dark green grass, near-black tarmac, white edge lines, bright kerbs.
+- **Ground:** dark green grass, near-black tarmac, white edge lines, bright kerbs. With the lit look the main straight, the apron and the garage floor are wet: they mirror the sky, the name, the lamps and the car, stretched into streaks toward the viewer.
 - **Light:** a cool hemisphere light and one soft directional "floodlight" from above the grandstand, and one warm lamp inside the garage. No shadow maps: a soft dark disc under the car is enough.
 - **Glow:** the sign, lamps, screens and floodlights are unlit emissive colours with soft additive halos. No post-processing pass.
 - **Colour:** sRGB output and no tone mapping, so every surface shows the colour the palette gives it. All colours are in `core/palette.ts`.

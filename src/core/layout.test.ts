@@ -36,6 +36,8 @@ import {
   GRID_POSE,
   PADDOCK,
   PAVED,
+  WET,
+  isWet,
   PLACE_BOXES,
   START_POSE,
   ZONE_RADIUS,
@@ -629,5 +631,28 @@ describe('the direction arrows', () => {
     // It is beside the apron, which the car comes out onto.
     expect(b.z).toBeGreaterThan(PAVED.apron.minZ);
     expect(a.z).toBeLessThan(PAVED.apron.maxZ);
+  });
+});
+
+describe('the wet ground', () => {
+  it('is the grid, the start line, the apron and the garage floor', () => {
+    expect(isWet(GRID_POSE.x, GRID_POSE.z)).toBe(true);
+    expect(isWet(GANTRY.x, GANTRY.z)).toBe(true);
+    expect(isWet(START_POSE.x, START_POSE.z)).toBe(true);
+    expect(isWet(86, 0)).toBe(true);
+  });
+  it('is not the far side of the lap, the paddock or the tower pad', () => {
+    expect(isWet(PAVED.pad.x, PAVED.pad.z)).toBe(false);
+    expect(isWet(PAVED.towerPad.x, PAVED.towerPad.z)).toBe(false);
+    expect(isWet(-80, 44)).toBe(false);
+  });
+  it('covers the whole width of the main straight, and only tarmac counts as wet track', () => {
+    const out = nearest();
+    for (let z = WET.straight.minZ + 2; z < WET.straight.maxZ - 12; z += 4) {
+      const { index } = nearestOnTrack(70, z, out);
+      const x = TRACK.xz[index * 2]!;
+      expect(x - TRACK_HALF_WIDTH).toBeGreaterThan(WET.straight.minX);
+      expect(x + TRACK_HALF_WIDTH).toBeLessThan(WET.straight.maxX);
+    }
   });
 });

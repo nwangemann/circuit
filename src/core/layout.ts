@@ -65,6 +65,25 @@ export function onPaved(x: number, z: number): boolean {
   return false;
 }
 
+/**
+ * The stretch of the lap that is wet in the lit look: the main straight, from the last corner to
+ * the first, as a box round it. The track inside the box mirrors what is lit, with the apron and
+ * the garage floor beside it.
+ */
+export const WET = {
+  straight: { minX: 58, maxX: 80, minZ: -62, maxZ: 70 },
+  paved: [PAVED.apron, PAVED.garageFloor],
+} as const;
+
+/** Whether the ground at a point is wet: tarmac of the main straight, the apron or the garage floor. */
+export function isWet(x: number, z: number): boolean {
+  for (const r of WET.paved) {
+    if (x >= r.minX && x <= r.maxX && z >= r.minZ && z <= r.maxZ) return true;
+  }
+  const s = WET.straight;
+  return x >= s.minX && x <= s.maxX && z >= s.minZ && z <= s.maxZ;
+}
+
 const nearestScratch: TrackNearest = { index: 0, distance: 0, along: 0 };
 
 /**

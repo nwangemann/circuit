@@ -6,6 +6,8 @@ import {
   band,
   boxOutlines,
   faceUp,
+  joined,
+  keepWhere,
   pavedMesh,
   ribbon,
   turnPath,
@@ -179,5 +181,37 @@ describe('arrowMesh', () => {
     expect(m.positions[tip]).toBeCloseTo(0, 6);
     expect(m.positions[tip + 1]).toBeCloseTo(0.03, 6);
     expect(m.positions[tip + 2]).toBeCloseTo(-8.2, 6);
+  });
+});
+
+describe('keepWhere', () => {
+  const whole = ribbon(TRACK, TRACK_HALF_WIDTH, 0.02);
+  it('keeps every triangle when all pass, and none when none do', () => {
+    expect(keepWhere(whole, () => true).indices.length).toBe(whole.indices.length);
+    expect(keepWhere(whole, () => false).positions.length).toBe(0);
+  });
+  it('keeps only triangles on the wanted side, facing up, with no unused vertex', () => {
+    const part = keepWhere(whole, (x) => x > 60);
+    expect(part.indices.length).toBeGreaterThan(0);
+    expect(part.indices.length).toBeLessThan(whole.indices.length);
+    expect(allUp(part)).toBe(true);
+    const used = new Set(part.indices);
+    expect(used.size).toBe(part.positions.length / 3);
+    for (let i = 0; i < part.positions.length; i += 3) {
+      expect(part.positions[i]!).toBeGreaterThan(60 - 2 * TRACK_HALF_WIDTH);
+      expect(part.positions[i + 1]!).toBeCloseTo(0.02);
+    }
+  });
+});
+
+describe('joined', () => {
+  it('keeps both meshes, the second with its indices moved on', () => {
+    const a = pavedMesh([PAVED.apron], 0);
+    const b = pavedMesh([PAVED.garageFloor], 0);
+    const both = joined(a, b);
+    expect(both.positions.length).toBe(a.positions.length + b.positions.length);
+    expect(both.indices.length).toBe(a.indices.length + b.indices.length);
+    expect(Math.min(...both.indices.slice(a.indices.length))).toBe(a.positions.length / 3);
+    expect(allUp(both)).toBe(true);
   });
 });

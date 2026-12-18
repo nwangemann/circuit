@@ -39,3 +39,34 @@ export function vignetteAt(d: number): number {
   );
   return 1 - LOOK.vignette * t * t * (3 - 2 * t);
 }
+
+/**
+ * The wet tarmac of the lit look: how much of what is lit the ground mirrors, and how the mirror
+ * image is softened. `scene/Wet.tsx` draws with them.
+ */
+export const WET_LOOK = {
+  /** Height of the wet surface, between the tarmac (0.02) and the paint (0.03), metres. */
+  y: 0.025,
+  /** Share of the light mirrored looking straight down, and how much more at a grazing angle. */
+  facing: 0.12,
+  grazing: 0.85,
+  /** The mirror is drawn at this share of the picture's size. */
+  scale: 0.5,
+  /** How far the image smears toward the viewer, as a share of the picture's height. */
+  smear: 0.045,
+  /** How much ripples bend the image, and how many metres one ripple spans. */
+  ripple: 0.0025,
+  rippleSpan: 1.6,
+  /** Patches hold more or less water: their span in metres, and the share the driest keep. */
+  patchSpan: 9,
+  patchDry: 0.45,
+} as const;
+
+/**
+ * The share of light a wet surface mirrors when seen at `cos` (the cosine of the angle between
+ * the view and straight up): `facing` from above, rising to `facing + grazing` along the ground.
+ */
+export function wetMirror(cos: number): number {
+  const c = Math.min(1, Math.max(0, cos));
+  return WET_LOOK.facing + WET_LOOK.grazing * (1 - c) ** 3;
+}
