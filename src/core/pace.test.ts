@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CAR, type Body, type CarInput } from './car.ts';
 import { steerToward } from './driver.ts';
 import { BOOST_STRIPS, GRID_POSE, JUMP_RAMPS, WORLD, landingStation, surfaceAt } from './layout.ts';
-import { FAST_LINE_REACH } from './lines.ts';
+import { FAST_LINE_REACH, fastLineAt } from './lines.ts';
 import { PACE, createPace, leadersFor, paceCap, stepPace } from './pace.ts';
 import { advance, createSim, placeSim, type Sim } from './sim.ts';
 import { lateralOf, nearestOnTrack, poseAt, trackLength } from './track.ts';
@@ -183,18 +183,22 @@ describe("the other car's pace rule", () => {
     expect(paceCap(visitor - 20, visitor, 20, true)).toBe(PACE.behindCap);
     // Far behind: free.
     expect(paceCap(visitor - 100, visitor, 20, true)).toBe(Infinity);
+    // Far ahead, which is also how a car more than half a lap behind reads: free.
+    expect(paceCap(visitor + 200, visitor, 20, true)).toBe(Infinity);
     // The visitor not driving, or slow: free.
     expect(paceCap(visitor + 30, visitor, 20, false)).toBe(Infinity);
     expect(paceCap(visitor + 30, visitor, PACE.drivingAbove, true)).toBe(Infinity);
   });
 
-  it('follows an AI car ahead at the standoff gap and never moves out round it', () => {
-    // The leader drives the centre line at 10 m/s from 0.25 of the lap, then stops dead.
+  it('between attacks, follows an AI car ahead at the standoff gap and stays on its line', () => {
+    // The leader drives the fast line at 10 m/s from 0.25 of the lap, then stops dead.
     const leader = still(0, 0);
     let leaderAt = 0.25 * trackLength;
     const sim = simAt(0.25 - 40 / trackLength);
     sim.state.speed = 20;
     const pace = createPace();
+    // Cooling down after a failed pass, so it does not attack.
+    pace.cool = Infinity;
     const input: CarInput = { throttle: 0, steer: 0 };
     const p = pose();
     const n = near();
@@ -206,9 +210,10 @@ describe("the other car's pace rule", () => {
       const v = t < 10 ? 10 : 0;
       leaderAt += v * DT;
       poseAt(leaderAt, p);
+      const lat = fastLineAt(leaderAt);
       Object.assign(leader, {
-        x: p.x,
-        z: p.z,
+        x: p.x - Math.cos(p.heading) * lat,
+        z: p.z + Math.sin(p.heading) * lat,
         vx: Math.sin(p.heading) * v,
         vz: Math.cos(p.heading) * v,
       });

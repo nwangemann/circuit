@@ -316,6 +316,9 @@ export interface Body {
   vx: number;
   vz: number;
   r: number;
+  /** An AI car going for a pass: the car it is passing, and its lane (+1 right, −1 left). */
+  chasing?: Body | null;
+  lane?: number;
 }
 
 /**

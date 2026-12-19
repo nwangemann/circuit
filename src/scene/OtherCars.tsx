@@ -94,6 +94,7 @@ function race(field: Field, i: number, frame: number): void {
     frame,
     input,
     leadersFor(i, otherBodies, field.leaders),
+    otherBodies[i],
   );
   sim.jumpOn = true;
   advance(sim, input, frame);

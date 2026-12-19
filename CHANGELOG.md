@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- A grid of five: four cars now race the circuit instead of one, in four liveries (orange with violet; acid yellow with plum; ultraviolet with glowing chartreuse; raspberry-magenta with glowing gold). They wait on painted slots behind the visitor's car during the opening show, set off one after another as it ends, follow one another without passing, and give way to the visitor's car. Each has its own dot on the mini-map. `?others=0` to `?others=4` chooses how many; `?other=off` removes them.
+- A grid of five: four cars now race the circuit instead of one, in four liveries (orange with violet; acid yellow with plum; ultraviolet with glowing chartreuse; raspberry-magenta with glowing gold). They wait on painted slots behind the visitor's car during the opening show, set off one after another as it ends, race one another (a faster car pulls into a lane beside the one ahead, which takes the other lane; passes are rare), and give way to the visitor's car. Each has its own dot on the mini-map. `?others=0` to `?others=4` chooses how many; `?other=off` removes them.
 - Removed code that nothing used: eight helpers in `src/core` and the tests that covered only them.
 - The car carries its own lights: a light bar under the rear wing and a light on the gearbox that brighten under braking, lit edges on the rear wing, a faint glow on the road under it, and, on the visitor's car, short, soft light trails from the rear wing at speed.
 
