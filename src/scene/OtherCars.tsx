@@ -12,7 +12,7 @@ import {
   surfaceAt,
 } from '../core/layout.ts';
 import { OVERTURE } from '../core/overture.ts';
-import { PALETTE } from '../core/palette.ts';
+import { AI_LIVERIES } from '../core/livery.ts';
 import { PACE, createPace, leadersFor, type Pace, paceCap, stepPace } from '../core/pace.ts';
 import { advance, createSim, placeSim, type Sim } from '../core/sim.ts';
 import { nearestOnTrack, poseAt } from '../core/track.ts';
@@ -22,7 +22,7 @@ import { prefersReducedMotion } from '../state/motion.ts';
 import { OTHERS_COUNT, otherBodies, otherPoses } from '../state/otherCars.ts';
 import { clock } from '../state/overture.ts';
 import { currentRoute } from '../state/route.ts';
-import { Car, type CarColours } from './Car.tsx';
+import { Car } from './Car.tsx';
 import { writePose } from './Driver.tsx';
 
 /** After the `Driver` (−2) has written the visitor's pose, before the cars' models (−1.5). */
@@ -33,12 +33,6 @@ const CAMERA_LOW = 4;
 const CAMERA_RADIUS = 0.6;
 /** A camera that moves further than this in one frame has been cut to a new place. */
 const CAMERA_CUT = 5;
-
-const COLOURS: CarColours = {
-  body: PALETTE.otherLivery,
-  accent: PALETTE.otherAccent,
-  helmet: PALETTE.kerbWhite,
-};
 
 const FRESH_PACE: Readonly<Pace> = createPace();
 
@@ -221,7 +215,7 @@ function Pack() {
           }}
           visible={false}
         >
-          <Car pose={otherPoses[i]!} colours={COLOURS} plate={false} bonk={otherBonks[i]!} />
+          <Car pose={otherPoses[i]!} livery={AI_LIVERIES[i]!} plate={false} bonk={otherBonks[i]!} />
         </group>
       ))}
     </>

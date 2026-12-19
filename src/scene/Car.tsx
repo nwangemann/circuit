@@ -15,6 +15,7 @@ import {
   type Group,
   type Mesh,
 } from 'three';
+import { type Finish, type Livery, VISITOR_LIVERY } from '../core/livery.ts';
 import { bonkShape, createBonkShape, type Bonk } from '../core/bonk.ts';
 import { CAR_LOOK, createCarLook, stepCarLook } from '../core/carLook.ts';
 import { LOOK } from '../core/look.ts';
@@ -45,22 +46,6 @@ const MONOGRAM_PLATE: { side: number; at: V3; slope: number } = {
   slope: 0.186,
 };
 
-/** The paint: the body, the trim, and the helmet. */
-export interface CarColours {
-  body: string;
-  accent: string;
-  helmet: string;
-}
-
-const LIVERY: CarColours = {
-  body: PALETTE.livery,
-  accent: PALETTE.liveryAccent,
-  helmet: PALETTE.helmet,
-};
-
-/** How much of the painted sky the body mirrors, in the lit look, added over its own colour. */
-const GLOSS = 0.3;
-
 /** The wheels: where each sits, its size, and whether it steers. */
 const WHEELS = [
   { x: 0.88, z: 1.05, r: CAR_LOOK.frontRadius, w: 0.4, front: true },
@@ -89,6 +74,9 @@ const SHADOW = {
 /** A part of the body that is a lamp: `STEADY` always shines, `BRAKE` follows the brake. */
 const STEADY = 1;
 const BRAKE = 2;
+/** Trim, which glows by the livery's `finish.glow`. */
+const TRIM = 3;
+const trim = (part: Part): BodyPart => ({ ...part, glow: TRIM });
 type BodyPart = Part & { glow?: number };
 const lamp = (size: V3, at: V3, hex: string, glow: number): BodyPart => ({
   ...box(size, at, hex),
@@ -114,7 +102,7 @@ function lamps(accent: string): BodyPart[] {
  * separate mesh. The lamps are parts of the body, marked by a `glow` value on each vertex for the
  * body's material.
  */
-function bodyGeometry(colours: CarColours): BufferGeometry {
+function bodyGeometry(colours: Livery): BufferGeometry {
   const { body: livery, accent, helmet } = colours;
   const dark = PALETTE.carDark;
   const parts: BodyPart[] = [
@@ -129,10 +117,10 @@ function bodyGeometry(colours: CarColours): BufferGeometry {
       rotation: [Math.PI / 2, 0, 0],
       scale: [1, 1, 0.6],
     },
-    { geometry: new SphereGeometry(0.1, 12, 8), colour: accent, at: [0, 0.36, 2.1] },
+    trim({ geometry: new SphereGeometry(0.1, 12, 8), colour: accent, at: [0, 0.36, 2.1] }),
     // Side pods.
-    box([0.5, 0.34, 1.1], [0.62, 0.38, POD_Z], accent),
-    box([0.5, 0.34, 1.1], [-0.62, 0.38, POD_Z], accent),
+    trim(box([0.5, 0.34, 1.1], [0.62, 0.38, POD_Z], accent)),
+    trim(box([0.5, 0.34, 1.1], [-0.62, 0.38, POD_Z], accent)),
     // Engine cover, tapering upward, and the air box behind the helmet.
     box([0.5, 0.5, 0.9], [0, 0.75, -0.75], livery),
     box([0.3, 0.3, 0.9], [0, 1.0, -0.75], livery),
@@ -147,13 +135,13 @@ function bodyGeometry(colours: CarColours): BufferGeometry {
       rotation: [Math.PI / 2, 0, 0],
     },
     // Front wing and its end plates.
-    box([1.9, 0.05, 0.42], [0, 0.16, 1.85], accent),
+    trim(box([1.9, 0.05, 0.42], [0, 0.16, 1.85], accent)),
     box([0.05, 0.2, 0.46], [0.93, 0.2, 1.85], livery),
     box([0.05, 0.2, 0.46], [-0.93, 0.2, 1.85], livery),
     // Gearbox, rear wing on its pillar, and end plates.
     box(GEARBOX.size, GEARBOX.at, dark),
-    box([1.5, 0.05, 0.34], [0, 1.05, -1.45], accent),
-    box([1.5, 0.05, 0.34], [0, 1.22, -1.45], accent),
+    trim(box([1.5, 0.05, 0.34], [0, 1.05, -1.45], accent)),
+    trim(box([1.5, 0.05, 0.34], [0, 1.22, -1.45], accent)),
     box([0.05, 0.5, 0.42], [0.75, 1.1, -1.45], livery),
     box([0.05, 0.5, 0.42], [-0.75, 1.1, -1.45], livery),
     box([0.08, 0.5, 0.1], [0, 0.8, -1.45], livery),
@@ -178,6 +166,7 @@ const LAMP = { steady: LOOK.boost, braking: LOOK.boost * 1.5 } as const;
 interface LampLevels {
   uSteady: { value: number };
   uBrake: { value: number };
+  uTrim: { value: number };
 }
 
 function setLamps(levels: LampLevels, braking: boolean, rest: number): void {
@@ -200,11 +189,11 @@ function lightLamps(material: MeshLambertMaterial, levels: LampLevels): void {
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
-        '#include <common>\nvarying float vGlow;\nuniform float uSteady;\nuniform float uBrake;',
+        '#include <common>\nvarying float vGlow;\nuniform float uSteady;\nuniform float uBrake;\nuniform float uTrim;',
       )
       .replace(
         '#include <opaque_fragment>',
-        'if (vGlow > 0.5) outgoingLight = vColor.rgb * (vGlow > 1.5 ? uBrake : uSteady);\n#include <opaque_fragment>',
+        'if (vGlow > 2.5) outgoingLight += vColor.rgb * uTrim;\nelse if (vGlow > 0.5) outgoingLight = vColor.rgb * (vGlow > 1.5 ? uBrake : uSteady);\n#include <opaque_fragment>',
       );
   };
   material.customProgramCacheKey = () => 'car-lit';
@@ -258,14 +247,18 @@ function wheelGeometry(w: (typeof WHEELS)[number]): BufferGeometry {
   ]);
 }
 
-function makeMaterials() {
-  const levels: LampLevels = { uSteady: { value: LAMP.steady }, uBrake: { value: 0 } };
+function makeMaterials(finish: Finish) {
+  const levels: LampLevels = {
+    uSteady: { value: LAMP.steady },
+    uBrake: { value: 0 },
+    uTrim: { value: finish.glow },
+  };
   // The body: glossy, mirroring a small painted sky. The tyres stay matt.
   const body = new MeshLambertMaterial({
     vertexColors: true,
     envMap: environmentTexture(),
     combine: AddOperation,
-    reflectivity: GLOSS,
+    reflectivity: finish.gloss,
   });
   lightLamps(body, levels);
   return {
@@ -289,7 +282,7 @@ function makeMaterials() {
 
 /**
  * The car (docs/world.md, "The car"; sizes in the specs): a small, friendly open-wheel racer in
- * the livery colours, built from boxes, cones, spheres and cylinders. The `Driver` places this
+ * its `livery` (`core/livery.ts`), built from boxes, cones, spheres and cylinders. The `Driver` places this
  * group at the car's pose; inside, the body leans and bobs and the wheels steer and spin by
  * `core/carLook.ts`, read from `carPose` each frame. The wheels are outside the leaning body so
  * they stay on the ground. After a touch with the other car the whole car hops and the body
@@ -298,19 +291,19 @@ function makeMaterials() {
  */
 export function Car({
   pose = carPose,
-  colours = LIVERY,
+  livery = VISITOR_LIVERY,
   plate = true,
   bonk = visitorBonk,
 }: {
   pose?: CarPose;
-  colours?: CarColours;
+  livery?: Livery;
   plate?: boolean;
   bonk?: Readonly<Bonk>;
 }) {
-  const m = useMemo(() => makeMaterials(), []);
+  const m = useMemo(() => makeMaterials(livery.finish), [livery]);
   const shadowAlpha = shadowDiscTexture();
-  const bodyShape = useMemo(() => bodyGeometry(colours), [colours]);
-  const roadGlowShape = useMemo(() => roadGlowGeometry(colours.body), [colours]);
+  const bodyShape = useMemo(() => bodyGeometry(livery), [livery]);
+  const roadGlowShape = useMemo(() => roadGlowGeometry(livery.body), [livery]);
   const wheelShapes = useMemo(() => WHEELS.map((w) => wheelGeometry(w)), []);
   useEffect(
     () => () => {
