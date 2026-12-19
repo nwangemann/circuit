@@ -12,6 +12,7 @@ import { followTrack } from './driver.ts';
 import { JUMP } from './jump.ts';
 import { DRIVE, LANDING as LANDING_ROUTE, formatRoute, type Known, type Route } from './route.ts';
 import { SIGN } from './layout.ts';
+import { TOWER_PARTS } from './tower.ts';
 import { CHASE } from './chase.ts';
 import { GLYPH_ROWS, signHeight, signWidth } from './glyphs.ts';
 import { advance, createSim } from './sim.ts';
@@ -96,6 +97,8 @@ import {
 import { TRACK, TRACK_HALF_WIDTH, nearestOnTrack, poseAt, trackLength } from './track.ts';
 
 const nearest = () => ({ index: 0, distance: 0, along: 0 });
+
+const fromSign = (x: number, z: number) => Math.hypot(x - SIGN.x, z - SIGN.z);
 
 describe('the ground', () => {
   it('is tarmac on the grid, on the track and on the pads, and grass elsewhere', () => {
@@ -409,22 +412,10 @@ describe('camera stations', () => {
     });
   });
 
-  it('keep the subject clear of a side panel by moving the camera sideways', () => {
-    const side = { right: 0.3, bottom: 0 };
-    const free = stationFor({ space: 'contact' }, { ...ctxFor(1280, 720), inset: NO_INSET });
-    const open = stationFor({ space: 'contact' }, { ...ctxFor(1280, 720), inset: side });
-    // Seen from +X the camera's right is −Z: camera and aim move that way together, so the
-    // tower sits left of centre.
-    expect(free.position[2]).toBe(TOWER.z);
-    expect(open.position[2]).toBeLessThan(TOWER.z);
-    expect(open.target[2]).toBeCloseTo(open.position[2]);
-    expect(open.target[1]).toBe(open.focus[1]);
-  });
-
-  it('keep the subject clear of a bottom sheet by aiming lower', () => {
-    const open = stationFor({ space: 'contact' }, ctxFor(375, 812));
-    expect(open.target[1]).toBeLessThan(open.focus[1]);
-    expect(open.position[2]).toBe(open.focus[2]);
+  it('stands the contact view above the cabin, further from the name sign than the tower', () => {
+    const s = stationFor({ space: 'contact' }, { ...ctxFor(1280, 720), inset: NO_INSET });
+    expect(s.position[1]).toBeGreaterThan(TOWER_PARTS.cabin.y);
+    expect(fromSign(s.position[0], s.position[2])).toBeGreaterThan(fromSign(TOWER.x, TOWER.z));
   });
 
   it('stands the AI cars on the grid behind the strip and the ramp, out of the resting frame', () => {

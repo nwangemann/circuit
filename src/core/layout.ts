@@ -6,6 +6,7 @@ import { GLYPHS, GLYPH_COLS, GLYPH_ROWS } from './glyphs.ts';
 import type { Known, Route, Space } from './route.ts';
 import { type SpiralCell, type SpiralSetup, fractalChain } from './spiral.ts';
 import { DESKTOP_VIEW, chaseCameraAt } from './sightline.ts';
+import { TOWER_PARTS } from './tower.ts';
 import {
   GRID,
   TRACK,
@@ -1096,6 +1097,34 @@ function frame(s: Subject, aspect: number): Station {
   };
 }
 
+/**
+ * The contact view: behind the tower's cabin, on the line from the name sign through the tower,
+ * looking over the circuit to the name on the hill. The cabin is in the near part of the frame.
+ * A panel's inset moves camera and aim sideways together, and a bottom sheet tilts the aim down.
+ */
+function contactStation(ctx: StationContext, narrow: boolean): Station {
+  const dx = TOWER.x - SIGN.x;
+  const dz = TOWER.z - SIGN.z;
+  const len = Math.hypot(dx, dz);
+  const tx = dx / len;
+  const tz = dz / len;
+  const back = narrow ? 14 : 9;
+  const eye = TOWER_PARTS.cabin.y + 5;
+  const aim = [(TOWER.x + SIGN.x) / 2, 0, (TOWER.z + SIGN.z) / 2] as const;
+  const a = Math.max(ctx.aspect, 0.1);
+  const nearW = 2 * HALF_FOV_TAN * back * a;
+  const side = (ctx.inset.right / 2) * nearW;
+  const sx = tz * side;
+  const sz = -tx * side;
+  const far = Math.hypot(aim[0] - TOWER.x, aim[2] - TOWER.z) + back;
+  const drop = (ctx.inset.bottom / 2) * 2 * HALF_FOV_TAN * far;
+  return {
+    position: [TOWER.x + tx * back + sx, eye, TOWER.z + tz * back + sz],
+    target: [aim[0] + sx, aim[1] - drop, aim[2] + sz],
+    focus: [TOWER.x, TOWER_PARTS.cabin.y, TOWER.z],
+  };
+}
+
 /** Windows narrower than this (width ÷ height) frame less, so the camera can stay close. */
 const NARROW_ASPECT = 0.7;
 
@@ -1208,20 +1237,7 @@ export function stationFor(route: Route, ctx: StationContext): Station {
   }
 
   if (route.space === 'contact') {
-    // East of the tower, low, past the parked car, looking up to the tower's top.
-    return frame(
-      {
-        centre: [TOWER.x, 6, TOWER.z],
-        width: 12,
-        height: 13,
-        toward: [1, 0],
-        eye: 2.6,
-        min: 24,
-        max: 34,
-        inset: ctx.inset,
-      },
-      ctx.aspect,
-    );
+    return contactStation(ctx, narrow);
   }
 
   // Drive, the vista: at the garage's opening, low, square down the room. The car is nose-on in
