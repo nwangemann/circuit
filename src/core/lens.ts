@@ -3,13 +3,14 @@ import type { Route } from './route.ts';
 /**
  * The lens of the lit look: the tilt-shift blur that makes high views read as a model on a table
  * (`tilt`), and the boost streaks and flare drawn by later passes. `scene/Look.tsx` draws with it.
+ * The tilt is light, so lit things stay crisp; the flares are off unless `?lens=flare` asks.
  */
 export const LENS = {
   tilt: {
     centre: 0.5,
-    band: 0.18,
-    soft: 0.25,
-    blur: 0.012,
+    band: 0.24,
+    soft: 0.26,
+    blur: 0.004,
     ease: 0.4,
     taps: { high: 13, medium: 7 },
   },

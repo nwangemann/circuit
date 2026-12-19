@@ -109,8 +109,9 @@ void main() {
   gl_FragColor = vec4(sum / total, 1.0);
 }`;
 
+// Lamp flares are off in the default look (ADR 21); `?lens=flare` brings them back on high.
 const FLARE_ON =
-  TIER === 'high' && new URLSearchParams(window.location.search).get('lens') !== 'noflare';
+  TIER === 'high' && new URLSearchParams(window.location.search).get('lens') === 'flare';
 
 interface Pipeline {
   target: WebGLRenderTarget;
