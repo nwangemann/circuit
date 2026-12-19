@@ -6,7 +6,7 @@
 - The landing turns to watch the other cars after 25 s without input.
 - The first jump of a visit is shown in slow motion from a low camera beside the ramp, which holds a moment after the landing.
 - Sound, off until switched on with the new Sound button or `M`: an engine hum that follows speed and drifts gently so a steady throttle does not drone, road noise, a note for each work passed, and a chord for each lap.
-- Each stop of the career has its own sky and light, seven in all, and a first light with one shell of fireworks once every work along the lap has woken.
+- Each stop of the career has its own sky and light, seven in all, and every visit opens with a first light and one shell of fireworks.
 - The lit look gains a light tilt-shift blur on high views and streaks at the edges while boosting; the lamps and the name stay crisp.
 - Rain through the floodlights, rings on the wet road and spray behind the cars.
 - The Contact view stands behind the tower at the cabin's height and shows the name beyond it.

@@ -13,7 +13,6 @@ import { PALETTE } from '../core/palette.ts';
 import { LAP_ORDER, stopIndex } from './known.ts';
 import { prefersReducedMotion } from './motion.ts';
 import { currentRoute } from './route.ts';
-import { fullyAwake } from './works.ts';
 
 /**
  * The sky the scene shows this frame (`core/nights.ts`): one plain mutable object written by
@@ -42,7 +41,7 @@ const target = {
 };
 const even: [number, number, number] = [1, 1, 1];
 
-/** The clock time first light began, or −1. Once a visit: never reset. */
+/** The clock time first light began, or −1: it breaks as every visit starts, once. */
 export const first = { at: -1 };
 const mixed = {
   stops: night.stops.map(() => new Color()),
@@ -50,24 +49,11 @@ const mixed = {
   tint: new Color(),
   lobes: night.lobes.map(() => new Color()),
 };
-const dawnQuery = new URLSearchParams(globalThis.location?.search ?? '').has('dawn');
 
 let started = false;
 let clock = Number.NaN;
-let forced = Number.NaN;
-
-function forcedNight(): number {
-  if (Number.isNaN(forced)) {
-    const raw = new URLSearchParams(globalThis.location?.search ?? '').get('night');
-    const n = raw === null ? 0 : Number.parseInt(raw, 10);
-    forced = n >= 1 && n <= 7 ? n : 0;
-  }
-  return forced;
-}
 
 function targetNight(): Night {
-  const forcedIndex = forcedNight();
-  if (forcedIndex > 0) return NIGHTS[forcedIndex - 1]!;
   const route = currentRoute();
   if (route.space === 'career') return nightFor(stopIndex(route.stop), LAP_ORDER.length);
   return NIGHTS[6]!;
@@ -97,7 +83,7 @@ export function stepNight(dt: number, time: number): void {
   if (time === clock) return;
   clock = time;
   aim(targetNight());
-  if (first.at < 0 && (dawnQuery || fullyAwake())) first.at = time;
+  if (first.at < 0) first.at = time;
   const level = first.at < 0 ? 0 : dawnLevel(time - first.at);
   if (level > 0) {
     DAWN.stops.forEach((k, i) => target.stops[i]!.lerp(mixed.stops[i]!.set(PALETTE[k]), level));

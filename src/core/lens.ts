@@ -2,8 +2,8 @@ import type { Route } from './route.ts';
 
 /**
  * The lens of the lit look: the tilt-shift blur that makes high views read as a model on a table
- * (`tilt`), and the boost streaks and flare drawn by later passes. `scene/Look.tsx` draws with it.
- * The tilt is light, so lit things stay crisp; the flares are off unless `?lens=flare` asks.
+ * (`tilt`), and the boost streaks drawn by a later pass. `scene/Look.tsx` draws with it.
+ * The tilt is light, so lit things stay crisp.
  */
 export const LENS = {
   tilt: {
@@ -15,7 +15,6 @@ export const LENS = {
     taps: { high: 13, medium: 7 },
   },
   streak: { reach: 0.025, taps: 8, clear: 0.2 },
-  flare: { reach: 0.12, strength: 0.4, taps: 16 },
 } as const;
 
 function smoothstep(a: number, b: number, x: number): number {

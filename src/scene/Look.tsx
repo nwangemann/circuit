@@ -2,7 +2,6 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo } from 'react';
 import {
   AdditiveBlending,
-  Color,
   HalfFloatType,
   LineBasicMaterial,
   MeshBasicMaterial,
@@ -21,7 +20,6 @@ import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { LENS, miniature } from '../core/lens.ts';
 import { LOOK } from '../core/look.ts';
-import { PALETTE } from '../core/palette.ts';
 import { carPose } from '../state/carPose.ts';
 import { lens } from '../state/lens.ts';
 import { night } from '../state/night.ts';
@@ -51,8 +49,6 @@ uniform vec3 vignette;
 uniform vec3 uTilt;
 uniform vec2 uTiltBlur;
 uniform vec4 uStreak;
-uniform sampler2D tFlare;
-uniform vec3 uFlare;
 uniform vec3 uNight;
 varying vec2 vUv;
 vec3 shoulder(vec3 x) {
@@ -86,7 +82,6 @@ void main() {
     c = sum / 8.0;
   }
   c *= uNight;
-  c += texture2D(tFlare, vUv).rgb * uFlare;
   float t = clamp((distance(vUv, vec2(0.5)) - vignette.y) / (vignette.z - vignette.y), 0.0, 1.0);
   c *= 1.0 - vignette.x * t * t * (3.0 - 2.0 * t);
   gl_FragColor = vec4(shoulder(c), 1.0);
@@ -95,35 +90,11 @@ void main() {
   gl_FragColor.rgb += (n - 0.5) / 255.0;
 }`;
 
-/** Mean of taps spread along x, weighted to the middle: the bright picture drawn as a streak. */
-const FLARE_FRAGMENT = /* glsl */ `
-uniform sampler2D tBright;
-uniform float uReach;
-varying vec2 vUv;
-void main() {
-  vec3 sum = vec3(0.0);
-  float total = 0.0;
-  for (int i = 0; i < FLARE_TAPS; i++) {
-    float f = (float(i) + 0.5) / float(FLARE_TAPS) * 2.0 - 1.0;
-    float w = 1.0 - abs(f);
-    sum += texture2D(tBright, vUv + vec2(f * uReach, 0.0)).rgb * w;
-    total += w;
-  }
-  gl_FragColor = vec4(sum / total, 1.0);
-}`;
-
-// Lamp flares are off in the default look (ADR 21); `?lens=flare` brings them back on high.
-const FLARE_ON =
-  TIER === 'high' && new URLSearchParams(window.location.search).get('lens') === 'flare';
-
 interface Pipeline {
   target: WebGLRenderTarget;
   bloom: UnrealBloomPass;
   quad: FullScreenQuad;
   grade: ShaderMaterial;
-  flareTarget: WebGLRenderTarget;
-  flare: ShaderMaterial;
-  flareQuad: FullScreenQuad;
 }
 
 function createPipeline(): Pipeline {
@@ -145,19 +116,6 @@ function createPipeline(): Pipeline {
     'luminance( texel.xyz )',
     'max( texel.r, max( texel.g, texel.b ) )',
   );
-  const flareTarget = new WebGLRenderTarget(1, 1, { type: HalfFloatType, depthBuffer: false });
-  const flare = new ShaderMaterial({
-    uniforms: {
-      tBright: { value: bloom.renderTargetBright.texture },
-      uReach: { value: LENS.flare.reach },
-    },
-    defines: { FLARE_TAPS: LENS.flare.taps },
-    vertexShader: GRADE_VERTEX,
-    fragmentShader: FLARE_FRAGMENT,
-    depthTest: false,
-    depthWrite: false,
-  });
-  const tint = new Color(PALETTE.livery).lerp(new Color(1, 1, 1), 0.5);
   const grade = new ShaderMaterial({
     uniforms: {
       tScene: { value: target.texture },
@@ -166,11 +124,7 @@ function createPipeline(): Pipeline {
       uTilt: { value: new Vector3(LENS.tilt.centre, LENS.tilt.band, LENS.tilt.soft) },
       uTiltBlur: { value: new Vector2(0, 1) },
       uStreak: { value: new Vector4(0.5, 0.45, 0, LENS.streak.clear) },
-      tFlare: { value: flareTarget.texture },
       uNight: { value: night.tint },
-      uFlare: {
-        value: FLARE_ON ? tint.multiplyScalar(LENS.flare.strength) : new Color(0, 0, 0),
-      },
     },
     defines: { TILT_TAPS: TIER === 'high' ? LENS.tilt.taps.high : LENS.tilt.taps.medium },
     vertexShader: GRADE_VERTEX,
@@ -183,9 +137,6 @@ function createPipeline(): Pipeline {
     bloom,
     quad: new FullScreenQuad(grade),
     grade,
-    flareTarget,
-    flare,
-    flareQuad: new FullScreenQuad(flare),
   };
 }
 
@@ -194,7 +145,6 @@ function resize(p: Pipeline, gl: WebGLRenderer, size: Vector2): void {
   if (p.target.width === size.x && p.target.height === size.y) return;
   p.target.setSize(size.x, size.y);
   p.bloom.setSize(size.x, size.y);
-  p.flareTarget.setSize(Math.max(1, Math.round(size.x / 4)), Math.max(1, Math.round(size.y / 4)));
 }
 
 function dispose(p: Pipeline): void {
@@ -202,9 +152,6 @@ function dispose(p: Pipeline): void {
   p.bloom.dispose();
   p.quad.dispose();
   p.grade.dispose();
-  p.flareTarget.dispose();
-  p.flare.dispose();
-  p.flareQuad.dispose();
 }
 
 type Unlit = MeshBasicMaterial | LineBasicMaterial | PointsMaterial | SpriteMaterial;
@@ -250,22 +197,13 @@ export default function Look() {
     return () => window.clearTimeout(later);
   }, [scene]);
 
-  const held = useMemo(
-    () => new URLSearchParams(window.location.search).get('lens') === 'tilt',
-    [],
-  );
-  const heldStreak = useMemo(
-    () => new URLSearchParams(window.location.search).get('lens') === 'streak',
-    [],
-  );
   const spot = useMemo(() => new Vector3(), []);
   useFrame(({ gl, scene: s, camera }, delta) => {
     const route = currentRoute();
     const hasItem =
       (route.space === 'projects' && route.project !== null) ||
       (route.space === 'career' && route.stop !== null);
-    const want =
-      held || lens.force || miniature(route.space, hasItem, clock.playing ? clock.time : -1);
+    const want = lens.force || miniature(route.space, hasItem, clock.playing ? clock.time : -1);
     const step = prefersReducedMotion() ? 1 : Math.min(delta, 0.1) / LENS.tilt.ease;
     lens.tilt = want ? Math.min(1, lens.tilt + step) : Math.max(0, lens.tilt - step);
     const blur = pipeline.grade.uniforms.uTiltBlur!.value as Vector2;
@@ -273,11 +211,7 @@ export default function Look() {
       LENS.tilt.blur * lens.tilt,
       pipeline.target.height / Math.max(1, pipeline.target.width),
     );
-    lens.streak = heldStreak
-      ? 1
-      : prefersReducedMotion() || route.space !== 'drive'
-        ? 0
-        : carPose.boost;
+    lens.streak = prefersReducedMotion() || route.space !== 'drive' ? 0 : carPose.boost;
     const streak = pipeline.grade.uniforms.uStreak!.value as Vector4;
     spot.set(carPose.x, 0.6, carPose.z).project(camera);
     const inside = spot.z < 1 && Math.abs(spot.x) <= 1 && Math.abs(spot.y) <= 1;
@@ -291,10 +225,6 @@ export default function Look() {
     gl.setRenderTarget(pipeline.target);
     gl.render(s, camera);
     pipeline.bloom.render(gl, pipeline.target, pipeline.target, 0, false);
-    if (FLARE_ON) {
-      gl.setRenderTarget(pipeline.flareTarget);
-      pipeline.flareQuad.render(gl);
-    }
     gl.setRenderTarget(null);
     pipeline.quad.render(gl);
   }, DRAW_PRIORITY);

@@ -108,5 +108,4 @@ For screenshots at exact sizes use Playwright's own browser: `ARGS="<out dir> <t
 - The sound cannot be heard here: check it by tapping the destination with an `AnalyserNode` and counting the oscillators created (`dev/sound-check.mjs`; peak below 1, at most 24 live). The Sound button must not use `keys-button`, which hides on touch and below 40 rem.
 - The dock is within 5 px of overflowing at 375 px: a new dock button needs the `.dock a` padding at max-width 26rem checked. A new control in the corner changes the Tab order the a11y and landing specs list.
 - A new spec's name can clash with an old one (`tour.spec.ts` is the places tour; the guided lap's is `e2e/lap.spec.ts`): check `ls e2e` and add the rule to `scripts/e2e-pick.mjs`.
-- The lens's flare (off unless `?lens=flare`) reads the bloom's `renderTargetBright`, which the blur passes leave alone; if a three upgrade changes that, the flares go dark with no error.
 - The AI cars' frame time is multiplied by `timeScale()` (`state/tour.ts`): a new thing that runs on its own clock in the hero window must read it too, or it runs at full speed beside the slowed world.
