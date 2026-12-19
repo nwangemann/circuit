@@ -110,8 +110,8 @@ test('Tab reaches every control, in a sensible order, and each shows its focus',
 }) => {
   // Several pages or many moves, each drawn on the CPU.
   test.slow();
-  // The dock's four sections, then Home (motion is allowed here).
-  const dock = ['Drive', 'Career', 'Projects', 'Contact', 'Home'];
+  // The dock's four sections, then Home and Showcase Lap (motion is allowed here).
+  const dock = ['Drive', 'Career', 'Projects', 'Contact', 'Home', 'Showcase Lap'];
   // At a place the corner's name and title come first: a link back to the landing.
   const name = PROFILE.name;
   const laps = CAREER.map((s, i) => `Lap ${i + 1}: ${s.role}, ${s.organisation}`.slice(0, 40));
@@ -120,19 +120,34 @@ test('Tab reaches every control, in a sensible order, and each shows its focus',
     // in landing.spec.ts.
     [
       `/#/career/${CAREER.at(-1)!.id}`,
-      [name, 'Keys', 'About', 'Plain resume', ...dock, ...laps, 'Previous', 'Close'],
+      [name, 'Sound', 'Keys', 'About', 'Plain resume', ...dock, ...laps, 'Previous', 'Close'],
     ],
     // Drive: the dock, then the mini-map's three places.
-    ['/#/drive', ['Keys', 'About', 'Plain resume', ...dock, 'Career', 'Projects', 'Contact']],
+    [
+      '/#/drive',
+      ['Sound', 'Keys', 'About', 'Plain resume', ...dock, 'Career', 'Projects', 'Contact'],
+    ],
     [
       '/#/career/hovrtek',
-      [name, 'Keys', 'About', 'Plain resume', ...dock, ...laps, 'Previous', 'Next', 'Close'],
+      [
+        name,
+        'Sound',
+        'Keys',
+        'About',
+        'Plain resume',
+        ...dock,
+        ...laps,
+        'Previous',
+        'Next',
+        'Close',
+      ],
     ],
-    ['/#/projects', [name, 'Keys', 'About', 'Plain resume', ...dock, PROJECTS[0]!.title]],
+    ['/#/projects', [name, 'Sound', 'Keys', 'About', 'Plain resume', ...dock, PROJECTS[0]!.title]],
     [
       '/#/contact',
       [
         name,
+        'Sound',
         'Keys',
         'About',
         'Plain resume',

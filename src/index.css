@@ -568,7 +568,7 @@ html.scene-loading .scene-loader {
 /* Tight enough that a wider system font (Linux's, some Android's) still fits 320 px. */
 @media (max-width: 26rem) {
   .dock a {
-    padding: 0 0.5rem;
+    padding: 0 0.35rem;
   }
 }
 

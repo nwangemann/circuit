@@ -41,7 +41,7 @@ test('the site opens on the landing, adding nothing to history, with the dock as
 
   // Tab reaches the role line, then the four destinations, then the corner.
   await page.locator('body').focus();
-  const order = [OTHER_TITLES, 'Drive', 'Career', 'Projects', 'Contact', 'Keys'];
+  const order = [OTHER_TITLES, 'Drive', 'Career', 'Projects', 'Contact', 'Sound', 'Keys'];
   for (const name of order) {
     await page.keyboard.press('Tab');
     await expect(page.locator(':focus')).toContainText(name);

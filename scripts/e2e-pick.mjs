@@ -71,6 +71,11 @@ export const RULES = [
   ],
   [/^src\/scene\/clickable\.ts$/, () => ['click']],
   [
+    /^src\/(core|state)\/tour\w*\.ts$|^src\/ui\/TourCard\.tsx$|^src\/core\/hero\.ts$/,
+    () => ['lap'],
+  ],
+  [/^src\/(audio\/|state\/sound\.ts|ui\/SoundToggle\.tsx|core\/sound\.ts)/, () => ['sound']],
+  [
     /^src\/scene\/(Scene|PerfProbe|QualityGovernor)\.tsx$|^src\/state\/visibility\.ts$/,
     () => ['lifecycle'],
   ],
