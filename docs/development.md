@@ -82,6 +82,10 @@ When something changed it runs `npm run check` and opens a pull request from the
 
 New screenshots reach trail only when trail's own screenshots are refreshed; this copies what trail has.
 
+## Retake the link-preview card
+
+`public/social-card.jpg` (ADR 17) is the landing's last frame, retaken by hand after a visible change to the landing. With the dev server running, open `/?quality=off&show=7#/` in Playwright's Chromium on the GPU (`--use-angle=metal`) at 1200 × 630 and a device scale of 2, hide every element but the canvas, wait for the scene to settle, and screenshot. Then scale it to 1200 × 630 as JPEG: `sips -s format jpeg -s formatOptions 82 -z 630 1200 <shot>.png --out public/social-card.jpg`. `scripts/share-meta.test.ts` checks the size and the weight.
+
 ## Open gaps
 
 - There is no link preview image or content security policy yet.

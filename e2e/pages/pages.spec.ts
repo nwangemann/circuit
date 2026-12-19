@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { PROJECTS } from '../../src/content/projects.ts';
+import { PROFILE } from '../../src/content/resume.ts';
 
 // The build as GitHub Pages serves it, under `/circuit/` (ADR 9): every request stays under the
 // base and succeeds, the scene starts, deep links open, and a project's screenshots load.
@@ -30,6 +31,13 @@ test('the page, its icon and the scene load from the base', async ({ page }) => 
   await expect(page.locator('canvas')).toBeVisible();
   await expect(page.locator('.resume-layer')).toHaveCount(0);
   await page.waitForLoadState('networkidle');
+  // The build wrote the JSON-LD Person, naming the Pages address.
+  const ld = JSON.parse(
+    (await page.locator('script[type="application/ld+json"]').textContent()) ?? '',
+  ) as { '@type': string; name: string; url: string };
+  expect(ld['@type']).toBe('Person');
+  expect(ld.name).toBe(PROFILE.name);
+  expect(ld.url).toBe('https://nwangemann.github.io/circuit/');
   expect(problems).toEqual([]);
 });
 
