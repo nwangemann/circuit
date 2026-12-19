@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- The Showcase Lap: a button in the dock (or `G`) drives the car once round the circuit by itself, with a camera shot and a card for each stretch of the career; any input stops it.
+- The landing turns to watch the other cars after 25 s without input.
+- The first jump of a visit is shown in half speed from a low camera beside the ramp.
+- Sound, off until switched on with the new Sound button or `M`: an engine hum that follows speed, road noise, a note for each work passed, and a chord for each lap.
+- Each stop of the career has its own sky, seven in all, and a first light with one shell of fireworks once every work along the lap has woken.
+- The lit look gains a tilt-shift blur on high views, streaks at the edges while boosting, and flares on bright lamps.
+- Rain through the floodlights, rings on the wet road and spray behind the cars.
+- The grandstand's crowd turns cards to spell the initials and the lap count as the car passes.
+- The Contact view stands behind the tower at the cabin's height and shows the name beyond it.
+- The dock's buttons fit on a 375 px phone.
 - The dock's Showcase button is now Home, with a house icon. It does what it did: back to the landing, the opening show from the start, the car on the grid.
 
 ## 0.5.0 — 2026-12-18

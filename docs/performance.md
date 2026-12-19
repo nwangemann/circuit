@@ -129,6 +129,20 @@ Measured, and too small to change:
 - **Small closures created per frame** in the car and the trackside. The same profile had the main thread idle about 96 % of the time, and the scene's own frame code well under 0.1 ms a frame.
 - **The screens' texture**, 2048 × 1024, is sent to the GPU again each time the skills move on (every two seconds). In Chromium that takes about 0.1 ms and drops no frame. Safari may copy it more slowly; it needs a real device to tell.
 
+### With the expansion's features
+
+Taken with `dev/lx-cost.mjs` against the dev server on the GPU, after the Showcase Lap, the sky and lens, the rain, the spray and the grandstand's cards were in. The 95th percentile of frame work in milliseconds, the most draw calls in any frame, and the median frame work. The budget is 8 ms and 280 draw calls.
+
+| View              | High               | Medium             |
+| ----------------- | ------------------ | ------------------ |
+| Drive             | 1.70 ms, 87, 1.20  | 5.30 ms, 83, 1.30  |
+| Career            | 5.30 ms, 122, 2.50 | 5.40 ms, 115, 3.70 |
+| Projects          | 4.90 ms, 169, 2.40 | 5.20 ms, 163, 2.40 |
+| Contact           | 1.60 ms, 210, 1.40 | 2.00 ms, 203, 1.70 |
+| Landing, 6.5 s in | 1.70 ms, 86, 1.20  | 5.00 ms, 82, 1.20  |
+
+The worst view is 5.4 ms and 210 draw calls. The medium tier's 95th percentile moves by a few tenths from run to run on this machine; its medians are 1.2 to 3.7 ms. The spray emits 60 puffs a car; halving that would be the first cut if a view ever went over.
+
 ## Not yet measured
 
 - A mid-range phone and Safari on an iPhone: the budget there is 30 frames a second, by lowering resolution first. It needs real devices.

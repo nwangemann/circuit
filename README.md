@@ -11,6 +11,9 @@ An interactive 3D resume for the browser. A small cartoon race circuit at blue h
 - **The opening:** the circuit's lights come on one after another and the name lights up on the hill, then a title card offers the four places. Any key or a scroll skips it, and with reduced motion it is not played.
 - **Career:** the garage, with the car parked nose out under the name. A summary and headline facts, then seven stops shown as laps 1 to 7 in the order they happened, opening at lap 7, the current role, with a lap chart, a panel for each stop, start lamps that light up to the open stop, and seven numbered boards round the lap.
 - **Drive:** the panels close and the car can be driven anywhere, with only a key hint, a mini-map and the lap time on screen. Four other cars, each in its own bright colours, set off from the grid behind you after the opening show, lap the circuit on their own on a racing line, run side by side and now and then pass one another, and drive round you.
+- **Showcase Lap:** the dock's button (or `G`) drives the car once round the circuit by itself, with the camera cutting between shots of the work on the way and a card naming each role. Any key stops it. After a while without input the landing also turns to watch the other cars.
+- **Skies:** each stop of the career has its own sky, from a gold dusk at the first to the blue hour at the current role, with a first light once all the work along the lap has woken. Light rain falls through the floodlights, rings spread on the wet road and the car throws spray.
+- **Sound:** off until you switch it on (the Sound button, or `M`): an engine that rises with speed, and soft notes as the car passes the work along the lap.
 - **Projects:** the six repositories pinned on GitHub, one per paddock bay, each with a small moving model and a panel with its screenshots and links.
 - **Contact:** the control tower, with links to GitHub and LinkedIn.
 
@@ -26,6 +29,7 @@ An interactive 3D resume for the browser. A small cartoon race circuit at blue h
 
 - **Drive:** `1` or the dock's Drive, then `W` `A` `S` `D` or the arrows (holding the throttle at a place does the same), or drag on a touch screen for a thumb stick. `R` puts the car back in the garage. Nothing damages the car and it cannot get stuck. Cross the start line and the lap is timed; the best of the visit is kept. `Esc` goes back to the last place that was open.
 - **Open a place by driving:** come to a stop anywhere on its ground (inside the garage, on the paddock pad, or on the forecourt round the tower), or press the button that appears there (or `Enter`). In the paddock the project whose slice of the pad the car is in comes into focus by itself, and `Enter` opens it.
+- **Showcase Lap and sound:** `G` starts or stops the lap, `M` switches sound on or off.
 - **See the opening again:** the dock's Home button goes back to the landing, plays the show again and leaves the car on the grid (not with reduced motion).
 - **Or without driving:** the dock (Drive, Career, Projects, Contact), the keys `1`–`4`, a click on a building, a bay, the tower or a year painted on the road, the mini-map, or the place's link. The car is parked there for you.
 - **At a place:** the arrows or `A` / `D` step to the next stop or project (so does a scroll or a swipe), `Esc` goes up a level, and holding the throttle drives away. `O` and `L` open the links on screen. `?` lists the keys, and every control shows its key.
@@ -50,7 +54,8 @@ This is the same resume as the sibling project trail, with the same content and 
 - The props in the garage (cabinets, tyres, the table) and the trees are not solid: the car passes through them.
 - On a phone the lap chart's markers are smaller than a thumb; Previous and Next do the same job.
 - The four other cars wait out of view behind the grid during the opening show and are seen once they set off. They race at their own pace and pass close by: setting off right on their tail, or stopping on the road, can bring a bump, which costs only a little speed.
-- There is no sound.
+- The cards on the grandstand turn to spell the name and the lap count as the car passes, but the stand is seen at a slant from the car, so they are hard to read from there.
+- Sound is off until switched on, and it is not on the plain resume page.
 
 ## Stack
 
