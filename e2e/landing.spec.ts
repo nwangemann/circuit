@@ -78,13 +78,13 @@ test('a destination opens its route by click or key, leaves the landing, and Esc
   }
   await expect(page.getByRole('region', { name: 'Introduction' })).toBeVisible();
   // With reduced motion there is no show to play again.
-  await expect(page.getByRole('button', { name: 'Showcase' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Home' })).toHaveCount(0);
 });
 
 test.describe('while the opening show plays', () => {
   test.use({ reducedMotion: 'no-preference' });
 
-  test('Showcase plays the show again from another route, from the keyboard, and leaves the car on the grid', async ({
+  test('Home plays the show again from another route, from the keyboard, and leaves the car on the grid', async ({
     page,
   }) => {
     test.slow();
@@ -96,8 +96,8 @@ test.describe('while the opening show plays', () => {
     await expect.poll(async () => Number(await perf.getAttribute('data-speed'))).toBeGreaterThan(3);
     await page.keyboard.up('ArrowUp');
 
-    const showcase = page.getByRole('button', { name: 'Showcase' });
-    await showcase.focus();
+    const home = page.getByRole('button', { name: 'Home' });
+    await home.focus();
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(/#\/$/);
     await expect(page.locator('html')).toHaveAttribute('data-show-playing', '');

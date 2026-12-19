@@ -20,8 +20,8 @@ function dockClass(space: string): string {
  * they work before the scene loads and with any input; the route store follows the address.
  * At the bottom of the screen everywhere but the landing, where the title card holds it, Drive
  * is the primary choice, and pointing at or focusing one previews it (`state/preview.ts`).
- * Last, once the scene is there and motion is allowed, Showcase plays the opening show again
- * from any route and leaves the car on the grid; on a narrow window it shows only its icon.
+ * Last, once the scene is there and motion is allowed, Home goes back to the landing from any route, plays the opening show again
+ * and leaves the car on the grid; on a narrow window it shows only its icon.
  */
 export function Dock() {
   const route = useSyncExternalStore(subscribeRoute, currentRoute);
@@ -51,14 +51,14 @@ export function Dock() {
         <button
           type="button"
           className="dock-show"
-          aria-label="Showcase"
-          title="Play the opening show again"
+          aria-label="Home"
+          title="Back to the start, with the opening show"
           onClick={requestReplay}
         >
           <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden focusable="false">
-            <path d="M4 2.5v11l9.5-5.5z" fill="currentColor" />
+            <path d="M8 1.8 1.5 7.6h1.9V14h3.3v-4h2.6v4h3.3V7.6h1.9z" fill="currentColor" />
           </svg>
-          <span className="dock-show-label">Showcase</span>
+          <span className="dock-show-label">Home</span>
         </button>
       )}
     </nav>

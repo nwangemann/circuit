@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The dock's Showcase button is now Home, with a house icon. It does what it did: back to the landing, the opening show from the start, the car on the grid.
+
 ## 0.5.0 — 2026-12-18
 
 - The page carries a Content Security Policy: the browser loads scripts, styles, images and connections only from the site itself, and runs no inline code but the one short script the build names.

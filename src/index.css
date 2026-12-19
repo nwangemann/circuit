@@ -386,7 +386,7 @@ html.scene-loading .scene-loader {
   text-decoration: none;
 }
 
-/* On a phone-width or short window the labels and their keys would not fit beside Showcase: the
+/* On a phone-width or short window the labels and their keys would not fit beside Home: the
    keys go, the labels stay (`?` still lists them). */
 @media (max-width: 30rem), (max-height: 30rem) {
   .dock .key-cap {
@@ -572,7 +572,7 @@ html.scene-loading .scene-loader {
   }
 }
 
-/* And at 320 px, with Showcase beside the four, closer still. */
+/* And at 320 px, with Home beside the four, closer still. */
 @media (max-width: 22rem) {
   .dock a {
     padding: 0 0.2rem;
@@ -808,7 +808,7 @@ html.scene-loading .scene-loader {
   }
 }
 
-/* In the lower third the four destinations share the width; Showcase, its icon only, takes the
+/* In the lower third the four destinations share the width; Home, its icon only, takes the
    rest. */
 @media not ((min-width: 720px) and (min-aspect-ratio: 1/1)) {
   .dock.on-card {

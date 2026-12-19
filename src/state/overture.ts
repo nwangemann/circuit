@@ -26,7 +26,7 @@ export const clock = {
 export const answer = { space: null as Space | null, time: 0, strength: 0 };
 
 /**
- * A replay of the show asked for (the dock's Showcase button): `clock.pending` until the
+ * A replay of the show asked for (the dock's Home button): `clock.pending` until the
  * `Overture` starts it on its next frame; `replays` counts them, so the title card can hide
  * again and rise with the show.
  */

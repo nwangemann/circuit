@@ -14,7 +14,7 @@ export function requestReset(): void {
 }
 
 /**
- * "Play the opening show again" (the dock's Showcase button). The `Overture` registers the
+ * "Play the opening show again" (the dock's Home button). The `Overture` registers the
  * handler while the scene is mounted and motion is allowed; the button shows only while there
  * is one (`canReplay`).
  */

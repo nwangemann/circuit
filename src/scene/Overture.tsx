@@ -51,7 +51,7 @@ function skip() {
   clock.time = OVERTURE.volley.to;
 }
 
-/** The dock's Showcase button: back to the landing, where the car waits on the grid, and the show from its start. */
+/** The dock's Home button: back to the landing, where the car waits on the grid, and the show from its start. */
 function replay() {
   if (prefersReducedMotion()) return;
   go(LANDING);
@@ -60,7 +60,7 @@ function replay() {
 
 /**
  * Runs the opening show (`core/overture.ts`): once, when the page opens on the landing, and again
- * from the start whenever the dock's Showcase button asks (`state/commands.ts`). Each
+ * from the start whenever the dock's Home button asks (`state/commands.ts`). Each
  * frame it moves the show's clock on and writes the show's values to `state/overture.ts`, where
  * the lights and the camera read them. It waits at its start until the scene has faded in over
  * the resume. Any key, press, touch or scroll skips to the end; with
