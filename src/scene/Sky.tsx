@@ -1,4 +1,4 @@
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import {
   AdditiveBlending,
@@ -26,6 +26,7 @@ import {
   type GlowLobe,
 } from '../core/sky.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
+import { night, stepNight } from '../state/night.ts';
 
 const RAD = Math.PI / 180;
 
@@ -187,6 +188,7 @@ uniform float uTime;
 uniform float uPixelRatio;
 uniform float uFloor;
 uniform float uFull;
+uniform float uLevel;
 uniform float uTwinkleRate;
 uniform float uTwinkleDepth;
 // Cosines of the outer and inner angle from due east; then the floor and the full height there.
@@ -198,7 +200,7 @@ void main() {
   float east = smoothstep(uEast.x, uEast.y, position.x / max(length(position.xz), 1e-4));
   float height = smoothstep(mix(uFloor, uEast.z, east), mix(uFull, uEast.w, east), position.y);
   float twinkle = 1.0 - uTwinkleDepth * (0.5 + 0.5 * sin(uTime * uTwinkleRate + aPhase));
-  vAlpha = height * twinkle;
+  vAlpha = height * twinkle * uLevel;
   gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   gl_PointSize = aSize * uPixelRatio;
 }
@@ -309,6 +311,7 @@ function starMaterial() {
     uniforms: {
       uColour: { value: new Color(PALETTE[STARS.colour]) },
       uTime: { value: 0 },
+      uLevel: { value: 1 },
       uPixelRatio: { value: 1 },
       uFloor: { value: floor },
       uFull: { value: full },
@@ -362,10 +365,22 @@ export function Sky() {
   useEffect(() => () => stars.dispose(), [stars]);
   const scratch = useMemo(() => new Vector3(), []);
 
-  useFrame(({ camera, gl }, delta) => {
+  const scene = useThree((s) => s.scene);
+
+  useFrame(({ camera, gl, clock }, delta) => {
     root.current?.position.copy(camera.getWorldPosition(scratch));
+    stepNight(delta, clock.elapsedTime);
+    const colours = skyRef.current?.uniforms.uColours?.value as Color[] | undefined;
+    colours?.forEach((c, i) => c.copy(night.stops[i]!));
+    const lobeColours = skyRef.current?.uniforms.uLobeColour?.value as Color[] | undefined;
+    lobeColours?.forEach((c, i) => {
+      if (i < night.lobes.length) c.copy(night.lobes[i]!);
+    });
+    scene.fog?.color.copy(night.fog);
+    if (scene.background instanceof Color) scene.background.copy(night.background);
     const uniforms = starsMaterial.current?.uniforms;
     if (!uniforms) return;
+    uniforms.uLevel!.value = night.stars;
     uniforms.uPixelRatio!.value = gl.getPixelRatio();
     if (prefersReducedMotion()) return;
     uniforms.uTime!.value += delta;

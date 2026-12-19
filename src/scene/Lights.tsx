@@ -1,7 +1,9 @@
+import { useFrame } from '@react-three/fiber';
 import { useRef } from 'react';
 import type { DirectionalLight, HemisphereLight } from 'three';
 import { FLOODLIGHT } from '../core/layout.ts';
 import { PALETTE } from '../core/palette.ts';
+import { night, stepNight } from '../state/night.ts';
 import { show } from '../state/overture.ts';
 import { useShow } from './useShow.ts';
 
@@ -35,6 +37,10 @@ export function Lights() {
   const flood = useRef<DirectionalLight>(null);
   // In the opening show the circuit starts as silhouettes and comes up as the masts strike.
   useShow(() => lightScene(sky.current, flood.current));
+  useFrame(({ clock }, delta) => {
+    stepNight(delta, clock.elapsedTime);
+    sky.current?.color.copy(night.light);
+  });
   return (
     <>
       <hemisphereLight ref={sky} args={[PALETTE.skyLight, PALETTE.grass, SKY_INTENSITY]} />
