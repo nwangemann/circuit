@@ -5,6 +5,7 @@ import { createCarInput, driveIntent } from '../core/input.ts';
 import { cancelLap, stepLap } from '../core/lap.ts';
 import { routeForBox } from '../core/layout.ts';
 import { DRIVE } from '../core/route.ts';
+import { trackLength } from '../core/track.ts';
 import { createSession, resetSession, stepSession, type Session } from '../core/session.ts';
 import { squashAt } from '../core/jump.ts';
 import { heightForRender, poseForRender, type Sim } from '../core/sim.ts';
@@ -51,6 +52,9 @@ export function writePose(sim: Sim, throttle: number, out: CarPose): void {
   out.climb = jump.climb;
   out.squash = squashAt(jump.sinceLanding, jump.impact);
   out.boost = boostLevel(sim.boost);
+  out.along = sim.nearest.along / trackLength;
+  out.airborne = jump.airborne;
+  out.surface = sim.surface;
 }
 
 function makeSession(): Session {

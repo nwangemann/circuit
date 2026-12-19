@@ -16,6 +16,9 @@ const pose = (): CarPose => ({
   climb: 0,
   squash: 0,
   boost: 0,
+  along: 0,
+  airborne: false,
+  surface: 'tarmac',
 });
 
 /**

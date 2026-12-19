@@ -23,6 +23,12 @@ export interface CarPose {
   squash: number;
   /** How strongly a boost shows, 0 to 1. */
   boost: number;
+  /** How far round the lap the car is, 0 to 1, from the start line. */
+  along: number;
+  /** True while the car is off the ground after a ramp. */
+  airborne: boolean;
+  /** What the wheels are on. */
+  surface: 'tarmac' | 'grass';
 }
 
 export const carPose: CarPose = {
@@ -37,4 +43,7 @@ export const carPose: CarPose = {
   climb: 0,
   squash: 0,
   boost: 0,
+  along: 0,
+  airborne: false,
+  surface: 'tarmac',
 };
