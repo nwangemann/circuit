@@ -8,6 +8,7 @@ import {
   ConeGeometry,
   DoubleSide,
   InstancedMesh,
+  LineSegments,
   Matrix4,
   PlaneGeometry,
   Points,
@@ -21,11 +22,12 @@ import {
 import { GARAGE, SPILL } from '../core/layout.ts';
 import { AIR } from '../core/look.ts';
 import { PALETTE } from '../core/palette.ts';
+import { RAIN } from '../core/rain.ts';
 import { MASTS, mastSpots } from '../core/scatter.ts';
 import { seededRandom } from '../core/sky.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
 import { show } from '../state/overture.ts';
-import { QUALITY_OF } from '../state/tier.ts';
+import { QUALITY_OF, TIER } from '../state/tier.ts';
 import { useShow } from './useShow.ts';
 
 const MAST_SPOTS = mastSpots();
@@ -166,6 +168,91 @@ function makeMotes(): Points {
   return points;
 }
 
+const RAIN_VERTEX = /* glsl */ `
+// lamp to a point across the cone's foot (metres); phase, which end, share of the radius
+attribute vec3 aReach;
+attribute vec3 aStreak;
+uniform float uTime;
+// cone length, fall speed, streak length, slant (tan)
+uniform vec4 uRain;
+varying float vLevel;
+void main() {
+  float fall = mod(uTime * uRain.y + aStreak.x * uRain.x, uRain.x);
+  float depth = fall / uRain.x;
+  vec3 p = position + aReach * depth;
+  p.y = position.y - fall - aStreak.y * uRain.z;
+  p.x += aStreak.y * uRain.z * uRain.w;
+  vLevel = (1.0 - aStreak.z * aStreak.z) * smoothstep(0.0, 0.2, depth) * (1.0 - 0.6 * aStreak.y);
+  gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(p, 1.0);
+}`;
+
+const RAIN_FRAGMENT = /* glsl */ `
+uniform vec3 uColour;
+varying float vLevel;
+void main() {
+  gl_FragColor = vec4(uColour * vLevel, 1.0);
+  #include <colorspace_fragment>
+}`;
+
+/** Thin streaks falling inside each cone: seen where a lamp lights the rain. */
+function makeRain(): LineSegments {
+  const { count, length, speed, slantDeg, strength } = RAIN.streaks;
+  const per = Math.floor(count[TIER] / MAST_SPOTS.length);
+  const total = MAST_SPOTS.length * per;
+  const xyz = new Float32Array(total * 6);
+  const reach = new Float32Array(total * 6);
+  const streak = new Float32Array(total * 6);
+  const random = seededRandom(AIR.motes.seed + 7);
+  const across = new Vector3();
+  const other = new Vector3();
+  MAST_SPOTS.forEach((m, k) => {
+    const { from, along } = beam(m);
+    across.crossVectors(along, DOWN).normalize();
+    other.crossVectors(along, across);
+    for (let j = 0; j < per; j++) {
+      const share = Math.sqrt(random());
+      const a = random() * Math.PI * 2;
+      const r = share * AIR.cone.radius;
+      const rx = along.x * AIR.cone.length + (across.x * Math.cos(a) + other.x * Math.sin(a)) * r;
+      const ry = along.y * AIR.cone.length + (across.y * Math.cos(a) + other.y * Math.sin(a)) * r;
+      const rz = along.z * AIR.cone.length + (across.z * Math.cos(a) + other.z * Math.sin(a)) * r;
+      const phase = random();
+      for (let end = 0; end < 2; end++) {
+        const i = ((k * per + j) * 2 + end) * 3;
+        xyz[i] = from.x;
+        xyz[i + 1] = from.y;
+        xyz[i + 2] = from.z;
+        reach[i] = rx;
+        reach[i + 1] = ry;
+        reach[i + 2] = rz;
+        streak[i] = phase;
+        streak[i + 1] = end;
+        streak[i + 2] = share;
+      }
+    }
+  });
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new BufferAttribute(xyz, 3));
+  geometry.setAttribute('aReach', new BufferAttribute(reach, 3));
+  geometry.setAttribute('aStreak', new BufferAttribute(streak, 3));
+  const material = new ShaderMaterial({
+    ...SHARED,
+    uniforms: {
+      uTime: { value: 0 },
+      uColour: { value: new Color(PALETTE.signWarm).multiplyScalar(strength) },
+      uRain: {
+        value: new Vector4(AIR.cone.length, speed, length, Math.tan((slantDeg * Math.PI) / 180)),
+      },
+    },
+    vertexShader: RAIN_VERTEX,
+    fragmentShader: RAIN_FRAGMENT,
+  });
+  const lines = new LineSegments(geometry, material);
+  lines.frustumCulled = false;
+  lines.renderOrder = 1;
+  return lines;
+}
+
 const WORLD_VERTEX = /* glsl */ `
 attribute vec2 aGlow;
 varying vec3 vWorld;
@@ -268,7 +355,13 @@ function makeMist() {
 }
 
 function makeAir() {
-  return { cones: makeCones(), motes: makeMotes(), spill: makeSpill(), mist: makeMist() };
+  return {
+    cones: makeCones(),
+    motes: makeMotes(),
+    rain: makeRain(),
+    spill: makeSpill(),
+    mist: makeMist(),
+  };
 }
 
 const buffer = new Vector2();
@@ -280,10 +373,11 @@ function step(air: ReturnType<typeof makeAir>, gl: WebGLRenderer, dt: number): v
   if (prefersReducedMotion()) return;
   motes.uTime!.value += dt;
   air.mist.material.uniforms.uTime!.value += dt;
+  (air.rain.material as ShaderMaterial).uniforms.uTime!.value += dt;
 }
 
 function dispose(air: ReturnType<typeof makeAir>): void {
-  for (const o of [air.cones, air.motes]) {
+  for (const o of [air.cones, air.motes, air.rain]) {
     o.geometry.dispose();
     (o.material as ShaderMaterial).dispose();
   }
@@ -301,6 +395,10 @@ function lightAir(air: ReturnType<typeof makeAir>): void {
   (cones.uCone!.value as Vector3).x = AIR.cone.strength * lit;
   air.cones.visible = lit > 0;
   air.motes.visible = lit > 0;
+  air.rain.visible = lit > 0;
+  ((air.rain.material as ShaderMaterial).uniforms.uColour!.value as Color)
+    .set(PALETTE.signWarm)
+    .multiplyScalar(RAIN.streaks.strength * lit);
   air.spill.material.visible = show.garage > 0;
   (air.spill.material.uniforms.uColour!.value as Color)
     .set(PALETTE.lampOn)
@@ -322,6 +420,7 @@ export function Atmosphere() {
     <>
       <primitive object={air.cones} />
       {QUALITY_OF.motes && <primitive object={air.motes} />}
+      {RAIN.streaks.count[TIER] > 0 && !prefersReducedMotion() && <primitive object={air.rain} />}
       <mesh geometry={air.spill.geometry} material={air.spill.material} renderOrder={2} />
       {QUALITY_OF.mist &&
         AIR.mist.heights.map((y) => (
