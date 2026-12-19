@@ -64,7 +64,10 @@ export const RULES = [
     /^src\/core\/(car|sim|session)\.ts$|^src\/scene\/(Driver|useKeyboardInput)\.tsx?$/,
     () => ['drive'],
   ],
-  [/^src\/core\/pace\.ts$|^src\/scene\/OtherCar\.tsx$|^src\/state\/otherCar\.ts$/, () => ['other']],
+  [
+    /^src\/core\/pace\.ts$|^src\/scene\/OtherCar\.tsx$|^src\/state\/otherCars\.ts$/,
+    () => ['other'],
+  ],
   [/^src\/scene\/clickable\.ts$/, () => ['click']],
   [
     /^src\/scene\/(Scene|PerfProbe|QualityGovernor)\.tsx$|^src\/state\/visibility\.ts$/,

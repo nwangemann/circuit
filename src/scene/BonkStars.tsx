@@ -9,14 +9,14 @@ import {
   writeStars,
   type StarPoints,
 } from '../core/bonk.ts';
-import type { Contact } from '../core/car.ts';
 import { PALETTE } from '../core/palette.ts';
-import { otherBonk, visitorBonk } from '../state/bonk.ts';
+import { otherBonks, visitorBonk } from '../state/bonk.ts';
 import { carPose } from '../state/carPose.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
-import { otherBody, otherPose } from '../state/otherCar.ts';
+import { OTHERS_MAX, otherBodies, otherPoses } from '../state/otherCars.ts';
+import type { Sim } from '../core/sim.ts';
 
-/** After the other car (−1.8) has written its pose, before the cars' models (−1.5) read the bonks. */
+/** After the AI cars (−1.8) has written its pose, before the cars' models (−1.5) read the bonks. */
 const BONK_PRIORITY = -1.6;
 
 // Sized by distance within limits, as the smoke is, and depth-tested at its nearest point.
@@ -95,14 +95,14 @@ function starGeometry(stars: StarPoints): BufferGeometry {
 const ATTRIBUTES = ['position', 'aSize', 'aFade', 'aSpin'] as const;
 
 /**
- * The cartoon reaction to a touch between the two cars (`core/bonk.ts`). Each frame it reads the
- * visitor's `sim.bump`; a touch closing fast enough starts both cars' bonks, which their models
- * read to hop and wobble. It draws the stars: a burst at the touch with sparks flung from it,
+ * The cartoon reaction to a touch between the visitor's car and an AI car (`core/bonk.ts`). Each
+ * frame it reads the visitor's `sim.bump` and `sim.bumped`; a touch closing fast enough starts
+ * both cars' bonks, which their models read to hop and wobble. It draws the stars: a burst at the touch with sparks flung from it,
  * and stars circling each driver's helmet after a hard touch. One `Points`, one draw call.
- * Under reduced motion nothing starts (and the other car is not there).
+ * Under reduced motion nothing starts (and the AI cars are not there).
  */
-export function BonkStars({ bump }: { bump: Readonly<Contact> }) {
-  const stars = useMemo(() => createStarPoints(2 * STARS_PER_CAR), []);
+export function BonkStars({ sim }: { sim: Readonly<Sim> }) {
+  const stars = useMemo(() => createStarPoints((1 + OTHERS_MAX) * STARS_PER_CAR), []);
   const geometry = useMemo(() => starGeometry(stars), [stars]);
   const look = useMemo(() => starMaterial(), []);
   const shader = useRef<ShaderMaterial>(null);
@@ -112,13 +112,16 @@ export function BonkStars({ bump }: { bump: Readonly<Contact> }) {
     const dt = Math.min(delta, 0.1);
     const still = prefersReducedMotion();
     stepBonk(visitorBonk, dt);
-    stepBonk(otherBonk, dt);
-    if (!still && otherBody.on && bump.touching) {
+    for (const bonk of otherBonks) stepBonk(bonk, dt);
+    const { bump, bumped } = sim;
+    if (!still && bumped >= 0 && otherBodies[bumped]!.on && bump.touching) {
       startBonk(visitorBonk, bump.impact, carPose, bump.x, bump.z, true);
-      startBonk(otherBonk, bump.impact, otherPose, bump.x, bump.z, false);
+      startBonk(otherBonks[bumped]!, bump.impact, otherPoses[bumped]!, bump.x, bump.z, false);
     }
     writeStars(visitorBonk, carPose, stars, 0, still);
-    writeStars(otherBonk, otherPose, stars, STARS_PER_CAR, still);
+    for (let i = 0; i < OTHERS_MAX; i++) {
+      writeStars(otherBonks[i]!, otherPoses[i]!, stars, (1 + i) * STARS_PER_CAR, still);
+    }
     for (const name of ATTRIBUTES) geometry.getAttribute(name).needsUpdate = true;
     const uniforms = shader.current?.uniforms;
     if (uniforms) {

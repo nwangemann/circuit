@@ -8,10 +8,10 @@ import { PALETTE } from '../core/palette.ts';
 import { PACE, createPace, type Pace, paceCap, stepPace } from '../core/pace.ts';
 import { advance, createSim, placeSim, type Sim } from '../core/sim.ts';
 import { nearestOnTrack, poseAt, trackLength } from '../core/track.ts';
-import { otherBonk } from '../state/bonk.ts';
+import { otherBonks } from '../state/bonk.ts';
 import { carPose } from '../state/carPose.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
-import { OTHER_ON, otherBody, otherPose } from '../state/otherCar.ts';
+import { OTHERS_COUNT, otherBodies, otherPoses } from '../state/otherCars.ts';
 import { clock } from '../state/overture.ts';
 import { currentRoute } from '../state/route.ts';
 import { Car, type CarColours } from './Car.tsx';
@@ -25,6 +25,11 @@ const CAMERA_LOW = 4;
 const CAMERA_RADIUS = 0.6;
 /** A camera that moves further than this in one frame has been cut to a new place. */
 const CAMERA_CUT = 5;
+
+/** Only car 0 of the lists is drawn so far. */
+const otherPose = otherPoses[0]!;
+const otherBody = otherBodies[0]!;
+const otherBonk = otherBonks[0]!;
 
 const COLOURS: CarColours = {
   body: PALETTE.otherLivery,
@@ -60,7 +65,7 @@ function placeBehindGrid(sim: Sim): void {
  * while the opening show plays; when it ends the car rolls in from behind the grid.
  */
 export function OtherCar() {
-  return OTHER_ON ? <Lapping /> : null;
+  return OTHERS_COUNT > 0 ? <Lapping /> : null;
 }
 
 interface Run {

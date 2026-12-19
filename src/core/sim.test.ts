@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CAR, stepCar, type Body, type CarInput, type CarState, type World } from './car.ts';
-import { advance, createSim, poseForRender } from './sim.ts';
+import { advance, createSim, placeSim, poseForRender } from './sim.ts';
 
 const STEP = 1 / CAR.stepHz;
 const OPEN: World = { colliders: [], bounds: { minX: -1e6, maxX: 1e6, minZ: -1e6, maxZ: 1e6 } };
@@ -123,29 +123,45 @@ describe('poseForRender', () => {
   });
 });
 
-const runWith = (other: Body | null) => {
+const runWith = (others: Body[]) => {
   const sim = createSim(OPEN, tarmac, START);
-  sim.other = other;
+  sim.others = others;
   for (let i = 0; i < 1200; i++) advance(sim, inputAt(i), STEP);
   return sim.state;
 };
 
-describe('the other car', () => {
-  it('changes nothing while it is off or absent', () => {
+describe('the AI cars', () => {
+  it('changes nothing while they are off or absent', () => {
     const off: Body = { on: false, x: 0, z: 5, vx: 0, vz: 0, r: 1.1 };
-    expect(runWith(off)).toEqual(runWith(null));
+    expect(runWith([off])).toEqual(runWith([]));
   });
 
-  it('reports a touch of the other car in `bump` as well as in `contact`', () => {
+  it('pushes the car out of each of two cars, and says which it touched', () => {
     const sim = createSim(OPEN, tarmac, START);
-    sim.state.speed = 20;
-    sim.other = { on: true, x: 0, z: 2 * CAR.radius + 0.1, vx: 0, vz: 0, r: CAR.radius };
+    const gap = 2 * CAR.radius - 0.2;
+    const left: Body = { on: true, x: gap, z: 0, vx: 0, vz: 0, r: CAR.radius };
+    const right: Body = { on: true, x: 0, z: gap, vx: 0, vz: 0, r: CAR.radius };
+    sim.others = [left, right];
     advance(sim, { throttle: 0, steer: 0 }, STEP);
+    expect(Math.hypot(sim.state.x - left.x, sim.state.z - left.z)).toBeGreaterThanOrEqual(
+      2 * CAR.radius - 1e-6,
+    );
+    expect(Math.hypot(sim.state.x - right.x, sim.state.z - right.z)).toBeGreaterThanOrEqual(
+      2 * CAR.radius - 1e-6,
+    );
     expect(sim.bump.touching).toBe(true);
+
+    sim.others = [right, { ...left, on: false }];
+    placeSim(sim, { x: 0, z: 0, heading: 0 });
+    right.z = 2 * CAR.radius + 0.1;
+    sim.state.speed = 20;
+    advance(sim, { throttle: 0, steer: 0 }, STEP);
+    expect(sim.bumped).toBe(0);
     expect(sim.bump.impact).toBeGreaterThan(10);
     expect(sim.contact.impact).toBeGreaterThanOrEqual(sim.bump.impact);
-    sim.other = null;
+    sim.others = [];
     advance(sim, { throttle: 0, steer: 0 }, STEP);
     expect(sim.bump.touching).toBe(false);
+    expect(sim.bumped).toBe(-1);
   });
 });

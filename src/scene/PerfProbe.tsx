@@ -6,7 +6,7 @@ import { formatRoute } from '../core/route.ts';
 import { nearestOnTrack } from '../core/track.ts';
 import { carPose } from '../state/carPose.ts';
 import { KNOWN } from '../state/known.ts';
-import { otherBody, otherPose } from '../state/otherCar.ts';
+import { otherBodies, otherPoses } from '../state/otherCars.ts';
 
 const REPORT_EVERY = 0.5;
 const onTrack = { index: 0, distance: 0, along: 0 };
@@ -33,7 +33,7 @@ export interface PerfReport {
    * (`zoneAt` in `core/layout.ts`).
    */
   zone: string;
-  /** Metres along the lap of the other car's place, or -1 while it is not in the scene. */
+  /** Metres along the lap of AI car 0's place, or -1 while it is not in the scene. */
   otherAlong: number;
 }
 
@@ -92,7 +92,8 @@ export function PerfProbe({ onReport }: { onReport: (report: Readonly<PerfReport
     r.speed = carPose.speed;
     const zone = zoneAt(carPose.x, carPose.z, KNOWN);
     r.zone = zone ? formatRoute(zone) : '';
-    r.otherAlong = otherBody.on ? nearestOnTrack(otherPose.x, otherPose.z, onTrack).along : -1;
+    const first = otherPoses[0]!;
+    r.otherAlong = otherBodies[0]!.on ? nearestOnTrack(first.x, first.z, onTrack).along : -1;
     onReport(r);
   });
 

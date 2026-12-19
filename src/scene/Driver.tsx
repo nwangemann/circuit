@@ -19,7 +19,7 @@ import { KNOWN, entryFor } from '../state/known.ts';
 import { lap } from '../state/lap.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
 import { markMoved } from '../state/moved.ts';
-import { OTHER_ON, otherBody } from '../state/otherCar.ts';
+import { OTHERS_COUNT, otherBodies } from '../state/otherCars.ts';
 import { currentRoute, go } from '../state/route.ts';
 import { currentZone, setZone } from '../state/zone.ts';
 import { Car } from './Car.tsx';
@@ -38,7 +38,7 @@ const MAX_FRAME = 0.1;
 /** A move the car makes replaces the address instead of adding to history (ADR 4). */
 const REPLACE = { replace: true } as const;
 
-/** Writes a sim's car as drawn this frame into `out` (the visitor's `carPose`, or the other car's). */
+/** Writes a sim's car as drawn this frame into `out` (the visitor's `carPose`, or an AI car's). */
 // oxlint-disable-next-line react/only-export-components
 export function writePose(sim: Sim, throttle: number, out: CarPose): void {
   poseForRender(sim, out);
@@ -55,7 +55,7 @@ export function writePose(sim: Sim, throttle: number, out: CarPose): void {
 
 function makeSession(): Session {
   const session = createSession();
-  session.sim.other = otherBody;
+  session.sim.others = otherBodies;
   writePose(session.sim, 0, carPose);
   return session;
 }
@@ -74,7 +74,7 @@ function setReduced(ctx: { reduced: boolean }, reduced: boolean): void {
  * steps the session for the current route, writes `carPose` and the armed zone, places the car's
  * model (`Car`) at the pose, and forwards the session's events to the route: standing still in a
  * place's area opens it, and holding the throttle on a visit returns to driving. Its contacts feed the
- * smoke (`ContactSmoke`), and its touches of the other car the stars (`BonkStars`). The car starts in the garage, and `R` puts it back there while driving.
+ * smoke (`ContactSmoke`), and its touches of the AI cars the stars (`BonkStars`). The car starts in the garage, and `R` puts it back there while driving.
  */
 export function Driver({ stick = NO_STICK }: { stick?: Stick }) {
   const keys = useKeyboardInput();
@@ -136,7 +136,7 @@ export function Driver({ stick = NO_STICK }: { stick?: Stick }) {
       </group>
       <ContactSmoke contact={session.sim.contact} />
       <ContactSmoke contact={dust} params={DUST} colour={PALETTE.dust} />
-      {OTHER_ON && <BonkStars bump={session.sim.bump} />}
+      {OTHERS_COUNT > 0 && <BonkStars sim={session.sim} />}
     </>
   );
 }

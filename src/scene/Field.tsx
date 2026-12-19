@@ -15,7 +15,7 @@ import { PALETTE } from '../core/palette.ts';
 import { fieldSpots } from '../core/scatter.ts';
 import { carPose } from '../state/carPose.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
-import { otherBody, otherPose } from '../state/otherCar.ts';
+import { nearestOther, otherPoses } from '../state/otherCars.ts';
 import { QUALITY_OF } from '../state/tier.ts';
 import { stepWorks, works } from '../state/works.ts';
 
@@ -119,7 +119,9 @@ interface Uniforms {
 /** Sets the shader's uniforms for this frame: the car's place, the time, and whether it may move. */
 function follow(u: Uniforms, time: number): void {
   u.car.set(carPose.x, carPose.z);
-  if (otherBody.on) u.car2.set(otherPose.x, otherPose.z);
+  // Of the AI cars, the one nearest the visitor's car leans the stalks too.
+  const near = nearestOther(carPose.x, carPose.z);
+  if (near >= 0) u.car2.set(otherPoses[near]!.x, otherPoses[near]!.z);
   else u.car2.set(1e5, 1e5);
   u.time.value = time;
   u.motion.value = prefersReducedMotion() ? 0 : 1;

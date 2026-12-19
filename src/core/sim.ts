@@ -43,7 +43,7 @@ export interface Sim {
    * place and scrape of the last step that touched. `touching` is false after a clear frame.
    */
   contact: Contact;
-  /** The same for touches of the other car only (`bumpCar`), apart from walls: the reaction's feed. */
+  /** The frame's hardest touch of an AI car (`bumpCar`), apart from walls: the reaction's feed. */
   bump: Contact;
   /** The nearest place on the track to `state`, kept current by every step and `placeSim`. */
   nearest: TrackNearest;
@@ -65,8 +65,10 @@ export interface Sim {
   stripOn: boolean;
   /** Seconds of boost in hand: `BOOST.seconds` on the strip, running down after it. */
   boost: number;
-  /** The other car, when there is one. While it is `on`, the car is pushed out of it each step. */
-  other: Readonly<Body> | null;
+  /** The AI cars. The car is pushed out of each one that is `on`, each step. */
+  others: readonly Readonly<Body>[];
+  /** Which of `others` the frame's hardest touch in `bump` was with, or −1 when none. */
+  bumped: number;
 }
 
 export interface Pose {
@@ -116,7 +118,8 @@ export function createSim(
     strips,
     stripOn: true,
     boost: 0,
-    other: null,
+    others: [],
+    bumped: -1,
   };
 }
 
@@ -190,6 +193,7 @@ export function advance(sim: Sim, input: Readonly<CarInput>, frameDt: number): n
   bump.touching = false;
   bump.impact = 0;
   bump.scrape = 0;
+  sim.bumped = -1;
   // The small allowance keeps a frame of exactly n steps from running n − 1 through rounding.
   while (sim.accumulator >= STEP - 1e-9 && steps < MAX_STEPS) {
     copyState(sim.state, sim.previous);
@@ -197,16 +201,25 @@ export function advance(sim: Sim, input: Readonly<CarInput>, frameDt: number): n
     sim.previousY = sim.jump.y;
     if (sim.jump.airborne) stepInAir(sim);
     else stepCar(sim.state, input, STEP, sim.surface, sim.world, stepContact, tarmacTop(sim.boost));
-    if (sim.other?.on) {
+    for (let i = 0; i < sim.others.length; i++) {
+      const other = sim.others[i]!;
+      if (!other.on) continue;
       stepBump.impact = 0;
-      if (bumpCar(sim.state, sim.other, stepBump)) {
+      if (bumpCar(sim.state, other, stepBump)) {
         stepContact.touching = true;
-        stepContact.x = bump.x = stepBump.x;
-        stepContact.z = bump.z = stepBump.z;
-        stepContact.scrape = bump.scrape = stepBump.scrape;
+        stepContact.x = stepBump.x;
+        stepContact.z = stepBump.z;
+        stepContact.scrape = stepBump.scrape;
         stepContact.impact = Math.max(stepContact.impact, stepBump.impact);
+        // `bump` keeps the frame's hardest touch, and `bumped` which car it was with.
+        if (!bump.touching || stepBump.impact >= bump.impact) {
+          bump.x = stepBump.x;
+          bump.z = stepBump.z;
+          bump.scrape = stepBump.scrape;
+          bump.impact = stepBump.impact;
+          sim.bumped = i;
+        }
         bump.touching = true;
-        bump.impact = Math.max(bump.impact, stepBump.impact);
       }
     }
     sim.surface = sim.surfaceAt(sim.state.x, sim.state.z, sim.nearest);
