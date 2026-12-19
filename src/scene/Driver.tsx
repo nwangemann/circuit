@@ -6,14 +6,14 @@ import { createCarInput, driveIntent } from '../core/input.ts';
 import { cancelLap, stepLap } from '../core/lap.ts';
 import { GRID_POSE, routeForBox } from '../core/layout.ts';
 import { DRIVE } from '../core/route.ts';
-import { poseAt, trackLength } from '../core/track.ts';
+import { trackLength } from '../core/track.ts';
 import { cardAt, createTour, stepTour, tourInput } from '../core/tour.ts';
 import { createSession, resetSession, stepSession, type Session } from '../core/session.ts';
 import { createHero, heroOpen, stepHero } from '../core/hero.ts';
 import { squashAt } from '../core/jump.ts';
 import { heightForRender, placeSim, poseForRender, type Sim } from '../core/sim.ts';
 import { DUST, dustSource } from '../core/smoke.ts';
-import { boostLevel, createContact, type CarInput } from '../core/car.ts';
+import { boostLevel, createContact } from '../core/car.ts';
 import { PALETTE } from '../core/palette.ts';
 import { createStick, type Stick } from '../core/steering.ts';
 import { carPose, type CarPose } from '../state/carPose.ts';
@@ -34,14 +34,6 @@ import { useKeyboardInput } from './useKeyboardInput.ts';
 
 /** Runs before the chase camera, which reads the pose this writes. */
 export const DRIVER_PRIORITY = -2;
-
-/** Clears the input, for a car held in place. */
-function noInput(input: CarInput): void {
-  input.throttle = 0;
-  input.steer = 0;
-}
-
-const tourPose = { x: 0, z: 0, heading: 0 };
 
 const NO_STICK: Stick = createStick();
 
@@ -102,15 +94,12 @@ export function Driver({ stick = NO_STICK }: { stick?: Stick }) {
   const dust = useMemo(() => createContact(), []);
   const tourRef = useRef(createTour());
   const heroRef = useRef(createHero());
-  // `?tour=<0 to 1>` holds the car at that share of the lap, for shots.
-  const held = useRef(-1);
 
   useEffect(() => {
     const tour = tourRef.current;
     const endTour = () => {
       if (!tour.on) return;
       tour.on = false;
-      held.current = -1;
       setTour({ on: false, card: -1 });
     };
     const startTour = () => {
@@ -131,12 +120,6 @@ export function Driver({ stick = NO_STICK }: { stick?: Stick }) {
       writePose(session.sim, 0, carPose);
       startTour();
     });
-    const shot = Number(new URLSearchParams(location.search).get('tour'));
-    if (new URLSearchParams(location.search).has('tour') && shot >= 0 && shot <= 1) {
-      go(DRIVE, REPLACE);
-      held.current = shot;
-      startTour();
-    }
     return () => {
       setTourHandler(null);
       endTour();
@@ -161,11 +144,9 @@ export function Driver({ stick = NO_STICK }: { stick?: Stick }) {
     // view and shrinks the title block; notifies once, then returns at once.
     const route = currentRoute();
     // The guided lap: the visitor's first input takes the wheel back (the car keeps its speed);
-    // leaving Drive ends it. Held for a shot, it takes no input at all.
+    // leaving Drive ends it.
     if (tour.on) {
-      if (held.current >= 0) {
-        noInput(input);
-      } else if (route.space !== 'drive' || prefersReducedMotion()) {
+      if (route.space !== 'drive' || prefersReducedMotion()) {
         tour.on = false;
         setTour({ on: false, card: -1 });
       } else if (input.throttle !== 0 || input.steer !== 0) {
@@ -174,10 +155,6 @@ export function Driver({ stick = NO_STICK }: { stick?: Stick }) {
       } else {
         tourInput(tour, session.sim.state, Math.min(dt, MAX_FRAME), input);
       }
-    }
-    if (tour.on && held.current >= 0) {
-      poseAt(held.current * trackLength, tourPose);
-      placeSim(session.sim, tourPose);
     }
     if (input.throttle !== 0 || input.steer !== 0 || route.space !== 'drive') markMoved();
     setReduced(ctx, prefersReducedMotion());
@@ -203,7 +180,7 @@ export function Driver({ stick = NO_STICK }: { stick?: Stick }) {
     if (tour.on) {
       // A guided lap is never timed: it counts for no lap time and does not wake the works.
       if (lap.running) cancelLap(lap);
-      if (held.current < 0 && stepTour(tour, carPose.along)) {
+      if (stepTour(tour, carPose.along)) {
         tour.on = false;
         setTour({ on: false, card: -1 });
       } else {

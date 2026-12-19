@@ -12,6 +12,7 @@
 - The Contact view stands behind the tower at the cabin's height and shows the name beyond it.
 - The dock's buttons fit on a 375 px phone, and beside a place's side panel from 720 px up.
 - The dock's Showcase button is now Home, with a house icon. It does what it did: back to the landing, the opening show from the start, the car on the grid.
+- One experience for every visitor: the address options that changed the scene are gone (the number of other cars, and the developer views of the guided lap's shots, the idle view, the racing lines and the title card's answers). Four other cars always race.
 
 ## 0.5.0 — 2026-12-18
 

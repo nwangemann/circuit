@@ -2,11 +2,11 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { landingStation } from '../core/layout.ts';
 import { OVERTURE, overtureAt, previewAt, stepPreviewStrength } from '../core/overture.ts';
-import { LANDING, SPACES, type Space } from '../core/route.ts';
+import { LANDING, type Space } from '../core/route.ts';
 import { setReplayHandler } from '../state/commands.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
 import { answer, clock, show, startReplay } from '../state/overture.ts';
-import { currentPreview, setPreview } from '../state/preview.ts';
+import { currentPreview } from '../state/preview.ts';
 import { currentRoute, go } from '../state/route.ts';
 import { drawnAt } from '../state/visibility.ts';
 import { Fireworks } from './Fireworks.tsx';
@@ -35,12 +35,6 @@ function handingOver(): boolean {
 const HELD_AT = (() => {
   const v = new URLSearchParams(window.location.search).get('show');
   return v !== null && Number.isFinite(Number(v)) ? Number(v) : null;
-})();
-
-/** `?preview=<space>` points at a destination from the start, to look at the scene's answer. */
-const HELD_PREVIEW = (() => {
-  const v = new URLSearchParams(window.location.search).get('preview');
-  return SPACES.find((s) => s === v) ?? null;
 })();
 
 /** Whether the page was last told the show is playing (`data-show-playing` on the root). */
@@ -88,7 +82,6 @@ export function Overture() {
     const plays = currentRoute().space === 'landing' && !prefersReducedMotion();
     clock.time = plays ? (HELD_AT ?? 0) : OVERTURE.volley.to;
     clock.playing = plays;
-    if (HELD_PREVIEW) setPreview(HELD_PREVIEW);
     if (HELD_AT !== null) return;
     // Listening from the start, so a replay can be skipped too; with no show playing, skipping
     // changes nothing. The press that asks for a replay is skipped before the replay starts.

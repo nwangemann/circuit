@@ -8,7 +8,11 @@ test('the other car laps the circuit: its place along the lap changes and nothin
   page.on('console', (m) => {
     if (m.type() === 'error') errors.push(m.text());
   });
-  await page.goto('/?other=on&perf#/');
+  // An automated browser gets no AI cars; hiding `navigator.webdriver` puts them in.
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'webdriver', { get: () => false });
+  });
+  await page.goto('/?perf#/');
   const overlay = page.locator('output.perf');
   await expect(overlay).toHaveAttribute('data-frames', /^[1-9]\d*$/);
   // Skip the opening show: the other car is not there while it plays.

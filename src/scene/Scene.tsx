@@ -62,10 +62,6 @@ const Look = lazy(() => import('./Look.tsx'));
 /** `?perf` shows draw calls and frame times over the scene. */
 const SHOW_PERF = new URLSearchParams(window.location.search).has('perf');
 
-/** `?lines` paints the AI cars' fast line and lanes on the road: its own chunk, loaded only then. */
-const SHOW_LINES = new URLSearchParams(window.location.search).has('lines');
-const RaceLines = lazy(() => import('./RaceLines.tsx'));
-
 /**
  * The camera. The director places it from the first frame; this start is only where it is
  * before then.
@@ -131,11 +127,6 @@ export default function Scene({ stick }: { stick: Stick }) {
         {LIT && (
           <Suspense>
             <Look />
-          </Suspense>
-        )}
-        {SHOW_LINES && (
-          <Suspense>
-            <RaceLines />
           </Suspense>
         )}
         {SHOW_PERF && <PerfProbe onReport={onPerf.report} />}

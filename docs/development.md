@@ -2,18 +2,17 @@
 
 How to check, measure, deploy and maintain circuit. To run it, see the [README](../README.md#run-it).
 
-## Debug flags
+## Test hooks
 
-Add these to the address while developing:
+Every visitor gets one experience: no address option changes what they see. These hooks exist for tests and measurement only:
 
-- `?perf` shows draw calls and frame times.
+- `?perf` shows draw calls and frame times; the overlay's `data-*` attributes are what the browser tests read (`data-other-along` is AI car 0's place along the lap in metres, -1 while it is not in the scene).
 - `?quality=off` pins the resolution.
-- `?plain` shows the plain resume.
-- `?others=0` to `?others=4` sets how many AI cars are in the scene; `?other=on` means 4 and `?other=off` 0. Without either there are 4, except in an automated browser, so the browser tests leave them out; `?other=on` brings them back, and with `?perf` the overlay's `data-other-along` is car 0's place along the lap in metres (-1 while it is not in the scene). `QUERY=others=4 npm run perf` measures with them ([performance](performance.md)).
-- `?tour=<0 to 1>` holds the car at that share of the lap with the guided lap's camera shot for it (the shot changes with the share), so a shot can be looked at without waiting for the lap.
-- `?idle` starts the landing's idle view at once, even in an automated browser, which otherwise never gets it; it needs AI cars, so add `?others=4` there.
+- `?tier=high|medium|low` forces a device tier.
 - `?show=<seconds>` holds the opening show at a moment and `?cam=x,y,z,tx,ty,tz` holds the camera at a pose: both are for taking exact shots.
-- `?lines` paints the AI cars' lines on the road, over everything: the fast line (yellow, from `core/lines.ts`) and the middles of the two passing lanes (cyan). Its code is a chunk of its own, loaded only with the flag.
+- `?plain` shows the plain resume (the page that works without WebGL).
+
+An automated browser (`navigator.webdriver`) gets no AI cars and no idle view on the landing, so the browser tests are not exposed to cars crossing the road. A test or script that needs them hides the flag before the page loads: `page.addInitScript(() => Object.defineProperty(navigator, 'webdriver', { get: () => false }))`, as `e2e/other.spec.ts` does. `CARS=on npm run perf` measures with them ([performance](performance.md)).
 
 ## Check it
 

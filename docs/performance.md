@@ -9,7 +9,7 @@ Measured numbers for the production build, and how to take them again. The budge
 - **Frame work** is the time one frame takes from the start of its callback to the end of the GPU's work (`gl.finish`), so it is the cost of a frame, not the display's refresh interval. Only frames that drew are counted, and draw calls are counted at the WebGL calls themselves.
 - **The driven lap** is driven inside the page with key events: a small follower steers toward a point 15 m ahead on the centre line, as a visitor's keys would, for one whole lap from the garage. With `?perf` the page exposes the car's live pose (`window.circuitCar`) for it.
 - **The landing at 15 s** opens the bare address, waits 15 s (the opening show has ended and the AI cars are on the main straight in view) and times the next 2 s.
-- `QUERY=<query>` adds a query to every address the spec opens, as `TIER` does: `QUERY=others=4` measures with the four AI cars, `QUERY=others=0` without them. An automated browser leaves them out unless asked. `-g "driven lap|on the landing"` runs only those two tests.
+- `QUERY=<query>` adds a test hook to every address the spec opens, as `TIER` does. `CARS=on` measures with the four AI cars, which an automated browser otherwise leaves out. `-g "driven lap|on the landing"` runs only those two tests.
 - `npm run size:check` reports the gzipped JavaScript and where it goes by package.
 - In the browser, `?perf` shows draw calls, triangles, frame interval and the pixel ratio over the scene, and writes them, with the geometries and textures the renderer holds, onto the overlay's `data-*` attributes.
 
@@ -187,7 +187,7 @@ Frame work in the career views stays at 3.6–4.1 ms at the 95th percentile on e
 
 ### The AI cars
 
-Taken on 2026-12-18 on the production build, `TIER=<tier> QUERY=others=<n> npm run perf -- -g "driven lap|on the landing"`, at 1280 × 720 and 2×, frame work and draw calls as above. Each AI car is the car's body, wheels and shadow, drawn twice on the lit tiers where the mirror shows it. "Without" is `?others=0`, "with" is `?others=4`, all four AI cars. Budgets: 8 ms at the 95th percentile, and 280 draw calls on high and medium, 150 on low. Every row stays under 90% of its budget (252 draw calls on the lit tiers, 135 on low), so the cars are drawn as separate meshes, not instanced, and every tier mirrors them.
+Taken on 2026-12-18 on the production build, `TIER=<tier> npm run perf -- -g "driven lap|on the landing"`, at 1280 × 720 and 2×, frame work and draw calls as above. Each AI car is the car's body, wheels and shadow, drawn twice on the lit tiers where the mirror shows it. "Without" is a plain run, "with" adds `CARS=on`, all four AI cars (taken when the count was an address option; `CARS=on` gives the same four). Budgets: 8 ms at the 95th percentile, and 280 draw calls on high and medium, 150 on low. Every row stays under 90% of its budget (252 draw calls on the lit tiers, 135 on low), so the cars are drawn as separate meshes, not instanced, and every tier mirrors them.
 
 | Run                                         | High (without → with) | Medium (without → with) | Low (without → with) |
 | ------------------------------------------- | --------------------- | ----------------------- | -------------------- |

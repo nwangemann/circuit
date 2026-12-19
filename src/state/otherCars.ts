@@ -37,21 +37,11 @@ export const otherBodies: readonly Body[] = Array.from({ length: OTHERS_MAX }, (
   r: CAR.radius,
 }));
 
-function chooseCount(): number {
-  const query = new URLSearchParams(window.location.search);
-  const asked = query.get('others');
-  if (asked !== null && /^\d$/.test(asked)) return Math.min(Number(asked), OTHERS_MAX);
-  const one = query.get('other');
-  if (one === 'on') return OTHERS_MAX;
-  if (one === 'off') return 0;
-  return navigator.webdriver ? 0 : OTHERS_MAX;
-}
-
 /**
- * How many AI cars are in the scene: `?others=0..4`; `?other=on` means 4 and `?other=off` 0;
- * otherwise 4, except in an automated browser, which gets none.
+ * How many AI cars are in the scene: all four, except in an automated browser, which gets none
+ * (a test that needs them hides `navigator.webdriver` before the page loads).
  */
-export const OTHERS_COUNT = chooseCount();
+export const OTHERS_COUNT = navigator.webdriver ? 0 : OTHERS_MAX;
 
 /** The index of the AI car in the scene nearest to (x, z), or −1 when none is. Allocates nothing. */
 export function nearestOther(x: number, z: number): number {

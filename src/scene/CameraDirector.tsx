@@ -43,9 +43,8 @@ const idleCar = { x: 0, z: 0, heading: 0 };
 /** Whether the idle view may run at all: not under reduced motion, automation, `?show=`, `?cam=`. */
 function idleAllowed(): boolean {
   if (prefersReducedMotion()) return false;
+  if (navigator.webdriver) return false;
   const q = new URLSearchParams(window.location.search);
-  // `?idle` is the flag for shots, so it also runs in an automated browser.
-  if (navigator.webdriver && !q.has('idle')) return false;
   return !q.has('show') && !q.has('cam');
 }
 
@@ -167,8 +166,7 @@ export function CameraDirector() {
     // The idle landing: trackside cameras follow the AI cars; the visitor's car stays put.
     const now = performance.now() / 1000;
     if (route.space === 'landing' && !clock.playing && !tourState().on && idleAllowed()) {
-      const asked = new URLSearchParams(window.location.search).has('idle');
-      if (idleSince.current < 0 && (asked || now - lastInput.current >= IDLE.after)) {
+      if (idleSince.current < 0 && now - lastInput.current >= IDLE.after) {
         idleSince.current = now;
         setTour({ idle: true });
       }

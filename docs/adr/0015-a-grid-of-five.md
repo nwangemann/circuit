@@ -21,7 +21,7 @@ One other car (ADR 14) made the circuit look used, but a single car comes by onl
 - **They set off as a ripple once the camera has arrived:** the first 0.8 s after the camera settles, each next one 0.3 s after the one in front. They pass the visitor's car within a few seconds of the resting view. A skipped show, or a page opened anywhere else, lets them go from the slots at once; the Showcase replay puts them back on the slots.
 - **AI cars never pass each other.** Behind another AI car, a car follows on that car's line, keeps `PACE.standoff` back and matches its speed (`leadersFor` and the follow cap in `core/pace.ts`). Only the car behind gives way, so two cars never wait for each other, and a car moves out only to pass the visitor's car or the low camera, so there are never three abreast. Each car keeps its own pace limits, so the pack holds back and the visitor can catch it.
 - **Liveries.** Orange with violet trim, acid yellow with plum, ultraviolet with glowing chartreuse trim, and raspberry-magenta with glowing gold. Each body is far from the visitor's teal and from the others in colour, including under simulated red-green colour blindness, so the cars and their mini-map dots can be told apart. None copies a real team's colours. A livery's `finish` sets how much of the sky its body mirrors and how much its trim glows, on the existing materials, with no new draw call.
-- **The names stay neutral:** "AI cars" in code and docs, `?others=0..4` in the address (`?other=on` means four, `?other=off` none).
+- **The names stay neutral:** "AI cars" in code and docs, The count is not an address option: every visitor gets four.
 
 ## Consequences
 

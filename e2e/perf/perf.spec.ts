@@ -16,8 +16,13 @@ const FRAME_WORK_BUDGET_MS = 8;
 /** `TIER=high|medium|low` measures that tier; without it, the tier the machine picks for itself. */
 const TIER = process.env.TIER ?? '';
 const TIER_QUERY = TIER ? `tier=${TIER}` : '';
-/** `QUERY=others=4` (any query) is added to every address too, for one run with a setting. */
+/** `QUERY=<query>` (a test hook such as `tier=low`) is added to every address too. */
 const EXTRA_QUERY = process.env.QUERY ?? '';
+/**
+ * `CARS=on` measures with the four AI cars, which an automated browser leaves out: it hides
+ * `navigator.webdriver` before the page loads.
+ */
+const CARS = process.env.CARS === 'on';
 /** Per tier: both pictures of the scene (the mirror's too) count on the lit tiers. */
 const DRAW_CALL_BUDGET = TIER === 'high' || TIER === 'medium' ? 280 : 150;
 /** An address with the tier's parameters added to its query. */
@@ -89,6 +94,17 @@ const INIT = () => {
       (w.perfCalls as number[]).push(w.perfCallCount as number);
     });
 };
+
+/** Hides `navigator.webdriver`, so the page puts its AI cars in as for a visitor. */
+const SHOW_CARS = () => {
+  Object.defineProperty(navigator, 'webdriver', { get: () => false });
+};
+
+/** The timing hooks, and the AI cars with `CARS=on`, before the page loads. */
+async function init(page: Page) {
+  await page.addInitScript(INIT);
+  if (CARS) await page.addInitScript(SHOW_CARS);
+}
 
 async function loadNumbers(page: Page): Promise<LoadNumbers> {
   await page.locator('.world.ready').waitFor({ state: 'attached', timeout: 60_000 });
@@ -167,7 +183,7 @@ async function timeFrames(page: Page, label: string, act: () => Promise<void>) {
 
 /** Opens a place with the pixel ratio pinned, and waits for the scene and the camera. */
 async function open(page: Page, hash: string) {
-  await page.addInitScript(INIT);
+  await init(page);
   await page.goto(url('quality=off', hash));
   await page.locator('.world.ready').waitFor({ state: 'attached', timeout: 60_000 });
   await page.waitForTimeout(2500);
@@ -295,7 +311,7 @@ const DRIVE_LAP = (points: readonly (readonly [number, number])[]) =>
 
 test('frame work during a driven lap', async ({ page }) => {
   test.setTimeout(180_000);
-  await page.addInitScript(INIT);
+  await init(page);
   await page.goto(url('perf&quality=off', '#/drive'));
   await page.locator('.world.ready').waitFor({ state: 'attached', timeout: 60_000 });
   await page.waitForTimeout(2500);
@@ -311,7 +327,7 @@ test('frame work during a driven lap', async ({ page }) => {
 });
 
 test('frame work during the arrival', async ({ page }) => {
-  await page.addInitScript(INIT);
+  await init(page);
   await page.addInitScript(() => {
     const w = window as unknown as Record<string, unknown>;
     w.perfFrames = [];
@@ -341,7 +357,7 @@ test('frame work during the arrival', async ({ page }) => {
 
 test('frame work on the landing after the show', async ({ page }) => {
   test.setTimeout(90_000);
-  await page.addInitScript(INIT);
+  await init(page);
   await page.goto(url('quality=off'));
   await page.locator('.world.ready').waitFor({ state: 'attached', timeout: 60_000 });
   // The show has ended by 15 s; the AI cars, when asked for, are then on the straight in view.
