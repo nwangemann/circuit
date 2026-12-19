@@ -16,11 +16,13 @@ const FRAME_WORK_BUDGET_MS = 8;
 /** `TIER=high|medium|low` measures that tier; without it, the tier the machine picks for itself. */
 const TIER = process.env.TIER ?? '';
 const TIER_QUERY = TIER ? `tier=${TIER}` : '';
+/** `QUERY=others=4` (any query) is added to every address too, for one run with a setting. */
+const EXTRA_QUERY = process.env.QUERY ?? '';
 /** Per tier: both pictures of the scene (the mirror's too) count on the lit tiers. */
 const DRAW_CALL_BUDGET = TIER === 'high' || TIER === 'medium' ? 280 : 150;
 /** An address with the tier's parameters added to its query. */
 const url = (query: string, hash = '') =>
-  `/?${[query, TIER_QUERY].filter(Boolean).join('&')}${hash}`;
+  `/?${[query, TIER_QUERY, EXTRA_QUERY].filter(Boolean).join('&')}${hash}`;
 /** Cold-cache loads per run; the report gives each and the medians. */
 const RUNS = 3;
 /** Fast connection: 20 Mbps down, 5 Mbps up, 40 ms round trip. Held to the budget. */
@@ -335,6 +337,16 @@ test('frame work during the arrival', async ({ page }) => {
   console.log(`perf:arrival ${JSON.stringify(result)}`);
   expect(result.drawCalls).toBeLessThanOrEqual(DRAW_CALL_BUDGET);
   expect(result.p95AfterWarmUpMs).toBeLessThan(FRAME_WORK_BUDGET_MS);
+});
+
+test('frame work on the landing after the show', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.addInitScript(INIT);
+  await page.goto(url('quality=off'));
+  await page.locator('.world.ready').waitFor({ state: 'attached', timeout: 60_000 });
+  // The show has ended by 15 s; the AI cars, when asked for, are then on the straight in view.
+  await page.waitForTimeout(15_000);
+  await timeFrames(page, 'perf:landing at 15 s', () => page.waitForTimeout(2000));
 });
 
 test('the quality governor keeps full resolution where frames are fast', async ({ page }) => {

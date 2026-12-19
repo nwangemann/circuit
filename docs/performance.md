@@ -8,6 +8,8 @@ Measured numbers for the production build, and how to take them again. The budge
 - **Load** is taken three times with the cache off, on a "fast connection" (20 Mbps down, 40 ms round trip) and on Lighthouse's slow mobile profile (1.6 Mbps, 150 ms). Two moments are read: the resume painted (first contentful paint; the resume is in the HTML, ADR 7) and the scene drawn (the mark `circuit:scene-drawn`, two frames after the renderer is ready, which is when the resume gives way to the scene).
 - **Frame work** is the time one frame takes from the start of its callback to the end of the GPU's work (`gl.finish`), so it is the cost of a frame, not the display's refresh interval. Only frames that drew are counted, and draw calls are counted at the WebGL calls themselves.
 - **The driven lap** is driven inside the page with key events: a small follower steers toward a point 15 m ahead on the centre line, as a visitor's keys would, for one whole lap from the garage. With `?perf` the page exposes the car's live pose (`window.circuitCar`) for it.
+- **The landing at 15 s** opens the bare address, waits 15 s (the opening show has ended and the AI cars are on the main straight in view) and times the next 2 s.
+- `QUERY=<query>` adds a query to every address the spec opens, as `TIER` does: `QUERY=others=4` measures with the four AI cars, `QUERY=others=0` without them. An automated browser leaves them out unless asked. `-g "driven lap|on the landing"` runs only those two tests.
 - `npm run size:check` reports the gzipped JavaScript and where it goes by package.
 - In the browser, `?perf` shows draw calls, triangles, frame interval and the pixel ratio over the scene, and writes them, with the geometries and textures the renderer holds, onto the overlay's `data-*` attributes.
 
@@ -169,20 +171,20 @@ Taken on 2026-12-18 on the production build, `TIER=<tier> npm run perf`, the car
 
 Frame work in the career views stays at 3.6–4.1 ms at the 95th percentile on every tier (budget 8 ms). The stations table above was taken before the crew and the later jump works, so its career figures (103, 97, 38) are lower.
 
-### The other car
+### The AI cars
 
-Taken on 2026-12-18 on the production build, `?other=on` added to every address (an automated browser leaves the other car out unless it is asked for), at 1280 × 720 and 2×, frame work and draw calls as above. The other car is the car's body, wheels and shadow: seven draw calls, drawn twice on the lit tiers where the mirror shows it. "Without" is the same build with `?other=off`. Budgets: 8 ms at the 95th percentile, and 280 draw calls on high and medium, 150 on low. All held, so no tier draws it without its shadow.
+Taken on 2026-12-18 on the production build, `TIER=<tier> QUERY=others=<n> npm run perf -- -g "driven lap|on the landing"`, at 1280 × 720 and 2×, frame work and draw calls as above. Each AI car is the car's body, wheels and shadow, drawn twice on the lit tiers where the mirror shows it. "Without" is `?others=0`, "with" is `?others=4`, all four AI cars. Budgets: 8 ms at the 95th percentile, and 280 draw calls on high and medium, 150 on low. Every row stays under 90% of its budget (252 draw calls on the lit tiers, 135 on low), so the cars are drawn as separate meshes, not instanced, and every tier mirrors them.
 
 | Run                                         | High (without → with) | Medium (without → with) | Low (without → with) |
 | ------------------------------------------- | --------------------- | ----------------------- | -------------------- |
-| Driven lap, 95th percentile                 | 4.1 → 4.3 ms          | 4.2 → 4.2 ms            | 3.7 → 4.3 ms         |
-| Driven lap, most draw calls                 | 200 → 212             | 189 → 208               | 86 → 93              |
-| Landing 15 s after opening, 95th percentile | 3.2 → 4.6 ms          | 4.1 → 4.8 ms            | 3.6 → 4.1 ms         |
-| Landing 15 s after opening, most draw calls | 166 → 166             | 160 → 160               | 72 → 72              |
+| Driven lap, 95th percentile                 | 4.4 → 5.3 ms          | 4.8 → 5.2 ms            | 3.5 → 4.6 ms         |
+| Driven lap, most draw calls                 | 198 → 226             | 190 → 234               | 86 → 101             |
+| Landing 15 s after opening, 95th percentile | 4.9 → 4.8 ms          | 4.2 → 5.3 ms            | 3.5 → 4.5 ms         |
+| Landing 15 s after opening, most draw calls | 164 → 222             | 158 → 216               | 71 → 100             |
 
-The driven lap is one whole lap with the keys, the other car lapping beside it; its frame work differs from run to run by about as much as the table shows. The landing counts the last 120 frames after waiting 15 s, when the show has ended. These landing rows were taken when the other car set off half a lap from the grid, out of the camera's view, so it added no draw call there. It now comes in behind the grid when the show ends, so at 15 s it is up the main straight in the camera's view: the landing then draws it as the driven lap does, at most 19 more draw calls (166 → about 185 on high, within the 280 budget).
+The driven lap is one whole lap with the keys from the garage; the AI cars are in view only part of it, so its most draw calls rise by less than the landing's. At 15 s on the landing all four cars have been let go and are on the main straight in the camera's view: about 14 draw calls a car on the lit tiers and 7 on low. The worst row is medium's driven lap, 234 of 280 (84%). Frame work differs from run to run by about as much as the table shows.
 
-The cartoon reaction when the two cars touch (`scene/BonkStars.tsx`) adds one draw call, its stars, mounted only with the other car, and drawn again in the mirror on the lit tiers. Taken on 2026-12-18 on the dev server at a fixed camera on the drive (`?cam=`), 360 frames: high 85 → 93 draw calls with the other car and its stars, frame work 1.0 → 1.2 ms median and 4.3 → 4.4 ms at the 95th percentile; low 37 → 41 draw calls, 0.7 → 0.7 ms and 3.4 → 3.3 ms. Within every budget.
+The cartoon reaction when two cars touch (`scene/BonkStars.tsx`) adds one draw call, its stars, mounted only with the AI cars, and drawn again in the mirror on the lit tiers. Taken on 2026-12-18 on the dev server at a fixed camera on the drive (`?cam=`), 360 frames: high 85 → 93 draw calls with one AI car (before the grid of five) and its stars, frame work 1.0 → 1.2 ms median and 4.3 → 4.4 ms at the 95th percentile; low 37 → 41 draw calls, 0.7 → 0.7 ms and 3.4 → 3.3 ms. Within every budget.
 
 ## The opening show
 
