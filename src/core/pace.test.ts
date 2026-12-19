@@ -88,6 +88,87 @@ function parked(frac: number, lat: number): Body {
   return still(p.x - Math.cos(p.heading) * lat, p.z + Math.sin(p.heading) * lat);
 }
 
+/** One frame of a two-car race: what each car was doing and where. */
+interface RaceFrame {
+  t: number;
+  roles: [string, string];
+  sides: [number, number];
+  offsets: [number, number];
+  splits: [number, number];
+  /** Metres the second car is ahead of the first along the lap. */
+  lead: number;
+  clear: number;
+  grass: boolean;
+  cools: [number, number];
+}
+
+/**
+ * Two AI cars with traits `fast` and `slow`, the faster `back` metres behind on the fast line at
+ * `startAt` of the lap, both rolling at 20 m/s (the `ra3` prototype's pair).
+ */
+function race(fast: number, slow: number, startAt: number, back: number, seconds: number) {
+  const n = near();
+  const cars = [
+    [slow, startAt * trackLength],
+    [fast, startAt * trackLength - back],
+  ].map(([i, s]) => {
+    const sim = createSim(WORLD, surfaceAt, poseAt(s!, pose()), JUMP_RAMPS, BOOST_STRIPS);
+    const traits = traitsFor(i!);
+    sim.topScale = traits.top;
+    sim.state.speed = 20;
+    const input: CarInput = { throttle: 0, steer: 0 };
+    return { sim, pace: createPace(traits), input, covered: 0, last: 0 };
+  });
+  const bodies = cars.map(() => still(0, 0));
+  const write = (k: number) => {
+    const { x, z, heading, speed } = cars[k]!.sim.state;
+    Object.assign(bodies[k]!, {
+      x,
+      z,
+      vx: Math.sin(heading) * speed,
+      vz: Math.cos(heading) * speed,
+    });
+  };
+  cars.forEach((c, k) => {
+    write(k);
+    c.last = nearestOnTrack(c.sim.state.x, c.sim.state.z, n).along;
+  });
+  cars[1]!.covered = -back;
+  const scratch: Body[] = [];
+  const frames: RaceFrame[] = [];
+  for (let t = 0; t < seconds; t += DT) {
+    cars.forEach((c, k) =>
+      stepPace(c.pace, c.sim.state, [], DT, c.input, leadersFor(k, bodies, scratch), bodies[k]),
+    );
+    let grass = false;
+    cars.forEach((c, k) => {
+      advance(c.sim, c.input, DT);
+      write(k);
+      nearestOnTrack(c.sim.state.x, c.sim.state.z, n);
+      let moved = n.along - c.last;
+      if (moved < -trackLength / 2) moved += trackLength;
+      if (moved > trackLength / 2) moved -= trackLength;
+      c.covered += moved;
+      c.last = n.along;
+      if (c.sim.surface === 'grass') grass = true;
+    });
+    const [a, b] = cars as [(typeof cars)[0], (typeof cars)[0]];
+    frames.push({
+      t,
+      roles: [a.pace.role, b.pace.role],
+      sides: [a.pace.side, b.pace.side],
+      offsets: [a.pace.offset, b.pace.offset],
+      splits: [a.pace.split, b.pace.split],
+      lead: b.covered - a.covered,
+      clear:
+        Math.hypot(a.sim.state.x - b.sim.state.x, a.sim.state.z - b.sim.state.z) - 2 * CAR.radius,
+      grass,
+      cools: [a.pace.cool, b.pace.cool],
+    });
+  }
+  return frames;
+}
+
 describe("the other car's pace rule", () => {
   it('laps on the fast line with nothing in the way, faster than the centre line, on the tarmac', () => {
     const r = drive(simAt(0.5), [], 75);
@@ -306,5 +387,53 @@ describe("the other car's pace rule", () => {
       // Each keeps a time gap to the one ahead and reaches the ramp before the grid lined up.
       expect(lastPast).toBeLessThan(8);
     }
+  });
+
+  it('races a slower AI car: pulls into a lane, eased, while it takes the other, passes and rejoins the fast line', () => {
+    const frames = race(3, 0, 0.25, 25, 16);
+    const at = (role: string) => frames.find((f) => f.roles[1] === 'attack' && f.roles[0] === role);
+    const defending = at('defend')!;
+    expect(defending).toBeDefined();
+    // The two lanes, one each.
+    expect(defending.sides[1]).not.toBe(0);
+    expect(defending.sides[0]).toBe(-defending.sides[1]);
+    const inLanes = frames.find(
+      (f) => f.roles[0] === 'defend' && f.splits[1] === 1 && f.splits[0] === 1,
+    )!;
+    expect(inLanes.offsets[1]).toBeCloseTo(defending.sides[1] * PACE.offset);
+    expect(inLanes.offsets[0]).toBeCloseTo(defending.sides[0] * PACE.offset);
+    // The attacker's blend onto its lane is eased over the racing time, not a jump.
+    let worstStep = 0;
+    for (let k = 1; k < frames.length; k++)
+      if (frames[k]!.roles[1] === 'attack')
+        worstStep = Math.max(worstStep, Math.abs(frames[k]!.splits[1] - frames[k - 1]!.splits[1]));
+    expect(worstStep).toBeLessThanOrEqual(DT / PACE.raceSplitTime + 1e-9);
+    // It gets by, with room, on the tarmac, and both go back to the fast line.
+    const last = frames.at(-1)!;
+    expect(last.lead).toBeGreaterThan(PACE.clearBehind);
+    expect(Math.min(...frames.map((f) => f.clear))).toBeGreaterThan(2);
+    expect(frames.some((f) => f.grass)).toBe(false);
+    const over = frames.findIndex((f) => f.lead > 0 && f.roles[1] === 'free');
+    const back = frames.find((f, i) => i > over && f.splits[1] === 0)!;
+    expect(back.t - frames[over]!.t).toBeLessThan(2);
+  });
+
+  it('gives up a pass it cannot make, drops back, and waits longer before the next', () => {
+    const frames = race(1, 0, 0.5, 12, 40);
+    const k = frames.findIndex((f) => f.roles[1] === 'back');
+    expect(k).toBeGreaterThan(0);
+    // Dropped back: free again only once the standoff behind, with no contact on the way.
+    const freed = frames.findIndex((f, i) => i > k && f.roles[1] === 'free');
+    expect(-frames[freed]!.lead).toBeGreaterThanOrEqual(PACE.standoff - 0.5);
+    expect(Math.min(...frames.map((f) => f.clear))).toBeGreaterThan(1);
+    expect(frames[freed]!.cools[1]).toBeCloseTo(PACE.coolAfterBack, 1);
+    // Each failure in a row makes the next wait longer.
+    const waits = frames
+      .filter((f, i) => i > 0 && f.cools[1] > frames[i - 1]!.cools[1] + 0.5)
+      .map((f) => f.cools[1]);
+    expect(waits.length).toBeGreaterThanOrEqual(2);
+    expect(waits[1]).toBeGreaterThan(waits[0]!);
+    // It is still behind.
+    expect(frames.at(-1)!.lead).toBeLessThan(0);
   });
 });
