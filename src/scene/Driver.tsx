@@ -181,13 +181,16 @@ export function Driver({ stick = NO_STICK }: { stick?: Stick }) {
     }
     if (input.throttle !== 0 || input.steer !== 0 || route.space !== 'drive') markMoved();
     setReduced(ctx, prefersReducedMotion());
-    // The first jump of a visit runs at half speed, the lap clock with it. Never in a guided
+    // The first jump of a visit runs in slow motion, the lap clock with it. Never in a guided
     // lap, off Drive, or under reduced motion (the ramp is flat paint then).
     const hero = heroRef.current;
     let scaled = dt;
     if (route.space === 'drive' && !tour.on && !ctx.reduced) {
       scaled = dt * stepHero(hero, session.sim.jump.airborne, Math.min(dt, MAX_FRAME));
-    } else hero.t = -1;
+    } else {
+      hero.t = -1;
+      hero.after = -1;
+    }
     setTimeScale(dt > 0 ? scaled / dt : 1);
     const heroNow = heroOpen(hero);
     if (heroNow !== tourState().hero) {

@@ -6,7 +6,7 @@
 
 ## Context
 
-Three features need something other than the visitor's hands or the chase camera. The guided lap drives the car round by itself so a visitor can see every work without steering. The idle view takes the landing over after 25 seconds without input and follows the AI cars from beside the track. The first jump of a visit is seen from low beside the ramp, at half speed, for half a second.
+Three features need something other than the visitor's hands or the chase camera. The guided lap drives the car round by itself so a visitor can see every work without steering. The idle view takes the landing over after 25 seconds without input and follows the AI cars from beside the track. The first jump of a visit is seen from low beside the ramp, slowed for the whole flight and a moment after.
 
 ## Options
 
@@ -20,7 +20,7 @@ The rule becomes: while driving, the simulation moves the car and the chase came
 
 - **The guided lap** (`tour.on`): the `Driver` replaces the visitor's input with a pace (`core/tour.ts`) that holds 16 m/s round one lap, and the director cuts between shots placed for each work (`core/tourCams.ts`). It ends when the visitor presses a driving key, leaves Drive or presses Escape. The lap timer does not run. On a phone-shaped window most shots are the chase view instead (`kindFor`, `chaseOnPhone`, `PHONE_ASPECT`), because a fixed shot there leaves the car too small.
 - **The idle view** (`tour.idle`): on the landing only, after 25 seconds without input, the director follows a path of trackside shots aimed at the nearest AI car. Any input hands the view back to the station and the director travels there. It is off for reduced motion and when no AI car is in the scene.
-- **The jump's replay** (`tour.hero`, `core/hero.ts`): the first time the visitor's car leaves a ramp, the world's time runs at half speed for half a second (`timeScale` in `src/state/tour.ts`; the AI cars multiply their frame time by it, the car's own speed is not scaled so the sound does not jump) and the director uses a low camera beside the ramp. The window closes early if the car lands, the route changes or a guided lap starts.
+- **The jump's replay** (`tour.hero`, `core/hero.ts`): the first time the visitor's car leaves a ramp, the world's time runs at 0.35 of full speed for the whole flight (at most 2.5 s), then eases back to full speed over a 1 s hold after the landing, with the ramp camera still in place (`timeScale` in `src/state/tour.ts`; the AI cars multiply their frame time by it, the car's own speed is not scaled so the sound does not jump) and the director uses a low camera beside the ramp. The window closes early if the route changes or a guided lap starts.
 
 The simulation is never faked: in each mode the car's motion is still the one model of `core/car.ts` at its fixed step.
 

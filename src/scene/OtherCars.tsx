@@ -127,7 +127,7 @@ function stepField(
       if (g) g.visible = true;
     });
   }
-  // The hero moment's half speed slows the whole field with the visitor's car.
+  // The hero moment's slow motion slows the whole field with the visitor's car.
   const frame = Math.min(Math.max(dt * timeScale(), 1e-3), 0.1);
 
   const [visitor, eye] = blockers;

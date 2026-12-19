@@ -73,7 +73,7 @@ There are two modes, and the address decides which.
 
 **The idle view.** After 25 s on the landing with no input, once the show is over and with at least one other car on the circuit, the camera leaves the grid for the cars: a trackside shot with an other car in frame, changing every 6 s. Any key, pointer move, press or scroll brings the landing view back. It is off under reduced motion.
 
-**The jump's replay.** The first time in a visit the visitor's car leaves the ramp, the world runs at half speed for half a second and a low camera beside the ramp takes the view, then the chase camera returns when the car lands. It happens once a visit and not under reduced motion.
+**The jump's replay.** The first time in a visit the visitor's car leaves the ramp, the world runs at about a third of its speed for the whole flight and a low camera beside the ramp takes the view; it holds for a second after the landing while the world eases back to full speed, then the chase camera returns. It happens once a visit and not under reduced motion.
 
 **Visiting (any other link).** The car is parked at that place, the camera moves in close, and a panel shows the content. The car takes no steering.
 
