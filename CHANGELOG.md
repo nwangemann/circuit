@@ -9,7 +9,6 @@
 - Each stop of the career has its own sky and light, seven in all, and a first light with one shell of fireworks once every work along the lap has woken.
 - The lit look gains a light tilt-shift blur on high views and streaks at the edges while boosting; the lamps and the name stay crisp.
 - Rain through the floodlights, rings on the wet road and spray behind the cars.
-- The grandstand's crowd turns cards to spell the initials and the lap count as the car passes.
 - The Contact view stands behind the tower at the cabin's height and shows the name beyond it.
 - The dock's buttons fit on a 375 px phone, and beside a place's side panel from 720 px up.
 - The dock's Showcase button is now Home, with a house icon. It does what it did: back to the landing, the opening show from the start, the car on the grid.

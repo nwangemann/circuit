@@ -54,7 +54,6 @@ This is the same resume as the sibling project trail, with the same content and 
 - The props in the garage (cabinets, tyres, the table) and the trees are not solid: the car passes through them.
 - On a phone the lap chart's markers are smaller than a thumb; Previous and Next do the same job.
 - The four other cars wait out of view behind the grid during the opening show and are seen once they set off. They race at their own pace and pass close by: setting off right on their tail, or stopping on the road, can bring a bump, which costs only a little speed.
-- The cards on the grandstand turn to spell the name and the lap count as the car passes, but the stand is seen at a slant from the car, so they are hard to read from there.
 - Sound is off until switched on, and it is not on the plain resume page.
 
 ## Stack

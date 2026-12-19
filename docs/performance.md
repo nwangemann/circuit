@@ -131,7 +131,7 @@ Measured, and too small to change:
 
 ### With the expansion's features
 
-Taken with `dev/lx-cost.mjs` against the dev server on the GPU, after the Showcase Lap, the sky and lens, the rain, the spray and the grandstand's cards were in. The 95th percentile of frame work in milliseconds, the most draw calls in any frame, and the median frame work. The budget is 8 ms and 280 draw calls.
+Taken with `dev/lx-cost.mjs` against the dev server on the GPU, after the Showcase Lap, the sky and lens, the rain, the spray and the grandstand's cards (since removed) were in. The 95th percentile of frame work in milliseconds, the most draw calls in any frame, and the median frame work. The budget is 8 ms and 280 draw calls.
 
 | View              | High               | Medium             |
 | ----------------- | ------------------ | ------------------ |

@@ -14,7 +14,6 @@ Add these to the address while developing:
 - `?idle` starts the landing's idle view at once, even in an automated browser, which otherwise never gets it; it needs AI cars, so add `?others=4` there.
 - `?night=1` to `?night=7` holds the sky of that career stop wherever you are, and `?dawn` starts first light at once.
 - `?lens=tilt` holds the tilt-shift blur on, `?lens=streak` holds the boost streaks on, and `?lens=flare` turns on the lamp flares (high tier), which the default look leaves off.
-- `?cards` turns every card of the grandstand's crowd at once, instead of only as the car passes.
 - `?show=<seconds>` holds the opening show at a moment and `?cam=x,y,z,tx,ty,tz` holds the camera at a pose: both are for taking exact shots.
 - `?lines` paints the AI cars' lines on the road, over everything: the fast line (yellow, from `core/lines.ts`) and the middles of the two passing lanes (cyan). Its code is a chunk of its own, loaded only with the flag.
 

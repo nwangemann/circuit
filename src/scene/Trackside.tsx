@@ -18,14 +18,7 @@ import {
   PlaneGeometry,
   SphereGeometry,
 } from 'three';
-import { PROFILE } from '../content/resume.ts';
-import { CARDS, cardLit, picture } from '../core/cards.ts';
 import { GANTRY, GRANDSTAND } from '../core/layout.ts';
-import { initials } from '../core/monogram.ts';
-import { TRACK_POINTS } from '../core/track.ts';
-import { carPose } from '../state/carPose.ts';
-import { lap } from '../state/lap.ts';
-import { currentRoute } from '../state/route.ts';
 import { TWINKLE, flagWave, flashLevel } from '../core/motion.ts';
 import { PALETTE } from '../core/palette.ts';
 import { MASTS, TYRE_WALL, mastSpots, treeSpots, tyreWall, type Spot } from '../core/scatter.ts';
@@ -307,8 +300,6 @@ function crowdSeats() {
 }
 
 const SEATS = crowdSeats();
-/** A lit card's head is this much larger, across and up, and a little less deep. */
-const CARD_SCALE = new Vector3(1.9, 1.9, 1.2);
 /**
  * A spectator's head: a twenty-sided ball, from 80 triangles for the old sphere (there are 400
  * heads). Its normals point straight out from the centre, so it shades as round, not faceted.
@@ -330,13 +321,10 @@ const HEAD = headGeometry();
 const tint = new Color();
 
 /** Moves each spectator to its seat, bobbing by `t` (seconds), or still when `t` is null. */
-function seatCrowd(mesh: InstancedMesh, t: number | null, lit?: Uint8Array): void {
+function seatCrowd(mesh: InstancedMesh, t: number | null): void {
   SEATS.forEach((s, i) => {
     const lift = t === null ? 0 : STAND.bob * Math.max(0, Math.sin(t * s.speed + s.phase));
-    matrix.makeTranslation(s.x, s.y + lift, s.z);
-    // A lit card's head is drawn larger, so the strokes of a letter join up.
-    if (lit?.[i]) matrix.scale(CARD_SCALE);
-    mesh.setMatrixAt(i, matrix);
+    mesh.setMatrixAt(i, matrix.makeTranslation(s.x, s.y + lift, s.z));
   });
   mesh.instanceMatrix.needsUpdate = true;
 }
@@ -388,85 +376,6 @@ function Twinkle() {
   );
 }
 
-const CARD_DARK = new Color(PALETTE.grassDark);
-const CARD_LIT = new Color(PALETTE.signWarm);
-const CARD_SEATS = SEATS.map((s) => new Color(s.colour));
-const CARD_NAME = initials(PROFILE.name);
-const STRAIGHT_X = TRACK_POINTS[1][0];
-const STRAIGHT_REACH = 12;
-const SHOW_ALL_CARDS = new URLSearchParams(window.location.search).has('cards');
-/** The z of each seat column in the world, nominal (the seats' own jitter is ignored). */
-const COLUMN_Z = Array.from(
-  { length: CARDS.perRow },
-  (_, j) => GRANDSTAND.z - STAND.length / 2 + (j + 0.5) * (STAND.length / CARDS.perRow),
-);
-
-interface CardState {
-  turned: Uint8Array;
-  /** Per seat (row × perRow + seat): 1 where a lit card shows. */
-  lit: Uint8Array;
-  text: string;
-  pic: Uint8Array;
-  laps: number;
-  lapAt: number;
-  /** A column is turned when its z is above this. */
-  above: number;
-  leftAt: number;
-  started: boolean;
-}
-
-function createCards(): CardState {
-  return {
-    turned: new Uint8Array(CARDS.perRow),
-    lit: new Uint8Array(CARDS.rows * CARDS.perRow),
-    text: CARD_NAME,
-    pic: picture(CARD_NAME),
-    laps: 0,
-    lapAt: -Infinity,
-    above: Infinity,
-    leftAt: -Infinity,
-    started: false,
-  };
-}
-
-/** Turns the cards the car has passed, and recolours only the seats that changed. */
-function turnCards(mesh: InstancedMesh, st: CardState, now: number, reduced: boolean): void {
-  if (!st.started) {
-    st.started = true;
-    st.laps = lap.laps;
-  }
-  if (lap.laps > st.laps) st.lapAt = now;
-  st.laps = lap.laps;
-  const text = now - st.lapAt < CARDS.lapSeconds ? String(st.laps) : CARD_NAME;
-  const textChanged = text !== st.text;
-  if (textChanged) {
-    st.text = text;
-    st.pic = picture(text);
-  }
-  if (currentRoute().space === 'landing') st.above = Infinity;
-  else if (SHOW_ALL_CARDS) st.above = -Infinity;
-  else if (Math.abs(carPose.x - STRAIGHT_X) < STRAIGHT_REACH) {
-    st.leftAt = now;
-    st.above = reduced ? -Infinity : carPose.z - CARDS.lead;
-  } else if (now - st.leftAt >= CARDS.hold) st.above = Infinity;
-  let touched = false;
-  for (let j = 0; j < CARDS.perRow; j++) {
-    const turned = COLUMN_Z[j]! > st.above ? 1 : 0;
-    if (turned === st.turned[j] && !(turned && textChanged)) continue;
-    st.turned[j] = turned;
-    touched = true;
-    for (let row = 0; row < CARDS.rows; row++) {
-      const i = row * CARDS.perRow + j;
-      st.lit[i] = turned && cardLit(st.pic, row, j) ? 1 : 0;
-      mesh.setColorAt(
-        i,
-        turned ? (cardLit(st.pic, row, j) ? CARD_LIT : CARD_DARK) : CARD_SEATS[i]!,
-      );
-    }
-  }
-  if (touched && mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-}
-
 /** The grandstand beside the main straight, facing the track, with its crowd. */
 function Grandstand() {
   const stand = useMemo(() => standGeometry(), []);
@@ -479,13 +388,8 @@ function Grandstand() {
     seatCrowd(mesh, null);
     mesh.computeBoundingSphere();
   }, []);
-  const cards = useRef(createCards());
   useFrame(({ clock }) => {
-    const mesh = crowd.current;
-    if (!mesh) return;
-    const reduced = prefersReducedMotion();
-    seatCrowd(mesh, reduced ? null : clock.elapsedTime, cards.current.lit);
-    turnCards(mesh, cards.current, clock.elapsedTime, reduced);
+    if (crowd.current) seatCrowd(crowd.current, prefersReducedMotion() ? null : clock.elapsedTime);
   });
   return (
     <group position={[GRANDSTAND.x, 0, GRANDSTAND.z]}>
