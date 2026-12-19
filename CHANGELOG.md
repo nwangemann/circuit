@@ -6,7 +6,7 @@
 - The landing turns to watch the other cars after 25 s without input.
 - The first jump of a visit is shown in half speed from a low camera beside the ramp.
 - Sound, off until switched on with the new Sound button or `M`: an engine hum that follows speed, road noise, a note for each work passed, and a chord for each lap.
-- Each stop of the career has its own sky, seven in all, and a first light with one shell of fireworks once every work along the lap has woken.
+- Each stop of the career has its own sky and light, seven in all, and a first light with one shell of fireworks once every work along the lap has woken.
 - The lit look gains a light tilt-shift blur on high views and streaks at the edges while boosting; the lamps and the name stay crisp.
 - Rain through the floodlights, rings on the wet road and spray behind the cars.
 - The grandstand's crowd turns cards to spell the initials and the lap count as the car passes.

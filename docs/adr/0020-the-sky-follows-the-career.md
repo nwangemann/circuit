@@ -23,4 +23,5 @@ First light: when every role has been opened and a lap has been driven (`fullyAw
 
 - The skies are colours only: no new draw calls, textures or geometry. The stars fade with each night's value.
 - Nights 3 to 5 are close in hue; night 4 was moved to keep the seven apart.
+- Each night also has a tint (`night<n>Tint`, `skyTint` white for night 7). The lit look's last pass multiplies the whole picture by it, evened to a luminance of 1, so the lamps, the wet road, the garage and the name all take the night's colour at the same brightness; the Career view shows little sky, and a sky alone barely changed it. On the flat tier the floodlight takes the tint instead.
 - A change to night 7 changes the landing's frames, so the sky's north (`NORTH_CLEAR_DEG`) stays clear of anything but the afterglow.

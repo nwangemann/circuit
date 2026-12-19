@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { DAWN_CLOCK, NIGHTS, dawnLevel, nightFor } from './nights';
+import { DAWN, DAWN_CLOCK, NIGHTS, dawnLevel, evenTint, nightFor } from './nights';
+import { PALETTE } from './palette';
 import { AFTERGLOW, SKY_STOPS } from './sky';
 
 describe('nights', () => {
@@ -9,6 +10,18 @@ describe('nights', () => {
     expect(n.light).toBe('skyLight');
     expect(n.lobes).toEqual(AFTERGLOW.lobes.map((l) => l.colour));
     expect(n.stars).toBe(1);
+    expect(PALETTE[n.tint]).toBe('#ffffff');
+  });
+  it('gives every other night and the dawn a tint of its own', () => {
+    const tints = [...NIGHTS.slice(0, 6), DAWN].map((n) => PALETTE[n.tint]);
+    expect(new Set(tints).size).toBe(7);
+    expect(tints).not.toContain('#ffffff');
+  });
+  it('evens a tint to a luminance of 1', () => {
+    const t = evenTint([1, 0.6, 0.3]);
+    expect(0.2126 * t[0] + 0.7152 * t[1] + 0.0722 * t[2]).toBeCloseTo(1, 10);
+    expect(evenTint([1, 1, 1])).toEqual([1, 1, 1]);
+    expect(evenTint([0, 0, 0])).toEqual([0, 0, 0]);
   });
   it('spreads the stops over the nights', () => {
     expect(nightFor(6, 7)).toBe(NIGHTS[6]);

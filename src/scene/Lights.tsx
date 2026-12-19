@@ -1,10 +1,11 @@
 import { useFrame } from '@react-three/fiber';
 import { useRef } from 'react';
-import type { DirectionalLight, HemisphereLight } from 'three';
+import { Color, type DirectionalLight, type HemisphereLight } from 'three';
 import { FLOODLIGHT } from '../core/layout.ts';
 import { PALETTE } from '../core/palette.ts';
 import { night, stepNight } from '../state/night.ts';
 import { show } from '../state/overture.ts';
+import { QUALITY_OF } from '../state/tier.ts';
 import { useShow } from './useShow.ts';
 
 /**
@@ -17,6 +18,7 @@ const SKY_INTENSITY = 1.6;
 const FLOOD_INTENSITY = 1.4;
 /** The sky's share of its light before the floodlights are on, in the opening show. */
 const DUSK = 0.22;
+const FLOOD = new Color(PALETTE.signWarm);
 
 /** Brings both lights up with the masts: the floodlight from nothing, the sky from dusk. */
 function lightScene(sky: HemisphereLight | null, flood: DirectionalLight | null): void {
@@ -40,6 +42,8 @@ export function Lights() {
   useFrame(({ clock }, delta) => {
     stepNight(delta, clock.elapsedTime);
     sky.current?.color.copy(night.light);
+    // The lit look tints the whole frame; the flat tier has no such pass, so its floodlight does.
+    if (!QUALITY_OF.lit) flood.current?.color.copy(FLOOD).multiply(night.tint);
   });
   return (
     <>

@@ -11,6 +11,8 @@ export const PALETTE = {
   skyHigh: '#0a0f2c',
   /** The light the sky casts on the ground. */
   skyLight: '#9fb4ff',
+  /** Night 7's tint of the whole lit scene: none (`core/nights.ts`). */
+  skyTint: '#ffffff',
   star: '#eef4ff',
   /** The afterglow: the last light low toward the name sign, and the cloud it catches. */
   skyEmber: '#ffb24a',
@@ -27,6 +29,7 @@ export const PALETTE = {
   night1Light: '#ffdcb0',
   night1LobeA: '#ff9f5a',
   night1LobeB: '#ffc24d',
+  night1Tint: '#ffd8a8',
   night1LobeC: '#fff1c2',
   night2Horizon: '#ffb07a',
   night2Low: '#d9788a',
@@ -35,6 +38,7 @@ export const PALETTE = {
   night2Light: '#ffcdb8',
   night2LobeA: '#ff7f6a',
   night2LobeB: '#ff9a6b',
+  night2Tint: '#ffc8b4',
   night2LobeC: '#ffd9a0',
   night3Horizon: '#ff8fa0',
   night3Low: '#b85a9c',
@@ -43,6 +47,7 @@ export const PALETTE = {
   night3Light: '#f2b8d8',
   night3LobeA: '#d05ac0',
   night3LobeB: '#ff5f8f',
+  night3Tint: '#ffc0d8',
   night3LobeC: '#ffb07a',
   night4Horizon: '#cc58cc',
   night4Low: '#7a3cb0',
@@ -51,6 +56,7 @@ export const PALETTE = {
   night4Light: '#d0a8f0',
   night4LobeA: '#8a48d8',
   night4LobeB: '#ff4f9f',
+  night4Tint: '#f0bcf4',
   night4LobeC: '#ff9a66',
   night5Horizon: '#9a78d8',
   night5Low: '#5648a8',
@@ -59,6 +65,7 @@ export const PALETTE = {
   night5Light: '#b8a8ff',
   night5LobeA: '#6a3fd0',
   night5LobeB: '#d04fb0',
+  night5Tint: '#d4c4ff',
   night5LobeC: '#ff8f5a',
   night6Horizon: '#5a9ad0',
   night6Low: '#2f52a0',
@@ -67,6 +74,7 @@ export const PALETTE = {
   night6Light: '#a8b0ff',
   night6LobeA: '#6a3fd0',
   night6LobeB: '#ff4f8b',
+  night6Tint: '#bcdcf4',
   night6LobeC: '#ffa050',
   dawnHorizon: '#ffe2a8',
   dawnLow: '#f0a0a0',
@@ -75,6 +83,7 @@ export const PALETTE = {
   dawnLight: '#ffe6c8',
   dawnLobeA: '#ff9fb0',
   dawnLobeB: '#ffc890',
+  dawnTint: '#ffe4c0',
   dawnLobeC: '#fff4d0',
 
   /** Ground. */

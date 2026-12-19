@@ -7,6 +7,8 @@ export interface Night {
   lobes: [PaletteKey, PaletteKey, PaletteKey];
   /** 0 to 1: how many of the stars show. */
   stars: number;
+  /** The colour the whole scene's light takes under this sky; `skyTint` (white) is none. */
+  tint: PaletteKey;
 }
 
 const make = (n: string, stars: number): Night => ({
@@ -14,6 +16,7 @@ const make = (n: string, stars: number): Night => ({
   light: `${n}Light` as PaletteKey,
   lobes: [`${n}LobeA`, `${n}LobeB`, `${n}LobeC`] as Night['lobes'],
   stars,
+  tint: `${n}Tint` as PaletteKey,
 });
 
 /** The seven skies, from gold light at the first role (index 0) to today's blue hour (index 6). */
@@ -29,10 +32,24 @@ export const NIGHTS: readonly Night[] = [
     light: 'skyLight',
     lobes: ['skyViolet', 'skyRose', 'skyEmber'],
     stars: 1,
+    tint: 'skyTint',
   },
 ];
 
 export const DAWN: Night = make('dawn', 0.3);
+
+/**
+ * Scales a linear colour in place so its luminance is 1: as a multiplier of the whole frame it
+ * shifts the hue of every light and keeps the frame as bright as before. Black stays black.
+ */
+export function evenTint(rgb: [number, number, number]): [number, number, number] {
+  const lum = 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+  if (lum <= 0) return rgb;
+  rgb[0] /= lum;
+  rgb[1] /= lum;
+  rgb[2] /= lum;
+  return rgb;
+}
 
 /** Seconds a sky takes to change into the next. */
 export const NIGHT_EASE = 1.2;

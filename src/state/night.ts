@@ -1,5 +1,13 @@
 import { Color } from 'three';
-import { DAWN, NIGHTS, NIGHT_EASE, dawnLevel, nightFor, type Night } from '../core/nights.ts';
+import {
+  DAWN,
+  NIGHTS,
+  NIGHT_EASE,
+  dawnLevel,
+  evenTint,
+  nightFor,
+  type Night,
+} from '../core/nights.ts';
 import { PALETTE } from '../core/palette.ts';
 import { LAP_ORDER, stopIndex } from './known.ts';
 import { prefersReducedMotion } from './motion.ts';
@@ -8,13 +16,16 @@ import { fullyAwake } from './works.ts';
 
 /**
  * The sky the scene shows this frame (`core/nights.ts`): one plain mutable object written by
- * `stepNight` and read by the sky, the lights, the fog and the background. It starts as night 7.
+ * `stepNight` and read by the sky, the lights, the fog and the background. `tint` multiplies the
+ * whole lit frame (`scene/Look.tsx`) and the floodlight, evened to a luminance of 1, so each
+ * night changes the light on everything; night 7's is white. It starts as night 7.
  */
 export const night = {
   stops: [new Color(), new Color(), new Color(), new Color()] as Color[],
   light: new Color(),
   lobes: [new Color(), new Color(), new Color()] as Color[],
   stars: 1,
+  tint: new Color(1, 1, 1),
   fog: new Color(),
   background: new Color(),
 };
@@ -24,13 +35,16 @@ const target = {
   light: new Color(),
   lobes: night.lobes.map(() => new Color()),
   stars: 1,
+  tint: new Color(1, 1, 1),
 };
+const even: [number, number, number] = [1, 1, 1];
 
 /** The clock time first light began, or −1. Once a visit: never reset. */
 export const first = { at: -1 };
 const mixed = {
   stops: night.stops.map(() => new Color()),
   light: new Color(),
+  tint: new Color(),
   lobes: night.lobes.map(() => new Color()),
 };
 const dawnQuery = new URLSearchParams(globalThis.location?.search ?? '').has('dawn');
@@ -61,6 +75,15 @@ function aim(n: Night): void {
   target.light.set(PALETTE[n.light]);
   n.lobes.forEach((k, i) => target.lobes[i]!.set(PALETTE[k]));
   target.stars = n.stars;
+  target.tint.set(PALETTE[n.tint]);
+}
+
+function evenOut(c: Color): void {
+  even[0] = c.r;
+  even[1] = c.g;
+  even[2] = c.b;
+  evenTint(even);
+  c.setRGB(even[0], even[1], even[2]);
 }
 
 /**
@@ -78,13 +101,16 @@ export function stepNight(dt: number, time: number): void {
     target.light.lerp(mixed.light.set(PALETTE[DAWN.light]), level);
     DAWN.lobes.forEach((k, i) => target.lobes[i]!.lerp(mixed.lobes[i]!.set(PALETTE[k]), level));
     target.stars += (DAWN.stars - target.stars) * level;
+    target.tint.lerp(mixed.tint.set(PALETTE[DAWN.tint]), level);
   }
+  evenOut(target.tint);
   const k = started && !prefersReducedMotion() ? 1 - Math.exp((-dt * 3) / NIGHT_EASE) : 1;
   started = true;
   night.stops.forEach((c, i) => c.lerp(target.stops[i]!, k));
   night.light.lerp(target.light, k);
   night.lobes.forEach((c, i) => c.lerp(target.lobes[i]!, k));
   night.stars += (target.stars - night.stars) * k;
+  night.tint.lerp(target.tint, k);
   night.fog.copy(night.stops[1]!);
   night.background.copy(night.stops[2]!);
 }

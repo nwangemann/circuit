@@ -24,6 +24,7 @@ import { LOOK } from '../core/look.ts';
 import { PALETTE } from '../core/palette.ts';
 import { carPose } from '../state/carPose.ts';
 import { lens } from '../state/lens.ts';
+import { night } from '../state/night.ts';
 import { WET_ON } from '../state/look.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
 import { clock } from '../state/overture.ts';
@@ -42,7 +43,7 @@ void main() {
   gl_Position = vec4(position.xy, 0.0, 1.0);
 }`;
 
-/** The last pass: vignette, the tone curve of `core/look.ts`, sRGB, and a little dither. */
+/** The last pass: the night's tint, vignette, the tone curve of `core/look.ts`, sRGB, and a little dither. */
 const GRADE_FRAGMENT = /* glsl */ `
 uniform sampler2D tScene;
 uniform float knee;
@@ -52,6 +53,7 @@ uniform vec2 uTiltBlur;
 uniform vec4 uStreak;
 uniform sampler2D tFlare;
 uniform vec3 uFlare;
+uniform vec3 uNight;
 varying vec2 vUv;
 vec3 shoulder(vec3 x) {
   vec3 over = max(x - knee, 0.0);
@@ -83,6 +85,7 @@ void main() {
     }
     c = sum / 8.0;
   }
+  c *= uNight;
   c += texture2D(tFlare, vUv).rgb * uFlare;
   float t = clamp((distance(vUv, vec2(0.5)) - vignette.y) / (vignette.z - vignette.y), 0.0, 1.0);
   c *= 1.0 - vignette.x * t * t * (3.0 - 2.0 * t);
@@ -164,6 +167,7 @@ function createPipeline(): Pipeline {
       uTiltBlur: { value: new Vector2(0, 1) },
       uStreak: { value: new Vector4(0.5, 0.45, 0, LENS.streak.clear) },
       tFlare: { value: flareTarget.texture },
+      uNight: { value: night.tint },
       uFlare: {
         value: FLARE_ON ? tint.multiplyScalar(LENS.flare.strength) : new Color(0, 0, 0),
       },
