@@ -1652,3 +1652,16 @@ html.scene-loading .scene-loader {
     max-width: calc(100% - 13rem);
   }
 }
+
+/* The showcase lap's card sits where the focus card does, and is plain text. */
+.tour-card {
+  pointer-events: none;
+}
+
+.tour-card .focus-card-text:last-child {
+  margin-top: 0.4rem !important;
+}
+
+.dock-show-label {
+  white-space: nowrap;
+}

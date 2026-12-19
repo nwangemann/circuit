@@ -18,6 +18,7 @@ describe('actionForKey', () => {
     ['Enter', 'open', null],
     ['Space', 'open', null],
     ['KeyR', 'reset', null],
+    ['KeyG', 'tour', null],
     ['Digit1', 'space', 'space'],
     ['Digit4', 'space', 'space'],
     ['Numpad3', 'space', 'space'],
@@ -89,5 +90,11 @@ describe('actionForKey', () => {
     expect(actionForKey('KeyO', 'driving', 'page')).toEqual({ kind: 'link', index: 0 });
     expect(actionForKey('KeyL', 'visiting', 'control')).toEqual({ kind: 'link', index: 1 });
     expect(actionForKey('KeyO', 'visiting', 'text')).toBeNull();
+  });
+
+  it('starts the showcase lap with G while driving and on the landing, never in a field', () => {
+    expect(kind(actionForKey('KeyG', 'driving', 'page'))).toBe('tour');
+    expect(kind(actionForKey('KeyG', 'visiting', 'page', false, true))).toBe('tour');
+    expect(kind(actionForKey('KeyG', 'driving', 'text'))).toBeNull();
   });
 });

@@ -9,6 +9,7 @@ const CODE: Record<string, string> = {
   S: 'KeyS',
   D: 'KeyD',
   R: 'KeyR',
+  G: 'KeyG',
   O: 'KeyO',
   L: 'KeyL',
   '↑': 'ArrowUp',

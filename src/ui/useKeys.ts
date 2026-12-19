@@ -7,7 +7,9 @@ import { currentFocus } from '../state/focus.ts';
 import { helpOpen, setHelpOpen } from '../state/help.ts';
 import { markInput } from '../state/input.ts';
 import { KNOWN, entryRoute } from '../state/known.ts';
+import { prefersReducedMotion } from '../state/motion.ts';
 import { currentRoute, go } from '../state/route.ts';
+import { requestTour, tourState } from '../state/tour.ts';
 import { currentZoneRoute } from '../state/zone.ts';
 import { keyFocus } from './keyFocus.ts';
 
@@ -27,6 +29,10 @@ function act(action: KeyAction): boolean {
     case 'back':
       // Escape in Drive goes up to the landing.
       go(parentRoute(route));
+      return true;
+    case 'tour':
+      if (prefersReducedMotion()) return false;
+      requestTour();
       return true;
     case 'reset':
       requestReset();
@@ -69,8 +75,21 @@ function onKeyDown(event: KeyboardEvent) {
     event.preventDefault();
     return;
   }
-  const mode = currentRoute().space === 'drive' ? 'driving' : 'visiting';
-  const action = actionForKey(event.code, mode, keyFocus(event.target), event.shiftKey);
+  // While the showcase lap is on, Escape ends it and does nothing else.
+  if (tourState().on && event.code === 'Escape') {
+    requestTour();
+    event.preventDefault();
+    return;
+  }
+  const space = currentRoute().space;
+  const mode = space === 'drive' ? 'driving' : 'visiting';
+  const action = actionForKey(
+    event.code,
+    mode,
+    keyFocus(event.target),
+    event.shiftKey,
+    space === 'landing',
+  );
   // A held key repeats: only driving keys mean anything held, and they are not handled here.
   if (!action || event.repeat) return;
   if (act(action)) event.preventDefault();

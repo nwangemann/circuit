@@ -16,6 +16,7 @@ export const KEY_LIST: readonly { heading: string; rows: readonly KeyRow[] }[] =
       { keys: ['A', 'D', '←', '→'], does: 'Steer' },
       { keys: ['Enter', 'Space'], does: 'Open the place, or the project in focus' },
       { keys: ['R'], does: 'Back to the garage' },
+      { keys: ['G'], does: 'Showcase lap' },
       { keys: ['Esc'], does: 'Back to the last place' },
     ],
   },

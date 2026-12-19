@@ -26,6 +26,8 @@ export type KeyAction =
   | { kind: 'open' }
   /** Put the car back in the garage. */
   | { kind: 'reset' }
+  /** Start the showcase lap, or end it. */
+  | { kind: 'tour' }
   /** Go to a space, as the dock does. */
   | { kind: 'space'; space: Space }
   /** Up one level: an item to its space, a space to Drive. */
@@ -45,6 +47,7 @@ const NEXT: KeyAction = { kind: 'step', dir: 1 };
 const PREVIOUS: KeyAction = { kind: 'step', dir: -1 };
 const OPEN: KeyAction = { kind: 'open' };
 const RESET: KeyAction = { kind: 'reset' };
+const TOUR: KeyAction = { kind: 'tour' };
 const UP: KeyAction = { kind: 'up' };
 const BACK: KeyAction = { kind: 'back' };
 const HELP: KeyAction = { kind: 'help' };
@@ -67,6 +70,7 @@ const SPACE_KEYS: Readonly<Record<string, KeyAction>> = {
  * (Shift and the slash key). The caller leaves out presses with Ctrl, Alt or the command key.
  * Allocates nothing: the answers are shared objects.
  *
+ * - `G` starts the showcase lap while driving and on the landing (`landing`).
  * - In a text field every key belongs to the field.
  * - In something that scrolls, the up and down arrows scroll it, and the side arrows too if it
  *   scrolls sideways.
@@ -78,6 +82,7 @@ export function actionForKey(
   mode: KeyMode,
   focus: KeyFocus,
   shift = false,
+  landing = false,
 ): KeyAction | null {
   if (focus === 'text') return null;
   const driving = mode === 'driving';
@@ -103,6 +108,8 @@ export function actionForKey(
       return driving && focus === 'page' ? OPEN : null;
     case 'KeyR':
       return driving ? RESET : null;
+    case 'KeyG':
+      return driving || landing ? TOUR : null;
     case 'Escape':
       return driving ? BACK : UP;
     case 'Slash':

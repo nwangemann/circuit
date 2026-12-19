@@ -4,6 +4,7 @@ import { currentRoute, subscribeRoute } from '../state/route.ts';
 import { ContactCard } from './ContactCard.tsx';
 import { DriveHint } from './DriveHint.tsx';
 import { FocusCard } from './FocusCard.tsx';
+import { TourCard } from './TourCard.tsx';
 import { KeyHelp } from './KeyHelp.tsx';
 import { LapTime } from './LapTime.tsx';
 import { PlaceButton } from './PlaceButton.tsx';
@@ -34,6 +35,7 @@ export default function Overlay() {
           <FocusCard />
         </>
       )}
+      <TourCard />
       <KeyHelp />
       {route.space === 'career' &&
         (route.stop ? (
