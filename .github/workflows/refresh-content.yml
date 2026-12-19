@@ -1,0 +1,78 @@
+name: refresh-content
+
+# Copies the resume content and the projects' screenshots from trail, their source (ADR 6). It
+# runs only when started by hand (the Actions tab, or `gh workflow run refresh-content.yml`),
+# never on a schedule. When something changed it checks the result and opens a pull request from
+# the `refresh-content` branch; it never pushes to main.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: refresh-content
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: nwangemann/trail
+          path: trail
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # trail's checkout is removed once copied, so the checks below see only this project.
+      - run: |
+          npm run content:sync -- trail
+          rm -rf trail
+      - name: Look for a change
+        id: diff
+        run: |
+          if [ -z "$(git status --porcelain -- src/content public/screenshots)" ]; then
+            echo "The content is unchanged."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git add -A -- src/content public/screenshots
+            git diff --cached --stat | tee "$RUNNER_TEMP/stat.txt"
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.diff.outputs.changed == 'true'
+        run: npm run check
+      - name: Open a pull request
+        if: steps.diff.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HUSKY: '0' # the checks have just run
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -c refresh-content
+          git commit -m 'chore: refresh the content from trail'
+          git push --force origin refresh-content
+          {
+            echo 'The content and screenshots copied from trail, checked with `npm run check`.'
+            echo
+            echo '```'
+            cat "$RUNNER_TEMP/stat.txt"
+            echo '```'
+          } > "$RUNNER_TEMP/body.md"
+          if [ -n "$(gh pr list --head refresh-content --state open --json number --jq '.[].number')" ]; then
+            gh pr edit refresh-content --body-file "$RUNNER_TEMP/body.md"
+            echo "Updated the open pull request."
+          else
+            gh pr create --base main --head refresh-content \
+              --title 'chore: refresh the content from trail' --body-file "$RUNNER_TEMP/body.md"
+          fi

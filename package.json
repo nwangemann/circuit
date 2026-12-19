@@ -23,7 +23,8 @@
     "prepare": "husky || true",
     "pinned": "node scripts/fetch-pinned.ts",
     "content:diff": "diff -ru ../trail/src/content src/content && diff -r ../trail/public/screenshots public/screenshots",
-    "test:changed": "node scripts/e2e-pick.mjs"
+    "test:changed": "node scripts/e2e-pick.mjs",
+    "content:sync": "node scripts/sync-content.mjs"
   },
   "dependencies": {
     "@react-three/fiber": "^9.8.2",

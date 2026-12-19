@@ -63,6 +63,25 @@ npm run content:diff
 
 No output means the two match.
 
+## Refresh the content from trail
+
+trail is the source of the content and the screenshots (ADR 6), so a refresh here is a copy from trail, not a second fetch. `content:sync` makes `src/content` and `public/screenshots` the same as trail's: it copies changed and new files, deletes files trail no longer has, and touches nothing else. It prints each change, or that nothing changed.
+
+```bash
+npm run content:sync              # from ../trail
+npm run content:sync -- <folder>  # from a checkout elsewhere
+```
+
+On GitHub, `.github/workflows/refresh-content.yml` does the same from trail's `main`. It runs only when started by hand, from the Actions tab or with:
+
+```bash
+gh workflow run refresh-content.yml
+```
+
+When something changed it runs `npm run check` and opens a pull request from the `refresh-content` branch, with the diff stat in its body, or updates the one already open. It never pushes to `main`, and unchanged it stops there. The repository setting "Allow GitHub Actions to create and approve pull requests" (Settings, Actions, General) must be on for it to open the pull request. A pull request opened with the workflow's own token starts no other workflow, so the `check` workflow does not run on it; the refresh has already run the checks.
+
+New screenshots reach trail only when trail's own screenshots are refreshed; this copies what trail has.
+
 ## Open gaps
 
 - There is no link preview image or content security policy yet.

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The content and the projects' screenshots can be refreshed from trail, their source, by hand: `npm run content:sync` locally, or a workflow started from the Actions tab that opens a pull request when anything changed. A trimmed content test is restored, so the content matches trail's again.
+
 ## 0.4.0 — 2026-12-18
 
 - A grid of five: four cars now race the circuit instead of one, in four liveries (orange with violet; acid yellow with plum; ultraviolet with glowing chartreuse; raspberry-magenta with glowing gold). They wait on painted slots behind the visitor's car during the opening show, set off one after another as it ends, drive a racing line (wide into a bend, at the apex inside), differ a little in pace, race one another (a faster car pulls into a lane beside the one ahead, which takes the other lane; passes are rare), and drive round the visitor's car and a low camera, at speed when there is room. They no longer hold back for the visitor. Each has its own dot on the mini-map. `?others=0` to `?others=4` chooses how many; `?other=off` removes them.
