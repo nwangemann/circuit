@@ -1,5 +1,3 @@
-import { GLYPHS } from './glyphs.ts';
-
 /**
  * The grandstand's card display: the crowd's five rows of 80 seats turn cards as the car passes,
  * and together they show a few characters. `pixel` and `gap` are in seats, `lead` in metres,
@@ -15,18 +13,58 @@ export const CARDS = {
   lead: 6,
 } as const;
 
-const FACE_ROWS = [0, 1, 3, 5, 6] as const;
 const FACE_COLS = 5;
 
-/** A character's 5 × 5 pattern (`#` lit), from the sign's 5 × 7 glyph minus rows 2 and 4. */
+/** Hand-made 5 × 5 faces: the sign's 5 × 7 glyphs lose their middle rows when squeezed. */
+const FACES: Readonly<Record<string, readonly string[]>> = {
+  A: ['.###.', '#...#', '#####', '#...#', '#...#'],
+  B: ['####.', '#...#', '####.', '#...#', '####.'],
+  C: ['.####', '#....', '#....', '#....', '.####'],
+  D: ['####.', '#...#', '#...#', '#...#', '####.'],
+  E: ['#####', '#....', '####.', '#....', '#####'],
+  F: ['#####', '#....', '####.', '#....', '#....'],
+  G: ['.####', '#....', '#..##', '#...#', '.###.'],
+  H: ['#...#', '#...#', '#####', '#...#', '#...#'],
+  I: ['#####', '..#..', '..#..', '..#..', '#####'],
+  J: ['..###', '...#.', '...#.', '#..#.', '.##..'],
+  K: ['#...#', '#..#.', '###..', '#..#.', '#...#'],
+  L: ['#....', '#....', '#....', '#....', '#####'],
+  M: ['#...#', '##.##', '#.#.#', '#...#', '#...#'],
+  N: ['#...#', '##..#', '#.#.#', '#..##', '#...#'],
+  O: ['.###.', '#...#', '#...#', '#...#', '.###.'],
+  P: ['####.', '#...#', '####.', '#....', '#....'],
+  Q: ['.###.', '#...#', '#.#.#', '#..#.', '.##.#'],
+  R: ['####.', '#...#', '####.', '#..#.', '#...#'],
+  S: ['.####', '#....', '.###.', '....#', '####.'],
+  T: ['#####', '..#..', '..#..', '..#..', '..#..'],
+  U: ['#...#', '#...#', '#...#', '#...#', '.###.'],
+  V: ['#...#', '#...#', '#...#', '.#.#.', '..#..'],
+  W: ['#...#', '#...#', '#.#.#', '##.##', '#...#'],
+  X: ['#...#', '.#.#.', '..#..', '.#.#.', '#...#'],
+  Y: ['#...#', '.#.#.', '..#..', '..#..', '..#..'],
+  Z: ['#####', '...#.', '..#..', '.#...', '#####'],
+  '0': ['.###.', '#..##', '#.#.#', '##..#', '.###.'],
+  '1': ['..#..', '.##..', '..#..', '..#..', '.###.'],
+  '2': ['.###.', '#...#', '..##.', '.#...', '#####'],
+  '3': ['####.', '....#', '.###.', '....#', '####.'],
+  '4': ['#..#.', '#..#.', '#####', '...#.', '...#.'],
+  '5': ['#####', '#....', '####.', '....#', '####.'],
+  '6': ['.###.', '#....', '####.', '#...#', '.###.'],
+  '7': ['#####', '....#', '...#.', '..#..', '..#..'],
+  '8': ['.###.', '#...#', '.###.', '#...#', '.###.'],
+  '9': ['.###.', '#...#', '.####', '....#', '.###.'],
+};
+
+/** A character's 5 × 5 pattern (`#` lit); a character with no face is blank. */
 export function face(char: string): readonly string[] {
-  const glyph = GLYPHS[char.toUpperCase()] ?? GLYPHS[' ']!;
-  return FACE_ROWS.map((r) => glyph[r]!);
+  return FACES[char.toUpperCase()] ?? BLANK;
 }
+
+const BLANK = ['.....', '.....', '.....', '.....', '.....'] as const;
 
 /**
  * The lit seats for up to six characters, centred in the row. Index `row × perRow + seat`, row 0
- * the top. The stand is seen from the track, looking toward −X, so text reads toward −Z and the
+ * the lowest tier (the front, as the seats are numbered). The stand is seen from the track, looking toward −X, so text reads toward −Z and the
  * first character sits at the highest seat index.
  */
 export function picture(text: string): Uint8Array {
@@ -44,7 +82,7 @@ export function picture(text: string): Uint8Array {
         if (pattern[row]![c] !== '#') continue;
         for (let p = 0; p < CARDS.pixel; p++) {
           const reading = left + c * CARDS.pixel + p;
-          pic[row * CARDS.perRow + (CARDS.perRow - 1 - reading)] = 1;
+          pic[(CARDS.rows - 1 - row) * CARDS.perRow + (CARDS.perRow - 1 - reading)] = 1;
         }
       }
     }

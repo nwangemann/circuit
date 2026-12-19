@@ -109,7 +109,7 @@ function createPool(): Pool {
   };
 }
 
-/** Starts one particle at a rear wheel of a car: it drifts back at 30% of the car's speed. */
+/** Starts one particle at a rear wheel of a car: it drifts back at 10% to 50% of the car's speed, a little to one side. */
 function emit(pool: Pool, car: number, pose: Readonly<CarPose>, time: number): void {
   const slot = car * SPRAY.perCar + (pool.next[car]! % SPRAY.perCar);
   pool.next[car] = (pool.next[car]! + 1) % SPRAY.perCar;
@@ -121,8 +121,8 @@ function emit(pool: Pool, car: number, pose: Readonly<CarPose>, time: number): v
   const o = WHEEL_SIDE * side;
   const x = pose.x - sin * WHEEL_BEHIND + cos * o;
   const z = pose.z - cos * WHEEL_BEHIND - sin * o;
-  const drift = (Math.random() * 2 - 1) * 0.6;
-  const back = -0.3 * pose.speed;
+  const drift = (Math.random() * 2 - 1) * 1.2;
+  const back = -(0.1 + 0.4 * Math.random()) * pose.speed;
   pool.origin.setXYZ(slot, x, 0.1, z);
   pool.velocity.setXYZ(slot, back * sin + drift * cos, 0, back * cos - drift * sin);
   pool.birth.setX(slot, time);

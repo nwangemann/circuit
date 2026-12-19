@@ -18,13 +18,13 @@ export const RAIN = {
     strength: 0.5,
   },
   spray: {
-    perCar: 24,
+    perCar: 60,
     fromSpeed: 10,
     life: 0.5,
     rise: 0.6,
-    size: 0.5,
-    maxPixels: 48,
-    strength: 0.35,
+    size: 1.1,
+    maxPixels: 64,
+    strength: 0.5,
   },
 } as const;
 

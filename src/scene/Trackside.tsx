@@ -307,6 +307,8 @@ function crowdSeats() {
 }
 
 const SEATS = crowdSeats();
+/** A lit card's head is this much larger, across and up, and a little less deep. */
+const CARD_SCALE = new Vector3(1.9, 1.9, 1.2);
 /**
  * A spectator's head: a twenty-sided ball, from 80 triangles for the old sphere (there are 400
  * heads). Its normals point straight out from the centre, so it shades as round, not faceted.
@@ -328,10 +330,13 @@ const HEAD = headGeometry();
 const tint = new Color();
 
 /** Moves each spectator to its seat, bobbing by `t` (seconds), or still when `t` is null. */
-function seatCrowd(mesh: InstancedMesh, t: number | null): void {
+function seatCrowd(mesh: InstancedMesh, t: number | null, lit?: Uint8Array): void {
   SEATS.forEach((s, i) => {
     const lift = t === null ? 0 : STAND.bob * Math.max(0, Math.sin(t * s.speed + s.phase));
-    mesh.setMatrixAt(i, matrix.makeTranslation(s.x, s.y + lift, s.z));
+    matrix.makeTranslation(s.x, s.y + lift, s.z);
+    // A lit card's head is drawn larger, so the strokes of a letter join up.
+    if (lit?.[i]) matrix.scale(CARD_SCALE);
+    mesh.setMatrixAt(i, matrix);
   });
   mesh.instanceMatrix.needsUpdate = true;
 }
@@ -398,6 +403,8 @@ const COLUMN_Z = Array.from(
 
 interface CardState {
   turned: Uint8Array;
+  /** Per seat (row × perRow + seat): 1 where a lit card shows. */
+  lit: Uint8Array;
   text: string;
   pic: Uint8Array;
   laps: number;
@@ -411,6 +418,7 @@ interface CardState {
 function createCards(): CardState {
   return {
     turned: new Uint8Array(CARDS.perRow),
+    lit: new Uint8Array(CARDS.rows * CARDS.perRow),
     text: CARD_NAME,
     pic: picture(CARD_NAME),
     laps: 0,
@@ -449,6 +457,7 @@ function turnCards(mesh: InstancedMesh, st: CardState, now: number, reduced: boo
     touched = true;
     for (let row = 0; row < CARDS.rows; row++) {
       const i = row * CARDS.perRow + j;
+      st.lit[i] = turned && cardLit(st.pic, row, j) ? 1 : 0;
       mesh.setColorAt(
         i,
         turned ? (cardLit(st.pic, row, j) ? CARD_LIT : CARD_DARK) : CARD_SEATS[i]!,
@@ -475,7 +484,7 @@ function Grandstand() {
     const mesh = crowd.current;
     if (!mesh) return;
     const reduced = prefersReducedMotion();
-    seatCrowd(mesh, reduced ? null : clock.elapsedTime);
+    seatCrowd(mesh, reduced ? null : clock.elapsedTime, cards.current.lit);
     turnCards(mesh, cards.current, clock.elapsedTime, reduced);
   });
   return (
