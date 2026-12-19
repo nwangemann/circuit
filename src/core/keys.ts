@@ -36,6 +36,8 @@ export type KeyAction =
   | { kind: 'back' }
   /** Show or hide the key list. */
   | { kind: 'help' }
+  /** Switch the sound on or off. */
+  | { kind: 'sound' }
   /**
    * Open a link of what is on screen (a project's repository or live page, a contact link):
    * the first or the second. One deliberate key; nothing opens a link by itself.
@@ -51,6 +53,7 @@ const TOUR: KeyAction = { kind: 'tour' };
 const UP: KeyAction = { kind: 'up' };
 const BACK: KeyAction = { kind: 'back' };
 const HELP: KeyAction = { kind: 'help' };
+const SOUND: KeyAction = { kind: 'sound' };
 const FIRST_LINK: KeyAction = { kind: 'link', index: 0 };
 const SECOND_LINK: KeyAction = { kind: 'link', index: 1 };
 
@@ -114,6 +117,8 @@ export function actionForKey(
       return driving ? BACK : UP;
     case 'Slash':
       return shift ? HELP : null;
+    case 'KeyM':
+      return SOUND;
     case 'KeyO':
       return FIRST_LINK;
     case 'KeyL':

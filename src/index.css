@@ -1665,3 +1665,15 @@ html.scene-loading .scene-loader {
 .dock-show-label {
   white-space: nowrap;
 }
+
+/* SD.2: the sound button shows only its icon on a phone-width window. */
+.sound-button svg {
+  vertical-align: -2px;
+}
+
+@media (max-width: 600px) {
+  .sound-button .sound-label,
+  .sound-button .key-cap {
+    display: none;
+  }
+}

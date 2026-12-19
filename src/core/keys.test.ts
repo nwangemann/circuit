@@ -24,6 +24,7 @@ describe('actionForKey', () => {
     ['Numpad3', 'space', 'space'],
     ['Escape', 'back', 'up'],
     ['KeyH', null, null],
+    ['KeyM', 'sound', 'sound'],
     ['KeyO', 'link', 'link'],
     ['KeyL', 'link', 'link'],
     ['KeyQ', null, null],

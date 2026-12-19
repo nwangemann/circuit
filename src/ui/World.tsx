@@ -8,6 +8,7 @@ import { Dock } from './Dock.tsx';
 import { KeyCap } from './KeyCap.tsx';
 import { Landing } from './Landing.tsx';
 import Overlay from './Overlay.tsx';
+import { SoundToggle } from './SoundToggle.tsx';
 import { StatusLine } from './StatusLine.tsx';
 import { TitleBlock } from './TitleBlock.tsx';
 import { useGestures } from './useGestures.ts';
@@ -40,6 +41,7 @@ export default function World() {
       {/* On the landing the title card holds the dock, and Tab reaches it before the corner. */}
       {landing && <Landing />}
       <div className="corner-links">
+        <SoundToggle />
         <button
           type="button"
           className="about-button keys-button"

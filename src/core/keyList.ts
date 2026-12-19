@@ -33,6 +33,7 @@ export const KEY_LIST: readonly { heading: string; rows: readonly KeyRow[] }[] =
     rows: [
       { keys: ['1', '2', '3', '4'], does: 'Drive, Career, Projects, Contact' },
       { keys: ['O', 'L'], does: 'Open the first or second link shown' },
+      { keys: ['M'], does: 'Sound on or off' },
       { keys: ['?'], does: 'Show or hide this list' },
     ],
   },

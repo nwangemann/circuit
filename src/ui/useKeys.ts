@@ -9,6 +9,7 @@ import { markInput } from '../state/input.ts';
 import { KNOWN, entryRoute } from '../state/known.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
 import { currentRoute, go } from '../state/route.ts';
+import { toggleSound } from '../state/sound.ts';
 import { requestTour, tourState } from '../state/tour.ts';
 import { currentZoneRoute } from '../state/zone.ts';
 import { keyFocus } from './keyFocus.ts';
@@ -55,6 +56,9 @@ function act(action: KeyAction): boolean {
     }
     case 'help':
       setHelpOpen(!helpOpen());
+      return true;
+    case 'sound':
+      void toggleSound();
       return true;
     default:
       // Driving keys are held, not pressed: `useKeyboardInput` tracks them.
