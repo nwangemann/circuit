@@ -21,6 +21,8 @@ import {
 } from 'three';
 import { WET } from '../core/layout.ts';
 import { WET_LOOK } from '../core/look.ts';
+import { RAIN } from '../core/rain.ts';
+import { prefersReducedMotion } from '../state/motion.ts';
 import { QUALITY_OF } from '../state/tier.ts';
 import { joined, pavedMesh, ribbon } from '../core/ribbon.ts';
 import { FOG } from '../core/sky.ts';
@@ -78,16 +80,41 @@ void main() {
 
 // The mirror image, bent a little by ripples and smeared toward the viewer, as wet tarmac
 // stretches a lamp into a streak.
-const MIRROR_FRAGMENT = /* glsl */ `
+const RAIN_DEFINES = /* glsl */ `
+#define RAIN_MIN ${RAIN.rings.minPeriod.toFixed(3)}
+#define RAIN_MAX ${RAIN.rings.maxPeriod.toFixed(3)}
+#define RAIN_LIFE ${RAIN.rings.life.toFixed(3)}
+#define RAIN_WIDTH ${RAIN.rings.width.toFixed(3)}
+#define RAIN_RADIUS ${RAIN.rings.radius.toFixed(3)}
+`;
+
+const MIRROR_FRAGMENT =
+  RAIN_DEFINES +
+  /* glsl */ `
 uniform sampler2D tMirror;
 // facing, grazing, smear, ripple
 uniform vec4 uWet;
 // ripple span, patch span, dry share
 uniform vec3 uPatch;
 uniform vec2 uFade;
+// time, 1 / cell, bend, fade distance
+uniform vec4 uRain;
 varying vec4 vUv;
 varying vec3 vWorld;
 ${NOISE}
+// Rings of rain: one drop a cell, at a place and a period of its own, that spreads and fades.
+vec2 rainBend(vec2 p, float distance) {
+  vec2 cell = floor(p * uRain.y);
+  vec2 place = (cell + vec2(hash(cell + 3.1), hash(cell + 7.7))) / uRain.y;
+  float period = mix(RAIN_MIN, RAIN_MAX, hash(cell + 11.3));
+  float age = fract(uRain.x / period + hash(cell + 17.9)) * period;
+  if (age >= RAIN_LIFE) return vec2(0.0);
+  vec2 away = p - place;
+  float d = length(away);
+  float w = smoothstep(RAIN_WIDTH, 0.0, abs(d - RAIN_RADIUS * age / RAIN_LIFE)) * (1.0 - age / RAIN_LIFE);
+  float fade = 1.0 - smoothstep(uRain.w * 0.5, uRain.w, distance);
+  return away / max(d, 0.001) * w * uRain.z * fade;
+}
 void main() {
   vec3 toCamera = cameraPosition - vWorld;
   float distance = length(toCamera);
@@ -95,7 +122,7 @@ void main() {
   // in others. Both calm with distance, where one pixel covers many ripples.
   vec2 at = vWorld.xz / uPatch.x;
   float near = clamp(12.0 / distance, 0.2, 1.0);
-  vec2 uv = vUv.xy / vUv.w + vec2((noise(at) - 0.5) * uWet.w * near, 0.0);
+  vec2 uv = vUv.xy / vUv.w + vec2((noise(at) - 0.5) * uWet.w * near, 0.0) + rainBend(vWorld.xz, distance);
   // Close to, the image is nearly sharp: a long smear there turns a lamp overhead into a slab.
   float smear = uWet.z * mix(0.6, 1.4, noise(at * 0.37 + 9.0)) * clamp(distance / 30.0, 0.2, 1.0);
   // Twelve samples up the picture from just under the true image, started at a different
@@ -121,6 +148,7 @@ const SHARED_UNIFORMS = () => ({
   },
   uPatch: { value: new Vector3(WET_LOOK.rippleSpan, WET_LOOK.patchSpan, WET_LOOK.patchDry) },
   uFade: { value: new Vector2(FOG.near, FOG.far) },
+  uRain: { value: new Vector4(0, 1 / RAIN.rings.cell, RAIN.rings.bend, RAIN.rings.fade) },
 });
 
 /**
@@ -226,6 +254,14 @@ function drawMirror(
   show(surface, true);
 }
 
+/** Advance the rain's clock; with reduced motion the rings stand still and unbent. */
+function setRain(m: Mirror, time: number): void {
+  const rain = m.material.uniforms.uRain!.value as Vector4;
+  const still = prefersReducedMotion();
+  rain.x = still ? 0 : time;
+  rain.z = still ? 0 : RAIN.rings.bend;
+}
+
 function show(o: Object3D, visible: boolean): void {
   o.visible = visible;
 }
@@ -246,7 +282,8 @@ export function WetMirror() {
     },
     [mirror, geometry],
   );
-  useFrame(({ gl, scene, camera }) => {
+  useFrame(({ gl, scene, camera, clock }) => {
+    setRain(mirror, clock.elapsedTime);
     if (surface.current) drawMirror(mirror, surface.current, gl, scene, camera);
   }, MIRROR_PRIORITY);
   return <mesh ref={surface} geometry={geometry} material={mirror.material} renderOrder={2} />;
