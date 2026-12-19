@@ -1,5 +1,5 @@
 import { useFrame, useThree } from '@react-three/fiber';
-import { useLayoutEffect, useMemo, useRef, useSyncExternalStore } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import type { PerspectiveCamera } from 'three';
 import { CAR } from '../core/car.ts';
 import { CHASE, chaseFov } from '../core/chase.ts';
@@ -17,7 +17,8 @@ import {
   type StationContext,
 } from '../core/layout.ts';
 import { carPose } from '../state/carPose.ts';
-import { SHOTS, shotAt, tourCamera } from '../core/tourCams.ts';
+import { IDLE, SHOTS, idleShot, shotAt, tourCamera } from '../core/tourCams.ts';
+import { nearestOther, otherPoses } from '../state/otherCars.ts';
 import { projectIndex } from '../state/known.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
 import { hasMoved, subscribeMoved } from '../state/moved.ts';
@@ -28,6 +29,16 @@ import { setTour, tourState } from '../state/tour.ts';
 
 const tourPosition: [number, number, number] = [0, 0, 0];
 const tourTarget: [number, number, number] = [0, 0, 0];
+const idleCar = { x: 0, z: 0, heading: 0 };
+
+/** Whether the idle view may run at all: not under reduced motion, automation, `?show=`, `?cam=`. */
+function idleAllowed(): boolean {
+  if (prefersReducedMotion()) return false;
+  const q = new URLSearchParams(window.location.search);
+  // `?idle` is the flag for shots, so it also runs in an automated browser.
+  if (navigator.webdriver && !q.has('idle')) return false;
+  return !q.has('show') && !q.has('cam');
+}
 
 /** Sets the camera's field of view, through a call so per-frame code mutates no hook value. */
 function widen(camera: PerspectiveCamera, fov: number): void {
@@ -89,6 +100,25 @@ export function CameraDirector() {
     if (move && !prefersReducedMotion()) startMove(director, move);
   }, [route, director]);
 
+  // Seconds of the page's clock at the last input, and when the idle view began (−1: not idle).
+  const lastInput = useRef(0);
+  const idleSince = useRef(-1);
+  useEffect(() => {
+    lastInput.current = performance.now() / 1000;
+    const onInput = () => {
+      lastInput.current = performance.now() / 1000;
+      if (idleSince.current >= 0) {
+        idleSince.current = -1;
+        setTour({ idle: false });
+      }
+    };
+    const events = ['keydown', 'pointermove', 'pointerdown', 'wheel'] as const;
+    for (const e of events) window.addEventListener(e, onInput, { passive: true });
+    return () => {
+      for (const e of events) window.removeEventListener(e, onInput);
+    };
+  }, []);
+
   useFrame(({ camera, size }, dt) => {
     const aspect = size.width / Math.max(size.height, 1);
     stepDirector(
@@ -115,6 +145,39 @@ export function CameraDirector() {
         tourCamera(shot, carPose, aspect, tourPosition, tourTarget);
         followPath(director, tourPosition, tourTarget);
       }
+    }
+    // The idle landing: trackside cameras follow the AI cars; the visitor's car stays put.
+    const now = performance.now() / 1000;
+    if (route.space === 'landing' && !clock.playing && !tourState().on && idleAllowed()) {
+      const asked = new URLSearchParams(window.location.search).has('idle');
+      if (idleSince.current < 0 && (asked || now - lastInput.current >= IDLE.after)) {
+        idleSince.current = now;
+        setTour({ idle: true });
+      }
+      if (idleSince.current >= 0) {
+        const shot = idleShot(now - idleSince.current);
+        for (let i = 0; i < 3; i++) {
+          tourPosition[i] = director.position[i]!;
+          tourTarget[i] = director.target[i]!;
+        }
+        tourCamera(shot, idleCar, aspect, tourPosition, tourTarget);
+        const k = nearestOther(tourPosition[0], tourPosition[2]);
+        if (k < 0) {
+          idleSince.current = -1;
+          lastInput.current = now;
+          setTour({ idle: false });
+        } else {
+          const o = otherPoses[k]!;
+          idleCar.x = o.x;
+          idleCar.z = o.z;
+          idleCar.heading = o.heading;
+          tourCamera(shot, idleCar, aspect, tourPosition, tourTarget);
+          followPath(director, tourPosition, tourTarget);
+        }
+      }
+    } else if (idleSince.current >= 0) {
+      idleSince.current = -1;
+      setTour({ idle: false });
     }
     const { position, target } = director;
     camera.position.set(position[0], position[1], position[2]);

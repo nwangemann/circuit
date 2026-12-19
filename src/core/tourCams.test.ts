@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { nearestOnTrack, TRACK_HALF_WIDTH } from './track.ts';
-import { SHOTS, shotAt, tourCamera } from './tourCams.ts';
+import { IDLE, SHOTS, idleShot, shotAt, tourCamera } from './tourCams.ts';
 
 describe('tourCams', () => {
   it('has a shot for every point of the lap', () => {
@@ -26,5 +26,11 @@ describe('tourCams', () => {
         expect(p[1]).toBeLessThan(1);
       } else expect(d).toBeGreaterThanOrEqual(6.5);
     });
+  });
+
+  it('never takes a chase or close shot for the idle view', () => {
+    for (let t = 0; t < IDLE.hold * 40; t += 1) {
+      expect(['fixed', 'crane']).toContain(idleShot(t).kind);
+    }
   });
 });

@@ -106,3 +106,16 @@ export function rampCamera(
   standAt(rampAlong01 * trackLength + 8, 7, 0.6, outPosition);
   lookAtCar(car, 0, outTarget);
 }
+
+/** The idle landing: after `after` seconds without input, a trackside camera every `hold` s. */
+export const IDLE = { after: 25, hold: 6 } as const;
+
+const IDLE_SHOTS: readonly TourShot[] = SHOTS.filter(
+  (s) => s.kind === 'fixed' || s.kind === 'crane',
+);
+
+/** The trackside shot (`fixed` or `crane`, never `chase` or `close`) for `time` seconds in. */
+export function idleShot(time: number): TourShot {
+  const n = Math.floor(Math.max(time, 0) / IDLE.hold) % IDLE_SHOTS.length;
+  return IDLE_SHOTS[n]!;
+}
