@@ -1,0 +1,46 @@
+import { describe, expect, it } from 'vitest';
+import { FAST_LINE, FAST_LINE_REACH, fastLineAt } from './lines.ts';
+import { TRACK, trackLength } from './track.ts';
+
+/** The sharpest bend (heading change per metre over ±w samples) of a line offset from the centre. */
+function sharpest(offset: (i: number) => number, w: number): number {
+  const { count, xz, heading } = TRACK;
+  const at = (i: number) => {
+    const k = (i + count) % count;
+    const o = offset(k);
+    return [xz[k * 2]! - Math.cos(heading[k]!) * o, xz[k * 2 + 1]! + Math.sin(heading[k]!) * o];
+  };
+  let most = 0;
+  for (let i = 0; i < count; i++) {
+    const [ax, az] = at(i - w) as [number, number];
+    const [bx, bz] = at(i) as [number, number];
+    const [cx, cz] = at(i + w) as [number, number];
+    const turn = Math.atan2(cx - bx, cz - bz) - Math.atan2(bx - ax, bz - az);
+    const angle = Math.abs(Math.atan2(Math.sin(turn), Math.cos(turn)));
+    most = Math.max(most, angle / (Math.hypot(cx - ax, cz - az) / 2));
+  }
+  return most;
+}
+
+describe('the fast line', () => {
+  it('stays on the tarmac and uses both sides of it', () => {
+    expect(Math.max(...FAST_LINE.map(Math.abs))).toBeLessThanOrEqual(FAST_LINE_REACH + 1e-4);
+    expect(Math.min(...FAST_LINE)).toBeLessThan(-0.9 * FAST_LINE_REACH);
+    expect(Math.max(...FAST_LINE)).toBeGreaterThan(0.9 * FAST_LINE_REACH);
+  });
+
+  it('bends less than the centre line at the sharpest corner, and has no kinks', () => {
+    for (const w of [4, 24]) {
+      expect(sharpest((i) => FAST_LINE[i]!, w)).toBeLessThan(0.9 * sharpest(() => 0, w));
+    }
+  });
+
+  it('is continuous round the lap, across the start line too', () => {
+    let step = 0;
+    for (let d = -2; d < trackLength + 2; d += 0.25) {
+      step = Math.max(step, Math.abs(fastLineAt(d + 0.25) - fastLineAt(d)));
+    }
+    expect(step).toBeLessThan(0.1);
+    expect(fastLineAt(trackLength + 3)).toBeCloseTo(fastLineAt(3), 5);
+  });
+});

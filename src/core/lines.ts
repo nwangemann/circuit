@@ -1,0 +1,132 @@
+/**
+ * The lines the AI cars drive: one fast line round the lap and two lanes for when two
+ * cars meet. Each is a lateral offset from the centre line, in metres right of it (negative:
+ * left), the same sense as `lateralOf` in `track.ts`. Pure numbers: no three, no DOM.
+ */
+import { CAR } from './car.ts';
+import { TRACK, TRACK_HALF_WIDTH, trackLength } from './track.ts';
+
+export const LINES = {
+  /** The fast line keeps this far inside the tarmac's edge, besides the car's own radius. */
+  margin: 0.6,
+  /** Smoothing passes at each spacing; coarse spacings get more (times the root of the spacing). */
+  passes: 100,
+  /** The spacings, in samples, the line is smoothed at, coarse to fine. */
+  steps: [24, 12, 6, 3, 1],
+  /** Metres from the centre line to the middle of each lane. */
+  lane: 3.2,
+} as const;
+
+/** How far the fast line may go from the centre line, either side. */
+export const FAST_LINE_REACH = TRACK_HALF_WIDTH - CAR.radius - LINES.margin;
+
+/**
+ * Finds the fast line by evening out its curvature (the method of Rémi Coulom's K1999 driver):
+ * each point slides sideways across the road until the line's bend there is the mean of its
+ * neighbours' bends, within `FAST_LINE_REACH` of the centre line. Evening the bend out round a
+ * corner opens it: the line runs wide on the way in, close to the inside at the apex and wide on
+ * the way out. It is first found on points far apart, then refined on closer ones. About 10 ms.
+ */
+function findFastLine(): Float32Array {
+  const { count: n, xz, heading } = TRACK;
+  const reach = FAST_LINE_REACH;
+  const off = new Float64Array(n);
+  const px = new Float64Array(n);
+  const pz = new Float64Array(n);
+  // The sideways direction at each sample: to the right of travel.
+  const nx = new Float64Array(n);
+  const nz = new Float64Array(n);
+  for (let i = 0; i < n; i++) {
+    nx[i] = -Math.cos(heading[i]!);
+    nz[i] = Math.sin(heading[i]!);
+    px[i] = xz[i * 2]!;
+    pz[i] = xz[i * 2 + 1]!;
+  }
+  const place = (i: number) => {
+    px[i] = xz[i * 2]! + nx[i]! * off[i]!;
+    pz[i] = xz[i * 2 + 1]! + nz[i]! * off[i]!;
+  };
+  /** The signed bend (one over the radius) of the circle through `p`, the point `x, z` and `q`. */
+  const bend = (p: number, x: number, z: number, q: number) => {
+    const x1 = px[q]! - x;
+    const z1 = pz[q]! - z;
+    const x2 = px[p]! - x;
+    const z2 = pz[p]! - z;
+    const x3 = px[q]! - px[p]!;
+    const z3 = pz[q]! - pz[p]!;
+    const lengths = Math.sqrt((x1 * x1 + z1 * z1) * (x2 * x2 + z2 * z2) * (x3 * x3 + z3 * z3));
+    return lengths > 0 ? (2 * (x1 * z2 - x2 * z1)) / lengths : 0;
+  };
+  /** Slides point `i` so the circle through `p`, `i` and `q` bends by `target`. */
+  const adjust = (p: number, i: number, q: number, target: number) => {
+    const cx = xz[i * 2]!;
+    const cz = xz[i * 2 + 1]!;
+    // Start where the chord from p to q crosses the road at i (no bend), then take one Newton
+    // step toward the target bend.
+    const dx = px[q]! - px[p]!;
+    const dz = pz[q]! - pz[p]!;
+    const across = dx * nz[i]! - dz * nx[i]!;
+    let o = Math.abs(across) > 1e-9 ? (dz * (cx - px[p]!) - dx * (cz - pz[p]!)) / across : off[i]!;
+    o = Math.max(-reach - 1, Math.min(reach + 1, o));
+    const h = 1e-3;
+    const slope = bend(p, cx + nx[i]! * (o + h), cz + nz[i]! * (o + h), q) / h;
+    if (Math.abs(slope) > 1e-9) o += target / slope;
+    off[i] = Math.max(-reach, Math.min(reach, o));
+    place(i);
+  };
+  const smooth = (step: number) => {
+    const m = Math.floor(n / step);
+    for (let k = 0; k < m; k++) {
+      const i = k * step;
+      const p = ((k - 1 + m) % m) * step;
+      const pp = ((k - 2 + m) % m) * step;
+      const q = ((k + 1) % m) * step;
+      const qq = ((k + 2) % m) * step;
+      const before = bend(pp, px[p]!, pz[p]!, i);
+      const after = bend(i, px[q]!, pz[q]!, qq);
+      const lp = Math.hypot(px[i]! - px[p]!, pz[i]! - pz[p]!);
+      const lq = Math.hypot(px[i]! - px[q]!, pz[i]! - pz[q]!);
+      adjust(p, i, q, (lq * before + lp * after) / (lp + lq));
+    }
+  };
+  /** Fills the samples between every `step`-th one by straight interpolation. */
+  const fill = (step: number) => {
+    const m = Math.floor(n / step);
+    for (let k = 0; k < m; k++) {
+      const a = k * step;
+      const b = ((k + 1) % m) * step;
+      const span = (k + 1 === m ? n : b) - a;
+      for (let j = 1; j < span; j++) {
+        off[a + j] = off[a]! + ((off[b]! - off[a]!) * j) / span;
+        place(a + j);
+      }
+    }
+  };
+  for (const step of LINES.steps) {
+    const passes = LINES.passes * Math.round(Math.sqrt(step));
+    for (let pass = 0; pass < passes; pass++) smooth(step);
+    if (step > 1) fill(step);
+  }
+  return Float32Array.from(off);
+}
+
+/** The fast line's offset at each track sample, metres right of the centre line. */
+export const FAST_LINE: Readonly<Float32Array> = findFastLine();
+
+/** The fast line's offset from the centre line, metres right of it, at a distance along the lap. */
+export function fastLineAt(distanceAlongLap: number): number {
+  const { count, cumulative } = TRACK;
+  let d = distanceAlongLap % trackLength;
+  if (d < 0) d += trackLength;
+  let lo = 0;
+  let hi = count - 1;
+  while (lo < hi) {
+    const mid = (lo + hi + 1) >> 1;
+    if (cumulative[mid]! <= d) lo = mid;
+    else hi = mid - 1;
+  }
+  const span = cumulative[lo + 1]! - cumulative[lo]!;
+  const f = span > 0 ? Math.min(1, (d - cumulative[lo]!) / span) : 0;
+  const a = FAST_LINE[lo]!;
+  return a + (FAST_LINE[(lo + 1) % count]! - a) * f;
+}

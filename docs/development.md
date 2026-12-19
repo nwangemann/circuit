@@ -10,6 +10,7 @@ Add these to the address while developing:
 - `?quality=off` pins the resolution.
 - `?plain` shows the plain resume.
 - `?others=0` to `?others=4` sets how many AI cars are in the scene; `?other=on` means 4 and `?other=off` 0. Without either there are 4, except in an automated browser, so the browser tests leave them out; `?other=on` brings them back, and with `?perf` the overlay's `data-other-along` is car 0's place along the lap in metres (-1 while it is not in the scene). `QUERY=others=4 npm run perf` measures with them ([performance](performance.md)).
+- `?lines` paints the AI cars' lines on the road, over everything: the fast line (yellow, from `core/lines.ts`) and the middles of the two passing lanes (cyan). Its code is a chunk of its own, loaded only with the flag.
 
 ## Check it
 
