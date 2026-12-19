@@ -44,9 +44,9 @@ export async function contrastFailures(page: Page): Promise<ContrastResult[]> {
   await focused.dispose();
 
   return page.evaluate(async (png) => {
-    const img = new Image();
-    img.src = `data:image/png;base64,${png}`;
-    await img.decode();
+    // Decoded from bytes, not a data: URL, which the page's Content Security Policy refuses.
+    const bytes = Uint8Array.from(atob(png), (ch) => ch.charCodeAt(0));
+    const img = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
     const c = document.createElement('canvas');
     c.width = img.width;
     c.height = img.height;

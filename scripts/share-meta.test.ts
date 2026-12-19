@@ -58,4 +58,8 @@ describe('link previews', () => {
   it('leaves a place for the build to write the JSON-LD Person', () => {
     expect(html).toContain('<!--person-ld-->');
   });
+
+  it('leaves a place for the Content Security Policy first after the charset', () => {
+    expect(html.replace(/\s+/g, ' ')).toContain('<meta charset="UTF-8" /> <!--csp-->');
+  });
 });

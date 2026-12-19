@@ -23,10 +23,14 @@ const NAMES = { stops: CAREER, projects: PROJECTS };
  * Share of the canvas taken by its most common colour, from a screenshot decoded by the browser
  * itself (no image library). A string script: e2e/ is type-checked without the DOM library.
  */
+/** Records in the page anything the Content Security Policy refuses (ADR 18). */
+const RECORD_VIOLATIONS =
+  "window.violations = []; document.addEventListener('securitypolicyviolation', (e) => window.violations.push(e.violatedDirective + ' ' + e.blockedURI));";
+
 const flatShare = (png: Buffer) => `(async () => {
-  const img = new Image();
-  img.src = 'data:image/png;base64,${png.toString('base64')}';
-  await img.decode();
+  // Decoded from bytes, not a data: URL, which the page's Content Security Policy refuses.
+  const bytes = Uint8Array.from(atob('${png.toString('base64')}'), (ch) => ch.charCodeAt(0));
+  const img = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
   const c = document.createElement('canvas');
   c.width = img.width;
   c.height = img.height;
@@ -62,6 +66,7 @@ async function tour(page: Page, route: Route | null) {
   await expect(page.locator('p[role=status]')).toHaveText(
     route ? describeRoute(route, NAMES) : /^Start/,
   );
+  await expect(page.locator('meta[http-equiv="Content-Security-Policy"]')).toHaveCount(1);
 
   // The car is parked in the route's box (in Drive, where it starts: in the garage).
   const box =
@@ -76,10 +81,14 @@ async function tour(page: Page, route: Route | null) {
   );
 
   // Judge the scene alone: hide the interface drawn over it, and let the camera settle.
-  await page.addStyleTag({ content: '.dock, .plain-link, .perf { visibility: hidden; }' });
+  // (Through each element's style: the page's policy refuses an added <style> element.)
+  await page.evaluate(
+    "for (const el of document.querySelectorAll('.dock, .plain-link, .perf')) el.style.visibility = 'hidden';",
+  );
   const canvas = page.locator('canvas');
   await expect(canvas).toBeVisible();
   await page.waitForTimeout(500);
+  expect(await page.evaluate('window.violations'), link || 'the landing').toEqual([]);
   const share = (await page.evaluate(flatShare(await canvas.screenshot()))) as number;
   expect(share, `${link || 'the landing'}: the canvas is one flat colour`).toBeLessThan(0.9);
 
@@ -99,6 +108,24 @@ for (const [name, routes] of [
 ] as const) {
   test(`the tour: ${name} each load without errors and draw a scene`, async ({ page }) => {
     test.setTimeout(300_000);
+    await page.addInitScript(RECORD_VIOLATIONS);
     for (const route of routes) await tour(page, route);
   });
 }
+
+test('the plain page and the About dialog break no rule of the policy', async ({ page }) => {
+  const problems: string[] = [];
+  page.on('console', (m) => {
+    if (m.type() === 'error') problems.push(`console: ${m.text()}`);
+  });
+  await page.addInitScript(RECORD_VIOLATIONS);
+  await page.goto('/?plain');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  expect(await page.evaluate('window.violations')).toEqual([]);
+  await page.goto('/#/career/hovrtek');
+  await expect(page.locator('p[role="status"]')).toHaveText(/stop \d of \d$/);
+  await page.getByRole('button', { name: 'About' }).click();
+  await expect(page.getByRole('dialog', { name: 'About this site' })).toBeVisible();
+  expect(problems).toEqual([]);
+  expect(await page.evaluate('window.violations')).toEqual([]);
+});

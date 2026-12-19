@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The page carries a Content Security Policy: the browser loads scripts, styles, images and connections only from the site itself, and runs no inline code but the one short script the build names.
 - A shared link shows a preview: the title, a short description and a picture of the circuit at the end of the opening show. Search engines also get the name, title, location, current employer and profile links as structured data, with no email address or phone number.
 - The content and the projects' screenshots can be refreshed from trail, their source, by hand: `npm run content:sync` locally, or a workflow started from the Actions tab that opens a pull request when anything changed. A trimmed content test is restored, so the content matches trail's again.
 
