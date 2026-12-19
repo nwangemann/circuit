@@ -13,6 +13,14 @@ export interface TourState {
   heroAt: number;
 }
 
+/** The world's time scale this frame: 1, or `HERO.scale` inside the hero window. */
+let scale = 1;
+export const timeScale = (): number => scale;
+/** Written by the `Driver` each frame; mutates a number, so it allocates nothing. */
+export function setTimeScale(value: number): void {
+  scale = value;
+}
+
 let state: TourState = { on: false, card: -1, shot: 0, idle: false, hero: false, heroAt: 0 };
 const listeners = new Set<() => void>();
 

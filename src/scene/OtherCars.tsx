@@ -22,6 +22,7 @@ import { carPose } from '../state/carPose.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
 import { OTHERS_COUNT, otherBodies, otherPoses } from '../state/otherCars.ts';
 import { clock } from '../state/overture.ts';
+import { timeScale } from '../state/tour.ts';
 import { Car } from './Car.tsx';
 import { writePose } from './Driver.tsx';
 
@@ -126,7 +127,8 @@ function stepField(
       if (g) g.visible = true;
     });
   }
-  const frame = Math.min(Math.max(dt, 1e-3), 0.1);
+  // The hero moment's half speed slows the whole field with the visitor's car.
+  const frame = Math.min(Math.max(dt * timeScale(), 1e-3), 0.1);
 
   const [visitor, eye] = blockers;
   visitor.on = true;

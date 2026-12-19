@@ -17,6 +17,7 @@ import {
   type StationContext,
 } from '../core/layout.ts';
 import { carPose } from '../state/carPose.ts';
+import { lens } from '../state/lens.ts';
 import { IDLE, SHOTS, idleShot, rampCamera, shotAt, tourCamera } from '../core/tourCams.ts';
 import { nearestOther, otherPoses } from '../state/otherCars.ts';
 import { projectIndex } from '../state/known.ts';
@@ -133,9 +134,12 @@ export function CameraDirector() {
     );
     if (clock.playing) followPath(director, show.position, show.target);
     // The guided lap: the view cuts to the camera placed for the car's part of the lap.
+    // The crane shot counts as a miniature (`lens.force`) while it has the view, and no other time.
+    let crane = false;
     if (tourState().on) {
       const index = shotAt(carPose.along);
       const shot = SHOTS[index]!;
+      crane = shot.kind === 'crane';
       if (tourState().shot !== index) setTour({ shot: index });
       if (shot.kind !== 'chase') {
         for (let i = 0; i < 3; i++) {
@@ -146,6 +150,7 @@ export function CameraDirector() {
         followPath(director, tourPosition, tourTarget);
       }
     }
+    lens.force = crane;
     // The first jump of a visit: a low camera beside the ramp has the view while the window is open.
     if (tourState().hero) {
       rampCamera(tourState().heroAt, carPose, tourPosition, tourTarget);

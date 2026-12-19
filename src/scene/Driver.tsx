@@ -19,7 +19,7 @@ import { createStick, type Stick } from '../core/steering.ts';
 import { carPose, type CarPose } from '../state/carPose.ts';
 import { setFocus } from '../state/focus.ts';
 import { setResetHandler } from '../state/commands.ts';
-import { setTour, setTourHandler, tourState } from '../state/tour.ts';
+import { setTimeScale, setTour, setTourHandler, tourState } from '../state/tour.ts';
 import { KNOWN, LAP_ORDER, entryFor } from '../state/known.ts';
 import { lap } from '../state/lap.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
@@ -188,6 +188,7 @@ export function Driver({ stick = NO_STICK }: { stick?: Stick }) {
     if (route.space === 'drive' && !tour.on && !ctx.reduced) {
       scaled = dt * stepHero(hero, session.sim.jump.airborne, Math.min(dt, MAX_FRAME));
     } else hero.t = -1;
+    setTimeScale(dt > 0 ? scaled / dt : 1);
     const heroNow = heroOpen(hero);
     if (heroNow !== tourState().hero) {
       const ramp = session.sim.ramp;
