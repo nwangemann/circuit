@@ -18,7 +18,7 @@ import { CarTrails } from './CarTrails.tsx';
 import { BoostStrip } from './BoostStrip.tsx';
 import { CameraDirector } from './CameraDirector.tsx';
 import { Driver } from './Driver.tsx';
-import { OtherCar } from './OtherCar.tsx';
+import { OtherCars } from './OtherCars.tsx';
 import { Garage } from './Garage.tsx';
 import { Fins } from './Fins.tsx';
 import { Tunnel } from './Tunnel.tsx';
@@ -113,7 +113,7 @@ export default function Scene({ stick }: { stick: Stick }) {
         <BoostStrip />
         <Overture />
         <Driver stick={stick} />
-        <OtherCar />
+        <OtherCars />
         <CarTrails />
         <CameraDirector />
         <ContextWatch />

@@ -705,12 +705,40 @@ export const WORLD: World = { colliders: COLLIDERS, bounds: BOUNDS };
 export const GRID_POSE = GRID;
 
 /**
- * Where the other car comes in when the opening show ends (or at once when none plays): on the
- * centre line `behind` metres of track before the start line, in the bend onto the main straight
- * behind the landing's camera and out of its view, already rolling at `speed` m/s. It passes the
- * grid a few seconds later.
+ * The AI cars (docs/world.md, "The other cars"): `count` of them, each standing on a grid slot
+ * behind the visitor's car for the opening show. A slot is `behind` metres of track before the
+ * grid and `side` metres right of the centre line (negative: left), facing along the lap: two
+ * staggered columns behind the boost strip and the ramp, out of the landing's resting frame, seen
+ * as the camera comes down over them. The first car is let go `after` seconds after the camera
+ * settles (`OVERTURE.camera.settle`), and each one after it `ripple` seconds after the one in
+ * front.
  */
-export const OTHER_START = { behind: 50, speed: 14 } as const;
+export const OTHER_CARS = {
+  count: 4,
+  slots: [
+    { behind: 26, side: 1.8 },
+    { behind: 34, side: -1.8 },
+    { behind: 42, side: 1.8 },
+    { behind: 50, side: -1.8 },
+  ],
+  after: 0.8,
+  ripple: 0.3,
+} as const;
+
+const gridAlong = nearestOnTrack(GRID.x, GRID.z, { index: 0, distance: 0, along: 0 }).along;
+
+/** Slot `i`'s pose (`OTHER_CARS.slots`), written into `out`. Allocates nothing. */
+export function otherSlot<T extends { x: number; z: number; heading: number }>(
+  i: number,
+  out: T,
+): T {
+  const { behind, side } = OTHER_CARS.slots[i]!;
+  poseAt(gridAlong - behind, out);
+  // The car's right at heading h is (−cos h, sin h).
+  out.x -= Math.cos(out.heading) * side;
+  out.z += Math.sin(out.heading) * side;
+  return out;
+}
 
 /** How far from the middle of the paddock each bay's box is, in front of the bay. */
 const BAY_BOX_DISTANCE = 13.5;

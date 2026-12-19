@@ -20,7 +20,7 @@ const pose = (): CarPose => ({
 
 /**
  * The AI cars as drawn this frame, and as moving circles the visitor's car is pushed out of.
- * Written by `OtherCar` every frame; the visitor's sim holds `otherBodies` as `Sim.others`. A
+ * Written by `OtherCars` every frame; the visitor's sim holds `otherBodies` as `Sim.others`. A
  * car not in the scene has its body `on: false`.
  */
 export const otherPoses: readonly CarPose[] = Array.from({ length: OTHERS_MAX }, pose);

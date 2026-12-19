@@ -9,6 +9,7 @@ import {
 } from './anamorph.ts';
 import { CAR, wrapAngle, type CarInput } from './car.ts';
 import { followTrack } from './driver.ts';
+import { JUMP } from './jump.ts';
 import { DRIVE, LANDING as LANDING_ROUTE, formatRoute, type Known, type Route } from './route.ts';
 import { SIGN } from './layout.ts';
 import { CHASE } from './chase.ts';
@@ -44,7 +45,8 @@ import {
   type Vec3,
   GANTRY,
   GRID_POSE,
-  OTHER_START,
+  OTHER_CARS,
+  otherSlot,
   PADDOCK,
   PAVED,
   isWet,
@@ -425,17 +427,32 @@ describe('camera stations', () => {
     expect(open.position[2]).toBe(open.focus[2]);
   });
 
-  it('brings the other car in behind the landing camera, out of its view, at every window', () => {
-    const at = poseAt(trackLength - OTHER_START.behind, { x: 0, z: 0, heading: 0 });
-    const eye = { index: 0, distance: 0, along: 0 };
-    for (const [w, h] of WINDOWS) {
-      const c = ctxFor(w, h);
-      const s = landingStation(c);
-      expect(inFree(s, c.aspect, [at.x, 0.5, at.z]), `${w} × ${h}`).toBe(false);
-      nearestOnTrack(s.position[0], s.position[2], eye);
-      // At least 15 m of track behind the camera, so it is rolling at its own pace when it passes.
-      expect(trackLength - eye.along - OTHER_START.behind, `${w} × ${h}`).toBeLessThan(-15);
-    }
+  it('stands the AI cars on the grid behind the strip and the ramp, out of the resting frame', () => {
+    const near = { index: 0, distance: 0, along: 0 };
+    const slots = OTHER_CARS.slots.map((_, i) => otherSlot(i, { x: 0, z: 0, heading: 0 }));
+    // A car's body reaches this far ahead of and behind its centre, and this far to each side.
+    const reach = 2.5;
+    const half = 1;
+    slots.forEach((p, i) => {
+      const across = [-Math.cos(p.heading), Math.sin(p.heading)] as const;
+      for (const s of [-half, half])
+        expect(surfaceAt(p.x + across[0] * s, p.z + across[1] * s, near), `slot ${i}`).toBe(
+          'tarmac',
+        );
+      const along = nearestOnTrack(p.x, p.z, near).along;
+      const clear = (from: number, to: number) => along + reach < from || along - reach > to;
+      for (const strip of BOOST_STRIPS)
+        expect(clear(strip.from, strip.from + strip.length), `slot ${i}`).toBe(true);
+      for (const ramp of JUMP_RAMPS)
+        expect(clear(ramp.lip - JUMP.rise, ramp.lip + JUMP.fall), `slot ${i}`).toBe(true);
+      for (const aspect of [0.46, 16 / 9]) {
+        const s = landingStation({ aspect });
+        for (const y of [0.3, 1.2])
+          expect(inFree(s, aspect, [p.x, y, p.z]), `slot ${i} at ${aspect}`).toBe(false);
+      }
+      for (let j = i + 1; j < slots.length; j++)
+        expect(Math.hypot(p.x - slots[j]!.x, p.z - slots[j]!.z)).toBeGreaterThanOrEqual(2.5);
+    });
   });
 
   it('shows the car, the seven lamps and the whole name on the landing, at every window', () => {

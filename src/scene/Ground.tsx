@@ -14,14 +14,17 @@ import {
   ARROW,
   GANTRY,
   GRID_POSE,
+  OTHER_CARS,
   PAVED,
   PLACE_AREAS,
   TRACK_ARROW_PATH,
+  otherSlot,
 } from '../core/layout.ts';
 import { PALETTE } from '../core/palette.ts';
 import {
   arrowMesh,
   band,
+  gridBrackets,
   joined,
   pavedMesh,
   ribbon,
@@ -76,10 +79,17 @@ function areaOutlines(): FlatMesh {
 }
 
 /**
- * The grid slot: a white bracket round the front of the car on the grid. A bar across, just
- * ahead of the nose, and a short leg back from each end. Metres, in the car's own frame.
+ * A grid slot: a white bracket round the front of a car on the grid. A bar across, just ahead of
+ * the nose, and a short leg back from each end. Metres, in the car's own frame. One for the
+ * visitor's car and one for each AI car's slot (`OTHER_CARS`), all in the lines' mesh.
  */
 const GRID_SLOT = { across: 2.6, line: 0.15, ahead: 2.1, legs: 1 } as const;
+
+/** The brackets of every grid slot. */
+function gridSlots(): FlatMesh {
+  const slots = OTHER_CARS.slots.map((_, i) => otherSlot(i, { x: 0, z: 0, heading: 0 }));
+  return gridBrackets([GRID_POSE, ...slots], GRID_SLOT, PAINT_Y);
+}
 
 function edgeLines(): FlatMesh {
   const outer = TRACK_HALF_WIDTH - EDGE_LINE.inset;
@@ -103,7 +113,9 @@ function makeGround() {
   return {
     track: toGeometry(ribbon(TRACK, TRACK_HALF_WIDTH, TRACK_Y)),
     paved: toGeometry(pavedMesh(Object.values(PAVED), PAVED_Y)),
-    lines: toGeometry(joined(joined(edgeLines(), directionArrows()), areaOutlines())),
+    lines: toGeometry(
+      joined(joined(joined(edgeLines(), directionArrows()), areaOutlines()), gridSlots()),
+    ),
   };
 }
 
@@ -127,46 +139,22 @@ function chequer(): CanvasTexture {
   return texture;
 }
 
-/** A flat strip of paint, `across` × `along`, centred at (x, z) in its parent's frame. */
-function Paint({ x, z, across, along }: { x: number; z: number; across: number; along: number }) {
-  return (
-    <mesh position={[x, PAINT_Y, z]} rotation={[-Math.PI / 2, 0, 0]}>
-      <planeGeometry args={[across, along]} />
-      <meshLambertMaterial
-        color={PALETTE.kerbWhite}
-        polygonOffset
-        polygonOffsetFactor={PAINT_OFFSET}
-        polygonOffsetUnits={PAINT_OFFSET}
-      />
-    </mesh>
-  );
-}
-
-/** The start line at the gantry, and the grid slot where the car starts. */
+/** The start line at the gantry. The grid slots are in the lines' mesh (`gridSlots`). */
 function StartAndGrid() {
   const texture = useMemo(() => chequer(), []);
   useEffect(() => () => texture.dispose(), [texture]);
-  const legZ = GRID_SLOT.ahead + GRID_SLOT.line / 2 - GRID_SLOT.legs / 2;
-  const legX = GRID_SLOT.across / 2 - GRID_SLOT.line / 2;
   return (
-    <>
-      <group position={[GANTRY.x, 0, GANTRY.z]} rotation={[0, GANTRY.heading, 0]}>
-        <mesh position={[0, PAINT_Y, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-          <planeGeometry args={[START_LINE.across, START_LINE.along]} />
-          <meshLambertMaterial
-            map={texture}
-            polygonOffset
-            polygonOffsetFactor={PAINT_OFFSET}
-            polygonOffsetUnits={PAINT_OFFSET}
-          />
-        </mesh>
-      </group>
-      <group position={[GRID_POSE.x, 0, GRID_POSE.z]} rotation={[0, GRID_POSE.heading, 0]}>
-        <Paint x={0} z={GRID_SLOT.ahead} across={GRID_SLOT.across} along={GRID_SLOT.line} />
-        <Paint x={-legX} z={legZ} across={GRID_SLOT.line} along={GRID_SLOT.legs} />
-        <Paint x={legX} z={legZ} across={GRID_SLOT.line} along={GRID_SLOT.legs} />
-      </group>
-    </>
+    <group position={[GANTRY.x, 0, GANTRY.z]} rotation={[0, GANTRY.heading, 0]}>
+      <mesh position={[0, PAINT_Y, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[START_LINE.across, START_LINE.along]} />
+        <meshLambertMaterial
+          map={texture}
+          polygonOffset
+          polygonOffsetFactor={PAINT_OFFSET}
+          polygonOffsetUnits={PAINT_OFFSET}
+        />
+      </mesh>
+    </group>
   );
 }
 

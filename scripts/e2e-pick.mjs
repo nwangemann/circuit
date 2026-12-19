@@ -65,7 +65,7 @@ export const RULES = [
     () => ['drive'],
   ],
   [
-    /^src\/core\/pace\.ts$|^src\/scene\/OtherCar\.tsx$|^src\/state\/otherCars\.ts$/,
+    /^src\/core\/pace\.ts$|^src\/scene\/OtherCars\.tsx$|^src\/state\/otherCars\.ts$/,
     () => ['other'],
   ],
   [/^src\/scene\/clickable\.ts$/, () => ['click']],

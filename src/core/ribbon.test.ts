@@ -5,6 +5,7 @@ import {
   arrowMesh,
   band,
   faceUp,
+  gridBrackets,
   joined,
   pavedMesh,
   ribbon,
@@ -116,5 +117,30 @@ describe('joined', () => {
     expect(both.indices.length).toBe(a.indices.length + b.indices.length);
     expect(Math.min(...both.indices.slice(a.indices.length))).toBe(a.positions.length / 3);
     expect(allUp(both)).toBe(true);
+  });
+});
+
+describe('gridBrackets', () => {
+  it('puts each bar ahead of its pose along the heading, facing up', () => {
+    const bracket = { across: 2.6, line: 0.15, ahead: 2.1, legs: 1 };
+    const poses = [
+      { x: 0, z: 0, heading: 0 },
+      { x: 10, z: -5, heading: Math.PI / 2 },
+    ];
+    const m = gridBrackets(poses, bracket, 0.02);
+    expect(m.indices.length).toBe(poses.length * 3 * 6);
+    expect(allUp(m)).toBe(true);
+    poses.forEach((p, i) => {
+      // The bar is the first four corners of each pose's twelve.
+      const k = i * 12 * 3;
+      let x = 0;
+      let z = 0;
+      for (let c = 0; c < 4; c++) {
+        x += m.positions[k + c * 3]! / 4;
+        z += m.positions[k + c * 3 + 2]! / 4;
+      }
+      expect(x).toBeCloseTo(p.x + Math.sin(p.heading) * bracket.ahead, 6);
+      expect(z).toBeCloseTo(p.z + Math.cos(p.heading) * bracket.ahead, 6);
+    });
   });
 });

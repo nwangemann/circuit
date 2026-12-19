@@ -247,3 +247,59 @@ export function arrowMesh(
   }
   return mesh;
 }
+
+/** The size of a grid slot's bracket, metres, in the car's own frame (`gridBrackets`). */
+export interface Bracket {
+  /** The bar's length across the car. */
+  across: number;
+  /** The width of the paint. */
+  line: number;
+  /** How far ahead of the car's centre the bar's middle is. */
+  ahead: number;
+  /** How far back from the bar each leg runs. */
+  legs: number;
+}
+
+/**
+ * A white bracket round the front of each pose (a grid slot), all in one mesh at height `y`: a
+ * bar across just ahead of the nose and a short leg back from each end. Every triangle faces up.
+ */
+export function gridBrackets(poses: readonly Placed[], b: Bracket, y: number): FlatMesh {
+  const positions: number[] = [];
+  const indices: number[] = [];
+  const legZ = b.ahead + b.line / 2 - b.legs / 2;
+  const legX = b.across / 2 - b.line / 2;
+  const rects = [
+    [0, b.ahead, b.across, b.line],
+    [-legX, legZ, b.line, b.legs],
+    [legX, legZ, b.line, b.legs],
+  ] as const;
+  for (const p of poses) {
+    const cos = Math.cos(p.heading);
+    const sin = Math.sin(p.heading);
+    for (const [cx, cz, w, l] of rects) {
+      const base = positions.length / 3;
+      // Corners anticlockwise seen from above (+Y), then turned by the heading as three turns a
+      // group about +Y: x' = x cos h + z sin h, z' = −x sin h + z cos h.
+      for (const [sx, sz] of [
+        [-1, -1],
+        [-1, 1],
+        [1, 1],
+        [1, -1],
+      ] as const) {
+        const lx = cx + (sx * w) / 2;
+        const lz = cz + (sz * l) / 2;
+        positions.push(p.x + lx * cos + lz * sin, y, p.z - lx * sin + lz * cos);
+      }
+      indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
+    }
+  }
+  const mesh = { positions: new Float32Array(positions), indices: new Uint32Array(indices) };
+  for (let t = 0; t < indices.length / 3; t++) {
+    if (faceUp(mesh, t) < 0) {
+      const k = t * 3;
+      [mesh.indices[k + 1], mesh.indices[k + 2]] = [mesh.indices[k + 2]!, mesh.indices[k + 1]!];
+    }
+  }
+  return mesh;
+}
