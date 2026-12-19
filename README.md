@@ -1,6 +1,6 @@
 # circuit
 
-An interactive 3D resume for the browser. A small cartoon race circuit at blue hour that the visitor drives round in a generic open-wheel car: the site opens with a short show of lights on the starting grid and a title card, the career is a lit garage under the visitor's name, the six projects pinned on GitHub are bays in the paddock, and contact details are at the control tower. The career, skills and contact are always there as a plain page, which is what loads first and what prints.
+An interactive 3D resume for the browser. A small cartoon race circuit at blue hour that the visitor drives round in a generic open-wheel car, among four cars that race on their own: the site opens with a short show of lights on the starting grid and a title card, the career is a lit garage under the visitor's name, the six projects pinned on GitHub are bays in the paddock, and contact details are at the control tower. The career, skills and contact are always there as a plain page, which is what loads first and what prints.
 
 **Live:** https://nwangemann.github.io/circuit/
 
@@ -10,7 +10,7 @@ An interactive 3D resume for the browser. A small cartoon race circuit at blue h
 
 - **The opening:** the circuit's lights come on one after another and the name lights up on the hill, then a title card offers the four places. Any key or a scroll skips it, and with reduced motion it is not played.
 - **Career:** the garage, with the car parked nose out under the name. A summary and headline facts, then seven stops shown as laps 1 to 7 in the order they happened, opening at lap 7, the current role, with a lap chart, a panel for each stop, start lamps that light up to the open stop, and seven numbered boards round the lap.
-- **Drive:** the panels close and the car can be driven anywhere, with only a key hint, a mini-map and the lap time on screen. A second car laps the circuit on its own and gives way to you.
+- **Drive:** the panels close and the car can be driven anywhere, with only a key hint, a mini-map and the lap time on screen. Four other cars, each in its own bright colours, set off from the grid behind you after the opening show, lap the circuit on their own, follow one another and give way to you.
 - **Projects:** the six repositories pinned on GitHub, one per paddock bay, each with a small moving model and a panel with its screenshots and links.
 - **Contact:** the control tower, with links to GitHub and LinkedIn.
 
@@ -49,6 +49,7 @@ This is the same resume as the sibling project trail, with the same content and 
 - Frame rate on phones has not been measured on real devices; the scene lowers its resolution when frames run slow.
 - The props in the garage (cabinets, tyres, the table) and the trees are not solid: the car passes through them.
 - On a phone the lap chart's markers are smaller than a thumb; Previous and Next do the same job.
+- The four other cars wait out of view behind the grid during the opening show and are seen once they set off. Setting off right on their tail can bump the one ahead; a bump costs only a little speed.
 - There is no sound.
 
 ## Stack
