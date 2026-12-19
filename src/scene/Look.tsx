@@ -10,6 +10,7 @@ import {
   SpriteMaterial,
   Vector2,
   Vector3,
+  Vector4,
   WebGLRenderTarget,
   type Material,
   type Object3D,
@@ -19,6 +20,7 @@ import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { LENS, miniature } from '../core/lens.ts';
 import { LOOK } from '../core/look.ts';
+import { carPose } from '../state/carPose.ts';
 import { lens } from '../state/lens.ts';
 import { WET_ON } from '../state/look.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
@@ -45,6 +47,7 @@ uniform float knee;
 uniform vec3 vignette;
 uniform vec3 uTilt;
 uniform vec2 uTiltBlur;
+uniform vec4 uStreak;
 varying vec2 vUv;
 vec3 shoulder(vec3 x) {
   vec3 over = max(x - knee, 0.0);
@@ -66,6 +69,15 @@ void main() {
     c = sum / float(TILT_TAPS);
   } else {
     c = texture2D(tScene, vUv).rgb;
+  }
+  if (uStreak.z > 0.0001) {
+    vec2 dir = vUv - uStreak.xy;
+    float mask = smoothstep(uStreak.w, uStreak.w + 0.25, length(dir));
+    vec3 sum = vec3(0.0);
+    for (int k = 0; k < 8; k++) {
+      sum += texture2D(tScene, vUv - dir * uStreak.z * mask * (float(k) / 8.0)).rgb;
+    }
+    c = sum / 8.0;
   }
   float t = clamp((distance(vUv, vec2(0.5)) - vignette.y) / (vignette.z - vignette.y), 0.0, 1.0);
   c *= 1.0 - vignette.x * t * t * (3.0 - 2.0 * t);
@@ -108,6 +120,7 @@ function createPipeline(): Pipeline {
       vignette: { value: [LOOK.vignette, LOOK.vignetteFrom, LOOK.vignetteTo] },
       uTilt: { value: new Vector3(LENS.tilt.centre, LENS.tilt.band, LENS.tilt.soft) },
       uTiltBlur: { value: new Vector2(0, 1) },
+      uStreak: { value: new Vector4(0.5, 0.45, 0, LENS.streak.clear) },
     },
     defines: { TILT_TAPS: TIER === 'high' ? LENS.tilt.taps.high : LENS.tilt.taps.medium },
     vertexShader: GRADE_VERTEX,
@@ -179,6 +192,11 @@ export default function Look() {
     () => new URLSearchParams(window.location.search).get('lens') === 'tilt',
     [],
   );
+  const heldStreak = useMemo(
+    () => new URLSearchParams(window.location.search).get('lens') === 'streak',
+    [],
+  );
+  const spot = useMemo(() => new Vector3(), []);
   useFrame(({ gl, scene: s, camera }, delta) => {
     const route = currentRoute();
     const hasItem =
@@ -192,6 +210,20 @@ export default function Look() {
     blur.set(
       LENS.tilt.blur * lens.tilt,
       pipeline.target.height / Math.max(1, pipeline.target.width),
+    );
+    lens.streak = heldStreak
+      ? 1
+      : prefersReducedMotion() || route.space !== 'drive'
+        ? 0
+        : carPose.boost;
+    const streak = pipeline.grade.uniforms.uStreak!.value as Vector4;
+    spot.set(carPose.x, 0.6, carPose.z).project(camera);
+    const inside = spot.z < 1 && Math.abs(spot.x) <= 1 && Math.abs(spot.y) <= 1;
+    streak.set(
+      inside ? spot.x * 0.5 + 0.5 : 0.5,
+      inside ? spot.y * 0.5 + 0.5 : 0.45,
+      LENS.streak.reach * lens.streak,
+      LENS.streak.clear,
     );
     resize(pipeline, gl, size);
     gl.setRenderTarget(pipeline.target);
