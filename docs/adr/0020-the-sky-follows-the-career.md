@@ -1,0 +1,26 @@
+# 20. The sky follows the career, and first light
+
+- Status: accepted
+- Date: 2026-12-19
+
+## Context
+
+The circuit is always at blue hour, and the career is seven laps (ADR 10). A single sky gave the garage's seven roles no sense of time passing, and gave a visitor who had seen everything nothing to mark it.
+
+## Options
+
+- **One sky.** Cheapest, and what the first version did.
+- **Time of day from the clock.** Meaningless for a resume, and different for every visitor.
+- **A sky for each role, and a short dawn at the end.** The sky says where in the career the visitor is, and the end has a reward.
+
+## Decision
+
+Seven skies in `src/core/palette.ts` (night 1 to 7: gold, coral, pink, magenta, violet, teal-blue, then the original blue hour) and a dawn palette. `core/nights.ts` holds `nightFor`, which maps a career stop's lap to a night, `NIGHT_EASE` and the dawn's clock. `src/state/night.ts` steps the current night's colours toward the target once a frame; `Sky.tsx` and `Lights.tsx` read them for the sky, the fog, the background, the hemisphere light and the stars. Outside Career the sky stays at night 7, which is the sky the landing's frames were made with.
+
+First light: when every role has been opened and a lap has been driven (`fullyAwake` in `state/works.ts`), the dawn mixes in over its clock, a single shell of the opening volley bursts over the name, and the sky eases back to night 7 after about 50 seconds. Reduced motion keeps the dawn and drops the shell.
+
+## Consequences
+
+- The skies are colours only: no new draw calls, textures or geometry. The stars fade with each night's value.
+- Nights 3 to 5 are close in hue; night 4 was moved to keep the seven apart.
+- A change to night 7 changes the landing's frames, so the sky's north (`NORTH_CLEAR_DEG`) stays clear of anything but the afterglow.

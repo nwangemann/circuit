@@ -10,6 +10,12 @@ Add these to the address while developing:
 - `?quality=off` pins the resolution.
 - `?plain` shows the plain resume.
 - `?others=0` to `?others=4` sets how many AI cars are in the scene; `?other=on` means 4 and `?other=off` 0. Without either there are 4, except in an automated browser, so the browser tests leave them out; `?other=on` brings them back, and with `?perf` the overlay's `data-other-along` is car 0's place along the lap in metres (-1 while it is not in the scene). `QUERY=others=4 npm run perf` measures with them ([performance](performance.md)).
+- `?tour=<0 to 1>` holds the car at that share of the lap with the guided lap's camera shot for it (the shot changes with the share), so a shot can be looked at without waiting for the lap.
+- `?idle` starts the landing's idle view at once, even in an automated browser, which otherwise never gets it; it needs AI cars, so add `?others=4` there.
+- `?night=1` to `?night=7` holds the sky of that career stop wherever you are, and `?dawn` starts first light at once.
+- `?lens=tilt` holds the tilt-shift blur on, `?lens=streak` holds the boost streaks on, and `?lens=noflare` turns the lamp flares off.
+- `?cards` turns every card of the grandstand's crowd at once, instead of only as the car passes.
+- `?show=<seconds>` holds the opening show at a moment and `?cam=x,y,z,tx,ty,tz` holds the camera at a pose: both are for taking exact shots.
 - `?lines` paints the AI cars' lines on the road, over everything: the fast line (yellow, from `core/lines.ts`) and the middles of the two passing lanes (cyan). Its code is a chunk of its own, loaded only with the flag.
 
 ## Check it

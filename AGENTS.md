@@ -10,7 +10,7 @@ three.js and React Three Fiber change quickly. Do not code from memory: read the
 - `src/content` is the only place resume text lives. The scene and the plain resume both read it; never type resume text into a component. The content is copied unchanged from `../trail/src/content` (ADR 6): do not edit it here without making the same edit there.
 - `src/core` is pure TypeScript: no React, three or DOM imports. The track, positions, camera stations, the car's motion, links, colours and maths go there and are unit-tested.
 - A number that places something in the world belongs in `src/core/layout.ts` or `src/core/track.ts`, not in a component. The sizes of an object's own parts are in `dev/specs.md`.
-- The address says which place is open (`src/core/route.ts`); `#/` is driving. Controls change the route; the car, camera and panels follow it. While driving, only the simulation moves the car and only the chase camera moves the view.
+- The address says which place is open (`src/core/route.ts`); `#/` is driving. Controls change the route; the car, camera and panels follow it. While driving, the simulation moves the car and the chase camera moves the view, except in the guided lap, the landing's idle view and the first jump's replay (ADR 19), which `src/state/tour.ts` holds.
 - The car's motion is our own arcade model in `src/core/car.ts`, stepped at a fixed 120 Hz (ADR 5). No physics engine.
 - Per-frame code lives in `useFrame`, mutates refs and reused objects, and never calls `setState`.
 - No new runtime dependency without an ADR. No drei, no post-processing library, no physics engine, no state library, no model or texture downloads at start-up (ADR 3).
