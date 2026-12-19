@@ -7,7 +7,8 @@
 // A change that cannot reach the built page (docs, dev notes, unit tests) runs nothing. Anything
 // else runs the smoke set (the plain page, the page without JavaScript, the fallback without
 // WebGL, and the scene starting without errors) plus the specs its paths point to below. A
-// change to the build itself (dependencies, Vite or Playwright config) runs everything.
+// change to the build itself (dependencies, Vite or Playwright config, the build's own plugins)
+// runs everything.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 
@@ -20,11 +21,11 @@ const git = (...a) => execFileSync('git', a, { encoding: 'utf8' }).split('\n').f
 
 export const SMOKE = ['smoke', 'nojs', 'fallback'];
 
-/** Paths that change the build as a whole: run every spec. */
+/** Paths that change the build as a whole, its own plugins included: run every spec. */
 const EVERYTHING =
-  /^(package(-lock)?\.json|vite\.config\.ts|playwright\.config\.ts|tsconfig.*\.json)$/;
+  /^(package(-lock)?\.json|vite\.config\.ts|playwright\.config\.ts|tsconfig.*\.json|scripts\/(prerender|glsl-strip|three-catalogue)\.ts)$/;
 
-/** Paths that never reach the page. */
+/** Paths that never reach the page (the build's plugins in `scripts/` are caught by EVERYTHING first). */
 const NOTHING = /^(docs\/|dev\/|\.claude\/|\.github\/|scripts\/|[^/]+\.md$)|\.test\.ts$/;
 
 /** Path patterns and the specs they point to, beyond the smoke set. First match does not stop. */
@@ -78,7 +79,7 @@ export const RULES = [
 
 /** The specs to run for these paths: `null` for none, `'all'` for the whole suite. */
 export function pick(paths) {
-  const live = paths.filter((p) => !NOTHING.test(p));
+  const live = paths.filter((p) => !NOTHING.test(p) || EVERYTHING.test(p));
   if (live.length === 0) return null;
   if (live.some((p) => EVERYTHING.test(p))) return 'all';
   const specs = new Set(SMOKE);
