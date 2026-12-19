@@ -1,9 +1,10 @@
 import { Color } from 'three';
-import { NIGHTS, NIGHT_EASE, nightFor, type Night } from '../core/nights.ts';
+import { DAWN, NIGHTS, NIGHT_EASE, dawnLevel, nightFor, type Night } from '../core/nights.ts';
 import { PALETTE } from '../core/palette.ts';
 import { LAP_ORDER, stopIndex } from './known.ts';
 import { prefersReducedMotion } from './motion.ts';
 import { currentRoute } from './route.ts';
+import { fullyAwake } from './works.ts';
 
 /**
  * The sky the scene shows this frame (`core/nights.ts`): one plain mutable object written by
@@ -24,6 +25,15 @@ const target = {
   lobes: night.lobes.map(() => new Color()),
   stars: 1,
 };
+
+/** The clock time first light began, or −1. Once a visit: never reset. */
+export const first = { at: -1 };
+const mixed = {
+  stops: night.stops.map(() => new Color()),
+  light: new Color(),
+  lobes: night.lobes.map(() => new Color()),
+};
+const dawnQuery = new URLSearchParams(globalThis.location?.search ?? '').has('dawn');
 
 let started = false;
 let clock = Number.NaN;
@@ -61,6 +71,14 @@ export function stepNight(dt: number, time: number): void {
   if (time === clock) return;
   clock = time;
   aim(targetNight());
+  if (first.at < 0 && (dawnQuery || fullyAwake())) first.at = time;
+  const level = first.at < 0 ? 0 : dawnLevel(time - first.at);
+  if (level > 0) {
+    DAWN.stops.forEach((k, i) => target.stops[i]!.lerp(mixed.stops[i]!.set(PALETTE[k]), level));
+    target.light.lerp(mixed.light.set(PALETTE[DAWN.light]), level);
+    DAWN.lobes.forEach((k, i) => target.lobes[i]!.lerp(mixed.lobes[i]!.set(PALETTE[k]), level));
+    target.stars += (DAWN.stars - target.stars) * level;
+  }
   const k = started && !prefersReducedMotion() ? 1 - Math.exp((-dt * 3) / NIGHT_EASE) : 1;
   started = true;
   night.stops.forEach((c, i) => c.lerp(target.stops[i]!, k));

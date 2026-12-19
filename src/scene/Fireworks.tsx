@@ -1,5 +1,5 @@
 import { useFrame, useThree } from '@react-three/fiber';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AdditiveBlending,
   BufferAttribute,
@@ -14,6 +14,8 @@ import {
 } from 'three';
 import { FIREWORKS, buildVolley, sparksFor, type Volley } from '../core/fireworks.ts';
 import { OVERTURE } from '../core/overture.ts';
+import { prefersReducedMotion } from '../state/motion.ts';
+import { first } from '../state/night.ts';
 import { show } from '../state/overture.ts';
 import { QUALITY_OF } from '../state/tier.ts';
 import { glowTexture } from './glowTexture.ts';
@@ -78,16 +80,18 @@ void main() {
 const buffer = new Vector2();
 
 /** The volley's points: for each shell, each spark, each trail point, in that order. */
-function volleyGeometry(v: Volley): BufferGeometry {
+function volleyGeometry(v: Volley, only = -1): BufferGeometry {
   const { shells, trail, bursts } = FIREWORKS;
-  const centre = new Float32Array(v.points * 3);
-  const dir = new Float32Array(v.points * 3);
-  const info = new Float32Array(v.points * 4);
-  const rocket = new Float32Array(v.points);
-  const colour = new Float32Array(v.points * 3);
+  const total = only < 0 ? v.points : v.sparks * trail.points;
+  const centre = new Float32Array(total * 3);
+  const dir = new Float32Array(total * 3);
+  const info = new Float32Array(total * 4);
+  const rocket = new Float32Array(total);
+  const colour = new Float32Array(total * 3);
   const tint = new Color();
   let n = 0;
   for (let s = 0; s < shells; s++) {
+    if (only >= 0 && s !== only) continue;
     tint.set(FIREWORKS.colours[s]!).multiplyScalar(FIREWORKS.look.strength);
     for (let j = 0; j < v.sparks; j++) {
       for (let k = 0; k < trail.points; k++, n++) {
@@ -109,7 +113,7 @@ function volleyGeometry(v: Volley): BufferGeometry {
   return geometry;
 }
 
-function makeFireworks(): Points {
+function makeFireworks(only = -1): Points {
   const { burst, rise, launch, rocket, look } = FIREWORKS;
   const material = new ShaderMaterial({
     transparent: true,
@@ -126,7 +130,10 @@ function makeFireworks(): Points {
     vertexShader: VERTEX,
     fragmentShader: FRAGMENT,
   });
-  const points = new Points(volleyGeometry(buildVolley(sparksFor(QUALITY_OF.sparks))), material);
+  const points = new Points(
+    volleyGeometry(buildVolley(sparksFor(QUALITY_OF.sparks)), only),
+    material,
+  );
   // Drawn at once, dark, so the scene's compile finds it; the vertex shader moves every point.
   points.frustumCulled = false;
   points.renderOrder = 1;
@@ -138,6 +145,13 @@ function lightVolley(points: Points, gl: WebGLRenderer): void {
   const u = (points.material as ShaderMaterial).uniforms;
   const { from, to } = OVERTURE.volley;
   u.uTime!.value = from + show.volley * (to - from);
+  (u.uPoint!.value as Vector3).z = gl.getDrawingBufferSize(buffer).y / 2;
+}
+
+/** Writes the single shell's time (seconds since it was launched) and the picture's size. */
+function lightShell(points: Points, gl: WebGLRenderer, age: number): void {
+  const u = (points.material as ShaderMaterial).uniforms;
+  u.uTime!.value = FIREWORKS.bursts[FIRST_SHELL]! - FIREWORKS.rise - 0.1 + age;
   (u.uPoint!.value as Vector3).z = gl.getDrawingBufferSize(buffer).y / 2;
 }
 
@@ -158,5 +172,40 @@ export function Fireworks() {
   const points = useMemo(() => makeFireworks(), []);
   useEffect(() => () => disposeFireworks(points), [points]);
   useFrame(() => lightVolley(points, gl));
+  return <primitive object={points} />;
+}
+
+/** Seconds the single shell of first light stays mounted. */
+const FIRST_LIGHT_SECONDS = 3.5;
+/** Which of the volley's shells is fired, and how long before its burst it is launched. */
+const FIRST_SHELL = 2;
+
+/**
+ * First light's one shell over the name: the volley's middle shell on its own clock, mounted
+ * when first light begins (`first` in `state/night.ts`) and gone after 3.5 s. None under reduced
+ * motion.
+ */
+export function FirstLight() {
+  const [started, setStarted] = useState(false);
+  const [done, setDone] = useState(false);
+  const live = useRef(0);
+  useFrame((_, dt) => {
+    if (done || prefersReducedMotion()) return;
+    if (!started) {
+      if (first.at >= 0) setStarted(true);
+      return;
+    }
+    live.current += dt;
+    if (live.current > FIRST_LIGHT_SECONDS) setDone(true);
+  });
+  return started && !done && !prefersReducedMotion() ? <Shell /> : null;
+}
+
+function Shell() {
+  const age = useRef(0);
+  const gl = useThree((s) => s.gl);
+  const points = useMemo(() => makeFireworks(FIRST_SHELL), []);
+  useEffect(() => () => disposeFireworks(points), [points]);
+  useFrame(() => lightShell(points, gl, age.current));
   return <primitive object={points} />;
 }

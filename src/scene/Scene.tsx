@@ -26,6 +26,7 @@ import { Field } from './Field.tsx';
 import { Gates } from './Gates.tsx';
 import { Monogram } from './Monogram.tsx';
 import { NameSign } from './NameSign.tsx';
+import { FirstLight } from './Fireworks.tsx';
 import { Overture } from './Overture.tsx';
 import { Paddock } from './Paddock.tsx';
 import { Trackside } from './Trackside.tsx';
@@ -116,6 +117,7 @@ export default function Scene({ stick }: { stick: Stick }) {
         <Ramp />
         <BoostStrip />
         <Overture />
+        <FirstLight />
         <Driver stick={stick} />
         <OtherCars />
         <CarTrails />

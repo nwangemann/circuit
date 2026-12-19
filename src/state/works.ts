@@ -31,6 +31,11 @@ let lapsSeen = -1;
 let pulseFrom = -Infinity;
 let stamp = Number.NaN;
 
+/** True once a lap is done and every role is opened: the visit has earned first light. */
+export function fullyAwake(): boolean {
+  return lap.laps >= 1 && openedCount >= LAP_ORDER.length;
+}
+
 /**
  * Brings `works` up to date for the frame at clock time `time` (seconds). Safe to call from
  * every component each frame: it works once per time stamp.
