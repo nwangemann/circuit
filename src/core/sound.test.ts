@@ -5,9 +5,9 @@ import {
   TOP_SPEED,
   WORK_CHORDS,
   LAP_CHORD,
-  engineDrift,
+  engineCycle,
   enginePitch,
-  type EngineDrift,
+  type EngineCycle,
   noteHz,
   tunnelNote,
   workPassed,
@@ -19,7 +19,10 @@ function inScale(hz: number) {
   expect(SCALE as readonly number[]).toContain(((n % 12) + 12) % 12);
 }
 
-const at = (t: number) => engineDrift(t, {} as EngineDrift);
+/** A frequency ratio in cents. */
+const cents = (r: number) => 1200 * Math.log2(r);
+
+const at = (t: number, speed = TOP_SPEED) => engineCycle(t, speed, {} as EngineCycle);
 
 describe('sound', () => {
   it('raises the engine with speed, 55 Hz at rest and 220 Hz at top speed', () => {
@@ -40,25 +43,31 @@ describe('sound', () => {
     expect(workPassed(0.27, 0.28)).toBeNull();
   });
 
-  it('lets a held engine note wander gently: a few cents, slowly, never repeating soon', () => {
-    let pitchSeen = 0;
+  it('cycles a held engine audibly: gears that climb and change at uneven lengths, never a jump', () => {
+    const changes: number[] = [];
     let prev = at(0);
-    for (let t = 0; t <= 120; t += 0.05) {
-      const d = at(t);
-      expect(Math.abs(1200 * Math.log2(d.pitch))).toBeLessThanOrEqual(6 + 1e-9);
-      expect(Math.abs(d.filter - 1)).toBeLessThanOrEqual(0.12 + 1e-9);
-      expect(Math.abs(d.level - 1)).toBeLessThanOrEqual(0.08 + 1e-9);
-      // Slow: no part moves more than a cent, or 1 % of filter or level, in a twentieth of a second.
-      expect(Math.abs(1200 * Math.log2(d.pitch / prev.pitch))).toBeLessThan(1);
-      expect(Math.abs(d.filter - prev.filter)).toBeLessThan(0.01);
-      expect(Math.abs(d.level - prev.level)).toBeLessThan(0.01);
-      pitchSeen = Math.max(pitchSeen, Math.abs(1200 * Math.log2(d.pitch)));
-      prev = d;
+    for (let t = 0.01; t <= 120; t += 0.01) {
+      const c = at(t);
+      // Climbs up to four semitones and falls back at each change; never a click of a step.
+      expect(cents(c.pitch)).toBeGreaterThanOrEqual(-1e-9);
+      expect(cents(c.pitch)).toBeLessThanOrEqual(400 + 1e-9);
+      expect(Math.abs(cents(c.pitch / prev.pitch))).toBeLessThan(20);
+      if (cents(prev.pitch) > 300 && cents(c.pitch) < cents(prev.pitch)) {
+        if (changes.length === 0 || t - changes[changes.length - 1]! > 1) changes.push(t);
+      }
+      // The slow parts stay in their ranges: the tone sweeps less than an octave, no harsh peak.
+      expect(Math.abs(Math.log2(c.filter))).toBeLessThanOrEqual(0.7 + 1e-9);
+      expect(c.q).toBeLessThanOrEqual(4.5 + 1e-9);
+      expect(c.sub).toBeGreaterThanOrEqual(0.1 - 1e-9);
+      expect(c.level).toBeGreaterThanOrEqual(0.7 - 1e-9);
+      prev = c;
     }
-    // It really moves, and the pattern of the first ten seconds does not come back a minute on.
-    expect(pitchSeen).toBeGreaterThan(3);
-    expect(
-      Math.abs(at(5).filter - at(65).filter) + Math.abs(at(5).pitch - at(65).pitch),
-    ).toBeGreaterThan(0.01);
+    // A change every 3 to 6 s, at lengths that differ.
+    const gaps = changes.slice(1).map((t, k) => t - changes[k]!);
+    expect(Math.min(...gaps)).toBeGreaterThan(3);
+    expect(Math.max(...gaps)).toBeLessThan(6);
+    expect(new Set(gaps.map((g) => g.toFixed(1))).size).toBeGreaterThan(3);
+    // At rest the pitch holds still; only the tone moves.
+    for (let t = 0; t < 10; t += 0.1) expect(at(t, 0).pitch).toBe(1);
   });
 });

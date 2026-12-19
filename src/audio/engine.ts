@@ -2,9 +2,9 @@ import {
   LAP_CHORD,
   SOUND,
   WORK_CHORDS,
-  engineDrift,
+  engineCycle,
   enginePitch,
-  type EngineDrift,
+  type EngineCycle,
   filterFor,
   roadGain,
   tunnelFrameAt,
@@ -23,6 +23,8 @@ interface Rig {
   ctx: AudioContext;
   osc1: OscillatorNode;
   osc2: OscillatorNode;
+  sub: OscillatorNode;
+  subGain: GainNode;
   engineGain: GainNode;
   filter: BiquadFilterNode;
   roadGain: GainNode;
@@ -41,7 +43,7 @@ interface Seen {
 const seen: Seen = { along: -1, frame: -1, airborne: false, laps: 0, workAt: new Map() };
 
 let rig: Rig | null = null;
-const drift: EngineDrift = { pitch: 1, filter: 1, level: 1, detune: 1 };
+const cycle: EngineCycle = { pitch: 1, level: 1, filter: 1, q: 1, sub: 0, detune: 1 };
 let frame = 0;
 
 function build(): Rig {
@@ -59,11 +61,18 @@ function build(): Rig {
   engineGain.gain.value = 0;
   const filter = ctx.createBiquadFilter();
   filter.type = 'lowpass';
+  // The sub octave: a triangle whose level breathes in and out.
+  const sub = ctx.createOscillator();
+  sub.type = 'triangle';
+  const subGain = ctx.createGain();
+  subGain.gain.value = 0;
   osc1.connect(engineGain);
   osc2.connect(engineGain);
+  sub.connect(subGain).connect(engineGain);
   engineGain.connect(filter).connect(master);
   osc1.start();
   osc2.start();
+  sub.start();
 
   const buffer = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
   const data = buffer.getChannelData(0);
@@ -82,7 +91,7 @@ function build(): Rig {
   const others: (OtherVoice | null)[] = [];
   for (let i = 0; i < 2; i++) others.push(otherVoice(ctx, master));
 
-  return { ctx, osc1, osc2, engineGain, filter, roadGain: road, master, others };
+  return { ctx, osc1, osc2, sub, subGain, engineGain, filter, roadGain: road, master, others };
 }
 
 function events(r: Rig, now: number, active: boolean) {
@@ -134,18 +143,22 @@ function tick() {
   const space = currentRoute().space;
   const moving = Math.abs(carPose.speed) > 0.5;
   const active = space === 'drive' || (space === 'landing' && moving);
-  // A slow drift keeps a steady throttle from droning (ADR 22).
-  engineDrift(now, drift);
-  const f = enginePitch(carPose.speed) * (carPose.airborne ? 1.25 : 1) * drift.pitch;
+  // The gears climb and change, the tone sweeps and the sub breathes, so a steady throttle
+  // never drones (ADR 22).
+  engineCycle(now, carPose.speed, cycle);
+  const f = enginePitch(carPose.speed) * (carPose.airborne ? 1.25 : 1) * cycle.pitch;
   rig.osc1.frequency.setTargetAtTime(f, now, 0.05);
-  rig.osc2.frequency.setTargetAtTime(f * SOUND.engine.detune * drift.detune, now, 0.05);
+  rig.osc2.frequency.setTargetAtTime(f * cycle.detune, now, 0.05);
+  rig.sub.frequency.setTargetAtTime(f / 2, now, 0.05);
+  rig.subGain.gain.setTargetAtTime(cycle.sub, now, 0.1);
   rig.filter.frequency.setTargetAtTime(
-    filterFor(carPose.speed, carPose.boost) * drift.filter,
+    filterFor(carPose.speed, carPose.boost) * cycle.filter,
     now,
     0.05,
   );
+  rig.filter.Q.setTargetAtTime(cycle.q, now, 0.1);
   rig.engineGain.gain.setTargetAtTime(
-    (active ? SOUND.engine.gain : SOUND.engine.idle) * drift.level,
+    (active ? SOUND.engine.gain : SOUND.engine.idle) * cycle.level,
     now,
     0.05,
   );

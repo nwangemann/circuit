@@ -4,7 +4,7 @@ import { WORK_ALONG } from './works';
 /** Every number of the circuit's sound. The sound is made in code: no files. */
 export const SOUND = {
   master: 0.5,
-  engine: { low: 55, high: 220, gain: 0.12, idle: 0.04, detune: 1.01 },
+  engine: { low: 55, high: 220, gain: 0.12, idle: 0.04 },
   filter: { base: 400, perSpeed: 2200, perBoost: 2000 },
   road: { centre: 800, gain: 0.08, grass: 0.4 },
   pluck: { seconds: 0.4, gain: 0.25 },
@@ -12,21 +12,28 @@ export const SOUND = {
   thump: { from: 80, to: 40, seconds: 0.15, gain: 0.4 },
   others: { gain: 0.05, reach: 40 },
   /**
-   * The engine's slow drift under a steady throttle: how far each part wanders (pitch in cents,
-   * filter and level as a share, the second saw's detune as a ratio) and, for each, two slow
-   * rates in Hz chosen so that no two are in a simple ratio, so the sum never settles into a loop.
+   * The engine's cycle under a steady throttle (ADR 22), so it never drones:
+   * - `gear`: the pitch climbs `semitones` through each gear and drops back in the last `fall`
+   *   of it, the level dipping by `dip` at the change. The gears' lengths in seconds differ, so
+   *   the climb never falls into an even beat. Its depth grows with speed (full from `fullAt`
+   *   of top speed), so the idle stays still.
+   * - `filter`: the cutoff sweeps ± `octaves` and the resonance moves between `q`, on slow rates.
+   * - `sub`: a triangle an octave down whose level breathes between the two ends of `level`.
+   * - `chorus`: the second saw's detune ratio swings between `from` and `to`, so the beat between
+   *   the saws slows and quickens.
+   * Each slow part is the mean of two sines at rates in no simple ratio, so the sum never loops.
    */
-  drift: {
-    cents: 6,
-    filter: 0.12,
-    level: 0.08,
-    detune: 0.003,
-    rates: {
-      pitch: [0.071, 0.193],
-      filter: [0.043, 0.117],
-      level: [0.089, 0.251],
-      detune: [0.037, 0.149],
+  cycle: {
+    gear: {
+      semitones: 4,
+      lengths: [4.4, 3.6, 5.2, 3.9, 4.8, 3.3, 5.6],
+      fall: 0.12,
+      dip: 0.3,
+      fullAt: 0.3,
     },
+    filter: { octaves: 0.7, q: [0.8, 4.5], rates: [0.083, 0.031], qRates: [0.057, 0.019] },
+    sub: { level: [0.1, 0.9], rates: [0.137, 0.061] },
+    chorus: { from: 1.003, to: 1.018, rates: [0.047, 0.017] },
   },
 } as const;
 
@@ -49,30 +56,77 @@ export function filterFor(speed: number, boost: number): number {
   return f.base + f.perSpeed * speedShare(speed) + f.perBoost * Math.min(1, Math.max(0, boost));
 }
 
-/** Fixed phases, so the drift's parts start apart from one another. */
-const DRIFT_PHASE = { pitch: 0.4, filter: 2.1, level: 4.0, detune: 5.3 } as const;
+/** Fixed phases, so the cycle's slow parts start apart from one another. */
+const PHASE = { filter: 0.4, q: 2.1, sub: 4.0, chorus: 5.3 } as const;
 
 /** A slow wave from −1 to 1 at time `t` seconds: the mean of two sines at unrelated rates. */
-function wander(t: number, rates: readonly [number, number], phase: number): number {
-  const [a, b] = rates;
+function wander(t: number, rates: readonly number[], phase: number): number {
+  const a = rates[0] ?? 0;
+  const b = rates[1] ?? 0;
   return (Math.sin(2 * Math.PI * a * t + phase) + Math.sin(2 * Math.PI * b * t + 1.7 * phase)) / 2;
 }
 
-/** The engine's drift at time `t` seconds: multipliers near 1 for its pitch, filter, level and detune. */
-export interface EngineDrift {
+/** From −1..1 to the range `[lo, hi]`. */
+const between = (w: number, [lo, hi]: readonly number[]) =>
+  (lo ?? 0) + (((hi ?? 0) - (lo ?? 0)) * (w + 1)) / 2;
+
+/** The seconds of one round of the gears. */
+const GEAR_ROUND = SOUND.cycle.gear.lengths.reduce((a, b) => a + b, 0);
+
+/**
+ * Where the gear cycle is at time `t`: `rise` from 0 to 1 through a gear and back to 0 at the
+ * change, and `change` from 0 to 1 and back over the change itself.
+ */
+export function gearAt(t: number): { rise: number; change: number } {
+  const g = SOUND.cycle.gear;
+  let left = ((t % GEAR_ROUND) + GEAR_ROUND) % GEAR_ROUND;
+  let length: number = g.lengths[0];
+  for (const l of g.lengths) {
+    length = l;
+    if (left < l) break;
+    left -= l;
+  }
+  const p = Math.min(1, left / length);
+  const climb = 1 - g.fall;
+  if (p < climb) {
+    const x = p / climb;
+    // Quick off the change, then steadier: half straight, half eased out.
+    return { rise: 0.5 * x + 0.5 * (1 - (1 - x) ** 2), change: 0 };
+  }
+  const y = (p - climb) / g.fall;
+  return { rise: 0.5 * (1 + Math.cos(Math.PI * y)), change: Math.sin(Math.PI * y) };
+}
+
+/** The engine's cycle at one moment: multipliers for pitch, level and cutoff, and absolute values. */
+export interface EngineCycle {
+  /** Multiplies the engine's pitch. */
   pitch: number;
-  filter: number;
+  /** Multiplies the engine's level. */
   level: number;
+  /** Multiplies the filter's cutoff. */
+  filter: number;
+  /** The filter's resonance. */
+  q: number;
+  /** The sub octave's share of the engine's level, 0 to 1. */
+  sub: number;
+  /** The second saw's frequency ratio to the first. */
   detune: number;
 }
 
-/** How the engine wanders at time `t`, so a held note keeps changing; never fast or harsh. */
-export function engineDrift(t: number, out: EngineDrift): EngineDrift {
-  const d = SOUND.drift;
-  out.pitch = 2 ** ((d.cents * wander(t, d.rates.pitch, DRIFT_PHASE.pitch)) / 1200);
-  out.filter = 1 + d.filter * wander(t, d.rates.filter, DRIFT_PHASE.filter);
-  out.level = 1 + d.level * wander(t, d.rates.level, DRIFT_PHASE.level);
-  out.detune = 1 + d.detune * wander(t, d.rates.detune, DRIFT_PHASE.detune);
+/**
+ * How the engine cycles at time `t` seconds and `speed`: the gears climb and change, the tone
+ * sweeps, the sub octave breathes and the chorus swings, so a held throttle keeps moving.
+ */
+export function engineCycle(t: number, speed: number, out: EngineCycle): EngineCycle {
+  const c = SOUND.cycle;
+  const depth = Math.min(1, speedShare(speed) / c.gear.fullAt);
+  const { rise, change } = gearAt(t);
+  out.pitch = 2 ** ((c.gear.semitones * depth * rise) / 12);
+  out.level = 1 - c.gear.dip * depth * change;
+  out.filter = 2 ** (c.filter.octaves * wander(t, c.filter.rates, PHASE.filter));
+  out.q = between(wander(t, c.filter.qRates, PHASE.q), c.filter.q);
+  out.sub = between(wander(t, c.sub.rates, PHASE.sub), c.sub.level);
+  out.detune = between(wander(t, c.chorus.rates, PHASE.chorus), [c.chorus.from, c.chorus.to]);
   return out;
 }
 
