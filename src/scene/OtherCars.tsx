@@ -13,16 +13,15 @@ import {
 } from '../core/layout.ts';
 import { OVERTURE } from '../core/overture.ts';
 import { AI_LIVERIES } from '../core/livery.ts';
-import { PACE, createPace, leadersFor, type Pace, paceCap, stepPace } from '../core/pace.ts';
+import { PACE, createPace, leadersFor, type Pace, stepPace } from '../core/pace.ts';
 import { advance, createSim, placeSim, type Sim } from '../core/sim.ts';
 import { traitsFor } from '../core/traits.ts';
-import { nearestOnTrack, poseAt } from '../core/track.ts';
+import { poseAt } from '../core/track.ts';
 import { otherBonks } from '../state/bonk.ts';
 import { carPose } from '../state/carPose.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
 import { OTHERS_COUNT, otherBodies, otherPoses } from '../state/otherCars.ts';
 import { clock } from '../state/overture.ts';
-import { currentRoute } from '../state/route.ts';
 import { Car } from './Car.tsx';
 import { writePose } from './Driver.tsx';
 
@@ -67,7 +66,6 @@ interface Field {
   hidden: boolean;
 }
 
-const here = { index: 0, distance: 0, along: 0 };
 const back = { x: 0, z: 0, heading: 0 };
 
 /** On its grid slot, at rest, its pace rule as new. */
@@ -81,12 +79,6 @@ function hold(r: Racer): void {
 function race(field: Field, i: number, frame: number): void {
   const r = field.racers[i]!;
   const { sim, pace, input } = r;
-  pace.cap = paceCap(
-    sim.nearest.along,
-    here.along,
-    carPose.speed,
-    currentRoute().space === 'drive',
-  );
   stepPace(
     pace,
     sim.state,
@@ -154,7 +146,6 @@ function stepField(
   camera.z = at.z;
   camera.seen = true;
 
-  nearestOnTrack(carPose.x, carPose.z, here);
   racers.forEach((r, i) => {
     // Until its release time on the show's clock it stands on its slot: so it is back there when
     // the show is replayed, and let go at once when the show is skipped or never plays.

@@ -22,8 +22,6 @@ export const PACE = {
   gainSeconds: 1.5,
   /** Once a blocker is this far behind, it no longer slows for it. */
   past: 2,
-  /** It changes line only below `passSpeed` plus this. */
-  moveMargin: 3,
   /** Things further than this from the centre line are not on its road. */
   sideReach: 10,
   /** Something off the road moving toward it faster than this (m/s) is driving onto it. */
@@ -72,21 +70,14 @@ export const PACE = {
   bendStep: 8,
   bendReach: 40,
   bendBrake: 16,
+  /** At full lock above `bendFloor` it lifts; more than this many metres off its line, it brakes. */
+  wideOff: 1,
   /** Within this of the centre line it counts as on it. */
   onLine: 0.3,
   /** Seconds it holds still after touching a car. */
   yield: 0.6,
   /** Stopped this long with nothing in the way: put back on the centre line. */
   stuck: 4,
-  /** While the visitor drives faster than this (m/s), pacing applies. */
-  drivingAbove: 8,
-  /** Within `aheadWithin` metres ahead of the visitor it holds this speed, so they can catch it.
-   * Further on it is free: the gap wraps at half a lap, so a car far behind reads as ahead. */
-  aheadCap: 21,
-  aheadWithin: 150,
-  /** Within `behindWithin` metres behind the visitor it holds this, so it does not sit on their tail. */
-  behindCap: 22,
-  behindWithin: 40,
   /** Behind another AI car it counts on this much braking (m/s²) to close to `standoff`. */
   followBrake: 8,
   /** Behind another AI car it also keeps this many seconds of its own speed beyond `standoff`:
@@ -155,8 +146,6 @@ export interface Pace {
   joined: boolean;
   yieldLeft: number;
   slowFor: number;
-  /** The speed limit pacing gives it (Infinity for none). */
-  cap: number;
   /** Its cornering and braking (`core/traits.ts`); its top speed is the sim's `topScale`. */
   traits: Readonly<Traits>;
   /** Racing the other AI cars: its role, the car it races and the lane it took (+1 right, −1 left). */
@@ -186,7 +175,6 @@ export const createPace = (traits: Readonly<Traits> = EVEN): Pace => ({
   joined: false,
   yieldLeft: 0,
   slowFor: 0,
-  cap: Infinity,
   traits,
   role: 'free',
   rival: null,
@@ -220,12 +208,11 @@ function planned(
   t: number,
   splitTo: number,
   splitRate: number,
-  moves: boolean,
   off: number,
   d: number,
   out: { x: number; z: number; heading: number },
 ) {
-  const m = moves ? PACE.offsetRate * t : 0;
+  const m = PACE.offsetRate * t;
   const o = pace.offset + Math.max(-m, Math.min(m, pace.chosen - pace.offset));
   const e = splitRate * t;
   const k = pace.split + Math.max(-e, Math.min(e, splitTo - pace.split));
@@ -306,6 +293,7 @@ export function stepPace(
 
   // Each line's clear room past every blocker in the window; and whether to brake.
   let clear0 = Infinity;
+  let clearF = Infinity;
   let clearR = Infinity;
   let clearL = Infinity;
   let brake = false;
@@ -352,6 +340,7 @@ export function stepPace(
         ? -1
         : Math.min(Math.abs(line - now), Math.abs(line - soon)) - reach;
     clear0 = Math.min(clear0, room(0));
+    clearF = Math.min(clearF, room(fastLineAt(along + gap)));
     clearR = Math.min(clearR, room(PACE.offset));
     clearL = Math.min(clearL, room(-PACE.offset));
     if (Math.hypot(b.x - car.x, b.z - car.z) < reach) touching = true;
@@ -363,6 +352,9 @@ export function stepPace(
       }
     }
   }
+
+  // With ample room past every blocker on the fast line, they do not move it off the line.
+  if (clearF >= PACE.ample) any = ahead = false;
 
   // The other AI cars. Each one ahead whose path crosses its own sets a speed: its own along the
   // lap, plus what it can close at `followBrake` down to the follow gap; inside that gap, less a
@@ -398,7 +390,9 @@ export function stepPace(
       );
       const dropping = pace.role === 'back' && l === pace.rival;
       if (dropping || apart < 2 * CAR.radius + PACE.sideRoom) {
-        const stalk = pace.role === 'attack' && !pace.out && l === pace.rival;
+        // Close up to stalk, but not near a ramp, where the car ahead may slow for the lip.
+        const stalk =
+          pace.role === 'attack' && !pace.out && l === pace.rival && toLip(along) > PACE.attackLip;
         const room = stalk
           ? gap - PACE.stalkGap
           : gap - PACE.standoff - PACE.followTime * car.speed;
@@ -427,7 +421,8 @@ export function stepPace(
     pace.cool = PACE.cool;
     pace.returning = false;
   };
-  if (pace.role !== 'free' && Number.isNaN(rivalGap)) end();
+  // Something in the way ahead (the visitor's car, the camera) comes first: no race past it.
+  if (pace.role !== 'free' && (Number.isNaN(rivalGap) || ahead)) end();
   else if (pace.role === 'attack') {
     pace.attackFor += dt;
     if (!pace.out && rivalGap < PACE.pullGap) pace.out = true;
@@ -457,12 +452,13 @@ export function stepPace(
   }
   if (pace.role === 'free') {
     pace.held = follow < car.speed + 1 ? pace.held + dt : 0;
-    if (rear) {
+    if (rear && toLip(along) > PACE.attackLip) {
       pace.role = 'defend';
       pace.rival = rear;
       pace.side = -(rear.lane ?? 1);
     } else if (
       front &&
+      !ahead &&
       pace.cool <= 0 &&
       follow < Infinity &&
       frontGap < PACE.standoff + PACE.followTime * car.speed + PACE.attackGap &&
@@ -475,18 +471,25 @@ export function stepPace(
       pace.out = false;
       pace.outFor = 0;
       pace.besideFor = 0;
-      // The inside of the bend ahead (right is + across the road, and turning right makes the
-      // heading smaller); with none, the lane with more room past it.
+      // Away from the car ahead when it is well off the centre line (it is still in a lane, and
+      // defending it would cross its path); else the inside of the bend ahead (right is + across
+      // the road, and turning right makes the heading smaller); with none, the side with more room.
       const now = aim.heading;
       poseAt(along + PACE.bendAhead, aim);
       const turn = wrapAngle(aim.heading - now);
-      pace.side = Math.abs(turn) > PACE.bendTurn ? (turn < 0 ? 1 : -1) : -Math.sign(frontLat) || 1;
+      pace.side =
+        Math.abs(frontLat) > PACE.offset / 2 || Math.abs(turn) <= PACE.bendTurn
+          ? -Math.sign(frontLat) || 1
+          : turn < 0
+            ? 1
+            : -1;
     }
   }
   const racing = pace.role !== 'free' && (pace.role !== 'attack' || pace.out);
   // Back from a race with nothing near, it blends from its lane straight to the fast line at
   // racing speed; anything near and it is an ordinary car off the centre line again.
   if (racing || any || (pace.split === 0 && pace.offset === pace.chosen)) pace.returning = false;
+  else if (pace.split > 0) pace.returning = true;
   const returning = pace.returning;
   if (returning && pace.split === 0) pace.offset = pace.chosen = 0;
   if (self) {
@@ -494,36 +497,20 @@ export function stepPace(
     self.lane = pace.side;
   }
 
-  // Choose a line: keep the one it has while it has room; else the centre, the right, the left,
-  // in that order, the first with room.
+  // Choose a line: keep the one it has while it has room; else the one with most room past
+  // everything in the way. When none has room, a line that still clears everything is kept
+  // (crossing to another could cut across a faster car coming by).
   const clearOf = (line: number) => (line === 0 ? clear0 : line > 0 ? clearR : clearL);
   let chosen = pace.chosen;
   if (!any) chosen = racing ? pace.side * PACE.offset : returning ? pace.chosen : 0;
   else if (clearOf(chosen) < PACE.room) {
     let best: number = chosen;
-    let found = false;
-    for (const s of LINES) {
-      const line = s * PACE.offset;
-      if (clearOf(line) >= PACE.room) {
-        best = line;
-        found = true;
-        break;
-      }
-    }
-    // None has room: a line that still clears everything is kept (crossing to another could cut
-    // across a faster car coming by); else the one with most.
-    if (!found && clearOf(chosen) < 0)
-      for (const s of LINES) if (clearOf(s * PACE.offset) > clearOf(best)) best = s * PACE.offset;
-    chosen = best;
-  } else if (chosen !== 0 && clear0 >= PACE.ample) chosen = 0;
-  pace.chosen = chosen;
-  // It moves off the centre line only once it is slow enough to hold the new line; back at any speed.
-  const outward = Math.abs(chosen) > Math.abs(pace.offset) || chosen * pace.offset < 0;
-  const moves = racing || returning || !outward || car.speed <= PACE.passSpeed + PACE.moveMargin;
-  if (moves) {
-    const move = PACE.offsetRate * dt;
-    pace.offset += Math.max(-move, Math.min(move, chosen - pace.offset));
+    for (const s of LINES) if (clearOf(s * PACE.offset) > clearOf(best)) best = s * PACE.offset;
+    if (clearOf(best) >= PACE.room || clearOf(chosen) < 0) chosen = best;
   }
+  pace.chosen = chosen;
+  const move = PACE.offsetRate * dt;
+  pace.offset += Math.max(-move, Math.min(move, chosen - pace.offset));
   // With nothing near and back on the centre line, it blends onto the fast line; else off it.
   // The fast line itself is never rate-limited: its slope across the road reaches 0.3 m per metre.
   const split =
@@ -559,12 +546,9 @@ export function stepPace(
   // Speed.
   if (touching) pace.yieldLeft = PACE.yield;
   else pace.yieldLeft = Math.max(0, pace.yieldLeft - dt);
-  // Off the centre line past a blocker it is always at passing speed, so it never takes a bend or
-  // a ramp fast and crooked. Racing in a lane, or on its way back from one, it is not: the bends
-  // of the line it will drive set its speed.
-  const slow =
-    (ahead && clearOf(chosen) < PACE.ample) ||
-    (!racing && !returning && (Math.abs(pace.offset) > PACE.onLine || chosen !== 0));
+  // Past something in the way it keeps its speed while its line has room: the bends of the line
+  // it will drive, and each ramp's lip until it is lined up, set it. Short of room, passing speed.
+  const slow = ahead && clearOf(chosen) < PACE.room;
   // The bend ahead: the turn of the line it drives over `bendSpan` metres gives its radius, and
   // the car's own turning circle (CAR.turnRadiusMin + CAR.turnRadiusPerSpeed · speed) has to fit
   // inside it. The fast line turns less than the centre line, so it corners faster there.
@@ -578,10 +562,10 @@ export function stepPace(
   for (let d = 0, i = 0; d <= reach; d += PACE.bendStep, i++) {
     const s = along + PACE.bendFrom + d;
     const t = (PACE.bendFrom + d) / v0;
-    planned(pace, s - 1, t, split, splitRate, moves, off, PACE.bendFrom + d - 1, aim);
+    planned(pace, s - 1, t, split, splitRate, off, PACE.bendFrom + d - 1, aim);
     const x0 = aim.x;
     const z0 = aim.z;
-    planned(pace, s + 1, t, split, splitRate, moves, off, PACE.bendFrom + d + 1, aim);
+    planned(pace, s + 1, t, split, splitRate, off, PACE.bendFrom + d + 1, aim);
     headings[i] = Math.atan2(aim.x - x0, aim.z - z0);
     pointsX[i] = (aim.x + x0) / 2;
     pointsZ[i] = (aim.z + z0) / 2;
@@ -603,12 +587,12 @@ export function stepPace(
   }
   // In a lane it does not jump: the car flies straight and the lane may bend under it.
   const lip =
-    pace.joined && !(racing && pace.split > 0 && Math.abs(pace.offset) > PACE.onLine)
+    pace.joined && !(pace.split > 0 && Math.abs(pace.offset) > PACE.onLine)
       ? Infinity
       : Math.sqrt(
           PACE.passSpeed * PACE.passSpeed + decel * Math.max(0, toLip(along) - PACE.joinBefore),
         );
-  const cap = Math.min(pace.cap, bend, follow, lip, slow ? PACE.passSpeed : Infinity);
+  const cap = Math.min(bend, follow, lip, slow ? PACE.passSpeed : Infinity);
   // Stopped short of something on its line (from rest on a grid slot, say) with the chosen line
   // clear: it edges across onto that line instead of waiting for good.
   const creep =
@@ -619,22 +603,9 @@ export function stepPace(
   else if (car.speed > cap + 1) out.throttle = -0.4;
   else if (car.speed >= cap) out.throttle = 0;
   else out.throttle = 1;
+  // At full lock and still not turning enough (swinging across the road in a tight bend, say)
+  // it lifts, and brakes a little while more than `wideOff` metres off its line.
+  if (Math.abs(out.steer) >= 1 && car.speed > PACE.bendFloor)
+    out.throttle = Math.min(out.throttle, Math.abs(off) > PACE.wideOff ? -0.4 : 0);
   return out;
-}
-
-/**
- * The speed limit pacing gives the other car (Infinity for none). `g` is its distance ahead of
- * the visitor along the lap, wrapped to half a lap either way.
- */
-export function paceCap(
-  otherAlong: number,
-  visitorAlong: number,
-  visitorSpeed: number,
-  driving: boolean,
-): number {
-  if (!driving || visitorSpeed <= PACE.drivingAbove) return Infinity;
-  const g = wrapGap(otherAlong - visitorAlong);
-  if (g > 0) return g < PACE.aheadWithin ? PACE.aheadCap : Infinity;
-  if (g >= -PACE.behindWithin) return PACE.behindCap;
-  return Infinity;
 }
