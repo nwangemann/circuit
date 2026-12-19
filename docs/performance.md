@@ -184,6 +184,8 @@ Taken on 2026-12-18 on the production build, `TIER=<tier> QUERY=others=<n> npm r
 
 The driven lap is one whole lap with the keys from the garage; the AI cars are in view only part of it, so its most draw calls rise by less than the landing's. At 15 s on the landing all four cars have been let go and are on the main straight in the camera's view: about 14 draw calls a car on the lit tiers and 7 on low. The worst row is medium's driven lap, 234 of 280 (84%). Frame work differs from run to run by about as much as the table shows.
 
+With the AI cars racing one another and passing the visitor's car (taken again later on 2026-12-18, four cars, the same command): high, driven lap 5.2 ms and 225 draw calls, landing 5.3 ms and 222; low, driven lap 5.6 ms and 94, landing 5.5 ms and 100. The racing rule changes where the cars are, not what is drawn, so the draw calls are as before and frame work is within the run-to-run spread.
+
 The cartoon reaction when two cars touch (`scene/BonkStars.tsx`) adds one draw call, its stars, mounted only with the AI cars, and drawn again in the mirror on the lit tiers. Taken on 2026-12-18 on the dev server at a fixed camera on the drive (`?cam=`), 360 frames: high 85 → 93 draw calls with one AI car (before the grid of five) and its stars, frame work 1.0 → 1.2 ms median and 4.3 → 4.4 ms at the 95th percentile; low 37 → 41 draw calls, 0.7 → 0.7 ms and 3.4 → 3.3 ms. Within every budget.
 
 ## The opening show
