@@ -3,7 +3,7 @@ import { SPACE_LABELS } from '../core/describe.ts';
 import { formatRoute } from '../core/route.ts';
 import { trackOutline } from '../core/track.ts';
 import { MAP_VIEW_BOX, lapMarkers, placeMarkers } from '../core/trackMap.ts';
-import { PALETTE } from '../core/palette.ts';
+import { AI_LIVERIES } from '../core/livery.ts';
 import { carPose } from '../state/carPose.ts';
 import { LAP_ORDER, entryRoute } from '../state/known.ts';
 import { OTHERS_MAX, otherBodies, otherPoses } from '../state/otherCars.ts';
@@ -107,7 +107,7 @@ export function MiniMap() {
             }}
             className="track-map-other"
             r={5}
-            fill={PALETTE.otherLivery}
+            fill={AI_LIVERIES[i]!.body}
             style={{ display: 'none' }}
             aria-hidden="true"
           />

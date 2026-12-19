@@ -29,10 +29,31 @@ export const VISITOR_LIVERY: Livery = {
   finish: GLOSSY,
 };
 
-/** The AI cars', by index (`OTHER_CARS`): for now every one has the first AI car's colours. */
-export const AI_LIVERIES: readonly Livery[] = Array.from({ length: 4 }, () => ({
-  body: PALETTE.otherLivery,
-  accent: PALETTE.otherAccent,
-  helmet: PALETTE.kerbWhite,
-  finish: GLOSSY,
-}));
+/** The AI cars', by index (`OTHER_CARS`): the first keeps the orange the one other car had. */
+export const AI_LIVERIES: readonly Livery[] = [
+  {
+    body: PALETTE.otherLivery,
+    accent: PALETTE.otherAccent,
+    helmet: PALETTE.kerbWhite,
+    finish: GLOSSY,
+  },
+  // A low gloss: the mirrored blue sky turns yellow olive.
+  {
+    body: PALETTE.liveryYellow,
+    accent: PALETTE.liveryPlum,
+    helmet: PALETTE.kerbWhite,
+    finish: { gloss: 0.15, glow: 0 },
+  },
+  {
+    body: PALETTE.liveryViolet,
+    accent: PALETTE.liveryChartreuse,
+    helmet: PALETTE.kerbWhite,
+    finish: { gloss: 0.3, glow: 0.9 },
+  },
+  {
+    body: PALETTE.liveryMagenta,
+    accent: PALETTE.liveryGold,
+    helmet: PALETTE.kerbWhite,
+    finish: { gloss: 0.6, glow: 0.8 },
+  },
+];

@@ -6,9 +6,15 @@ describe('palette', () => {
     for (const hex of Object.values(PALETTE)) expect(hex).toMatch(/^#[0-9a-f]{6}$/);
   });
 
-  it('gives the other car colours of its own', () => {
-    expect(PALETTE.otherLivery).not.toBe(PALETTE.livery);
-    expect(PALETTE.otherAccent).not.toBe(PALETTE.liveryAccent);
+  it('gives each of the five cars a body of its own', () => {
+    const bodies = [
+      'livery',
+      'otherLivery',
+      'liveryYellow',
+      'liveryViolet',
+      'liveryMagenta',
+    ] as const;
+    expect(new Set(bodies.map((key) => PALETTE[key])).size).toBe(bodies.length);
   });
 
   it('keeps interface text readable on panels (WCAG AA, 4.5:1)', () => {

@@ -38,6 +38,13 @@ export const PALETTE = {
   /** The other car's body and its trim (its helmet is `kerbWhite`). */
   otherLivery: '#ff8a3d',
   otherAccent: '#6a3fd0',
+  /** The three other AI cars' bodies and trim, chosen to stay apart from the two above. */
+  liveryYellow: '#f5f000',
+  liveryPlum: '#4a1450',
+  liveryViolet: '#7c2cff',
+  liveryChartreuse: '#ccff33',
+  liveryMagenta: '#e01890',
+  liveryGold: '#ffc23a',
   carDark: '#1a1d2b',
   brake: '#ff2e3d',
 
