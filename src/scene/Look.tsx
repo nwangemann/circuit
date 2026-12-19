@@ -9,6 +9,7 @@ import {
   ShaderMaterial,
   SpriteMaterial,
   Vector2,
+  Vector3,
   WebGLRenderTarget,
   type Material,
   type Object3D,
@@ -16,8 +17,14 @@ import {
 } from 'three';
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { LENS, miniature } from '../core/lens.ts';
 import { LOOK } from '../core/look.ts';
+import { lens } from '../state/lens.ts';
 import { WET_ON } from '../state/look.ts';
+import { prefersReducedMotion } from '../state/motion.ts';
+import { clock } from '../state/overture.ts';
+import { currentRoute } from '../state/route.ts';
+import { TIER } from '../state/tier.ts';
 import { Atmosphere } from './Atmosphere.tsx';
 import { WetMirror } from './Wet.tsx';
 
@@ -36,6 +43,8 @@ const GRADE_FRAGMENT = /* glsl */ `
 uniform sampler2D tScene;
 uniform float knee;
 uniform vec3 vignette;
+uniform vec3 uTilt;
+uniform vec2 uTiltBlur;
 varying vec2 vUv;
 vec3 shoulder(vec3 x) {
   vec3 over = max(x - knee, 0.0);
@@ -43,7 +52,21 @@ vec3 shoulder(vec3 x) {
   return min(x, vec3(knee)) + room * (1.0 - exp(-over / room));
 }
 void main() {
-  vec3 c = texture2D(tScene, vUv).rgb;
+  vec3 c;
+  if (uTiltBlur.x > 0.0001) {
+    float r = uTiltBlur.x * smoothstep(uTilt.y, uTilt.y + uTilt.z, abs(vUv.y - uTilt.x));
+    vec3 sum = vec3(0.0);
+    for (int i = 0; i < TILT_TAPS; i++) {
+      float fi = float(i);
+      float rad = sqrt((fi + 0.5) / float(TILT_TAPS)) * r;
+      float a = fi * 2.39996;
+      vec2 off = vec2(cos(a) * uTiltBlur.y, sin(a)) * rad;
+      sum += texture2D(tScene, vUv + off).rgb;
+    }
+    c = sum / float(TILT_TAPS);
+  } else {
+    c = texture2D(tScene, vUv).rgb;
+  }
   float t = clamp((distance(vUv, vec2(0.5)) - vignette.y) / (vignette.z - vignette.y), 0.0, 1.0);
   c *= 1.0 - vignette.x * t * t * (3.0 - 2.0 * t);
   gl_FragColor = vec4(shoulder(c), 1.0);
@@ -83,7 +106,10 @@ function createPipeline(): Pipeline {
       tScene: { value: target.texture },
       knee: { value: LOOK.knee },
       vignette: { value: [LOOK.vignette, LOOK.vignetteFrom, LOOK.vignetteTo] },
+      uTilt: { value: new Vector3(LENS.tilt.centre, LENS.tilt.band, LENS.tilt.soft) },
+      uTiltBlur: { value: new Vector2(0, 1) },
     },
+    defines: { TILT_TAPS: TIER === 'high' ? LENS.tilt.taps.high : LENS.tilt.taps.medium },
     vertexShader: GRADE_VERTEX,
     fragmentShader: GRADE_FRAGMENT,
     depthTest: false,
@@ -149,7 +175,24 @@ export default function Look() {
     return () => window.clearTimeout(later);
   }, [scene]);
 
-  useFrame(({ gl, scene: s, camera }) => {
+  const held = useMemo(
+    () => new URLSearchParams(window.location.search).get('lens') === 'tilt',
+    [],
+  );
+  useFrame(({ gl, scene: s, camera }, delta) => {
+    const route = currentRoute();
+    const hasItem =
+      (route.space === 'projects' && route.project !== null) ||
+      (route.space === 'career' && route.stop !== null);
+    const want =
+      held || lens.force || miniature(route.space, hasItem, clock.playing ? clock.time : -1);
+    const step = prefersReducedMotion() ? 1 : Math.min(delta, 0.1) / LENS.tilt.ease;
+    lens.tilt = want ? Math.min(1, lens.tilt + step) : Math.max(0, lens.tilt - step);
+    const blur = pipeline.grade.uniforms.uTiltBlur!.value as Vector2;
+    blur.set(
+      LENS.tilt.blur * lens.tilt,
+      pipeline.target.height / Math.max(1, pipeline.target.width),
+    );
     resize(pipeline, gl, size);
     gl.setRenderTarget(pipeline.target);
     gl.render(s, camera);
