@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.6.0 — 2026-12-19
 
 - The Showcase Lap: a button in the dock (or `G`) drives the car once round the circuit by itself, with a camera shot and a card for each stretch of the career; any input stops it.
 - The landing turns to watch the other cars after 25 s without input.
