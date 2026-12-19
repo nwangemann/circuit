@@ -11,7 +11,7 @@
 - Rain through the floodlights, rings on the wet road and spray behind the cars.
 - The grandstand's crowd turns cards to spell the initials and the lap count as the car passes.
 - The Contact view stands behind the tower at the cabin's height and shows the name beyond it.
-- The dock's buttons fit on a 375 px phone.
+- The dock's buttons fit on a 375 px phone, and beside a place's side panel from 720 px up.
 - The dock's Showcase button is now Home, with a house icon. It does what it did: back to the landing, the opening show from the start, the car on the grid.
 
 ## 0.5.0 — 2026-12-18

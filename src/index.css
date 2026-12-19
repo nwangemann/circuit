@@ -1195,7 +1195,31 @@ html.scene-loading .scene-loader {
   .dock.beside-panel {
     left: calc((100% - min(420px, 40%)) / 2);
   }
+}
 
+/* Beside the side panel the dock has only what the panel leaves: the keys go first, then the
+   labels of Home and Showcase Lap, so all six still fit from 720 px. */
+@media (min-width: 720px) and (min-aspect-ratio: 1/1) and (max-width: 1180px) {
+  .dock.beside-panel .key-cap {
+    display: none;
+  }
+}
+
+@media (min-width: 720px) and (min-aspect-ratio: 1/1) and (max-width: 1040px) {
+  .dock.beside-panel a {
+    padding: 0 0.5rem;
+  }
+
+  .dock.beside-panel .dock-show {
+    padding: 0;
+  }
+
+  .dock.beside-panel .dock-show-label {
+    display: none;
+  }
+}
+
+@media (min-width: 720px) and (min-aspect-ratio: 1/1) {
   .panel-header {
     /* Clear of the plain resume link in the corner. */
     padding-top: 4.25rem;
