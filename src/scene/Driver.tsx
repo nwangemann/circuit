@@ -1,22 +1,25 @@
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import type { Group } from 'three';
+import { createPace } from '../core/pace.ts';
 import { createCarInput, driveIntent } from '../core/input.ts';
 import { cancelLap, stepLap } from '../core/lap.ts';
-import { routeForBox } from '../core/layout.ts';
+import { GRID_POSE, routeForBox } from '../core/layout.ts';
 import { DRIVE } from '../core/route.ts';
-import { trackLength } from '../core/track.ts';
+import { poseAt, trackLength } from '../core/track.ts';
+import { cardAt, createTour, stepTour, tourInput } from '../core/tour.ts';
 import { createSession, resetSession, stepSession, type Session } from '../core/session.ts';
 import { squashAt } from '../core/jump.ts';
-import { heightForRender, poseForRender, type Sim } from '../core/sim.ts';
+import { heightForRender, placeSim, poseForRender, type Sim } from '../core/sim.ts';
 import { DUST, dustSource } from '../core/smoke.ts';
-import { boostLevel, createContact } from '../core/car.ts';
+import { boostLevel, createContact, type CarInput } from '../core/car.ts';
 import { PALETTE } from '../core/palette.ts';
 import { createStick, type Stick } from '../core/steering.ts';
 import { carPose, type CarPose } from '../state/carPose.ts';
 import { setFocus } from '../state/focus.ts';
 import { setResetHandler } from '../state/commands.ts';
-import { KNOWN, entryFor } from '../state/known.ts';
+import { setTour, setTourHandler } from '../state/tour.ts';
+import { KNOWN, LAP_ORDER, entryFor } from '../state/known.ts';
 import { lap } from '../state/lap.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
 import { markMoved } from '../state/moved.ts';
@@ -30,6 +33,14 @@ import { useKeyboardInput } from './useKeyboardInput.ts';
 
 /** Runs before the chase camera, which reads the pose this writes. */
 export const DRIVER_PRIORITY = -2;
+
+/** Clears the input, for a car held in place. */
+function noInput(input: CarInput): void {
+  input.throttle = 0;
+  input.steer = 0;
+}
+
+const tourPose = { x: 0, z: 0, heading: 0 };
 
 const NO_STICK: Stick = createStick();
 
@@ -88,6 +99,47 @@ export function Driver({ stick = NO_STICK }: { stick?: Stick }) {
   const car = useRef<Group>(null);
   // Where this frame's dust starts: a record in the shape the smoke takes a contact in.
   const dust = useMemo(() => createContact(), []);
+  const tourRef = useRef(createTour());
+  // `?tour=<0 to 1>` holds the car at that share of the lap, for shots.
+  const held = useRef(-1);
+
+  useEffect(() => {
+    const tour = tourRef.current;
+    const endTour = () => {
+      if (!tour.on) return;
+      tour.on = false;
+      held.current = -1;
+      setTour({ on: false, card: -1 });
+    };
+    const startTour = () => {
+      tour.on = true;
+      tour.travelled = 0;
+      tour.pace = createPace();
+      tour.startAlong = carPose.along;
+      tour.lastAlong = carPose.along;
+      setTour({ on: true, card: -1 });
+    };
+    setTourHandler(() => {
+      if (tour.on) return endTour();
+      if (prefersReducedMotion()) return;
+      go(DRIVE, REPLACE);
+      resetSession(session);
+      placeSim(session.sim, GRID_POSE);
+      cancelLap(lap);
+      writePose(session.sim, 0, carPose);
+      startTour();
+    });
+    const shot = Number(new URLSearchParams(location.search).get('tour'));
+    if (new URLSearchParams(location.search).has('tour') && shot >= 0 && shot <= 1) {
+      go(DRIVE, REPLACE);
+      held.current = shot;
+      startTour();
+    }
+    return () => {
+      setTourHandler(null);
+      endTour();
+    };
+  }, [session]);
 
   useEffect(() => {
     // `R` (through the keymap, on the Drive route only) puts the car back in the garage.
@@ -101,16 +153,45 @@ export function Driver({ stick = NO_STICK }: { stick?: Stick }) {
   }, [session]);
 
   useFrame((_, dt) => {
+    const tour = tourRef.current;
     driveIntent(keys, stick, input);
     // The first throttle, brake or steering input, or the first visit to a place, ends the first
     // view and shrinks the title block; notifies once, then returns at once.
     const route = currentRoute();
+    // The guided lap: the visitor's first input takes the wheel back (the car keeps its speed);
+    // leaving Drive ends it. Held for a shot, it takes no input at all.
+    if (tour.on) {
+      if (held.current >= 0) {
+        noInput(input);
+      } else if (route.space !== 'drive' || prefersReducedMotion()) {
+        tour.on = false;
+        setTour({ on: false, card: -1 });
+      } else if (input.throttle !== 0 || input.steer !== 0) {
+        tour.on = false;
+        setTour({ on: false, card: -1 });
+      } else {
+        tourInput(tour, session.sim.state, Math.min(dt, MAX_FRAME), input);
+      }
+    }
+    if (tour.on && held.current >= 0) {
+      poseAt(held.current * trackLength, tourPose);
+      placeSim(session.sim, tourPose);
+    }
     if (input.throttle !== 0 || input.steer !== 0 || route.space !== 'drive') markMoved();
     setReduced(ctx, prefersReducedMotion());
     const event = stepSession(session, route, input, dt, ctx);
     writePose(session.sim, input.throttle, carPose);
     // The lap timer runs on the simulation's time while driving; a visit ends the lap in hand.
-    if (route.space === 'drive') {
+    if (tour.on) {
+      // A guided lap is never timed: it counts for no lap time and does not wake the works.
+      if (lap.running) cancelLap(lap);
+      if (held.current < 0 && stepTour(tour, carPose.along)) {
+        tour.on = false;
+        setTour({ on: false, card: -1 });
+      } else {
+        setTour({ card: cardAt(carPose.along, LAP_ORDER.length) });
+      }
+    } else if (route.space === 'drive') {
       const { nearest, state } = session.sim;
       stepLap(lap, nearest.along, nearest.distance, state.speed, Math.min(dt, MAX_FRAME));
     } else if (lap.running) cancelLap(lap);
