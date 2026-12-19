@@ -1,6 +1,6 @@
 # 15. A grid of five
 
-- Status: accepted
+- Status: accepted; "AI cars never pass each other" is replaced by racing in [ADR 16](0016-the-ai-cars-race.md)
 - Date: 2026-12-18
 - Changes parts of [ADR 14](0014-the-other-car.md): how many cars there are, where they start, and how they treat each other. The rest of ADR 14 holds for every AI car.
 

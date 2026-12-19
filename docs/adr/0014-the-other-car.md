@@ -1,6 +1,6 @@
 # 14. The other car gives way and is never pushed
 
-- Status: accepted; the count, the start and the cars' treatment of each other are changed by [ADR 15](0015-a-grid-of-five.md)
+- Status: accepted; the count, the start and the cars' treatment of each other are changed by [ADR 15](0015-a-grid-of-five.md); giving way and holding back for the visitor are replaced by racing in [ADR 16](0016-the-ai-cars-race.md)
 - Date: 2026-12-18
 
 ## Context

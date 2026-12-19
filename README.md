@@ -10,7 +10,7 @@ An interactive 3D resume for the browser. A small cartoon race circuit at blue h
 
 - **The opening:** the circuit's lights come on one after another and the name lights up on the hill, then a title card offers the four places. Any key or a scroll skips it, and with reduced motion it is not played.
 - **Career:** the garage, with the car parked nose out under the name. A summary and headline facts, then seven stops shown as laps 1 to 7 in the order they happened, opening at lap 7, the current role, with a lap chart, a panel for each stop, start lamps that light up to the open stop, and seven numbered boards round the lap.
-- **Drive:** the panels close and the car can be driven anywhere, with only a key hint, a mini-map and the lap time on screen. Four other cars, each in its own bright colours, set off from the grid behind you after the opening show, lap the circuit on their own, follow one another and give way to you.
+- **Drive:** the panels close and the car can be driven anywhere, with only a key hint, a mini-map and the lap time on screen. Four other cars, each in its own bright colours, set off from the grid behind you after the opening show, lap the circuit on their own on a racing line, run side by side and now and then pass one another, and drive round you.
 - **Projects:** the six repositories pinned on GitHub, one per paddock bay, each with a small moving model and a panel with its screenshots and links.
 - **Contact:** the control tower, with links to GitHub and LinkedIn.
 
@@ -49,7 +49,7 @@ This is the same resume as the sibling project trail, with the same content and 
 - Frame rate on phones has not been measured on real devices; the scene lowers its resolution when frames run slow.
 - The props in the garage (cabinets, tyres, the table) and the trees are not solid: the car passes through them.
 - On a phone the lap chart's markers are smaller than a thumb; Previous and Next do the same job.
-- The four other cars wait out of view behind the grid during the opening show and are seen once they set off. Setting off right on their tail can bump the one ahead; a bump costs only a little speed.
+- The four other cars wait out of view behind the grid during the opening show and are seen once they set off. They race at their own pace and pass close by: setting off right on their tail, or stopping on the road, can bring a bump, which costs only a little speed.
 - There is no sound.
 
 ## Stack
