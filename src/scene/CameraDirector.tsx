@@ -17,12 +17,17 @@ import {
   type StationContext,
 } from '../core/layout.ts';
 import { carPose } from '../state/carPose.ts';
+import { SHOTS, shotAt, tourCamera } from '../core/tourCams.ts';
 import { projectIndex } from '../state/known.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
 import { hasMoved, subscribeMoved } from '../state/moved.ts';
 import { clock, show } from '../state/overture.ts';
 import { currentPreview, subscribePreview } from '../state/preview.ts';
 import { currentRoute, subscribeRoute } from '../state/route.ts';
+import { setTour, tourState } from '../state/tour.ts';
+
+const tourPosition: [number, number, number] = [0, 0, 0];
+const tourTarget: [number, number, number] = [0, 0, 0];
 
 /** Sets the camera's field of view, through a call so per-frame code mutates no hook value. */
 function widen(camera: PerspectiveCamera, fov: number): void {
@@ -97,6 +102,20 @@ export function CameraDirector() {
       arrival,
     );
     if (clock.playing) followPath(director, show.position, show.target);
+    // The guided lap: the view cuts to the camera placed for the car's part of the lap.
+    if (tourState().on) {
+      const index = shotAt(carPose.along);
+      const shot = SHOTS[index]!;
+      if (tourState().shot !== index) setTour({ shot: index });
+      if (shot.kind !== 'chase') {
+        for (let i = 0; i < 3; i++) {
+          tourPosition[i] = director.position[i]!;
+          tourTarget[i] = director.target[i]!;
+        }
+        tourCamera(shot, carPose, aspect, tourPosition, tourTarget);
+        followPath(director, tourPosition, tourTarget);
+      }
+    }
     const { position, target } = director;
     camera.position.set(position[0], position[1], position[2]);
     camera.lookAt(target[0], target[1], target[2]);
