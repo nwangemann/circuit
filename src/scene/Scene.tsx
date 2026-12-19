@@ -19,6 +19,7 @@ import { BoostStrip } from './BoostStrip.tsx';
 import { CameraDirector } from './CameraDirector.tsx';
 import { Driver } from './Driver.tsx';
 import { OtherCars } from './OtherCars.tsx';
+import { SprayMount } from './Spray.tsx';
 import { Garage } from './Garage.tsx';
 import { Fins } from './Fins.tsx';
 import { Tunnel } from './Tunnel.tsx';
@@ -121,6 +122,7 @@ export default function Scene({ stick }: { stick: Stick }) {
         <Driver stick={stick} />
         <OtherCars />
         <CarTrails />
+        {LIT && <SprayMount />}
         <CameraDirector />
         <ContextWatch />
         <QualityGovernor />
