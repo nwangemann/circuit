@@ -21,7 +21,6 @@ import { LOOK } from '../core/look.ts';
 import { rearBreath } from '../core/motion.ts';
 import { PALETTE } from '../core/palette.ts';
 import { visitorBonk } from '../state/bonk.ts';
-import { CAR_LIT } from '../state/carLit.ts';
 import { carPose, type CarPose } from '../state/carPose.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
 import { environmentTexture } from './environmentTexture.ts';
@@ -46,8 +45,6 @@ const MONOGRAM_PLATE: { side: number; at: V3; slope: number } = {
   slope: 0.186,
 };
 
-const BRAKE_DIM = 0.4;
-
 /** The paint: the body, the trim, and the helmet. */
 export interface CarColours {
   body: string;
@@ -60,11 +57,6 @@ const LIVERY: CarColours = {
   accent: PALETTE.liveryAccent,
   helmet: PALETTE.helmet,
 };
-
-/** The brake light's brightness, set through a call so per-frame code mutates no hook value. */
-function setBrake(material: MeshBasicMaterial, lit: boolean, rest: number): void {
-  material.opacity = lit ? 1 : rest;
-}
 
 /** How much of the painted sky the body mirrors, in the lit look, added over its own colour. */
 const GLOSS = 0.3;
@@ -104,7 +96,7 @@ const lamp = (size: V3, at: V3, hex: string, glow: number): BodyPart => ({
 });
 
 /**
- * The car's lamps (`?car=lit`), as parts of the body: a bar the width of the rear wing under its
+ * The car's lamps, as parts of the body: a bar the width of the rear wing under its
  * lower plane and the small light on the gearbox, which brighten under braking; a strip down the
  * back edge of each rear end plate in the trim colour.
  */
@@ -119,10 +111,10 @@ function lamps(accent: string): BodyPart[] {
 
 /**
  * The body's fixed parts, merged into one mesh (one draw call). The monogram (a texture) is a
- * separate mesh, and so is the brake light (which changes) unless the car is lit: then the lamps
- * are parts of the body, marked by a `glow` value on each vertex for the body's material.
+ * separate mesh. The lamps are parts of the body, marked by a `glow` value on each vertex for the
+ * body's material.
  */
-function bodyGeometry(colours: CarColours, lit: boolean): BufferGeometry {
+function bodyGeometry(colours: CarColours): BufferGeometry {
   const { body: livery, accent, helmet } = colours;
   const dark = PALETTE.carDark;
   const parts: BodyPart[] = [
@@ -165,20 +157,18 @@ function bodyGeometry(colours: CarColours, lit: boolean): BufferGeometry {
     box([0.05, 0.5, 0.42], [0.75, 1.1, -1.45], livery),
     box([0.05, 0.5, 0.42], [-0.75, 1.1, -1.45], livery),
     box([0.08, 0.5, 0.1], [0, 0.8, -1.45], livery),
-    ...(lit ? lamps(accent) : []),
+    ...lamps(accent),
   ];
   // Merging unrolls each part's triangles, so a part's vertices are its index's length.
   const counts = parts.map((p) => (p.geometry.index ?? p.geometry.getAttribute('position')).count);
   const merged = mergeParts(parts);
-  if (lit) {
-    const glow = new Float32Array(merged.getAttribute('position').count);
-    let from = 0;
-    parts.forEach((p, i) => {
-      glow.fill(p.glow ?? 0, from, from + counts[i]!);
-      from += counts[i]!;
-    });
-    merged.setAttribute('glow', new BufferAttribute(glow, 1));
-  }
+  const glow = new Float32Array(merged.getAttribute('position').count);
+  let from = 0;
+  parts.forEach((p, i) => {
+    glow.fill(p.glow ?? 0, from, from + counts[i]!);
+    from += counts[i]!;
+  });
+  merged.setAttribute('glow', new BufferAttribute(glow, 1));
   return merged;
 }
 
@@ -268,7 +258,7 @@ function wheelGeometry(w: (typeof WHEELS)[number]): BufferGeometry {
   ]);
 }
 
-function makeMaterials(lit: boolean) {
+function makeMaterials() {
   const levels: LampLevels = { uSteady: { value: LAMP.steady }, uBrake: { value: 0 } };
   // The body: glossy, mirroring a small painted sky. The tyres stay matt.
   const body = new MeshLambertMaterial({
@@ -277,7 +267,7 @@ function makeMaterials(lit: boolean) {
     combine: AddOperation,
     reflectivity: GLOSS,
   });
-  if (lit) lightLamps(body, levels);
+  lightLamps(body, levels);
   return {
     levels,
     parts: new MeshLambertMaterial({ vertexColors: true }),
@@ -292,11 +282,6 @@ function makeMaterials(lit: boolean) {
       polygonOffset: true,
       polygonOffsetFactor: ROAD_GLOW.offset,
       polygonOffsetUnits: ROAD_GLOW.offset,
-    }),
-    brake: new MeshBasicMaterial({
-      color: PALETTE.brake,
-      transparent: true,
-      opacity: BRAKE_DIM,
     }),
     monogram: new MeshLambertMaterial({ map: monogramTexture() }),
   };
@@ -322,14 +307,14 @@ export function Car({
   plate?: boolean;
   bonk?: Readonly<Bonk>;
 }) {
-  const m = useMemo(() => makeMaterials(CAR_LIT), []);
+  const m = useMemo(() => makeMaterials(), []);
   const shadowAlpha = shadowDiscTexture();
-  const bodyShape = useMemo(() => bodyGeometry(colours, CAR_LIT), [colours]);
+  const bodyShape = useMemo(() => bodyGeometry(colours), [colours]);
   const roadGlowShape = useMemo(() => roadGlowGeometry(colours.body), [colours]);
   const wheelShapes = useMemo(() => WHEELS.map((w) => wheelGeometry(w)), []);
   useEffect(
     () => () => {
-      for (const material of [m.parts, m.body, m.roadGlow, m.brake, m.monogram]) material.dispose();
+      for (const material of [m.parts, m.body, m.roadGlow, m.monogram]) material.dispose();
       bodyShape.dispose();
       roadGlowShape.dispose();
       for (const g of wheelShapes) g.dispose();
@@ -370,7 +355,6 @@ export function Car({
       spins.current[i]?.rotation.set(w.front ? look.frontSpin : look.rearSpin, 0, 0);
     });
     const rest = rearBreath(clock.elapsedTime, prefersReducedMotion());
-    setBrake(m.brake, look.brakeLit, rest);
     setLamps(m.levels, look.brakeLit, rest);
   }, CAR_PRIORITY);
 
@@ -396,15 +380,13 @@ export function Car({
         />
       </mesh>
 
-      {CAR_LIT && (
-        <mesh
-          ref={roadGlow}
-          position={[0, ROAD_GLOW.y, 0]}
-          geometry={roadGlowShape}
-          material={m.roadGlow}
-          renderOrder={2}
-        />
-      )}
+      <mesh
+        ref={roadGlow}
+        position={[0, ROAD_GLOW.y, 0]}
+        geometry={roadGlowShape}
+        material={m.roadGlow}
+        renderOrder={2}
+      />
 
       <group ref={lift}>
         <group ref={body}>
@@ -416,11 +398,6 @@ export function Car({
               material={m.monogram}
             >
               <planeGeometry args={[MONOGRAM_PLATE.side, MONOGRAM_PLATE.side]} />
-            </mesh>
-          )}
-          {!CAR_LIT && (
-            <mesh position={[0, 0.5, -1.72]} material={m.brake}>
-              <boxGeometry args={[0.16, 0.1, 0.04]} />
             </mesh>
           )}
         </group>

@@ -4,7 +4,6 @@ import { Suspense, lazy, useCallback, useEffect, useRef, useSyncExternalStore } 
 import { CHASE } from '../core/chase.ts';
 import { PALETTE } from '../core/palette.ts';
 import { FOG } from '../core/sky.ts';
-import { CAR_LIT } from '../state/carLit.ts';
 import { LIT } from '../state/look.ts';
 import type { Stick } from '../core/steering.ts';
 import {
@@ -115,7 +114,7 @@ export default function Scene({ stick }: { stick: Stick }) {
         <Overture />
         <Driver stick={stick} />
         <OtherCar />
-        {CAR_LIT && <CarTrails />}
+        <CarTrails />
         <CameraDirector />
         <ContextWatch />
         <QualityGovernor />

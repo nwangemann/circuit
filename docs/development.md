@@ -10,7 +10,6 @@ Add these to the address while developing:
 - `?quality=off` pins the resolution.
 - `?plain` shows the plain resume.
 - `?other=on` or `?other=off` puts the other car in the scene or takes it out. Without it the car is on, except in an automated browser, so the browser tests leave it out; `?other=on` brings it back, and with `?perf` the overlay's `data-other-along` is its place along the lap in metres (-1 while it is not in the scene).
-- `?car=lit` is a trial of a lit car: a light bar under the rear wing and a light on the gearbox that brighten under braking, lit edges on the rear wing, a faint glow on the road under the car, and, on the visitor's car, short, soft light trails from the rear wing above 8 m/s. The lamps are parts of the body's one mesh, picked out by its material; the trails are one more draw call (`core/trail.ts`, `scene/CarTrails.tsx`). Off without the flag.
 
 ## Check it
 

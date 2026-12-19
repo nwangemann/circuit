@@ -3,7 +3,7 @@
 ## Unreleased
 
 - Removed code that nothing used: eight helpers in `src/core` and the tests that covered only them.
-- A trial of a lit car behind `?car=lit`: a rear light bar, lit wing edges, a faint glow on the road and short light trails at speed.
+- The car carries its own lights: a light bar under the rear wing and a light on the gearbox that brighten under braking, lit edges on the rear wing, a faint glow on the road under it, and, on the visitor's car, short, soft light trails from the rear wing at speed.
 
 ## 0.3.0 — 2026-12-18
 
