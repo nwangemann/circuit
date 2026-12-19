@@ -229,7 +229,7 @@ Where each is, in lap order from the start line. Fractions are the share of the 
 
 ## Sound
 
-Off until the visitor switches it on, with the Sound button or `M`; nothing is loaded or created before then, and it is made in code with no audio files. A low engine hum rises two octaves with speed and opens up under boost, road noise grows with speed and is quieter on grass, a short pluck marks the tunnel's frames, each work's chord sounds as the car passes it, the jump lifts a note and lands with a thump, and a chord closes each lap. The two nearest other cars have a faint voice of their own, louder as they come close. Sound is silent while a place is open, and stops when the tab is hidden.
+Off until the visitor switches it on, with the Sound button or `M`; nothing is loaded or created before then, and it is made in code with no audio files. A low engine hum rises two octaves with speed and opens up under boost, and wanders a little in pitch, tone and level at its own slow pace so a steady throttle never drones, road noise grows with speed and is quieter on grass, a short pluck marks the tunnel's frames, each work's chord sounds as the car passes it, the jump lifts a note and lands with a thump, and a chord closes each lap. The two nearest other cars have a faint voice of their own, louder as they come close. Sound is silent while a place is open, and stops when the tab is hidden.
 
 ## Quality
 

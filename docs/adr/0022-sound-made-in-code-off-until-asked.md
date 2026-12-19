@@ -16,7 +16,7 @@ The circuit has an engine, a road, a tunnel, works to pass and jumps. Sound adds
 
 ## Decision
 
-Everything is made in code. `core/sound.ts` holds the numbers (`SOUND`) and the pure maths (engine pitch, road level, which work was passed, which tunnel frame). `src/audio/engine.ts` and `voices.ts` build the graph: two saws and filtered noise through a master gain and a compressor, a pluck at each tunnel frame, a chord for each work, a thump on landing, a lap chord, and a quiet voice for each of the two nearest AI cars, capped at 24 live oscillators.
+Everything is made in code. `core/sound.ts` holds the numbers (`SOUND`) and the pure maths (engine pitch, the engine's slow drift, road level, which work was passed, which tunnel frame). `src/audio/engine.ts` and `voices.ts` build the graph: two saws and filtered noise through a master gain and a compressor, a pluck at each tunnel frame, a chord for each work, a thump on landing, a lap chord, and a quiet voice for each of the two nearest AI cars, capped at 24 live oscillators.
 
 `state/sound.ts` is the switch and the only code the shell holds: it imports the audio engine lazily on the first press of the Sound button or the `M` key, so the page creates no `AudioContext` before then, and sound is off at every visit. The tab being hidden suspends the context. No file, worker or `media-src` is used, so the Content Security Policy (ADR 18) is unchanged.
 
@@ -24,4 +24,5 @@ Everything is made in code. `core/sound.ts` holds the numbers (`SOUND`) and the 
 
 - The audio code is its own chunk, loaded on demand, and counted in the total budget (ADR 23).
 - Sound follows the car's state, not time: it stops when the car stops and plays only while driving (or moving on the landing).
-- The levels were measured in the page (peak 0.56 with the master at 0.5, at most 16 oscillators live), not by ear.
+- The one thing that follows time is the engine's drift: two slow sines at unrelated rates for each of pitch (a few cents), filter, level and the second saw's detune, so a held throttle keeps changing without a sample or a random source.
+- The levels were measured in the page (peak 0.56 with the master at 0.5, 0.59 with the drift, at most 16 oscillators live), not by ear.

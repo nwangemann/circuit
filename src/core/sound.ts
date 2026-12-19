@@ -11,6 +11,23 @@ export const SOUND = {
   chord: { attack: 0.2, release: 1.3, gain: 0.12 },
   thump: { from: 80, to: 40, seconds: 0.15, gain: 0.4 },
   others: { gain: 0.05, reach: 40 },
+  /**
+   * The engine's slow drift under a steady throttle: how far each part wanders (pitch in cents,
+   * filter and level as a share, the second saw's detune as a ratio) and, for each, two slow
+   * rates in Hz chosen so that no two are in a simple ratio, so the sum never settles into a loop.
+   */
+  drift: {
+    cents: 6,
+    filter: 0.12,
+    level: 0.08,
+    detune: 0.003,
+    rates: {
+      pitch: [0.071, 0.193],
+      filter: [0.043, 0.117],
+      level: [0.089, 0.251],
+      detune: [0.037, 0.149],
+    },
+  },
 } as const;
 
 /** The boosted top speed, in metres a second. */
@@ -30,6 +47,33 @@ export function enginePitch(speed: number): number {
 export function filterFor(speed: number, boost: number): number {
   const f = SOUND.filter;
   return f.base + f.perSpeed * speedShare(speed) + f.perBoost * Math.min(1, Math.max(0, boost));
+}
+
+/** Fixed phases, so the drift's parts start apart from one another. */
+const DRIFT_PHASE = { pitch: 0.4, filter: 2.1, level: 4.0, detune: 5.3 } as const;
+
+/** A slow wave from −1 to 1 at time `t` seconds: the mean of two sines at unrelated rates. */
+function wander(t: number, rates: readonly [number, number], phase: number): number {
+  const [a, b] = rates;
+  return (Math.sin(2 * Math.PI * a * t + phase) + Math.sin(2 * Math.PI * b * t + 1.7 * phase)) / 2;
+}
+
+/** The engine's drift at time `t` seconds: multipliers near 1 for its pitch, filter, level and detune. */
+export interface EngineDrift {
+  pitch: number;
+  filter: number;
+  level: number;
+  detune: number;
+}
+
+/** How the engine wanders at time `t`, so a held note keeps changing; never fast or harsh. */
+export function engineDrift(t: number, out: EngineDrift): EngineDrift {
+  const d = SOUND.drift;
+  out.pitch = 2 ** ((d.cents * wander(t, d.rates.pitch, DRIFT_PHASE.pitch)) / 1200);
+  out.filter = 1 + d.filter * wander(t, d.rates.filter, DRIFT_PHASE.filter);
+  out.level = 1 + d.level * wander(t, d.rates.level, DRIFT_PHASE.level);
+  out.detune = 1 + d.detune * wander(t, d.rates.detune, DRIFT_PHASE.detune);
+  return out;
 }
 
 /** The road noise's gain: louder with speed, quieter on grass. */

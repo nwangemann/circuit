@@ -123,7 +123,7 @@ A link, a key press, a click and parking all change the same address, so they al
 - `nights.ts`: the seven skies (`NIGHTS`, each four gradient colours, a light, the afterglow's lobes, a star share and a tint of the whole scene, all names in the palette), `DAWN`, `evenTint` (scales a tint to a luminance of 1), `nightFor(stop, count)`, `NIGHT_EASE`, `dawnLevel`, the dawn's rise and fall over its clock, and `dawnLift`, how much brighter the sky's light is at a dawn level.
 - `lens.ts`: every number of the lit look's lens (`LENS`: tilt-shift, boost streaks, lamp flares) and the pure answers: how far the tilt is wanted for a route (`miniature`).
 - `rain.ts`: `RAIN`, the numbers of the rain on the wet road: rings where drops land, streaks in the floodlights' cones, spray behind the cars; counts are by tier.
-- `sound.ts`: `SOUND`, every number of the circuit's sound, and its pure maths: engine pitch and filter from speed and boost, the road's level by surface, which work was passed (`workPassed`), which tunnel frame (`tunnelFrameAt`).
+- `sound.ts`: `SOUND`, every number of the circuit's sound, and its pure maths: engine pitch and filter from speed and boost, the engine's slow drift (`engineDrift`), the road's level by surface, which work was passed (`workPassed`), which tunnel frame (`tunnelFrameAt`).
 
 ## State modules
 

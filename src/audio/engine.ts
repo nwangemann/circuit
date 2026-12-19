@@ -2,7 +2,9 @@ import {
   LAP_CHORD,
   SOUND,
   WORK_CHORDS,
+  engineDrift,
   enginePitch,
+  type EngineDrift,
   filterFor,
   roadGain,
   tunnelFrameAt,
@@ -39,6 +41,7 @@ interface Seen {
 const seen: Seen = { along: -1, frame: -1, airborne: false, laps: 0, workAt: new Map() };
 
 let rig: Rig | null = null;
+const drift: EngineDrift = { pitch: 1, filter: 1, level: 1, detune: 1 };
 let frame = 0;
 
 function build(): Rig {
@@ -131,11 +134,21 @@ function tick() {
   const space = currentRoute().space;
   const moving = Math.abs(carPose.speed) > 0.5;
   const active = space === 'drive' || (space === 'landing' && moving);
-  const f = enginePitch(carPose.speed) * (carPose.airborne ? 1.25 : 1);
+  // A slow drift keeps a steady throttle from droning (ADR 22).
+  engineDrift(now, drift);
+  const f = enginePitch(carPose.speed) * (carPose.airborne ? 1.25 : 1) * drift.pitch;
   rig.osc1.frequency.setTargetAtTime(f, now, 0.05);
-  rig.osc2.frequency.setTargetAtTime(f * SOUND.engine.detune, now, 0.05);
-  rig.filter.frequency.setTargetAtTime(filterFor(carPose.speed, carPose.boost), now, 0.05);
-  rig.engineGain.gain.setTargetAtTime(active ? SOUND.engine.gain : SOUND.engine.idle, now, 0.05);
+  rig.osc2.frequency.setTargetAtTime(f * SOUND.engine.detune * drift.detune, now, 0.05);
+  rig.filter.frequency.setTargetAtTime(
+    filterFor(carPose.speed, carPose.boost) * drift.filter,
+    now,
+    0.05,
+  );
+  rig.engineGain.gain.setTargetAtTime(
+    (active ? SOUND.engine.gain : SOUND.engine.idle) * drift.level,
+    now,
+    0.05,
+  );
   rig.roadGain.gain.setTargetAtTime(
     active ? roadGain(carPose.speed, carPose.surface) : 0,
     now,
