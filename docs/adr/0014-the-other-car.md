@@ -1,6 +1,6 @@
 # 14. The other car gives way and is never pushed
 
-- Status: accepted
+- Status: accepted; the count, the start and the cars' treatment of each other are changed by [ADR 15](0015-a-grid-of-five.md)
 - Date: 2026-12-18
 
 ## Context
