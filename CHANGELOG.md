@@ -5,7 +5,7 @@
 - The Showcase Lap: a button in the dock (or `G`) drives the car once round the circuit by itself, with a camera shot and a card for each stretch of the career; any input stops it.
 - The landing turns to watch the other cars after 25 s without input.
 - The first jump of a visit is shown in slow motion from a low camera beside the ramp, which holds a moment after the landing.
-- Sound, off until switched on with the new Sound button or `M`: an engine that follows speed and keeps cycling under a steady throttle (gears that climb and change every few seconds, a sweeping tone and a breathing low octave), road noise, a note for each work passed, and a chord for each lap.
+- Sound, off until switched on with the new Sound button or `M`: an engine that follows speed and keeps cycling under a steady throttle (gears that climb and change every few seconds, a sweeping tone and a breathing low octave), a whoop and a slide whistle for each jump, road noise, a note for each work passed, and a chord for each lap.
 - Each stop of the career has its own sky and light, seven in all, and every visit opens with a first light and one shell of fireworks.
 - The lit look gains a light tilt-shift blur on high views and streaks at the edges while boosting; the lamps and the name stay crisp.
 - Rain through the floodlights, rings on the wet road and spray behind the cars.

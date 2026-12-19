@@ -16,7 +16,7 @@ The circuit has an engine, a road, a tunnel, works to pass and jumps. Sound adds
 
 ## Decision
 
-Everything is made in code. `core/sound.ts` holds the numbers (`SOUND`) and the pure maths (engine pitch, the engine's cycle, road level, which work was passed, which tunnel frame). `src/audio/engine.ts` and `voices.ts` build the graph: two saws and a sub octave and filtered noise through a master gain and a compressor, a pluck at each tunnel frame, a chord for each work, a thump on landing, a lap chord, and a quiet voice for each of the two nearest AI cars, capped at 24 live oscillators.
+Everything is made in code. `core/sound.ts` holds the numbers (`SOUND`) and the pure maths (engine pitch, the engine's cycle, road level, which work was passed, which tunnel frame). `src/audio/engine.ts` and `voices.ts` build the graph: two saws and a sub octave and filtered noise through a master gain and a compressor, a pluck at each tunnel frame, a chord for each work, a rising two-note whoop at take-off and a quiet slide whistle that follows the car's height in the air, a thump on landing, a lap chord, and a quiet voice for each of the two nearest AI cars, capped at 24 live oscillators.
 
 `state/sound.ts` is the switch and the only code the shell holds: it imports the audio engine lazily on the first press of the Sound button or the `M` key, so the page creates no `AudioContext` before then, and sound is off at every visit. The tab being hidden suspends the context. No file, worker or `media-src` is used, so the Content Security Policy (ADR 18) is unchanged.
 

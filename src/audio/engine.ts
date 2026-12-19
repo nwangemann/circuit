@@ -9,12 +9,13 @@ import {
   roadGain,
   tunnelFrameAt,
   tunnelNote,
+  whistleHz,
   workPassed,
 } from '../core/sound.ts';
 import { carPose } from '../state/carPose.ts';
 import { lap } from '../state/lap.ts';
 import { OTHERS_MAX, otherPoses, otherBodies } from '../state/otherCars.ts';
-import { chord, otherVoice, pluck, thump, type OtherVoice } from './voices.ts';
+import { chord, otherVoice, pluck, thump, whoop, type OtherVoice } from './voices.ts';
 import { currentRoute } from '../state/route.ts';
 import { soundOn } from '../state/sound.ts';
 
@@ -25,6 +26,8 @@ interface Rig {
   osc2: OscillatorNode;
   sub: OscillatorNode;
   subGain: GainNode;
+  whistle: OscillatorNode;
+  whistleGain: GainNode;
   engineGain: GainNode;
   filter: BiquadFilterNode;
   roadGain: GainNode;
@@ -74,6 +77,14 @@ function build(): Rig {
   osc2.start();
   sub.start();
 
+  // The slide whistle: silent until the car leaves the ground.
+  const whistle = ctx.createOscillator();
+  whistle.type = 'sine';
+  const whistleGain = ctx.createGain();
+  whistleGain.gain.value = 0;
+  whistle.connect(whistleGain).connect(master);
+  whistle.start();
+
   const buffer = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
   const data = buffer.getChannelData(0);
   for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
@@ -91,7 +102,20 @@ function build(): Rig {
   const others: (OtherVoice | null)[] = [];
   for (let i = 0; i < 2; i++) others.push(otherVoice(ctx, master));
 
-  return { ctx, osc1, osc2, sub, subGain, engineGain, filter, roadGain: road, master, others };
+  return {
+    ctx,
+    osc1,
+    osc2,
+    sub,
+    subGain,
+    whistle,
+    whistleGain,
+    engineGain,
+    filter,
+    roadGain: road,
+    master,
+    others,
+  };
 }
 
 function events(r: Rig, now: number, active: boolean) {
@@ -111,6 +135,7 @@ function events(r: Rig, now: number, active: boolean) {
         chord(ctx, master, steps);
       }
     }
+    if (!seen.airborne && carPose.airborne) whoop(ctx, master);
     if (seen.airborne && !carPose.airborne) thump(ctx, master);
     if (lap.laps > seen.laps) chord(ctx, master, LAP_CHORD, 2);
   }
@@ -161,6 +186,14 @@ function tick() {
     (active ? SOUND.engine.gain : SOUND.engine.idle) * cycle.level,
     now,
     0.05,
+  );
+  // The slide whistle follows the car's height while it is in the air.
+  const flying = active && carPose.airborne;
+  rig.whistle.frequency.setTargetAtTime(whistleHz(carPose.y), now, 0.03);
+  rig.whistleGain.gain.setTargetAtTime(
+    flying ? SOUND.jump.whistle.gain : 0,
+    now,
+    flying ? 0.08 : 0.04,
   );
   rig.roadGain.gain.setTargetAtTime(
     active ? roadGain(carPose.speed, carPose.surface) : 0,

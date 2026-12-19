@@ -10,6 +10,15 @@ export const SOUND = {
   pluck: { seconds: 0.4, gain: 0.25 },
   chord: { attack: 0.2, release: 1.3, gain: 0.12 },
   thump: { from: 80, to: 40, seconds: 0.15, gain: 0.4 },
+  /**
+   * The jump: at take-off a `whoop`, two triangles gliding up from scale steps `from` to `to`
+   * (and the same a fifth higher, `fifth` steps up) over `seconds`; in the air a quiet sine
+   * `whistle` that rises an octave with every `octave` metres of height and falls as the car does.
+   */
+  jump: {
+    whoop: { from: 5, to: 10, fifth: 3, seconds: 0.4, attack: 0.03, gain: 0.14 },
+    whistle: { octave: 2, gain: 0.04 },
+  },
   others: { gain: 0.05, reach: 40 },
   /**
    * The engine's cycle under a steady throttle (ADR 22), so it never drones:
@@ -128,6 +137,18 @@ export function engineCycle(t: number, speed: number, out: EngineCycle): EngineC
   out.sub = between(wander(t, c.sub.rates, PHASE.sub), c.sub.level);
   out.detune = between(wander(t, c.chorus.rates, PHASE.chorus), [c.chorus.from, c.chorus.to]);
   return out;
+}
+
+/** The whoop's glide, the lower voice or the one a fifth up: start and end in Hz, an octave apart. */
+export function whoopHz(fifth: boolean): [number, number] {
+  const w = SOUND.jump.whoop;
+  const up = fifth ? w.fifth : 0;
+  return [noteHz(w.from + up), noteHz(w.to + up)];
+}
+
+/** The slide whistle's pitch at height `y` metres: D5 on the ground, an octave higher per `octave` m. */
+export function whistleHz(y: number): number {
+  return noteHz(SOUND.jump.whoop.to) * 2 ** (Math.max(0, y) / SOUND.jump.whistle.octave);
 }
 
 /** The road noise's gain: louder with speed, quieter on grass. */

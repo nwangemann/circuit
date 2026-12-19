@@ -9,6 +9,8 @@ import {
   enginePitch,
   type EngineCycle,
   noteHz,
+  whistleHz,
+  whoopHz,
   tunnelNote,
   workPassed,
 } from './sound';
@@ -36,6 +38,7 @@ describe('sound', () => {
     for (const steps of [...Object.values(WORK_CHORDS), LAP_CHORD]) {
       for (const s of steps) inScale(noteHz(s));
     }
+    for (const hz of [...whoopHz(false), ...whoopHz(true), whistleHz(0)]) inScale(hz);
   });
 
   it('names the work passed between two positions', () => {

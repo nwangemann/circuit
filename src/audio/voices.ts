@@ -1,4 +1,4 @@
-import { SOUND, noteHz, otherGain, enginePitch } from '../core/sound.ts';
+import { SOUND, noteHz, otherGain, enginePitch, whoopHz } from '../core/sound.ts';
 
 /** At most this many oscillators are alive at once. */
 export const MAX_VOICES = 24;
@@ -82,6 +82,28 @@ export function thump(ctx: AudioContext, out: AudioNode): void {
   release(osc);
   osc.start(now);
   osc.stop(now + seconds + 0.02);
+}
+
+/** The take-off whoop: two triangles a fifth apart, gliding up an octave. */
+export function whoop(ctx: AudioContext, out: AudioNode): void {
+  const { seconds, attack, gain: peak } = SOUND.jump.whoop;
+  for (const fifth of [false, true]) {
+    if (!claim(1)) return;
+    const now = ctx.currentTime;
+    const [from, to] = whoopHz(fifth);
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(from, now);
+    osc.frequency.exponentialRampToValueAtTime(to, now + seconds);
+    gain.gain.setValueAtTime(0, now);
+    gain.gain.linearRampToValueAtTime(fifth ? peak * 0.6 : peak, now + attack);
+    gain.gain.linearRampToValueAtTime(0, now + seconds + 0.08);
+    osc.connect(gain).connect(out);
+    release(osc);
+    osc.start(now);
+    osc.stop(now + seconds + 0.1);
+  }
 }
 
 /** A standing voice for an AI car, made once; its gain and pitch move each frame. */
