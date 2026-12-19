@@ -14,7 +14,7 @@ export const LENS = {
     taps: { high: 13, medium: 7 },
   },
   streak: { reach: 0.025, taps: 8, clear: 0.2 },
-  flare: { reach: 0.12, strength: 0.15, taps: 16 },
+  flare: { reach: 0.12, strength: 0.4, taps: 16 },
 } as const;
 
 function smoothstep(a: number, b: number, x: number): number {
