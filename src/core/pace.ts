@@ -1,7 +1,10 @@
-// The other car's pace rule: it steers the second car round the circuit, gives way to the
-// visitor's car and the camera, passes what it can and stops short of what it cannot.
+// The AI cars' pace rule: each drives the fast line round the circuit while nothing is near,
+// gives way to the visitor's car and the camera, passes what it can and stops short of what it cannot.
 import { CAR, wrapAngle, type Body, type CarInput, type CarState } from './car.ts';
 import { aheadFor, steerToward } from './driver.ts';
+import { JUMP_ATS } from './layout.ts';
+import { fastLineAt } from './lines.ts';
+import { EVEN, type Traits } from './traits.ts';
 import { TRACK_HALF_WIDTH, lateralOf, nearestOnTrack, poseAt, trackLength } from './track.ts';
 
 export const PACE = {
@@ -36,6 +39,19 @@ export const PACE = {
   crossing: 2.5,
   /** How fast the line moves across the road, m/s. */
   offsetRate: 5,
+  /** Seconds the blend between the fast line and the chosen line takes, either way. */
+  splitTime: 0.8,
+  /** Far off the line it drives (from a grid slot, say), it closes on it at most this many metres
+   * sideways per metre ahead, so it does not cross the road steeply and run wide past it. */
+  joinSlope: 0.15,
+  /** Further than this off the line it drives, it is at passing speed until it is back on it. */
+  /** Off the fast line (from a grid slot, or after blending off it) it reaches each ramp's lip,
+   * `joinBefore` metres early, at passing speed, below a jump's take-off speed, until it is within
+   * `joinGap` metres of the line and `joinAngle` radians of its heading: crooked over a ramp at
+   * speed, it would fly off the road, where it cannot steer. */
+  joinGap: 0.5,
+  joinAngle: 0.08,
+  joinBefore: 10,
   /** The braking it counts on, m/s², and the gap it stops with, m. */
   brake: 26,
   standoff: 9,
@@ -45,6 +61,11 @@ export const PACE = {
   /** The share of the bend's radius its turning circle may take, and the slowest a bend makes it. */
   bendFit: 0.6,
   bendFloor: 12,
+  /** It also reads bends every `bendStep` metres further on, up to `bendReach`, and slows for
+   * them in time, counting on `bendBrake` m/s² of braking. */
+  bendStep: 8,
+  bendReach: 40,
+  bendBrake: 16,
   /** Within this of the centre line it counts as on it. */
   onLine: 0.3,
   /** Seconds it holds still after touching a car. */
@@ -60,6 +81,9 @@ export const PACE = {
   behindWithin: 40,
   /** Behind another AI car it counts on this much braking (m/s²) to close to `standoff`. */
   followBrake: 8,
+  /** Behind another AI car it also keeps this many seconds of its own speed beyond `standoff`:
+   * leaders brake hard for the bends ahead, and a fixed gap shrinks to nothing as both slow. */
+  followTime: 0.35,
   /** Held back short of something on its line while its chosen line is clear, it edges across at
    * this speed (m/s) until it is `creepGap` metres short of it. */
   creep: 3,
@@ -67,26 +91,66 @@ export const PACE = {
 } as const;
 
 export interface Pace {
-  /** The line it is on now, metres right of the centre line. */
+  /** The line it has chosen, metres right of the centre line, eased toward `chosen`. */
   offset: number;
   /** The line it has chosen: 0, +PACE.offset or −PACE.offset. */
   chosen: number;
+  /**
+   * The blend from the fast line (0) to the chosen line (1). It drives the fast line while
+   * nothing is near and blends onto the chosen line when something is.
+   */
+  split: number;
+  /** Whether it is on the fast line and lined up with it; until then it is at passing speed. */
+  joined: boolean;
   yieldLeft: number;
   slowFor: number;
   /** The speed limit pacing gives it (Infinity for none). */
   cap: number;
+  /** Its cornering and braking (`core/traits.ts`); its top speed is the sim's `topScale`. */
+  traits: Readonly<Traits>;
 }
 
-export const createPace = (): Pace => ({
+export const createPace = (traits: Readonly<Traits> = EVEN): Pace => ({
   offset: 0,
   chosen: 0,
+  split: 0,
+  joined: false,
   yieldLeft: 0,
   slowFor: 0,
   cap: Infinity,
+  traits,
 });
 
 const near = { index: 0, distance: 0, along: 0 };
 const aim = { x: 0, z: 0, heading: 0 };
+
+/** The line's heading every `bendStep` metres ahead, reused each frame. */
+const headings: number[] = [];
+
+/** The line it drives, metres right of the centre line, at `s` along the lap. */
+const lineAt = (pace: Readonly<Pace>, s: number) =>
+  fastLineAt(s) + (pace.offset - fastLineAt(s)) * pace.split;
+
+/** The heading of the line it drives at `s`: from a metre before to a metre after. */
+function lineHeading(pace: Readonly<Pace>, s: number): number {
+  poseAt(s - 1, aim);
+  let o = lineAt(pace, s - 1);
+  const x0 = aim.x - Math.cos(aim.heading) * o;
+  const z0 = aim.z + Math.sin(aim.heading) * o;
+  poseAt(s + 1, aim);
+  o = lineAt(pace, s + 1);
+  return Math.atan2(aim.x - Math.cos(aim.heading) * o - x0, aim.z + Math.sin(aim.heading) * o - z0);
+}
+
+/** Metres along the lap from `s` to the next ramp's lip ahead. */
+function toLip(s: number): number {
+  let least = Infinity;
+  for (const at of JUMP_ATS) {
+    const d = (((at * trackLength - s) % trackLength) + trackLength) % trackLength;
+    least = Math.min(least, d);
+  }
+  return least;
+}
 
 function wrapGap(g: number): number {
   if (g > trackLength / 2) return g - trackLength;
@@ -180,7 +244,7 @@ export function stepPace(
     if (Math.hypot(b.x - car.x, b.z - car.z) < reach) touching = true;
     if (gap > 0 && room(mine) < 0.5) {
       const closing = Math.max(0, car.speed - (b.vx * tx + b.vz * tz));
-      if (gap < (closing * closing) / (2 * PACE.brake) + PACE.standoff) {
+      if (gap < (closing * closing) / (2 * PACE.brake * pace.traits.brake) + PACE.standoff) {
         brake = true;
         brakeGap = Math.min(brakeGap, gap);
       }
@@ -198,7 +262,7 @@ export function stepPace(
     if (gap <= 0 || gap >= nearest || Math.abs(lateralOf(l.x, l.z, near)) > PACE.sideReach)
       continue;
     nearest = gap;
-    const room = gap - PACE.standoff;
+    const room = gap - PACE.standoff - PACE.followTime * car.speed;
     const its = Math.max(0, l.vx * tx + l.vz * tz);
     follow = Math.max(0, room >= 0 ? its + Math.sqrt(2 * PACE.followBrake * room) : its + room);
   }
@@ -232,12 +296,34 @@ export function stepPace(
     const move = PACE.offsetRate * dt;
     pace.offset += Math.max(-move, Math.min(move, chosen - pace.offset));
   }
+  // With nothing near and back on the centre line, it blends onto the fast line; else off it.
+  // The fast line itself is never rate-limited: its slope across the road reaches 0.3 m per metre.
+  const split = any || chosen !== 0 || Math.abs(pace.offset) > PACE.onLine ? 1 : 0;
+  const ease = dt / PACE.splitTime;
+  pace.split += Math.max(-ease, Math.min(ease, split - pace.split));
 
-  // Steer at the point ahead on the chosen line.
-  poseAt(along + aheadFor(car.speed), aim);
-  const ax = aim.x - Math.cos(aim.heading) * pace.offset;
-  const az = aim.z + Math.sin(aim.heading) * pace.offset;
+  // Steer at the point ahead on the line it drives.
+  const lead = aheadFor(car.speed);
+  const aimAlong = along + lead;
+  let line = lineAt(pace, aimAlong);
+  const off = mine - lineAt(pace, along);
+  if (pace.split === 0) {
+    const keep = Math.max(0, Math.abs(off) - PACE.joinSlope * lead);
+    line += Math.sign(off) * keep;
+  }
+  poseAt(aimAlong, aim);
+  const ax = aim.x - Math.cos(aim.heading) * line;
+  const az = aim.z + Math.sin(aim.heading) * line;
   out.steer = steerToward(car, ax, az);
+
+  // Lined up on the fast line again?
+  if (pace.split > 0) pace.joined = false;
+  else if (
+    !pace.joined &&
+    Math.abs(off) < PACE.joinGap &&
+    Math.abs(wrapAngle(car.heading - lineHeading(pace, along))) < PACE.joinAngle
+  )
+    pace.joined = true;
 
   // Speed.
   if (touching) pace.yieldLeft = PACE.yield;
@@ -245,20 +331,32 @@ export function stepPace(
   // Off the centre line it is always at passing speed, so it never takes a bend or a ramp fast and crooked.
   const slow =
     (ahead && clearOf(chosen) < PACE.ample) || Math.abs(pace.offset) > PACE.onLine || chosen !== 0;
-  // The bend ahead: the centre line's turn over `bendSpan` metres gives its radius, and the car's
-  // own turning circle (CAR.turnRadiusMin + CAR.turnRadiusPerSpeed · speed) has to fit inside it.
-  poseAt(along + PACE.bendFrom, aim);
-  const h0 = aim.heading;
-  poseAt(along + PACE.bendFrom + PACE.bendSpan, aim);
-  const turn = Math.abs(wrapAngle(aim.heading - h0));
-  const bend =
-    turn < 1e-3
-      ? Infinity
-      : Math.max(
-          PACE.bendFloor,
-          ((PACE.bendFit * PACE.bendSpan) / turn - CAR.turnRadiusMin) / CAR.turnRadiusPerSpeed,
-        );
-  const cap = Math.min(pace.cap, bend, follow, slow ? PACE.passSpeed : Infinity);
+  // The bend ahead: the turn of the line it drives over `bendSpan` metres gives its radius, and
+  // the car's own turning circle (CAR.turnRadiusMin + CAR.turnRadiusPerSpeed · speed) has to fit
+  // inside it. The fast line turns less than the centre line, so it corners faster there.
+  // Bends further on count less by what it can shed braking before them.
+  const fit = PACE.bendFit * pace.traits.corner;
+  const decel = 2 * PACE.bendBrake * pace.traits.brake;
+  const reach = PACE.bendReach + PACE.bendSpan;
+  for (let d = 0, i = 0; d <= reach; d += PACE.bendStep, i++)
+    headings[i] = lineHeading(pace, along + PACE.bendFrom + d);
+  const span = PACE.bendSpan / PACE.bendStep;
+  let bend = Infinity;
+  for (let i = 0; i * PACE.bendStep <= PACE.bendReach; i++) {
+    const turn = Math.abs(wrapAngle(headings[i + span]! - headings[i]!));
+    if (turn < 1e-3) continue;
+    const v = Math.max(
+      PACE.bendFloor,
+      ((fit * PACE.bendSpan) / turn - CAR.turnRadiusMin) / CAR.turnRadiusPerSpeed,
+    );
+    bend = Math.min(bend, Math.sqrt(v * v + decel * i * PACE.bendStep));
+  }
+  const lip = pace.joined
+    ? Infinity
+    : Math.sqrt(
+        PACE.passSpeed * PACE.passSpeed + decel * Math.max(0, toLip(along) - PACE.joinBefore),
+      );
+  const cap = Math.min(pace.cap, bend, follow, lip, slow ? PACE.passSpeed : Infinity);
   // Stopped short of something on its line (from rest on a grid slot, say) with the chosen line
   // clear: it edges across onto that line instead of waiting for good.
   const creep =

@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { CAR, type Body, type CarInput } from './car.ts';
 import { steerToward } from './driver.ts';
 import { BOOST_STRIPS, GRID_POSE, JUMP_RAMPS, WORLD, landingStation, surfaceAt } from './layout.ts';
+import { FAST_LINE_REACH } from './lines.ts';
 import { PACE, createPace, leadersFor, paceCap, stepPace } from './pace.ts';
 import { advance, createSim, placeSim, type Sim } from './sim.ts';
 import { lateralOf, nearestOnTrack, poseAt, trackLength } from './track.ts';
+import { TRAITS, traitsFor } from './traits.ts';
 
 const DT = 1 / 60;
 const near = () => ({ index: 0, distance: 0, along: 0 });
@@ -87,11 +89,23 @@ function parked(frac: number, lat: number): Body {
 }
 
 describe("the other car's pace rule", () => {
-  it('laps three times with nothing in the way and stays near the centre line', () => {
+  it('laps on the fast line with nothing in the way, faster than the centre line, on the tarmac', () => {
     const r = drive(simAt(0.5), [], 75);
-    expect(r.laps).toBeGreaterThan(2.9);
+    // The centre line took 21.5 s a lap; the fast line about 20.7 s, after a first lap from
+    // the centre line that joins it at passing speed before the first ramp.
+    expect(r.laps).toBeGreaterThan(3.5);
     expect(r.grass).toBe(0);
-    expect(r.worstLateral).toBeLessThan(3.5);
+    expect(r.worstLateral).toBeLessThan(FAST_LINE_REACH + 0.3);
+  });
+
+  it('gives each AI car its own top speed, cornering and braking, the same every visit', () => {
+    const all = [0, 1, 2, 3].map(traitsFor);
+    expect(traitsFor(2)).toEqual(all[2]);
+    for (const t of all)
+      for (const f of [t.top, t.corner, t.brake]) {
+        expect(Math.abs(f - 1)).toBeLessThanOrEqual(TRAITS.spread);
+      }
+    expect(new Set(all.map((t) => t.top)).size).toBe(4);
   });
 
   it('stays clear of the car on the grid and the camera at the landing', () => {
@@ -186,6 +200,7 @@ describe("the other car's pace rule", () => {
     const n = near();
     let minClear = Infinity;
     let worstOffset = 0;
+    let worstSplit = 0;
     let gapAt10 = 0;
     for (let t = 0; t < 20; t += DT) {
       const v = t < 10 ? 10 : 0;
@@ -201,15 +216,19 @@ describe("the other car's pace rule", () => {
       advance(sim, input, DT);
       minClear = Math.min(minClear, clearOf(sim, leader));
       worstOffset = Math.max(worstOffset, Math.abs(pace.offset));
+      worstSplit = Math.max(worstSplit, pace.split);
       if (Math.abs(t - 10) < DT / 2)
         gapAt10 = leaderAt - nearestOnTrack(sim.state.x, sim.state.z, n).along;
     }
     // Held near the standoff gap at the leader's speed, then stopped behind it, on its line.
+    // At 10 m/s it keeps the standoff plus its time gap.
     expect(gapAt10).toBeGreaterThan(PACE.standoff - 1.5);
-    expect(gapAt10).toBeLessThan(PACE.standoff + 3);
+    expect(gapAt10).toBeLessThan(PACE.standoff + PACE.followTime * 10 + 3);
     expect(sim.state.speed).toBeLessThan(0.5);
     expect(minClear).toBeGreaterThan(3);
     expect(worstOffset).toBe(0);
+    // It stays on the fast line behind it.
+    expect(worstSplit).toBe(0);
   });
 
   it('starts four cars from the grid behind the visitor and the camera, one behind another', () => {
@@ -279,7 +298,8 @@ describe("the other car's pace rule", () => {
       expect(grass).toBe(0);
       // Never two side by side.
       expect(closestAlong).toBeGreaterThan(5);
-      expect(lastPast).toBeLessThan(6);
+      // Each keeps a time gap to the one ahead and reaches the ramp before the grid lined up.
+      expect(lastPast).toBeLessThan(8);
     }
   });
 });

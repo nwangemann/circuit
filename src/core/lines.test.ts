@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { FAST_LINE, FAST_LINE_REACH, fastLineAt } from './lines.ts';
+import { JUMP_ATS } from './layout.ts';
+import { FAST_LINE, FAST_LINE_REACH, LINES, fastLineAt } from './lines.ts';
 import { TRACK, trackLength } from './track.ts';
 
 /** The sharpest bend (heading change per metre over ±w samples) of a line offset from the centre. */
@@ -30,8 +31,21 @@ describe('the fast line', () => {
   });
 
   it('bends less than the centre line at the sharpest corner, and has no kinks', () => {
-    for (const w of [4, 24]) {
-      expect(sharpest((i) => FAST_LINE[i]!, w)).toBeLessThan(0.9 * sharpest(() => 0, w));
+    // At 24 samples it eases less: the stretches held parallel round the jumps take some room.
+    for (const [w, share] of [
+      [4, 0.9],
+      [24, 0.95],
+    ] as const) {
+      expect(sharpest((i) => FAST_LINE[i]!, w)).toBeLessThan(share * sharpest(() => 0, w));
+    }
+  });
+
+  it('runs parallel to the road from before each ramp to past its flight', () => {
+    for (const at of JUMP_ATS) {
+      const lip = at * trackLength;
+      const level = fastLineAt(lip);
+      for (let d = -LINES.jumpBefore; d < 25; d += 1)
+        expect(fastLineAt(lip + d)).toBeCloseTo(level, 4);
     }
   });
 

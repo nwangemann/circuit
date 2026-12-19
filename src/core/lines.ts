@@ -3,8 +3,11 @@
  * cars meet. Each is a lateral offset from the centre line, in metres right of it (negative:
  * left), the same sense as `lateralOf` in `track.ts`. Pure numbers: no three, no DOM.
  */
-import { CAR } from './car.ts';
+import { BOOST, CAR } from './car.ts';
+import { JUMP, airTime } from './jump.ts';
+import { JUMP_ATS } from './layout.ts';
 import { TRACK, TRACK_HALF_WIDTH, trackLength } from './track.ts';
+import { TRAITS } from './traits.ts';
 
 export const LINES = {
   /** The fast line keeps this far inside the tarmac's edge, besides the car's own radius. */
@@ -15,7 +18,19 @@ export const LINES = {
   steps: [24, 12, 6, 3, 1],
   /** Metres from the centre line to the middle of each lane. */
   lane: 3.2,
+  /** Round each jump the line runs parallel to the road, from `jumpBefore` metres before the
+   * ramp's foot (so the car is settled on it at the lip) to `jumpAfter` past where the fastest
+   * car lands, so a car in the air (which cannot steer) flies along the road. */
+  jumpBefore: 25,
+  jumpAfter: 4,
 } as const;
+
+/** The stretches round the jumps, `[from, to]` in metres along the lap, where the line is parallel. */
+const FLIGHTS: readonly (readonly [number, number])[] = JUMP_ATS.map((at) => {
+  const top = CAR.maxSpeed * BOOST.top * (1 + TRAITS.spread);
+  const lip = at * trackLength;
+  return [lip - JUMP.rise - LINES.jumpBefore, lip + top * airTime(top) + LINES.jumpAfter];
+});
 
 /** How far the fast line may go from the centre line, either side. */
 export const FAST_LINE_REACH = TRACK_HALF_WIDTH - CAR.radius - LINES.margin;
@@ -74,10 +89,11 @@ function findFastLine(): Float32Array {
     off[i] = Math.max(-reach, Math.min(reach, o));
     place(i);
   };
-  const smooth = (step: number) => {
+  const smooth = (step: number, held: Uint8Array | null) => {
     const m = Math.floor(n / step);
     for (let k = 0; k < m; k++) {
       const i = k * step;
+      if (held?.[i]) continue;
       const p = ((k - 1 + m) % m) * step;
       const pp = ((k - 2 + m) % m) * step;
       const q = ((k + 1) % m) * step;
@@ -90,23 +106,57 @@ function findFastLine(): Float32Array {
     }
   };
   /** Fills the samples between every `step`-th one by straight interpolation. */
-  const fill = (step: number) => {
+  const fill = (step: number, held: Uint8Array | null) => {
     const m = Math.floor(n / step);
     for (let k = 0; k < m; k++) {
       const a = k * step;
       const b = ((k + 1) % m) * step;
       const span = (k + 1 === m ? n : b) - a;
       for (let j = 1; j < span; j++) {
+        if (held?.[a + j]) continue;
         off[a + j] = off[a]! + ((off[b]! - off[a]!) * j) / span;
         place(a + j);
       }
     }
   };
-  for (const step of LINES.steps) {
-    const passes = LINES.passes * Math.round(Math.sqrt(step));
-    for (let pass = 0; pass < passes; pass++) smooth(step);
-    if (step > 1) fill(step);
+  const find = (held: Uint8Array | null) => {
+    for (const step of LINES.steps) {
+      const passes = LINES.passes * Math.round(Math.sqrt(step));
+      for (let pass = 0; pass < passes; pass++) smooth(step, held);
+      if (step > 1) fill(step, held);
+    }
+  };
+  find(null);
+  // Round each jump: one offset through the flight (the free line's mean there), held while
+  // the line is found again, so it eases onto and off it as evenly as it bends anywhere else.
+  // Flights that overlap make one stretch with one offset.
+  const { cumulative } = TRACK;
+  const held = new Uint8Array(n);
+  for (const [start, end] of FLIGHTS)
+    for (let i = 0; i < n; i++) {
+      let g = cumulative[i]! - start;
+      if (g < -trackLength / 2) g += trackLength;
+      if (g > trackLength / 2) g -= trackLength;
+      if (g >= 0 && g <= end - start) held[i] = 1;
+    }
+  // Each run of held samples, round the lap from a sample that is not held.
+  const first = held.indexOf(0);
+  for (let k = 0; k < n;) {
+    const i = (first + k) % n;
+    if (!held[i]) {
+      k++;
+      continue;
+    }
+    let len = 0;
+    let sum = 0;
+    while (k + len < n && held[(first + k + len) % n]) sum += off[(first + k + len++) % n]!;
+    for (let j = 0; j < len; j++) {
+      off[(first + k + j) % n] = sum / len;
+      place((first + k + j) % n);
+    }
+    k += len;
   }
+  find(held);
   return Float32Array.from(off);
 }
 

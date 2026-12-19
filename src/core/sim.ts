@@ -65,6 +65,8 @@ export interface Sim {
   stripOn: boolean;
   /** Seconds of boost in hand: `BOOST.seconds` on the strip, running down after it. */
   boost: number;
+  /** Times the top speed on tarmac: an AI car's `top` trait (`core/traits.ts`), 1 for the visitor's. */
+  topScale: number;
   /** The AI cars. The car is pushed out of each one that is `on`, each step. */
   others: readonly Readonly<Body>[];
   /** Which of `others` the frame's hardest touch in `bump` was with, or −1 when none. */
@@ -118,6 +120,7 @@ export function createSim(
     strips,
     stripOn: true,
     boost: 0,
+    topScale: 1,
     others: [],
     bumped: -1,
   };
@@ -200,7 +203,16 @@ export function advance(sim: Sim, input: Readonly<CarInput>, frameDt: number): n
     const alongBefore = sim.nearest.along;
     sim.previousY = sim.jump.y;
     if (sim.jump.airborne) stepInAir(sim);
-    else stepCar(sim.state, input, STEP, sim.surface, sim.world, stepContact, tarmacTop(sim.boost));
+    else
+      stepCar(
+        sim.state,
+        input,
+        STEP,
+        sim.surface,
+        sim.world,
+        stepContact,
+        tarmacTop(sim.boost) * sim.topScale,
+      );
     for (let i = 0; i < sim.others.length; i++) {
       const other = sim.others[i]!;
       if (!other.on) continue;

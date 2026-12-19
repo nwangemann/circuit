@@ -15,6 +15,7 @@ import { OVERTURE } from '../core/overture.ts';
 import { AI_LIVERIES } from '../core/livery.ts';
 import { PACE, createPace, leadersFor, type Pace, paceCap, stepPace } from '../core/pace.ts';
 import { advance, createSim, placeSim, type Sim } from '../core/sim.ts';
+import { traitsFor } from '../core/traits.ts';
 import { nearestOnTrack, poseAt } from '../core/track.ts';
 import { otherBonks } from '../state/bonk.ts';
 import { carPose } from '../state/carPose.ts';
@@ -72,7 +73,7 @@ const back = { x: 0, z: 0, heading: 0 };
 /** On its grid slot, at rest, its pace rule as new. */
 function hold(r: Racer): void {
   placeSim(r.sim, r.slot);
-  Object.assign(r.pace, FRESH_PACE);
+  Object.assign(r.pace, FRESH_PACE, { traits: r.pace.traits });
   r.stuck = 0;
 }
 
@@ -183,9 +184,12 @@ function Pack() {
   const field = useMemo<Field>(() => {
     const racers = Array.from({ length: OTHERS_COUNT }, (_, i): Racer => {
       const slot = otherSlot(i, { x: 0, z: 0, heading: 0 });
+      const traits = traitsFor(i);
+      const sim = createSim(WORLD, surfaceAt, slot, JUMP_RAMPS, BOOST_STRIPS);
+      sim.topScale = traits.top;
       return {
-        sim: createSim(WORLD, surfaceAt, slot, JUMP_RAMPS, BOOST_STRIPS),
-        pace: createPace(),
+        sim,
+        pace: createPace(traits),
         input: createCarInput(),
         stuck: 0,
         slot,
