@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { CAR, type Body, type CarInput } from './car.ts';
 import { steerToward } from './driver.ts';
 import { BOOST_STRIPS, GRID_POSE, JUMP_RAMPS, WORLD, landingStation, surfaceAt } from './layout.ts';
-import { PACE, createPace, paceCap, stepPace } from './pace.ts';
-import { advance, createSim, type Sim } from './sim.ts';
+import { PACE, createPace, leadersFor, paceCap, stepPace } from './pace.ts';
+import { advance, createSim, placeSim, type Sim } from './sim.ts';
 import { lateralOf, nearestOnTrack, poseAt, trackLength } from './track.ts';
 
 const DT = 1 / 60;
@@ -172,5 +172,114 @@ describe("the other car's pace rule", () => {
     // The visitor not driving, or slow: free.
     expect(paceCap(visitor + 30, visitor, 20, false)).toBe(Infinity);
     expect(paceCap(visitor + 30, visitor, PACE.drivingAbove, true)).toBe(Infinity);
+  });
+
+  it('follows an AI car ahead at the standoff gap and never moves out round it', () => {
+    // The leader drives the centre line at 10 m/s from 0.25 of the lap, then stops dead.
+    const leader = still(0, 0);
+    let leaderAt = 0.25 * trackLength;
+    const sim = simAt(0.25 - 40 / trackLength);
+    sim.state.speed = 20;
+    const pace = createPace();
+    const input: CarInput = { throttle: 0, steer: 0 };
+    const p = pose();
+    const n = near();
+    let minClear = Infinity;
+    let worstOffset = 0;
+    let gapAt10 = 0;
+    for (let t = 0; t < 20; t += DT) {
+      const v = t < 10 ? 10 : 0;
+      leaderAt += v * DT;
+      poseAt(leaderAt, p);
+      Object.assign(leader, {
+        x: p.x,
+        z: p.z,
+        vx: Math.sin(p.heading) * v,
+        vz: Math.cos(p.heading) * v,
+      });
+      stepPace(pace, sim.state, [], DT, input, [leader]);
+      advance(sim, input, DT);
+      minClear = Math.min(minClear, clearOf(sim, leader));
+      worstOffset = Math.max(worstOffset, Math.abs(pace.offset));
+      if (Math.abs(t - 10) < DT / 2)
+        gapAt10 = leaderAt - nearestOnTrack(sim.state.x, sim.state.z, n).along;
+    }
+    // Held near the standoff gap at the leader's speed, then stopped behind it, on its line.
+    expect(gapAt10).toBeGreaterThan(PACE.standoff - 1.5);
+    expect(gapAt10).toBeLessThan(PACE.standoff + 3);
+    expect(sim.state.speed).toBeLessThan(0.5);
+    expect(minClear).toBeGreaterThan(3);
+    expect(worstOffset).toBe(0);
+  });
+
+  it('starts four cars from the grid behind the visitor and the camera, one behind another', () => {
+    // GR's slots: metres behind the grid and right of the centre line; released 0.3 s apart.
+    const slots = [
+      [26, 1.8],
+      [34, -1.8],
+      [42, 1.8],
+      [50, -1.8],
+    ] as const;
+    const n = near();
+    const g = nearestOnTrack(GRID_POSE.x, GRID_POSE.z, n).along;
+    const alongOf = (b: Body) => nearestOnTrack(b.x, b.z, n).along;
+    for (const aspect of [0.46, 16 / 9]) {
+      const s = landingStation({ aspect });
+      const blockers = [still(GRID_POSE.x, GRID_POSE.z), still(s.position[0], s.position[2], 0.6)];
+      const starts = slots.map(([behind, side]) => {
+        const q = poseAt(g - behind, pose());
+        return {
+          x: q.x - Math.cos(q.heading) * side,
+          z: q.z + Math.sin(q.heading) * side,
+          heading: q.heading,
+        };
+      });
+      const cars = starts.map((q) => ({
+        sim: createSim(WORLD, surfaceAt, q, JUMP_RAMPS, BOOST_STRIPS),
+        pace: createPace(),
+        input: { throttle: 0, steer: 0 } as CarInput,
+      }));
+      const bodies = starts.map((q) => still(q.x, q.z));
+      const scratch: Body[] = [];
+      let minClear = Infinity;
+      let closestAlong = Infinity;
+      let grass = 0;
+      let lastPast = Infinity;
+      for (let t = 0; t < 30; t += DT) {
+        cars.forEach((c, i) => {
+          if (t < i * 0.3) return placeSim(c.sim, starts[i]!);
+          stepPace(c.pace, c.sim.state, blockers, DT, c.input, leadersFor(i, bodies, scratch));
+          advance(c.sim, c.input, DT);
+          const { x, z, heading, speed } = c.sim.state;
+          Object.assign(bodies[i]!, {
+            x,
+            z,
+            vx: Math.sin(heading) * speed,
+            vz: Math.cos(heading) * speed,
+          });
+          if (c.sim.surface === 'grass') grass++;
+          for (const b of blockers) minClear = Math.min(minClear, clearOf(c.sim, b));
+        });
+        for (let i = 0; i < 4; i++)
+          for (let j = i + 1; j < 4; j++) {
+            const a = bodies[i]!;
+            const b = bodies[j]!;
+            minClear = Math.min(minClear, Math.hypot(a.x - b.x, a.z - b.z) - 2 * CAR.radius);
+            let d = Math.abs(alongOf(a) - alongOf(b));
+            d = Math.min(d, trackLength - d);
+            if (t > j * 0.3) closestAlong = Math.min(closestAlong, d);
+          }
+        // The last car is past the visitor's car once it is beyond the grid, short of half a lap.
+        const last = alongOf(bodies[3]!) - g;
+        const wrapped = last < -trackLength / 2 ? last + trackLength : last;
+        if (lastPast === Infinity && wrapped > 2 * CAR.radius && wrapped < trackLength / 2)
+          lastPast = t;
+      }
+      expect(minClear).toBeGreaterThan(0.5);
+      expect(grass).toBe(0);
+      // Never two side by side.
+      expect(closestAlong).toBeGreaterThan(5);
+      expect(lastPast).toBeLessThan(6);
+    }
   });
 });

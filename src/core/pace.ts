@@ -58,6 +58,12 @@ export const PACE = {
   /** Within `behindWithin` metres behind the visitor it holds this, so it does not sit on their tail. */
   behindCap: 22,
   behindWithin: 40,
+  /** Behind another AI car it counts on this much braking (m/s²) to close to `standoff`. */
+  followBrake: 8,
+  /** Held back short of something on its line while its chosen line is clear, it edges across at
+   * this speed (m/s) until it is `creepGap` metres short of it. */
+  creep: 3,
+  creepGap: 4,
 } as const;
 
 export interface Pace {
@@ -89,14 +95,29 @@ function wrapGap(g: number): number {
 }
 
 const LINES = [0, 1, -1] as const;
+const NONE: readonly Body[] = [];
 
-/** One frame of the pace rule: writes the input for the second car. */
+/** Every AI car but the `i`th that is on the circuit: the cars it may follow. */
+export function leadersFor(i: number, bodies: readonly Body[], out: Body[]): Body[] {
+  out.length = 0;
+  bodies.forEach((b, j) => {
+    if (j !== i && b.on) out.push(b);
+  });
+  return out;
+}
+
+/**
+ * One frame of the pace rule: writes the input for an AI car. It passes its `blockers` (the
+ * visitor's car, the low camera); it never passes its `leaders` (the other AI cars): the nearest
+ * one ahead in its look window caps its speed, so it closes to `standoff` behind and holds there.
+ */
 export function stepPace(
   pace: Pace,
   car: Readonly<CarState>,
   blockers: readonly Body[],
   dt: number,
   out: CarInput,
+  leaders: readonly Body[] = NONE,
 ): CarInput {
   nearestOnTrack(car.x, car.z, near);
   const along = near.along;
@@ -111,6 +132,7 @@ export function stepPace(
   let clearR = Infinity;
   let clearL = Infinity;
   let brake = false;
+  let brakeGap = Infinity;
   let touching = false;
   let any = false;
   let ahead = false;
@@ -144,8 +166,12 @@ export function stepPace(
     const crossing = Math.abs(soon - now) > PACE.crossing;
     const lo = Math.min(now, soon) - reach;
     const hi = Math.max(now, soon) + reach;
+    // Nor does it cross the path of one beside it or behind it to reach a line on its far side.
+    const beside = gap < reach;
     const room = (line: number) =>
-      entering || (crossing && line > lo && line < hi)
+      entering ||
+      (crossing && line > lo && line < hi) ||
+      (beside && (mine - now) * (line - now) < 0)
         ? -1
         : Math.min(Math.abs(line - now), Math.abs(line - soon)) - reach;
     clear0 = Math.min(clear0, room(0));
@@ -154,12 +180,31 @@ export function stepPace(
     if (Math.hypot(b.x - car.x, b.z - car.z) < reach) touching = true;
     if (gap > 0 && room(mine) < 0.5) {
       const closing = Math.max(0, car.speed - (b.vx * tx + b.vz * tz));
-      if (gap < (closing * closing) / (2 * PACE.brake) + PACE.standoff) brake = true;
+      if (gap < (closing * closing) / (2 * PACE.brake) + PACE.standoff) {
+        brake = true;
+        brakeGap = Math.min(brakeGap, gap);
+      }
     }
   }
 
+  // The nearest leader ahead on the road sets a speed: its own along the lap, plus what it can
+  // close at `followBrake` down to the standoff gap; inside that gap, less a metre a second a metre.
+  let follow = Infinity;
+  let nearest = window;
+  for (const l of leaders) {
+    if (!l.on) continue;
+    nearestOnTrack(l.x, l.z, near);
+    const gap = wrapGap(near.along - along);
+    if (gap <= 0 || gap >= nearest || Math.abs(lateralOf(l.x, l.z, near)) > PACE.sideReach)
+      continue;
+    nearest = gap;
+    const room = gap - PACE.standoff;
+    const its = Math.max(0, l.vx * tx + l.vz * tz);
+    follow = Math.max(0, room >= 0 ? its + Math.sqrt(2 * PACE.followBrake * room) : its + room);
+  }
+
   // Choose a line: keep the one it has while it has room; else the centre, the right, the left,
-  // in that order, the first with room; else the one with most.
+  // in that order, the first with room.
   const clearOf = (line: number) => (line === 0 ? clear0 : line > 0 ? clearR : clearL);
   let chosen = pace.chosen;
   if (!any) chosen = 0;
@@ -174,7 +219,9 @@ export function stepPace(
         break;
       }
     }
-    if (!found)
+    // None has room: a line that still clears everything is kept (crossing to another could cut
+    // across a faster car coming by); else the one with most.
+    if (!found && clearOf(chosen) < 0)
       for (const s of LINES) if (clearOf(s * PACE.offset) > clearOf(best)) best = s * PACE.offset;
     chosen = best;
   } else if (chosen !== 0 && clear0 >= PACE.ample) chosen = 0;
@@ -211,11 +258,16 @@ export function stepPace(
           PACE.bendFloor,
           ((PACE.bendFit * PACE.bendSpan) / turn - CAR.turnRadiusMin) / CAR.turnRadiusPerSpeed,
         );
-  const cap = Math.min(pace.cap, bend, slow ? PACE.passSpeed : Infinity);
-  if (brake || pace.yieldLeft > 0) out.throttle = car.speed > 0.3 ? -1 : 0;
+  const cap = Math.min(pace.cap, bend, follow, slow ? PACE.passSpeed : Infinity);
+  // Stopped short of something on its line (from rest on a grid slot, say) with the chosen line
+  // clear: it edges across onto that line instead of waiting for good.
+  const creep =
+    brake && pace.yieldLeft <= 0 && clearOf(chosen) >= PACE.room && brakeGap > PACE.creepGap;
+  if (creep) out.throttle = car.speed < PACE.creep ? 1 : car.speed > PACE.creep + 1 ? -1 : 0;
+  else if (brake || pace.yieldLeft > 0) out.throttle = car.speed > 0.3 ? -1 : 0;
   else if (car.speed > cap + 4) out.throttle = -1;
   else if (car.speed > cap + 1) out.throttle = -0.4;
-  else if (car.speed > cap) out.throttle = 0;
+  else if (car.speed >= cap) out.throttle = 0;
   else out.throttle = 1;
   return out;
 }
