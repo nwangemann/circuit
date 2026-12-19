@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.0 — 2026-12-18
 
 - The page carries a Content Security Policy: the browser loads scripts, styles, images and connections only from the site itself, and runs no inline code but the one short script the build names.
 - A shared link shows a preview: the title, a short description and a picture of the circuit at the end of the opening show. Search engines also get the name, title, location, current employer and profile links as structured data, with no email address or phone number.
