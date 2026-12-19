@@ -9,6 +9,7 @@ import { DRIVE } from '../core/route.ts';
 import { poseAt, trackLength } from '../core/track.ts';
 import { cardAt, createTour, stepTour, tourInput } from '../core/tour.ts';
 import { createSession, resetSession, stepSession, type Session } from '../core/session.ts';
+import { createHero, heroOpen, stepHero } from '../core/hero.ts';
 import { squashAt } from '../core/jump.ts';
 import { heightForRender, placeSim, poseForRender, type Sim } from '../core/sim.ts';
 import { DUST, dustSource } from '../core/smoke.ts';
@@ -18,7 +19,7 @@ import { createStick, type Stick } from '../core/steering.ts';
 import { carPose, type CarPose } from '../state/carPose.ts';
 import { setFocus } from '../state/focus.ts';
 import { setResetHandler } from '../state/commands.ts';
-import { setTour, setTourHandler } from '../state/tour.ts';
+import { setTour, setTourHandler, tourState } from '../state/tour.ts';
 import { KNOWN, LAP_ORDER, entryFor } from '../state/known.ts';
 import { lap } from '../state/lap.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
@@ -100,6 +101,7 @@ export function Driver({ stick = NO_STICK }: { stick?: Stick }) {
   // Where this frame's dust starts: a record in the shape the smoke takes a contact in.
   const dust = useMemo(() => createContact(), []);
   const tourRef = useRef(createTour());
+  const heroRef = useRef(createHero());
   // `?tour=<0 to 1>` holds the car at that share of the lap, for shots.
   const held = useRef(-1);
 
@@ -179,7 +181,19 @@ export function Driver({ stick = NO_STICK }: { stick?: Stick }) {
     }
     if (input.throttle !== 0 || input.steer !== 0 || route.space !== 'drive') markMoved();
     setReduced(ctx, prefersReducedMotion());
-    const event = stepSession(session, route, input, dt, ctx);
+    // The first jump of a visit runs at half speed, the lap clock with it. Never in a guided
+    // lap, off Drive, or under reduced motion (the ramp is flat paint then).
+    const hero = heroRef.current;
+    let scaled = dt;
+    if (route.space === 'drive' && !tour.on && !ctx.reduced) {
+      scaled = dt * stepHero(hero, session.sim.jump.airborne, Math.min(dt, MAX_FRAME));
+    } else hero.t = -1;
+    const heroNow = heroOpen(hero);
+    if (heroNow !== tourState().hero) {
+      const ramp = session.sim.ramp;
+      setTour({ hero: heroNow, heroAt: ramp ? ramp.lip / ramp.lapLength : 0 });
+    }
+    const event = stepSession(session, route, input, scaled, ctx);
     writePose(session.sim, input.throttle, carPose);
     // The lap timer runs on the simulation's time while driving; a visit ends the lap in hand.
     if (tour.on) {
@@ -193,7 +207,7 @@ export function Driver({ stick = NO_STICK }: { stick?: Stick }) {
       }
     } else if (route.space === 'drive') {
       const { nearest, state } = session.sim;
-      stepLap(lap, nearest.along, nearest.distance, state.speed, Math.min(dt, MAX_FRAME));
+      stepLap(lap, nearest.along, nearest.distance, state.speed, Math.min(scaled, MAX_FRAME));
     } else if (lap.running) cancelLap(lap);
     if (session.zone !== currentZone()) {
       const opens = routeForBox(session.zone, KNOWN);

@@ -17,7 +17,7 @@ import {
   type StationContext,
 } from '../core/layout.ts';
 import { carPose } from '../state/carPose.ts';
-import { IDLE, SHOTS, idleShot, shotAt, tourCamera } from '../core/tourCams.ts';
+import { IDLE, SHOTS, idleShot, rampCamera, shotAt, tourCamera } from '../core/tourCams.ts';
 import { nearestOther, otherPoses } from '../state/otherCars.ts';
 import { projectIndex } from '../state/known.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
@@ -145,6 +145,11 @@ export function CameraDirector() {
         tourCamera(shot, carPose, aspect, tourPosition, tourTarget);
         followPath(director, tourPosition, tourTarget);
       }
+    }
+    // The first jump of a visit: a low camera beside the ramp has the view while the window is open.
+    if (tourState().hero) {
+      rampCamera(tourState().heroAt, carPose, tourPosition, tourTarget);
+      followPath(director, tourPosition, tourTarget);
     }
     // The idle landing: trackside cameras follow the AI cars; the visitor's car stays put.
     const now = performance.now() / 1000;

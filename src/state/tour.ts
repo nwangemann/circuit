@@ -8,9 +8,12 @@ export interface TourState {
   card: number;
   shot: number;
   idle: boolean;
+  /** The hero window is open (`core/hero.ts`), and the ramp's lip as a share of the lap. */
+  hero: boolean;
+  heroAt: number;
 }
 
-let state: TourState = { on: false, card: -1, shot: 0, idle: false };
+let state: TourState = { on: false, card: -1, shot: 0, idle: false, hero: false, heroAt: 0 };
 const listeners = new Set<() => void>();
 
 export function subscribeTour(onChange: () => void): () => void {
