@@ -1108,12 +1108,12 @@ function contactStation(ctx: StationContext, narrow: boolean): Station {
   const len = Math.hypot(dx, dz);
   const tx = dx / len;
   const tz = dz / len;
-  const back = narrow ? 14 : 9;
-  const eye = TOWER_PARTS.cabin.y + 5;
+  const back = narrow ? 18 : 15;
+  const eye = TOWER_PARTS.cabin.y + 1.5;
   const aim = [(TOWER.x + SIGN.x) / 2, 0, (TOWER.z + SIGN.z) / 2] as const;
   const a = Math.max(ctx.aspect, 0.1);
   const nearW = 2 * HALF_FOV_TAN * back * a;
-  const side = (ctx.inset.right / 2) * nearW;
+  const side = (ctx.inset.right / 2) * nearW + (narrow ? 0 : 5);
   const sx = tz * side;
   const sz = -tx * side;
   const far = Math.hypot(aim[0] - TOWER.x, aim[2] - TOWER.z) + back;

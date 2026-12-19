@@ -22,6 +22,16 @@ export interface TourShot {
   height?: number;
   /** Metres to aim ahead of the car along its heading. */
   lead?: number;
+  /** A shot that cannot be framed in a tall window: the chase view stands in for it there. */
+  chaseOnPhone?: boolean;
+}
+
+/** Windows narrower than this (width ÷ height) count as a phone for the tour's cameras. */
+export const PHONE_ASPECT = 0.7;
+
+/** The kind of camera a shot uses in a window of this shape. */
+export function kindFor(shot: Readonly<TourShot>, aspect: number): TourShot['kind'] {
+  return shot.chaseOnPhone && aspect < PHONE_ASPECT ? 'chase' : shot.kind;
 }
 
 /**
@@ -29,16 +39,25 @@ export interface TourShot {
  * shows, so the car passes between the two; the crane takes the side nearer the field's centre.
  */
 export const SHOTS: readonly TourShot[] = [
-  { from: 0.955, to: 0.06, kind: 'fixed', at: 0.045, side: -4, height: 0.7 },
-  { from: 0.06, to: 0.21, kind: 'fixed', at: 0.13, side: 9, height: 2.2 },
+  { from: 0.955, to: 0.06, kind: 'fixed', at: 0.025, side: -5, height: 0.9, chaseOnPhone: true },
+  { from: 0.06, to: 0.21, kind: 'fixed', at: 0.13, side: 9, height: 2.2, chaseOnPhone: true },
   { from: 0.21, to: 0.31, kind: 'close' },
   { from: 0.31, to: 0.37, kind: 'chase' },
-  { from: 0.37, to: 0.47, kind: 'crane', at: 0.42, side: -14, height: 30 },
+  {
+    from: 0.37,
+    to: 0.47,
+    kind: 'crane',
+    at: 0.37,
+    side: 16,
+    height: 14,
+    lead: 8,
+    chaseOnPhone: true,
+  },
   { from: 0.47, to: 0.56, kind: 'fixed', at: 0.52, side: 10, height: 1.6 },
-  { from: 0.56, to: 0.66, kind: 'fixed', at: 0.6, side: -8, height: 0.9 },
+  { from: 0.56, to: 0.66, kind: 'fixed', at: 0.6, side: -8, height: 0.9, chaseOnPhone: true },
   { from: 0.66, to: 0.78, kind: 'chase' },
-  { from: 0.78, to: 0.86, kind: 'fixed', at: 0.825, side: 7, height: 0.6 },
-  { from: 0.86, to: 0.955, kind: 'fixed', at: 0.9, side: -12, height: 2 },
+  { from: 0.78, to: 0.86, kind: 'fixed', at: 0.825, side: 7, height: 0.6, chaseOnPhone: true },
+  { from: 0.86, to: 0.955, kind: 'fixed', at: 0.9, side: -12, height: 2, chaseOnPhone: true },
 ];
 
 /** The index of the shot whose range holds `along01`. */

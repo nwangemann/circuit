@@ -18,7 +18,15 @@ import {
 } from '../core/layout.ts';
 import { carPose } from '../state/carPose.ts';
 import { lens } from '../state/lens.ts';
-import { IDLE, SHOTS, idleShot, rampCamera, shotAt, tourCamera } from '../core/tourCams.ts';
+import {
+  IDLE,
+  SHOTS,
+  idleShot,
+  kindFor,
+  rampCamera,
+  shotAt,
+  tourCamera,
+} from '../core/tourCams.ts';
 import { nearestOther, otherPoses } from '../state/otherCars.ts';
 import { projectIndex } from '../state/known.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
@@ -141,7 +149,7 @@ export function CameraDirector() {
       const shot = SHOTS[index]!;
       crane = shot.kind === 'crane';
       if (tourState().shot !== index) setTour({ shot: index });
-      if (shot.kind !== 'chase') {
+      if (kindFor(shot, aspect) !== 'chase') {
         for (let i = 0; i < 3; i++) {
           tourPosition[i] = director.position[i]!;
           tourTarget[i] = director.target[i]!;
