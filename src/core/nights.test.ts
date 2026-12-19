@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { DAWN, DAWN_CLOCK, NIGHTS, dawnLevel, evenTint, nightFor } from './nights';
+import {
+  DAWN,
+  DAWN_CLOCK,
+  DAWN_LIFT,
+  NIGHTS,
+  dawnLevel,
+  dawnLift,
+  evenTint,
+  nightFor,
+} from './nights';
 import { PALETTE } from './palette';
 import { AFTERGLOW, SKY_STOPS } from './sky';
 
@@ -31,5 +40,11 @@ describe('nights', () => {
     expect(dawnLevel(-1)).toBe(0);
     expect(dawnLevel(DAWN_CLOCK.rise + DAWN_CLOCK.hold + DAWN_CLOCK.fall + 1)).toBe(0);
     expect(dawnLevel(20)).toBe(1);
+  });
+  it('first light lasts about a minute and lifts the sky light only while it shows', () => {
+    expect(DAWN_CLOCK.rise + DAWN_CLOCK.hold + DAWN_CLOCK.fall).toBeGreaterThanOrEqual(55);
+    expect(dawnLift(0)).toBe(1);
+    expect(dawnLift(1)).toBe(DAWN_LIFT);
+    expect(dawnLift(2)).toBe(DAWN_LIFT);
   });
 });

@@ -4,6 +4,7 @@ import {
   NIGHTS,
   NIGHT_EASE,
   dawnLevel,
+  dawnLift,
   evenTint,
   nightFor,
   type Night,
@@ -26,6 +27,8 @@ export const night = {
   lobes: [new Color(), new Color(), new Color()] as Color[],
   stars: 1,
   tint: new Color(1, 1, 1),
+  /** The sky light's multiplier: above 1 during first light. */
+  lift: 1,
   fog: new Color(),
   background: new Color(),
 };
@@ -111,6 +114,7 @@ export function stepNight(dt: number, time: number): void {
   night.lobes.forEach((c, i) => c.lerp(target.lobes[i]!, k));
   night.stars += (target.stars - night.stars) * k;
   night.tint.lerp(target.tint, k);
+  night.lift += (dawnLift(level) - night.lift) * k;
   night.fog.copy(night.stops[1]!);
   night.background.copy(night.stops[2]!);
 }

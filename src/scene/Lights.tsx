@@ -41,7 +41,7 @@ export function Lights() {
   useShow(() => lightScene(sky.current, flood.current));
   useFrame(({ clock }, delta) => {
     stepNight(delta, clock.elapsedTime);
-    sky.current?.color.copy(night.light);
+    sky.current?.color.copy(night.light).multiplyScalar(night.lift);
     // The lit look tints the whole frame; the flat tier has no such pass, so its floodlight does.
     if (!QUALITY_OF.lit) flood.current?.color.copy(FLOOD).multiply(night.tint);
   });

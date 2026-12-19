@@ -17,7 +17,7 @@ The circuit is always at blue hour, and the career is seven laps (ADR 10). A sin
 
 Seven skies in `src/core/palette.ts` (night 1 to 7: gold, coral, pink, magenta, violet, teal-blue, then the original blue hour) and a dawn palette. `core/nights.ts` holds `nightFor`, which maps a career stop's lap to a night, `NIGHT_EASE` and the dawn's clock. `src/state/night.ts` steps the current night's colours toward the target once a frame; `Sky.tsx` and `Lights.tsx` read them for the sky, the fog, the background, the hemisphere light and the stars. Outside Career the sky stays at night 7, which is the sky the landing's frames were made with.
 
-First light: when every role has been opened and a lap has been driven (`fullyAwake` in `state/works.ts`), the dawn mixes in over its clock, a single shell of the opening volley bursts over the name, and the sky eases back to night 7 after about 50 seconds. Reduced motion keeps the dawn and drops the shell.
+First light: when every role has been opened and a lap has been driven (`fullyAwake` in `state/works.ts`), the dawn mixes in over its clock, a single shell of the opening volley bursts over the name, and the sky eases back to night 7 after about a minute (8 s up, 40 s held, 10 s down). It is meant to be unmistakable from any view, the chase camera included, which shows little sky: the dawn palette is pale, the stars fall to 0.1, the sky's light on the scene rises to 1.6 times (`DAWN_LIFT`), and the whole lit frame takes the dawn's warm tint. Reduced motion keeps the dawn and drops the shell.
 
 ## Consequences
 

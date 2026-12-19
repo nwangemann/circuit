@@ -36,7 +36,7 @@ export const NIGHTS: readonly Night[] = [
   },
 ];
 
-export const DAWN: Night = make('dawn', 0.3);
+export const DAWN: Night = make('dawn', 0.1);
 
 /**
  * Scales a linear colour in place so its luminance is 1: as a multiplier of the whole frame it
@@ -61,7 +61,15 @@ export function nightFor(stopIndex: number, count: number): Night {
   return NIGHTS[i]!;
 }
 
-export const DAWN_CLOCK = { rise: 6, hold: 30, fall: 6 } as const;
+export const DAWN_CLOCK = { rise: 8, hold: 40, fall: 10 } as const;
+
+/** How much brighter the sky's light on the scene is at full first light. */
+export const DAWN_LIFT = 1.6;
+
+/** The sky light's multiplier at dawn `level` (0 to 1): 1 at night, `DAWN_LIFT` at full dawn. */
+export function dawnLift(level: number): number {
+  return 1 + (DAWN_LIFT - 1) * Math.min(1, Math.max(0, level));
+}
 
 const smooth = (x: number) => x * x * (3 - 2 * x);
 
