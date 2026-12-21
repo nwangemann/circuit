@@ -26,6 +26,8 @@ export interface CareerStop {
   start: YearMonth;
   /** `null` while the role is current. */
   end: YearMonth | null;
+  /** Shown with its start date alone: the time between was not one continuous stay. */
+  startOnly?: true;
   /** One line under the role, in plain words. */
   summary: string;
   /** What changed at this stop: the growth step. One short sentence. */
@@ -75,7 +77,7 @@ export interface PinnedRepo {
 
 /** Which small model a project's wagon carries. `generic` is for a repository with no model yet. */
 export type DioramaKind =
-  'raindrop' | 'elemental' | 'solar' | 'stellar' | 'bubble-box' | 'fore' | 'generic';
+  'soundscape' | 'elemental' | 'solar' | 'stellar' | 'bubble-box' | 'fore' | 'generic';
 
 /** A screenshot of a project, shown on its panel. The file is in `public/` (ADR 6). */
 export interface Screenshot {
@@ -94,6 +96,6 @@ export interface Project extends PinnedRepo {
   diorama: DioramaKind;
   /** Up to four tags for the card. */
   tags: readonly string[];
-  /** Up to three screenshots from the project's README, in its order; none if it has none. */
+  /** Up to three screenshots from the project's README, in its order; empty if it shows none. */
   screenshots: readonly Screenshot[];
 }

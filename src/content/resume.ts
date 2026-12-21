@@ -34,21 +34,22 @@ export const PROFILE: Profile = {
 export const CAREER: readonly CareerStop[] = [
   {
     id: 'origins',
-    organisation: 'Utah State University and Dev Mountain',
+    organisation: 'Utah State University and DevMountain',
     role: 'Student',
     location: 'Logan, UT and Phoenix, AZ',
     start: '2012-09',
     end: '2020-04',
+    startOnly: true,
     summary:
       'Associate of Science in Biology and Biochemistry, then a 13-week immersive in full stack web development.',
     growth: 'From science to software: learned to build full stack web applications.',
     highlights: [
-      'Associate of Science, Biology / Biochemistry, Utah State University (2012 – 2015).',
-      'Dev Mountain full stack immersive (January – April 2020): React, Node.js, Express, SQL and PostgreSQL.',
+      'Associate of Science, Biology / Biochemistry, Utah State University.',
+      'DevMountain full stack immersive: React, Node.js, Express, SQL and PostgreSQL.',
     ],
     milestones: [
       { label: 'A.S. Biology', detail: 'Associate of Science from Utah State University.' },
-      { label: 'First full stack app', detail: 'Completed the Dev Mountain 13-week immersive.' },
+      { label: 'First full stack app', detail: 'Completed the DevMountain 13-week immersive.' },
     ],
     skills: ['JavaScript', 'React', 'Node.js', 'Express.js', 'SQL', 'PostgreSQL'],
     structure: 'schoolhouse',
@@ -125,11 +126,11 @@ export const CAREER: readonly CareerStop[] = [
     location: 'Cottonwood Heights, UT',
     start: '2021-10',
     end: '2022-07',
-    summary: 'Built and optimised UI features for a high-traffic e-commerce website.',
+    summary: 'Built and optimized UI features for a high-traffic e-commerce website.',
     growth: 'Learned to work at scale: features measured by revenue and reliability.',
     highlights: [
-      'Built and optimised UI features using React and Next.js.',
-      'Used revenue and analytics data to prioritise feature work.',
+      'Built and optimized UI features using React and Next.js.',
+      'Used revenue and analytics data to prioritize feature work.',
       'Supported platform reliability through on-call rotations.',
     ],
     milestones: [
@@ -185,7 +186,7 @@ export const CAREER: readonly CareerStop[] = [
       'Leads the AI Guild, which governs AI use across the enterprise and advises leadership on safe adoption and risk.',
       'Sets team standards for architecture, code quality and performance, and mentors engineers through code review and collaboration.',
       'Owned the technical outcomes of the Life Storage acquisition integration, with no disruption to core revenue flows.',
-      'Runs technical risk analysis for quarterly objectives and drives modernisation, CI/CD and observability work.',
+      'Runs technical risk analysis for quarterly objectives and drives modernization, CI/CD and observability work.',
     ],
     milestones: [
       { label: 'Team of 8', detail: 'Development Lead for a team of 8 engineers.' },
@@ -292,7 +293,8 @@ export function formatMonth(month: string): string {
   return `${MONTHS[Number(m) - 1] ?? ''} ${year ?? ''}`.trim();
 }
 
-/** `Jan 2024 – Present`, or `Oct 2021 – Jul 2022`. */
-export function formatRange(stop: Pick<CareerStop, 'start' | 'end'>): string {
+/** `Jan 2024 – Present`, `Oct 2021 – Jul 2022`, or `Sep 2012` for a stop shown by its start. */
+export function formatRange(stop: Pick<CareerStop, 'start' | 'end' | 'startOnly'>): string {
+  if (stop.startOnly) return formatMonth(stop.start);
   return `${formatMonth(stop.start)} – ${stop.end ? formatMonth(stop.end) : 'Present'}`;
 }

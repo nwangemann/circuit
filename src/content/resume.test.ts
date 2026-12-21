@@ -60,5 +60,6 @@ describe('dates', () => {
     expect(formatMonth('2024-01')).toBe('Jan 2024');
     expect(formatRange({ start: '2021-10', end: '2022-07' })).toBe('Oct 2021 – Jul 2022');
     expect(formatRange({ start: '2024-01', end: null })).toBe('Jan 2024 – Present');
+    expect(formatRange({ start: '2012-09', end: '2020-04', startOnly: true })).toBe('Sep 2012');
   });
 });

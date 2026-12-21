@@ -2,7 +2,6 @@ import {
   BoxGeometry,
   BufferAttribute,
   BufferGeometry,
-  ConeGeometry,
   CylinderGeometry,
   Euler,
   IcosahedronGeometry,
@@ -92,20 +91,6 @@ export function cyl(
 /** A ring (a torus) of `radius` with a round section of `tube`, lying flat before `rot`. */
 export function ring(radius: number, tube: number, at: V3, color: PaletteKey, rot?: V3): Part {
   const geometry = new TorusGeometry(radius, tube, 5, 14).rotateX(Math.PI / 2);
-  return { geometry, matrix: place(at, rot), color };
-}
-
-/** A cone or, with four sides, a pyramid: `width` across, base centre at `at`. */
-export function cone(
-  width: number,
-  height: number,
-  at: V3,
-  color: PaletteKey,
-  sides = 4,
-  rot?: V3,
-): Part {
-  const geometry = new ConeGeometry(width / 2, height, sides).translate(0, height / 2, 0);
-  if (sides === 4) geometry.rotateY(Math.PI / 4);
   return { geometry, matrix: place(at, rot), color };
 }
 

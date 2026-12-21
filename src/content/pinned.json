@@ -1,11 +1,18 @@
 [
   {
-    "name": "raindrop",
-    "description": "iOS app: tap any point on the globe and follow a raindrop to the sea, river by river. Swift 6, SwiftUI, MapKit.",
-    "url": "https://github.com/nwangemann/raindrop",
-    "homepage": "https://nwangemann.github.io/raindrop/",
-    "language": "Swift",
-    "topics": []
+    "name": "soundscape",
+    "description": "The music theory of your recording: key, tempo, chords with Roman numerals, cadences and sections, analysed in the browser",
+    "url": "https://github.com/nwangemann/soundscape",
+    "homepage": "https://nwangemann.github.io/soundscape/",
+    "language": "TypeScript",
+    "topics": [
+      "chord-recognition",
+      "music-information-retrieval",
+      "music-theory",
+      "react",
+      "typescript",
+      "web-audio"
+    ]
   },
   {
     "name": "elemental",

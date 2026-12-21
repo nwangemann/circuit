@@ -5,7 +5,7 @@
 
 ## Context
 
-A bay's small model says what a project is about, but not what it looks like. Five of the six pinned projects have screenshots in their own READMEs. Showing them on the project's panel helps a reader decide whether to follow the link. The site makes no calls to other services while someone is viewing it (ADR 6) and downloads no models, textures or fonts at start-up (ADR 3); both should stay true. The sibling project trail made the same decision first (its ADR 6); this is that decision, as it applies here.
+A bay's small model says what a project is about, but not what it looks like. Five of the six projects shown have screenshots in their own READMEs. Showing them on the project's panel helps a reader decide whether to follow the link. The site makes no calls to other services while someone is viewing it (ADR 6) and downloads no models, textures or fonts at start-up (ADR 3); both should stay true. The sibling project trail made the same decision first (its ADR 6); this is that decision, as it applies here.
 
 ## Decision
 
@@ -17,7 +17,7 @@ A bay's small model says what a project is about, but not what it looks like. Fi
 ## Consequences
 
 - Home, career, contact, the projects overview and the plain resume load no screenshot. A browser test fails if one is requested there.
-- Opening a project's panel loads at most that project's three pictures: between 160 and 420 kB, about 1.3 MB for all five projects together. Unit tests hold each file under 200 kB and the set under 1.5 MB, and check that the sizes in the content are the files' own.
+- Opening a project's panel loads at most that project's three pictures: between 124 and 327 kB, about 1.0 MB for all five projects together. Unit tests hold each file under 200 kB and the set under 1.5 MB, and check that the sizes in the content are the files' own.
 - The pictures go stale when a project's README changes. Refreshing is a manual step: refresh them in trail, then copy `src/content` and `public/screenshots` from trail again. `npm run content:diff` compares both folders.
 - "The page makes no requests after it loads" now has one exception, stated wherever the claim is made: a project's own screenshots, from this site, when its panel is open.
-- The screenshots show the author's own applications. Where an application shows third-party material (map imagery, NASA data), the screenshot shows it too; `THIRD_PARTY_NOTICES.md` points to each project's own notices.
+- The screenshots show the author's own applications. Where an application shows third-party material (NASA data, a sample recording), the screenshot shows it too; `THIRD_PARTY_NOTICES.md` points to each project's own notices.

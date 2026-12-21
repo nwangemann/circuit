@@ -103,7 +103,7 @@ three.js is the largest part, then React and React Three Fiber; `npm run size:ch
 
 ### Pictures
 
-The scene itself downloads none. A project's panel loads that project's screenshots when it opens, and only then (ADR 8): between 160 and 420 kB for a project's three pictures (bubble-box 172, stellar 164, solar 252, fore 327, raindrop 418; elemental has none), 1.3 MB for all five together. Each file is under 200 kB. They are not part of the JavaScript sizes above.
+The scene itself downloads none. A project's panel loads that project's screenshots when it opens, and only then (ADR 8): between 124 and 327 kB for a project's one to three pictures (soundscape 124, bubble-box 172, stellar 164, solar 252, fore 327; elemental has none), 1.0 MB for all five together. Each file is under 200 kB. They are not part of the JavaScript sizes above.
 
 ## What keeps it cheap
 

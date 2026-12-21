@@ -1,10 +1,12 @@
 import { useSyncExternalStore } from 'react';
+import type { CareerStop } from '../content/types.ts';
 import { LAP_ORDER } from '../state/known.ts';
 import { subscribeTour, tourState } from '../state/tour.ts';
 
-function years(start: string, end: string | null): string {
-  const from = start.slice(0, 4);
-  const to = end ? end.slice(0, 4) : 'present';
+function years(stop: CareerStop): string {
+  const from = stop.start.slice(0, 4);
+  if (stop.startOnly) return from;
+  const to = stop.end ? stop.end.slice(0, 4) : 'present';
   return from === to ? from : `${from} to ${to}`;
 }
 
@@ -23,7 +25,7 @@ export function TourCard() {
       </p>
       <p className="focus-card-title">{stop.role}</p>
       <p className="focus-card-text">
-        {stop.organisation}, {years(stop.start, stop.end)}
+        {stop.organisation}, {years(stop)}
       </p>
       <p className="focus-card-text">{stop.growth}</p>
     </section>

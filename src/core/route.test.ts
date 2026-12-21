@@ -13,7 +13,7 @@ import {
 
 const known: Known = {
   stops: ['origins', 'hovrtek', 'lead'],
-  projects: ['solar', 'fore', 'Raindrop'],
+  projects: ['solar', 'fore', 'Soundscape'],
 };
 
 describe('parseRoute', () => {
@@ -31,9 +31,9 @@ describe('parseRoute', () => {
 
   it('ignores case and a trailing slash, and returns the canonical id', () => {
     expect(parseRoute('#/Career/HOVRTEK/', known)).toEqual({ space: 'career', stop: 'hovrtek' });
-    expect(parseRoute('#projects/raindrop', known)).toEqual({
+    expect(parseRoute('#projects/soundscape', known)).toEqual({
       space: 'projects',
-      project: 'Raindrop',
+      project: 'Soundscape',
     });
   });
 
@@ -89,7 +89,7 @@ describe('moving around', () => {
   });
 
   it('goes round the project circle and wraps', () => {
-    const last: Route = { space: 'projects', project: 'Raindrop' };
+    const last: Route = { space: 'projects', project: 'Soundscape' };
     expect(stepRoute(last, 1, known)).toEqual({ space: 'projects', project: 'solar' });
     expect(stepRoute({ space: 'projects', project: 'solar' }, -1, known)).toEqual(last);
     expect(stepRoute({ space: 'projects', project: null }, 1, known)).toEqual({

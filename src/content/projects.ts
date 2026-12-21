@@ -7,9 +7,10 @@ export const MAX_SCREENSHOTS = 3;
 /** The gallery always has this many places, one per wagon. */
 export const PROJECT_SLOTS = 6;
 
-/** A phone screenshot as `scripts/copy-screenshots.mjs` writes it, and a desktop one. */
+/** Screenshots as `scripts/copy-screenshots.mjs` writes them: a phone's, a tall page's and a desktop's. */
 const PHONE = { width: 460, height: 1000 } as const;
 const PHONE_WIDE = { width: 462, height: 1000 } as const;
+const PAGE = { width: 640, height: 1000 } as const;
 const DESKTOP = { width: 1280, height: 800 } as const;
 const DESKTOP_TALL = { width: 1280, height: 860 } as const;
 
@@ -38,19 +39,17 @@ const EXTRAS: Readonly<
     }
   >
 > = {
-  raindrop: {
-    title: 'Raindrop',
-    diorama: 'raindrop',
-    tags: ['Swift 6', 'SwiftUI', 'MapKit', 'iOS'],
+  soundscape: {
+    title: 'soundscape',
+    diorama: 'soundscape',
+    tags: ['TypeScript', 'React', 'Web Audio', 'Music theory'],
     screenshots: [
-      shot('raindrop', 'globe', PHONE, 'The Earth at night with the hint to tap anywhere'),
       shot(
-        'raindrop',
-        'landing',
-        PHONE,
-        'The drop has landed in Denver; the card shows the first stage',
+        'soundscape',
+        'analysis',
+        PAGE,
+        'soundscape showing the key, tempo, chord timeline, melody and explanations for a guitar recording, over its glowing waveform background',
       ),
-      shot('raindrop', 'river-stage', PHONE, 'The South Platte River highlighted on the map'),
     ],
   },
   elemental: {
@@ -175,5 +174,5 @@ export function toProjects(repos: readonly PinnedRepo[]): Project[] {
   });
 }
 
-/** The pinned projects, in the order they are pinned on the profile. */
+/** The six projects, in the order of `pinned.json`. */
 export const PROJECTS: readonly Project[] = toProjects(pinned);
