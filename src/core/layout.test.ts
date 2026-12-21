@@ -7,6 +7,7 @@ import {
   monogramSlats,
   monogramWidth,
 } from './anamorph.ts';
+import { BAY_BOARD_AT } from './bay.ts';
 import { CAR, wrapAngle, type CarInput } from './car.ts';
 import { followTrack } from './driver.ts';
 import { JUMP } from './jump.ts';
@@ -18,6 +19,7 @@ import { GLYPH_ROWS, signHeight, signWidth } from './glyphs.ts';
 import { advance, createSim } from './sim.ts';
 import {
   BAY_COUNT,
+  bayPlacement,
   BOUNDS,
   COLLIDERS,
   GARAGE,
@@ -410,6 +412,29 @@ describe('camera stations', () => {
         }
       }
     });
+  });
+
+  it("shows every bay's name board in the projects overview, at every window", () => {
+    for (const [w, h] of WINDOWS) {
+      const c = ctxFor(w, h);
+      const s = stationFor({ space: 'projects', project: null }, c);
+      for (let i = 0; i < BAY_COUNT; i++) {
+        const { position, rotationY } = bayPlacement(i);
+        const [, y, out] = BAY_BOARD_AT;
+        // The lettering of the longest title is under 4 m wide.
+        for (const side of [-2, 2]) {
+          const p: Vec3 = [
+            position[0] + side * Math.cos(rotationY) + out * Math.sin(rotationY),
+            y,
+            position[2] - side * Math.sin(rotationY) + out * Math.cos(rotationY),
+          ];
+          const v = projectPoint(s.position, s.target, STATION_FOV_DEG, c.aspect, p);
+          expect(v.ahead && Math.abs(v.x) < 1 && Math.abs(v.y) < 1, `bay ${i}, ${w} × ${h}`).toBe(
+            true,
+          );
+        }
+      }
+    }
   });
 
   it('stands the contact view above the cabin, further from the name sign than the tower', () => {

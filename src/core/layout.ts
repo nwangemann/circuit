@@ -1207,12 +1207,12 @@ export function stationFor(route: Route, ctx: StationContext): Station {
       return frame(
         {
           centre: [PADDOCK.x, 2, PADDOCK.z],
-          width: narrow ? 30 : 46,
+          width: narrow ? 42 : 46,
           height: 12,
           toward: [1, 0],
           eye: 16,
           min: 26,
-          max: 75,
+          max: 84,
           inset: ctx.inset,
         },
         ctx.aspect,
