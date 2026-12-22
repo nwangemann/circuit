@@ -163,6 +163,30 @@ async function settledPoints(page: Page): Promise<number> {
   return last;
 }
 
+/**
+ * The points drawn per frame once they hold at `want` for two readings half a second apart, or
+ * the last reading if they never do. With motion allowed the count is not steady at once: first
+ * light's one shell (`FirstLight` in `scene/Fireworks.tsx`) is a points mesh too, mounted for a
+ * few seconds from the first frame of the visit, and it is not the show's.
+ */
+async function pointsReach(page: Page, want: number): Promise<number> {
+  await expect(page.locator('output.perf')).toHaveAttribute('data-frames', /[1-9]/);
+  let last = -1;
+  let held = 0;
+  await expect
+    .poll(
+      async () => {
+        last = await page.evaluate(() => (window as never as { pointsLast: number }).pointsLast);
+        held = last === want ? held + 1 : 0;
+        return held >= 2;
+      },
+      { intervals: [500], timeout: 20_000 },
+    )
+    .toBe(true)
+    .catch(() => undefined);
+  return last;
+}
+
 /** The swarm's drones and the volley's sparks on the low tier: the show's two meshes. */
 const SHOW_POINTS =
   signCubes(signLines(PROFILE.name)).length / 3 + buildVolley(sparksFor(TIERS.low.sparks)).points;
@@ -188,16 +212,16 @@ test.describe('the show leaves nothing behind', () => {
     expect(await resting(page, '/?perf&show=7.5')).toBe(base);
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.goto('/?perf&show=7.5');
-    expect(await settledPoints(page)).toBe(base + SHOW_POINTS);
+    expect(await pointsReach(page, base + SHOW_POINTS)).toBe(base + SHOW_POINTS);
     await page.goto('/?perf&show=3');
-    expect(await settledPoints(page)).toBe(base + SHOW_POINTS);
+    expect(await pointsReach(page, base + SHOW_POINTS)).toBe(base + SHOW_POINTS);
 
     // A deep link plays no show either.
     const career = await resting(page, '/?perf#/career');
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.goto('about:blank');
     await page.goto('/?perf#/career');
-    expect(await settledPoints(page)).toBe(career);
+    expect(await pointsReach(page, career)).toBe(career);
 
     // A skip during the swarm ends with the card in place and both meshes gone.
     await page.goto('about:blank');
@@ -207,7 +231,7 @@ test.describe('the show leaves nothing behind', () => {
     await page.keyboard.press('Shift');
     await expect(page.locator('html')).not.toHaveAttribute('data-show-playing', '');
     await expect(page.getByRole('region', { name: 'Introduction' })).toBeVisible();
-    expect(await settledPoints(page)).toBe(base);
+    expect(await pointsReach(page, base)).toBe(base);
   });
 
   test('the card stays readable while the volley bursts behind it', async ({ page }) => {
