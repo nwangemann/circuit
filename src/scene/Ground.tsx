@@ -320,10 +320,11 @@ function makeEdgeLight() {
 function stepEdgeLight(material: ShaderMaterial, mesh: Mesh | null, rate: number, dt: number) {
   const uniform = material.uniforms.uLight!.value as number[];
   const on = hasMoved() && !clock.playing;
-  const step = dt / ROAD.light.fadeIn;
+  const reduced = prefersReducedMotion();
+  const step = reduced ? 1 : dt / ROAD.light.fadeIn;
   const level = Math.min(1, Math.max(0, uniform[2]! / ROAD.light.strength + (on ? step : -step)));
   uniform[2] = ROAD.light.strength * level;
-  if (!prefersReducedMotion()) uniform[0] = (uniform[0]! + dt * rate) % 1;
+  if (!reduced) uniform[0] = (uniform[0]! + dt * rate) % 1;
   if (mesh) mesh.visible = level > 0;
 }
 

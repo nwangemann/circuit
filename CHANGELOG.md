@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- With reduced motion the scene now holds still from the start: the sky no longer fades through first light, which changed the whole picture for the first minute, and the light along the road's edges no longer fades in.
+
 ## 0.7.0 — 2026-12-22
 
 - The car turns in more quickly: the wheel answers the keys or the stick sooner, and the turning circle at speed is a little tighter.

@@ -84,7 +84,9 @@ export function stepNight(dt: number, time: number): void {
   clock = time;
   aim(targetNight());
   if (first.at < 0) first.at = time;
-  const level = first.at < 0 ? 0 : dawnLevel(time - first.at);
+  // Under reduced motion there is no first light: a sky that fades for seconds is motion too.
+  const reduced = prefersReducedMotion();
+  const level = reduced ? 0 : dawnLevel(time - first.at);
   if (level > 0) {
     DAWN.stops.forEach((k, i) => target.stops[i]!.lerp(mixed.stops[i]!.set(PALETTE[k]), level));
     target.light.lerp(mixed.light.set(PALETTE[DAWN.light]), level);
@@ -93,7 +95,7 @@ export function stepNight(dt: number, time: number): void {
     target.tint.lerp(mixed.tint.set(PALETTE[DAWN.tint]), level);
   }
   evenOut(target.tint);
-  const k = started && !prefersReducedMotion() ? 1 - Math.exp((-dt * 3) / NIGHT_EASE) : 1;
+  const k = started && !reduced ? 1 - Math.exp((-dt * 3) / NIGHT_EASE) : 1;
   started = true;
   night.stops.forEach((c, i) => c.lerp(target.stops[i]!, k));
   night.light.lerp(target.light, k);
