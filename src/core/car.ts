@@ -74,6 +74,24 @@ export function boostLevel(boostLeft: number): number {
   return Math.max(0, Math.min(1, boostLeft / BOOST.fade));
 }
 
+/** How a car answers the wheel: its turning circle and how fast the wheel follows the input. */
+export interface Steering {
+  turnRadiusMin: number;
+  turnRadiusPerSpeed: number;
+  steerRate: number;
+}
+
+/**
+ * The visitor's own steering: the wheel follows the hand a third faster and the circle at speed
+ * is a tenth tighter than `CAR`'s. The AI cars and the guided lap keep `CAR`'s, which their line
+ * and pace are tuned to (`core/pace.ts`).
+ */
+export const VISITOR_STEERING: Readonly<Steering> = {
+  turnRadiusMin: CAR.turnRadiusMin,
+  turnRadiusPerSpeed: 0.54,
+  steerRate: 8,
+};
+
 export interface CarState {
   x: number;
   z: number;
@@ -262,6 +280,7 @@ export function stepCar(
   world: World,
   contact?: Contact,
   tarmacLimit: number = CAR.maxSpeed,
+  steering: Readonly<Steering> = CAR,
 ): void {
   if (contact) {
     contact.touching = false;
@@ -269,7 +288,7 @@ export function stepCar(
     contact.scrape = 0;
   }
   // 1. The wheel follows the input.
-  state.steer += (input.steer - state.steer) * Math.min(1, CAR.steerRate * dt);
+  state.steer += (input.steer - state.steer) * Math.min(1, steering.steerRate * dt);
 
   // 2. Throttle, brake, reverse or coast.
   const throttle = input.throttle;
@@ -289,7 +308,7 @@ export function stepCar(
   if (state.speed < -CAR.reverseSpeed) state.speed = -CAR.reverseSpeed;
 
   // 4. Turn on a circle that widens with speed. Signed speed makes reversing steer the natural way.
-  const turnRadius = CAR.turnRadiusMin + CAR.turnRadiusPerSpeed * Math.abs(state.speed);
+  const turnRadius = steering.turnRadiusMin + steering.turnRadiusPerSpeed * Math.abs(state.speed);
   state.heading = wrapAngle(state.heading - state.steer * (state.speed / turnRadius) * dt);
 
   // 5. Move.

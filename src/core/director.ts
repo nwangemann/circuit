@@ -11,8 +11,8 @@ import { createRig, snapRig, stepRig, type Rig } from './rig.ts';
  * each frame.
  */
 export const DIRECTOR = {
-  /** How fast the blend between chase and station moves, 1/s. About a second end to end. */
-  blendLambda: 3.5,
+  /** How fast the blend between chase and station moves, 1/s. About a second and a half end to end. */
+  blendLambda: 2.7,
   /** A swing half way round the car takes this many times longer again than no swing. */
   slowForTurn: 1.5,
   /** Stations further from the car than this (meters) slow the swing more, up to the factor. */

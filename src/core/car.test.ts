@@ -5,12 +5,14 @@ import {
   bumpCar,
   createContact,
   onStrip,
+  VISITOR_STEERING,
   stepCar,
   tarmacTop,
   wrapAngle,
   type Body,
   type CarInput,
   type CarState,
+  type Steering,
   type Strip,
   type World,
 } from './car.ts';
@@ -48,10 +50,10 @@ function run(
 }
 
 /** The radius of the circle the car turns at a speed with the wheel hard over, from the turn rate. */
-function turningRadius(speed: number): number {
+function turningRadius(speed: number, steering?: Steering): number {
   const s = car({ speed, steer: 1 });
   const before = s.heading;
-  stepCar(s, { throttle: 0, steer: 1 }, 1e-4, 'tarmac', OPEN);
+  stepCar(s, { throttle: 0, steer: 1 }, 1e-4, 'tarmac', OPEN, undefined, undefined, steering);
   return (s.speed * 1e-4) / Math.abs(wrapAngle(s.heading - before));
 }
 
@@ -134,6 +136,11 @@ describe('steering', () => {
   it('turns a 4.5 m circle when crawling and a wide one flat out', () => {
     expect(turningRadius(0.5)).toBeCloseTo(4.8, 1);
     expect(turningRadius(26)).toBeCloseTo(20.1, 1);
+  });
+
+  it("turns a tighter circle flat out under the visitor's hands, and the same one crawling", () => {
+    expect(turningRadius(0.5, VISITOR_STEERING)).toBeCloseTo(4.8, 1);
+    expect(turningRadius(26, VISITOR_STEERING)).toBeCloseTo(18.5, 1);
   });
 });
 

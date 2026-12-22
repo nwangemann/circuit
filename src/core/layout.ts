@@ -1403,10 +1403,10 @@ export function landingLean(
  */
 export const LEAVE = {
   drive: { seconds: 1.2, arc: 0 },
-  career: { seconds: 2.6, arc: 6, side: 4 },
-  projects: { seconds: 2.6, arc: 10 },
-  contact: { seconds: 3.0, arc: 22 },
-  back: 2.0,
+  career: { seconds: 3.2, arc: 6, side: 4 },
+  projects: { seconds: 3.2, arc: 10 },
+  contact: { seconds: 3.6, arc: 24 },
+  back: 2.4,
   driveArc: 18,
   roll: 10,
 } as const;

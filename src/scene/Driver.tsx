@@ -11,9 +11,9 @@ import { cardAt, createTour, stepTour, tourInput } from '../core/tour.ts';
 import { createSession, resetSession, stepSession, type Session } from '../core/session.ts';
 import { createHero, heroOpen, stepHero } from '../core/hero.ts';
 import { squashAt } from '../core/jump.ts';
-import { heightForRender, placeSim, poseForRender, type Sim } from '../core/sim.ts';
+import { heightForRender, placeSim, poseForRender, setSteering, type Sim } from '../core/sim.ts';
 import { DUST, dustSource } from '../core/smoke.ts';
-import { boostLevel, createContact } from '../core/car.ts';
+import { boostLevel, CAR, createContact, VISITOR_STEERING } from '../core/car.ts';
 import { PALETTE } from '../core/palette.ts';
 import { createStick, type Stick } from '../core/steering.ts';
 import { carPose, type CarPose } from '../state/carPose.ts';
@@ -174,6 +174,8 @@ export function Driver({ stick = NO_STICK }: { stick?: Stick }) {
       const ramp = session.sim.ramp;
       setTour({ hero: heroNow, heroAt: ramp ? ramp.lip / ramp.lapLength : 0 });
     }
+    // The visitor's hands get the quicker steering; the guided lap and a visit keep the car's own.
+    setSteering(session.sim, route.space === 'drive' && !tour.on ? VISITOR_STEERING : CAR);
     const event = stepSession(session, route, input, scaled, ctx);
     writePose(session.sim, input.throttle, carPose);
     // The lap timer runs on the simulation's time while driving; a visit ends the lap in hand.

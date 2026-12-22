@@ -11,6 +11,7 @@ import {
   type CarInput,
   type CarState,
   type Contact,
+  type Steering,
   type Strip,
   type Surface,
   type World,
@@ -67,6 +68,8 @@ export interface Sim {
   boost: number;
   /** Times the top speed on tarmac: an AI car's `top` trait (`core/traits.ts`), 1 for the visitor's. */
   topScale: number;
+  /** How the car answers the wheel: `CAR`'s, or `VISITOR_STEERING` under the visitor's hands. */
+  steering: Readonly<Steering>;
   /** The AI cars. The car is pushed out of each one that is `on`, each step. */
   others: readonly Readonly<Body>[];
   /** Which of `others` the frame's hardest touch in `bump` was with, or −1 when none. */
@@ -121,12 +124,18 @@ export function createSim(
     stripOn: true,
     boost: 0,
     topScale: 1,
+    steering: CAR,
     others: [],
     bumped: -1,
   };
 }
 
 /** Puts the car at `pose`, at rest, with nothing left over from before. */
+/** Sets how the car answers the wheel from the next step on. */
+export function setSteering(sim: Sim, steering: Readonly<Steering>): void {
+  sim.steering = steering;
+}
+
 export function placeSim(sim: Sim, pose: Readonly<Pose>): void {
   sim.state.x = pose.x;
   sim.state.z = pose.z;
@@ -212,6 +221,7 @@ export function advance(sim: Sim, input: Readonly<CarInput>, frameDt: number): n
         sim.world,
         stepContact,
         tarmacTop(sim.boost) * sim.topScale,
+        sim.steering,
       );
     for (let i = 0; i < sim.others.length; i++) {
       const other = sim.others[i]!;

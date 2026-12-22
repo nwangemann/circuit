@@ -64,6 +64,7 @@ import {
   BOOST_STRIPS,
   JUMP_PLACES,
   JUMP_RAMPS,
+  ARRIVE,
   LEAVE,
   arrivalDelay,
   rollStart,
@@ -638,9 +639,10 @@ describe('leaving and returning', () => {
 
 describe('arrivalDelay', () => {
   it('counts the time already passed, and waits for nothing once it is over', () => {
-    expect(arrivalDelay('landing', 'contact', 1)).toBeCloseTo(1.5);
-    expect(arrivalDelay('landing', 'contact', 2.5)).toBeNull();
-    expect(arrivalDelay('career', 'landing', 3)).toBeNull();
+    const wait = LEAVE.contact.seconds - ARRIVE.panel;
+    expect(arrivalDelay('landing', 'contact', 1)).toBeCloseTo(wait - 1);
+    expect(arrivalDelay('landing', 'contact', wait)).toBeNull();
+    expect(arrivalDelay('career', 'landing', LEAVE.back)).toBeNull();
   });
 
   it('waits for nothing without a crossing, or for Drive', () => {

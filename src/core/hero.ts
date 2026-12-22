@@ -4,7 +4,7 @@
  * speed; the view is taken by a low camera beside the ramp all that time (which the scene does).
  * Pure numbers: `stepHero` returns the factor to multiply the frame's time by.
  */
-export const HERO = { scale: 0.35, seconds: 2.5, ease: 0.1, hold: 1 } as const;
+export const HERO = { scale: 0.4, seconds: 2.5, ease: 0.1, hold: 0.9 } as const;
 
 export interface Hero {
   /** Whether the moment has already happened this visit. */

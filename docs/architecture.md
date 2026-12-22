@@ -20,7 +20,7 @@ There are two modes, and the address decides which (ADR 4).
 
 **Drive (`#/drive`).**
 
-1. Keys or the touch stick set a throttle and a steering value, each from −1 to 1.
+1. Keys or the touch stick set a throttle and a steering value, each from −1 to 1. Under the visitor's hands the car steers on `VISITOR_STEERING` (`core/car.ts`): the wheel follows the input a third faster and the turning circle at speed is a tenth tighter than the AI cars', whose line and pace are tuned to `CAR`'s own numbers. The guided lap and a parked visit use `CAR`'s.
 2. Each frame, the simulation advances in fixed steps of 1/120 s (`core/sim.ts`, `core/car.ts`) and writes the car's pose, interpolated between the last two steps.
 3. The camera director follows that pose with the chase camera. Until the first input it rests at the first view of the garage instead, then swings round the car to the chase position. Nothing else moves the car or the view.
 4. When the car stops in a place's area, or the visitor presses the button that names the place (or `Enter` or `Space` with focus on the page), the address changes to that place. A move the car makes replaces the current history entry; a move from a control adds one.

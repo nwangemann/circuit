@@ -73,7 +73,7 @@ There are two modes, and the address decides which.
 
 **The idle view.** After 25 s on the landing with no input, once the show is over and with at least one other car on the circuit, the camera leaves the grid for the cars: a trackside shot with an other car in frame, changing every 6 s. Any key, pointer move, press or scroll brings the landing view back. It is off under reduced motion.
 
-**The jump's replay.** The first time in a visit the visitor's car leaves the ramp, the world runs at about a third of its speed for the whole flight and a low camera beside the ramp takes the view; it holds for a second after the landing while the world eases back to full speed, then the chase camera returns. It happens once a visit and not under reduced motion.
+**The jump's replay.** The first time in a visit the visitor's car leaves the ramp, the world runs at two fifths of its speed for the whole flight and a low camera beside the ramp takes the view; it holds for just under a second after the landing while the world eases back to full speed, then the chase camera returns. It happens once a visit and not under reduced motion.
 
 **Visiting (any other link).** The car is parked at that place, the camera moves in close, and a panel shows the content. The car takes no steering.
 
@@ -140,7 +140,7 @@ Career stops at both ends (lap 1, the first role, and lap 7, the current one); t
 - **Visiting:** a fixed **station** for the route (`stationFor` in `layout.ts`), which frames a subject of a set width and height in the part of the window the panel leaves free, so a phone and a wide monitor see the same things. Stepping from one stop or project to the next glides.
 - **The Showcase Lap's shots:** ten shots along the lap, each a fixed camera by a work, a crane over it, a low camera close beside the car or the chase view, in the order the lap meets them, with a cut between each. On a portrait phone several fixed shots become the chase view, so the car stays big enough to read. The last shot is the chase view, and the lap ends on it.
 - **Contact:** the camera stands behind the tower, level with the cabin, so the cabin's glow and the name on the hill are both in frame; the swing in from the landing clears the tower.
-- **Between the two** the camera swings round the car (`core/director.ts`): about a second when both views are on the same side of it, up to about three when it has to come all the way round. With `prefers-reduced-motion` it cuts, the chase camera follows stiffly with no lag, and idle motion is stilled.
+- **Between the two** the camera swings round the car (`core/director.ts`): about a second and a half when both views are on the same side of it, up to about four when it has to come all the way round. From the landing the camera flies to a place in a little over three seconds, and back in about two and a half. With `prefers-reduced-motion` it cuts, the chase camera follows stiffly with no lag, and idle motion is stilled.
 
 | Route                         | Stands                                                                                                              | Subject                                                         |
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |

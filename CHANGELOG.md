@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The car turns in more quickly: the wheel answers the keys or the stick sooner, and the turning circle at speed is a little tighter.
+- The camera takes more time over its moves into and out of Career, Projects and Contact, from the landing and from driving.
+- The slow-motion view of the first jump is a little shorter.
 - The page paints sooner, the scene arrives sooner, and it arrives without stutter. The stylesheet is part of the page, so the resume shows as soon as the HTML arrives; the scene's code is asked for at once; the scene's first frame waits until its shaders and its lit look are ready, so the page no longer stops while the scene fades in and the show starts. On a slow connection the resume paints in about a quarter of a second (from 0.41) and the scene draws in 2.4 s (from 2.65); on a fast one in 0.54 s (from 0.73); a second visit in about 0.6 s (from 0.86).
 - The scene no longer takes the page from someone reading it. If you have scrolled the resume, selected text, pressed a key or moved focus while the scene loads, the resume stays and a small "The 3D view is ready" sign offers an Open button. Otherwise the sign says the 3D view is opening and its lamps go out together before the resume and the scene cross-fade; the page no longer passes through a bare background, and with reduced motion the change is a short fade, not a cut.
 - The page opens on a poster: the name over the circuit drawn in outline, exactly as the 3D view first shows it, so the scene arrives as the same picture coming to light. The resume follows below it, set as a page (dates in their own column, the three facts as tiles), and still prints as plain black on white. On a phone the print link no longer pushes the page down when it appears.
