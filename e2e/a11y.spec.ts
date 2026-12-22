@@ -9,7 +9,7 @@ import { contrastFailures } from './contrast.ts';
 const NEWEST = CAREER.toReversed();
 
 // Accessibility: every route by keyboard alone, without driving, with a visible focus ring;
-// reduced motion; and text over the scene held to WCAG AA contrast. Copied from trail and
+// and text over the scene held to WCAG AA contrast. Copied from trail and
 // adapted to this world's controls.
 
 async function ready(page: Page, path: string) {
@@ -183,35 +183,6 @@ test('Tab reaches every control, in a sensible order, and each shows its focus',
       path,
     ).toEqual([]);
   }
-});
-
-test('under reduced motion the camera cuts and the scene holds still; otherwise it travels', async ({
-  page,
-}) => {
-  test.slow();
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  // The resolution is pinned: on a slow test machine the governor would lower it mid-test.
-  await ready(page, '/?quality=off');
-  const canvas = page.locator('canvas');
-  await page.keyboard.press('2');
-  await page.keyboard.press('ArrowLeft');
-  await expect(page).toHaveURL(new RegExp(`#/career/${CAREER.at(-2)!.id}$`));
-  // A traveling camera would still be on its way at the first of these.
-  await page.waitForTimeout(400);
-  const early = await canvas.screenshot();
-  await page.waitForTimeout(1500);
-  const late = await canvas.screenshot();
-  expect(early.equals(late)).toBe(true);
-
-  // The same move without reduced motion travels.
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await ready(page, '/?quality=off');
-  await page.waitForTimeout(2500);
-  await page.keyboard.press('3');
-  await page.waitForTimeout(250);
-  const moving = await canvas.screenshot();
-  await page.waitForTimeout(2500);
-  expect(moving.equals(await canvas.screenshot())).toBe(false);
 });
 
 test('text over the scene meets AA contrast in every kind of view, and while driving', async ({

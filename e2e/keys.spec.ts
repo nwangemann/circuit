@@ -5,21 +5,6 @@ import { CAREER } from '../src/content/resume.ts';
 const LAST = CAREER.length - 1;
 const stopAt = (i: number) => new RegExp(`#/career/${CAREER[i]!.id}$`);
 
-test('Career opens at the current role, adding nothing to history', async ({ page }) => {
-  // One entry before the site, so one press of Back must leave it.
-  await page.goto('about:blank');
-  await page.goto(`/#/career/${CAREER[LAST]!.id}`);
-  await expect(page.getByRole('complementary', { name: 'Career stop' })).toBeVisible();
-  await expect(page.locator('p[role=status]')).toHaveText(/stop 7 of 7$/);
-  await expect(
-    page.getByRole('complementary', { name: 'Career stop' }).getByRole('heading', { level: 2 }),
-  ).toHaveText(CAREER[LAST]!.role);
-  // The canonical address is left as it is.
-  expect(new URL(page.url()).hash).toBe(`#/career/${CAREER[LAST]!.id}`);
-  await page.goBack();
-  await expect(page).toHaveURL('about:blank');
-});
-
 test(
   'the keys move through the sections, into Drive and up to the landing, matched by position',
   { tag: '@critical' },

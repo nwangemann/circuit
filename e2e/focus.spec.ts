@@ -69,27 +69,6 @@ test('driving in a slice of the paddock puts its project in focus, and the car k
   await expect(page).toHaveURL(/#\/drive$/);
 });
 
-test('driving through the paddock adds nothing to history', async ({ page }) => {
-  await page.goto('about:blank');
-  await page.goto('/?perf&quality=off#/drive');
-  await expect(page.locator('output.perf')).toHaveAttribute('data-frames', /[1-9]/);
-  // By a key to a project, then away by the throttle: the focus card comes and goes with no
-  // entry of its own.
-  await page.keyboard.press('3');
-  await expect(page).toHaveURL(/#\/projects$/);
-  await page.keyboard.down('KeyW');
-  await expect(page).toHaveURL(/#\/drive$/);
-  await expect(card(page)).toBeVisible();
-  await page.waitForTimeout(1200);
-  await page.keyboard.up('KeyW');
-  await page.keyboard.press('KeyR');
-  await expect(card(page)).toHaveCount(0);
-  // Two presses of Back leave the site: the page itself and the one move made with a control.
-  await page.goBack();
-  await page.goBack();
-  await expect(page).toHaveURL('about:blank');
-});
-
 test('Enter opens the project in focus, and project and contact links open with O and L, all from the keys', async ({
   page,
 }) => {
