@@ -565,17 +565,23 @@ html.scene-loading .scene-loader {
     monospace;
 }
 
-/* Tight enough that a wider system font (Linux's, some Android's) still fits 320 px. */
+/* Tight enough that a wider system font (Linux's, some Android's) still fits a phone, with the
+   two icon buttons beside the four labels. */
 @media (max-width: 26rem) {
+  .dock {
+    gap: 0.125rem;
+  }
+
   .dock a {
-    padding: 0 0.35rem;
+    padding: 0 0.2rem;
   }
 }
 
-/* And at 320 px, with Home beside the four, closer still. */
+/* And at 320 px closer still, in slightly smaller letters. */
 @media (max-width: 22rem) {
   .dock a {
-    padding: 0 0.2rem;
+    padding: 0 0.1rem;
+    font-size: 0.85rem;
   }
 }
 

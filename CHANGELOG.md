@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The dock fits a 375 px and a 320 px phone whose system font is wider (Linux, some Android): it ran a few pixels past both edges of the window.
+
 ## 0.6.1 — 2026-12-21
 
 - soundscape is one of the six projects, in the first bay: a sound wave of glowing bars over a round stage, and its panel shows the picture from its README. It replaces an earlier project, whose model and screenshots are gone.

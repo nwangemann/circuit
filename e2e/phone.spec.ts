@@ -42,6 +42,8 @@ async function expectThumbSized(controls: Locator) {
 test('Drive on a phone: the touch hint, the map and the dock, and nothing else', async ({
   page,
 }) => {
+  // The scene is drawn again on the CPU at each of the two extra window sizes below.
+  test.slow();
   await page.goto('/');
   await expect(page.locator('.resume-layer')).toHaveCount(0);
   const dock = page.getByRole('navigation', { name: 'Sections' });
@@ -61,6 +63,19 @@ test('Drive on a phone: the touch hint, the map and the dock, and nothing else',
     expect(b.x + b.width).toBeLessThanOrEqual(375);
   }
   expect(await contrastFailures(page)).toEqual([]);
+
+  // A wider system font (Linux's, some Android's) must not push the dock past the window's
+  // edges, here or on the smallest phone.
+  await page.evaluate(() => {
+    for (const el of [document.documentElement, document.body])
+      el.style.setProperty('font-family', 'Verdana, "DejaVu Sans", sans-serif');
+  });
+  for (const width of [375, 320]) {
+    await page.setViewportSize({ width, height: 812 });
+    const b = await box(dock);
+    expect(b.x, `dock at ${width} px`).toBeGreaterThanOrEqual(0);
+    expect(b.x + b.width, `dock at ${width} px`).toBeLessThanOrEqual(width);
+  }
 });
 
 test('a stop, a project and contact open as sheets with their buttons clear of the dock, the corner links and the thumb targets', async ({
