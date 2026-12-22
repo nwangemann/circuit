@@ -4,7 +4,7 @@ import { CAREER, PROFILE } from '../src/content/resume.ts';
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
-  test('the built page is the whole resume', async ({ page }) => {
+  test('the built page is the whole resume', { tag: '@critical' }, async ({ page }) => {
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1, name: PROFILE.name })).toBeVisible();
     for (const name of ['Career', 'Skills', 'Contact']) {
@@ -33,24 +33,28 @@ test.describe('without JavaScript', () => {
   });
 });
 
-test('with JavaScript the page takes over the built markup without a warning', async ({ page }) => {
-  for (const address of ['/?plain', '/#/career/hovrtek']) {
-    const errors: string[] = [];
-    const listen = (m: { type: () => string; text: () => string }) => {
-      if (m.type() === 'error' || m.type() === 'warning') errors.push(m.text());
-    };
-    page.on('console', listen);
-    page.on('pageerror', (e) => errors.push(e.message));
-    await page.goto(address);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(new RegExp(PROFILE.name));
-    if (address.includes('plain')) {
-      await expect(page.getByRole('link', { name: '3D view' })).toBeVisible();
-    } else {
-      await expect(page.locator('canvas')).toBeVisible();
-      // The resume has given way to the scene.
-      await expect(page.getByRole('heading', { level: 2, name: 'Skills' })).toHaveCount(0);
+test(
+  'with JavaScript the page takes over the built markup without a warning',
+  { tag: '@critical' },
+  async ({ page }) => {
+    for (const address of ['/?plain', '/#/career/hovrtek']) {
+      const errors: string[] = [];
+      const listen = (m: { type: () => string; text: () => string }) => {
+        if (m.type() === 'error' || m.type() === 'warning') errors.push(m.text());
+      };
+      page.on('console', listen);
+      page.on('pageerror', (e) => errors.push(e.message));
+      await page.goto(address);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(new RegExp(PROFILE.name));
+      if (address.includes('plain')) {
+        await expect(page.getByRole('link', { name: '3D view' })).toBeVisible();
+      } else {
+        await expect(page.locator('canvas')).toBeVisible();
+        // The resume has given way to the scene.
+        await expect(page.getByRole('heading', { level: 2, name: 'Skills' })).toHaveCount(0);
+      }
+      expect(errors.filter((e) => /hydrat|did not match|#4\d\d/i.test(e))).toEqual([]);
+      page.off('console', listen);
     }
-    expect(errors.filter((e) => /hydrat|did not match|#4\d\d/i.test(e))).toEqual([]);
-    page.off('console', listen);
-  }
-});
+  },
+);

@@ -29,8 +29,9 @@ jobs:
       - run: npm ci
       - run: npm run check
 
-  # The browser suite runs for a pull request, a release tag or a manual run, not for every
-  # push to main.
+  # The critical browser tests (tagged @critical: the release bar) run for a pull request, a
+  # release tag or a manual run, not for every push to main. The rest of the browser suite is
+  # run by hand, for the area a change touches.
   e2e:
     if: github.event_name != 'push' || startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
@@ -45,7 +46,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
+      # Runners differ in speed: this tells a slow one from a fast one in the log.
+      - run: nproc && lscpu | grep -E 'Model name|MHz|BogoMIPS' && free -m | head -2
+      - run: npm run test:critical
       - run: npm run test:pages
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

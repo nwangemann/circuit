@@ -144,22 +144,24 @@ const fire = (type: string, y: number) => `(() => {
   }));
 })()`;
 
-test('a drag on the scene shows the stick and drives the car out of the garage', async ({
-  page,
-}) => {
-  await page.goto('/?perf&quality=off#/drive');
-  const perf = page.locator('output.perf');
-  await expect(perf).toHaveAttribute('data-frames', /[1-9]/);
-  const start = Number(await perf.getAttribute('data-x'));
-  // A thumb put down on the scene and pushed up the screen, and held there.
-  await page.evaluate(fire('pointerdown', 420));
-  for (let y = 410; y >= 350; y -= 10) await page.evaluate(fire('pointermove', y));
-  await expect(page.locator('.joystick-floating')).toHaveAttribute('data-active', 'true');
-  await expect
-    .poll(async () => Number(await perf.getAttribute('data-x')), { timeout: 30_000 })
-    .toBeLessThan(start - 5);
-  await page.evaluate(fire('pointerup', 350));
-  await expect(page.locator('.joystick-floating')).toHaveAttribute('data-active', 'false');
-  // Still driving: a drag is not a tap on the garage.
-  await expect(page.locator('p[role=status]')).toHaveText(/^Drive/);
-});
+test(
+  'a drag on the scene shows the stick and drives the car out of the garage',
+  { tag: '@critical' },
+  async ({ page }) => {
+    await page.goto('/?perf&quality=off#/drive');
+    const perf = page.locator('output.perf');
+    await expect(perf).toHaveAttribute('data-frames', /[1-9]/);
+    const start = Number(await perf.getAttribute('data-x'));
+    // A thumb put down on the scene and pushed up the screen, and held there.
+    await page.evaluate(fire('pointerdown', 420));
+    for (let y = 410; y >= 350; y -= 10) await page.evaluate(fire('pointermove', y));
+    await expect(page.locator('.joystick-floating')).toHaveAttribute('data-active', 'true');
+    await expect
+      .poll(async () => Number(await perf.getAttribute('data-x')), { timeout: 30_000 })
+      .toBeLessThan(start - 5);
+    await page.evaluate(fire('pointerup', 350));
+    await expect(page.locator('.joystick-floating')).toHaveAttribute('data-active', 'false');
+    // Still driving: a drag is not a tap on the garage.
+    await expect(page.locator('p[role=status]')).toHaveText(/^Drive/);
+  },
+);

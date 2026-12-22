@@ -13,42 +13,44 @@ const OTHER_TITLES = CURRENT.role.replace(`${PROFILE.title}, `, '');
 // Reduced motion: the opening show does not play, so the card shows at once.
 test.use({ reducedMotion: 'reduce' });
 
-test('the site opens on the landing, adding nothing to history, with the dock as its destinations', async ({
-  page,
-}) => {
-  // One entry before the site, so one press of Back must leave it.
-  await page.goto('about:blank');
-  await page.goto('/?perf');
-  await expect(page.locator('p[role=status]')).toHaveText(/^Start/);
-  // The bare address is left as it is.
-  expect(new URL(page.url()).hash).toBe('');
-  const card = page.getByRole('region', { name: 'Introduction' });
-  await expect(card).toBeVisible();
-  await expect(card).not.toContainText('Interactive resume');
-  await expect(card).toContainText(PROFILE.name);
-  await expect(card).toContainText(PROFILE.title);
-  // The title is said once; the role's other titles are the link to it.
-  await expect(card.getByText(PROFILE.title, { exact: true })).toHaveCount(1);
-  const now = card.getByRole('link', { name: OTHER_TITLES });
-  await expect(now).toHaveAttribute('href', `#/career/${CURRENT.id}`);
-  await expect(now).toHaveText(`${OTHER_TITLES}, ${CURRENT.organization}`);
-  const dock = card.getByRole('navigation', { name: 'Sections' });
-  await expect(dock.getByRole('link')).toHaveText([/Drive/, /Career/, /Projects/, /Contact/]);
-  // One dock on the page, and the corner title gives way to the card.
-  await expect(page.getByRole('navigation', { name: 'Sections' })).toHaveCount(1);
-  await expect(page.locator('.title-block')).toHaveCount(0);
-  expect(await contrastFailures(page)).toEqual([]);
+test(
+  'the site opens on the landing, adding nothing to history, with the dock as its destinations',
+  { tag: '@critical' },
+  async ({ page }) => {
+    // One entry before the site, so one press of Back must leave it.
+    await page.goto('about:blank');
+    await page.goto('/?perf');
+    await expect(page.locator('p[role=status]')).toHaveText(/^Start/);
+    // The bare address is left as it is.
+    expect(new URL(page.url()).hash).toBe('');
+    const card = page.getByRole('region', { name: 'Introduction' });
+    await expect(card).toBeVisible();
+    await expect(card).not.toContainText('Interactive resume');
+    await expect(card).toContainText(PROFILE.name);
+    await expect(card).toContainText(PROFILE.title);
+    // The title is said once; the role's other titles are the link to it.
+    await expect(card.getByText(PROFILE.title, { exact: true })).toHaveCount(1);
+    const now = card.getByRole('link', { name: OTHER_TITLES });
+    await expect(now).toHaveAttribute('href', `#/career/${CURRENT.id}`);
+    await expect(now).toHaveText(`${OTHER_TITLES}, ${CURRENT.organization}`);
+    const dock = card.getByRole('navigation', { name: 'Sections' });
+    await expect(dock.getByRole('link')).toHaveText([/Drive/, /Career/, /Projects/, /Contact/]);
+    // One dock on the page, and the corner title gives way to the card.
+    await expect(page.getByRole('navigation', { name: 'Sections' })).toHaveCount(1);
+    await expect(page.locator('.title-block')).toHaveCount(0);
+    expect(await contrastFailures(page)).toEqual([]);
 
-  // Tab reaches the role line, then the four destinations, then the corner.
-  await page.locator('body').focus();
-  const order = [OTHER_TITLES, 'Drive', 'Career', 'Projects', 'Contact', 'Sound', 'Keys'];
-  for (const name of order) {
-    await page.keyboard.press('Tab');
-    await expect(page.locator(':focus')).toContainText(name);
-  }
-  await page.goBack();
-  await expect(page).toHaveURL('about:blank');
-});
+    // Tab reaches the role line, then the four destinations, then the corner.
+    await page.locator('body').focus();
+    const order = [OTHER_TITLES, 'Drive', 'Career', 'Projects', 'Contact', 'Sound', 'Keys'];
+    for (const name of order) {
+      await page.keyboard.press('Tab');
+      await expect(page.locator(':focus')).toContainText(name);
+    }
+    await page.goBack();
+    await expect(page).toHaveURL('about:blank');
+  },
+);
 
 test('a destination opens its route by click or key, leaves the landing, and Escape climbs back', async ({
   page,

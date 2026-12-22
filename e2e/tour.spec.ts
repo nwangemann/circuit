@@ -48,9 +48,8 @@ const flatShare = (png: Buffer) => `(async () => {
   return Math.max(...counts.values()) / samples;
 })()`;
 
-/** Loads one place on a fresh page: no console errors, the status line says it, the car is in its box, the scene is drawn. */
-async function tour(page: Page, route: Route | null) {
-  const link = route ? formatRoute(route) : '';
+/** Collects what a healthy page never produces: console errors, page errors, failed or refused requests. */
+function watch(page: Page): string[] {
   const problems: string[] = [];
   page.on('console', (m) => {
     if (m.type() === 'error') problems.push(`console: ${m.text()}`);
@@ -60,13 +59,16 @@ async function tour(page: Page, route: Route | null) {
   page.on('response', (r) => {
     if (r.status() >= 400) problems.push(`${r.status()}: ${r.url()}`);
   });
+  return problems;
+}
 
-  await page.goto('about:blank');
-  await page.goto(`/?perf${link}`);
+/** At one place: the status line says it, the car is in its box, the scene is drawn, nothing is refused. */
+async function visit(page: Page, route: Route | null, problems: string[]) {
+  const link = route ? formatRoute(route) : '';
+  const where = link || 'the landing';
   await expect(page.locator('p[role=status]')).toHaveText(
     route ? describeRoute(route, NAMES) : /^Start/,
   );
-  await expect(page.locator('meta[http-equiv="Content-Security-Policy"]')).toHaveCount(1);
 
   // The car is parked in the route's box (in Drive, where it starts: in the garage).
   const box =
@@ -80,52 +82,66 @@ async function tour(page: Page, route: Route | null) {
     zone ? formatRoute(zone) : '',
   );
 
-  // Judge the scene alone: hide the interface drawn over it, and let the camera settle.
-  // (Through each element's style: the page's policy refuses an added <style> element.)
-  await page.evaluate(
-    "for (const el of document.querySelectorAll('.dock, .plain-link, .perf')) el.style.visibility = 'hidden';",
-  );
-  const canvas = page.locator('canvas');
-  await expect(canvas).toBeVisible();
   await page.waitForTimeout(500);
-  expect(await page.evaluate('window.violations'), link || 'the landing').toEqual([]);
-  const share = (await page.evaluate(flatShare(await canvas.screenshot()))) as number;
-  expect(share, `${link || 'the landing'}: the canvas is one flat color`).toBeLessThan(0.9);
-
-  expect(problems, link || 'the landing').toEqual([]);
-  page.removeAllListeners('console');
-  page.removeAllListeners('pageerror');
-  page.removeAllListeners('requestfailed');
-  page.removeAllListeners('response');
+  expect(await page.evaluate('window.violations'), where).toEqual([]);
+  const share = (await page.evaluate(
+    flatShare(await page.locator('canvas').screenshot()),
+  )) as number;
+  expect(share, `${where}: the canvas is one flat color`).toBeLessThan(0.9);
+  expect(problems, where).toEqual([]);
 }
 
-// Every place loads with no console errors, in two halves so two workers share the loads.
-const ALL = [null, ...ROUTES];
-const HALF = Math.ceil(ALL.length / 2);
-for (const [name, routes] of [
-  ['first half of the places', ALL.slice(0, HALF)],
-  ['second half of the places', ALL.slice(HALF)],
+// Every place opens with no console errors and draws a scene. The bare address and Drive load
+// on a fresh page; the places are reached as a visitor reaches them, by the address changing in
+// the page that is open, so the scene starts twice and not once a place.
+const [DRIVE_ROUTE, ...PLACES] = ROUTES;
+const HALF = Math.ceil(PLACES.length / 2);
+// Two tests, so two workers share the loads.
+for (const [name, fresh, then] of [
+  ['the landing, then the career', null, PLACES.slice(0, HALF)],
+  ['Drive, then the projects and contact', DRIVE_ROUTE!, PLACES.slice(HALF)],
 ] as const) {
-  test(`the tour: ${name} each load without errors and draw a scene`, async ({ page }) => {
-    test.setTimeout(300_000);
-    await page.addInitScript(RECORD_VIOLATIONS);
-    for (const route of routes) await tour(page, route);
-  });
+  test(
+    `the tour: ${name}: every place opens without errors and draws a scene`,
+    { tag: '@critical' },
+    async ({ page }) => {
+      test.slow();
+      const problems = watch(page);
+      await page.addInitScript(RECORD_VIOLATIONS);
+      await page.goto(`/?perf${fresh ? formatRoute(fresh) : ''}`);
+      await expect(page.locator('meta[http-equiv="Content-Security-Policy"]')).toHaveCount(1);
+      await expect(page.locator('canvas')).toBeVisible();
+      // Judge the scene alone: hide the interface drawn over it. (Through each element's style:
+      // the page's policy refuses an added <style> element.)
+      await page.evaluate(
+        "for (const el of document.querySelectorAll('.dock, .plain-link, .perf')) el.style.visibility = 'hidden';",
+      );
+      await visit(page, fresh, problems);
+      for (const route of then) {
+        await page.evaluate(`location.hash = ${JSON.stringify(formatRoute(route))}`);
+        await visit(page, route, problems);
+      }
+    },
+  );
 }
 
-test('the plain page and the About dialog break no rule of the policy', async ({ page }) => {
-  const problems: string[] = [];
-  page.on('console', (m) => {
-    if (m.type() === 'error') problems.push(`console: ${m.text()}`);
-  });
-  await page.addInitScript(RECORD_VIOLATIONS);
-  await page.goto('/?plain');
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  expect(await page.evaluate('window.violations')).toEqual([]);
-  await page.goto('/#/career/hovrtek');
-  await expect(page.locator('p[role="status"]')).toHaveText(/stop \d of \d$/);
-  await page.getByRole('button', { name: 'About' }).click();
-  await expect(page.getByRole('dialog', { name: 'About this site' })).toBeVisible();
-  expect(problems).toEqual([]);
-  expect(await page.evaluate('window.violations')).toEqual([]);
-});
+test(
+  'the plain page and the About dialog break no rule of the policy',
+  { tag: '@critical' },
+  async ({ page }) => {
+    const problems: string[] = [];
+    page.on('console', (m) => {
+      if (m.type() === 'error') problems.push(`console: ${m.text()}`);
+    });
+    await page.addInitScript(RECORD_VIOLATIONS);
+    await page.goto('/?plain');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    expect(await page.evaluate('window.violations')).toEqual([]);
+    await page.goto('/#/career/hovrtek');
+    await expect(page.locator('p[role="status"]')).toHaveText(/stop \d of \d$/);
+    await page.getByRole('button', { name: 'About' }).click();
+    await expect(page.getByRole('dialog', { name: 'About this site' })).toBeVisible();
+    expect(problems).toEqual([]);
+    expect(await page.evaluate('window.violations')).toEqual([]);
+  },
+);

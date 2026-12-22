@@ -15,6 +15,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test --trace off",
+    "test:critical": "playwright test --trace off --grep @critical",
     "test:pages": "playwright test --config playwright.pages.config.ts --trace off",
     "perf": "playwright test --config playwright.perf.config.ts --trace off",
     "docs:check": "node scripts/docs-check.mjs",

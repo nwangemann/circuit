@@ -7,32 +7,36 @@ import { PROFILE } from '../src/content/resume.ts';
 const BLACK = 'rgb(0, 0, 0)';
 const WHITE = 'rgb(255, 255, 255)';
 
-test('the plain resume prints in black on white, with readable links and no navigation, and its button asks the browser to print', async ({
-  page,
-}) => {
-  await page.addInitScript('window.print = () => { window.printed = true; }');
-  await page.goto('/?plain');
-  const print = page.getByRole('button', { name: 'Print or save as PDF' });
-  await expect(print).toBeVisible();
+test(
+  'the plain resume prints in black on white, with readable links and no navigation, and its button asks the browser to print',
+  { tag: '@critical' },
+  async ({ page }) => {
+    await page.addInitScript('window.print = () => { window.printed = true; }');
+    await page.goto('/?plain');
+    const print = page.getByRole('button', { name: 'Print or save as PDF' });
+    await expect(print).toBeVisible();
 
-  await page.emulateMedia({ media: 'print' });
-  await expect(page.locator('html')).toHaveCSS('background-color', WHITE);
-  await expect(page.getByRole('heading', { level: 1, name: PROFILE.name })).toHaveCSS(
-    'color',
-    BLACK,
-  );
-  await expect(page.getByRole('heading', { level: 2, name: 'Career' })).toHaveCSS('color', BLACK);
-  await expect(page.locator('.resume-nav')).toBeHidden();
-  await expect(print).toBeHidden();
-  // No projects section: the projects are shown only in the scene.
-  await expect(page.locator('#projects')).toHaveCount(0);
-  // The contact links already read as addresses.
-  await expect(page.getByRole('link', { name: PROFILE.links[0]!.text, exact: true })).toBeVisible();
+    await page.emulateMedia({ media: 'print' });
+    await expect(page.locator('html')).toHaveCSS('background-color', WHITE);
+    await expect(page.getByRole('heading', { level: 1, name: PROFILE.name })).toHaveCSS(
+      'color',
+      BLACK,
+    );
+    await expect(page.getByRole('heading', { level: 2, name: 'Career' })).toHaveCSS('color', BLACK);
+    await expect(page.locator('.resume-nav')).toBeHidden();
+    await expect(print).toBeHidden();
+    // No projects section: the projects are shown only in the scene.
+    await expect(page.locator('#projects')).toHaveCount(0);
+    // The contact links already read as addresses.
+    await expect(
+      page.getByRole('link', { name: PROFILE.links[0]!.text, exact: true }),
+    ).toBeVisible();
 
-  await page.emulateMedia({ media: 'screen' });
-  await print.click();
-  expect(await page.evaluate('window.printed')).toBe(true);
-});
+    await page.emulateMedia({ media: 'screen' });
+    await print.click();
+    expect(await page.evaluate('window.printed')).toBe(true);
+  },
+);
 
 test('printing from the scene prints the resume, not the scene', async ({ page }) => {
   await page.goto('/#/career/hovrtek');

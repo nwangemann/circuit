@@ -56,46 +56,48 @@ test('a career stop shows its panel, Next and Previous step through the laps, an
   await expect(page).toHaveURL(new RegExp(`#/career/${NEWEST[2]!.id}$`));
 });
 
-test('opened from the keyboard, focus moves to the panel heading and Close returns it to the dock', async ({
-  page,
-}) => {
-  await page.goto('/#/drive');
-  await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible();
-  // Career opens at the current role, the last lap, with focus on its heading; Next is off there.
-  await page.keyboard.press('2');
-  const stopPanel = page.getByRole('complementary', { name: 'Career stop' });
-  const heading = stopPanel.getByRole('heading', { name: CAREER.at(-1)!.role });
-  await expect(heading).toBeFocused();
-  await expect(page).toHaveURL(new RegExp(`#/career/${CAREER.at(-1)!.id}$`));
-  await expect(stopPanel).toContainText(`Lap ${CAREER.length} of ${CAREER.length}`);
-  await expect(stopPanel.getByRole('button', { name: 'Next' })).toBeDisabled();
-  await expect(stopPanel.getByRole('button', { name: 'Previous' })).toBeEnabled();
-  // The side arrows still step from inside the panel: back in time.
-  await page.keyboard.press('ArrowLeft');
-  await expect(page).toHaveURL(new RegExp(`#/career/${CAREER.at(-2)!.id}$`));
-  // Tab to Close and press it: into Drive, focus on the dock's Drive link.
-  const close = page.getByRole('button', { name: 'Close' });
-  for (let i = 0; i < 12 && !(await close.evaluate((el) => el.matches(':focus'))); i++) {
-    await page.keyboard.press('Tab');
-  }
-  await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(/#\/drive$/);
-  await expect(
-    page.getByRole('navigation', { name: 'Sections' }).getByRole('link', { name: 'Drive' }),
-  ).toBeFocused();
+test(
+  'opened from the keyboard, focus moves to the panel heading and Close returns it to the dock',
+  { tag: '@critical' },
+  async ({ page }) => {
+    await page.goto('/#/drive');
+    await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible();
+    // Career opens at the current role, the last lap, with focus on its heading; Next is off there.
+    await page.keyboard.press('2');
+    const stopPanel = page.getByRole('complementary', { name: 'Career stop' });
+    const heading = stopPanel.getByRole('heading', { name: CAREER.at(-1)!.role });
+    await expect(heading).toBeFocused();
+    await expect(page).toHaveURL(new RegExp(`#/career/${CAREER.at(-1)!.id}$`));
+    await expect(stopPanel).toContainText(`Lap ${CAREER.length} of ${CAREER.length}`);
+    await expect(stopPanel.getByRole('button', { name: 'Next' })).toBeDisabled();
+    await expect(stopPanel.getByRole('button', { name: 'Previous' })).toBeEnabled();
+    // The side arrows still step from inside the panel: back in time.
+    await page.keyboard.press('ArrowLeft');
+    await expect(page).toHaveURL(new RegExp(`#/career/${CAREER.at(-2)!.id}$`));
+    // Tab to Close and press it: into Drive, focus on the dock's Drive link.
+    const close = page.getByRole('button', { name: 'Close' });
+    for (let i = 0; i < 12 && !(await close.evaluate((el) => el.matches(':focus'))); i++) {
+      await page.keyboard.press('Tab');
+    }
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/#\/drive$/);
+    await expect(
+      page.getByRole('navigation', { name: 'Sections' }).getByRole('link', { name: 'Drive' }),
+    ).toBeFocused();
 
-  // Contact opened by its key: focus goes to the first link, then the second, then Close.
-  await page.keyboard.press('4');
-  const contact = page.getByRole('complementary', { name: 'Contact' });
-  const contactLinks = contact.getByRole('listitem').getByRole('link');
-  await expect(contactLinks.nth(0)).toBeFocused();
-  await page.keyboard.press('Tab');
-  await expect(contactLinks.nth(1)).toBeFocused();
-  await page.keyboard.press('Tab');
-  await expect(contact.getByRole('button', { name: 'Close' })).toBeFocused();
-  await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(/#\/drive$/);
-});
+    // Contact opened by its key: focus goes to the first link, then the second, then Close.
+    await page.keyboard.press('4');
+    const contact = page.getByRole('complementary', { name: 'Contact' });
+    const contactLinks = contact.getByRole('listitem').getByRole('link');
+    await expect(contactLinks.nth(0)).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(contactLinks.nth(1)).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(contact.getByRole('button', { name: 'Close' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/#\/drive$/);
+  },
+);
 
 test('every project panel links to its repository and live page, in a new tab, and the overview links every bay', async ({
   page,

@@ -34,76 +34,82 @@ function focused(page: Page) {
   });
 }
 
-test('every route is reachable with the keys alone, without driving', async ({ page }) => {
-  // Several pages or many moves, each drawn on the CPU.
-  test.slow();
-  await ready(page, '/#/drive');
-  const status = page.locator('p[role=status]');
-  const press = async (key: string, address: RegExp) => {
-    await page.keyboard.press(key);
-    await expect(page).toHaveURL(address);
-  };
+test(
+  'every route is reachable with the keys alone, without driving',
+  { tag: '@critical' },
+  async ({ page }) => {
+    // Several pages or many moves, each drawn on the CPU.
+    test.slow();
+    await ready(page, '/#/drive');
+    const status = page.locator('p[role=status]');
+    const press = async (key: string, address: RegExp) => {
+      await page.keyboard.press(key);
+      await expect(page).toHaveURL(address);
+    };
 
-  // Career opens at the current role, the last lap; Previous goes back in time.
-  const count = CAREER.length;
-  await press('2', new RegExp(`#/career/${CAREER.at(-1)!.id}$`));
-  await expect(status).toHaveText(new RegExp(`stop ${count} of ${count}$`));
-  for (let i = count - 2; i >= 0; i--) {
-    await press('ArrowLeft', new RegExp(`#/career/${CAREER[i]!.id}$`));
-    await expect(status).toHaveText(new RegExp(`stop ${i + 1} of ${count}$`));
-  }
-  // The career starts at lap 1: another step back stays there.
-  await press('ArrowLeft', new RegExp(`#/career/${CAREER[0]!.id}$`));
-  await press('ArrowRight', new RegExp(`#/career/${CAREER[1]!.id}$`));
-  await press('Escape', /#\/career$/);
+    // Career opens at the current role, the last lap; Previous goes back in time.
+    const count = CAREER.length;
+    await press('2', new RegExp(`#/career/${CAREER.at(-1)!.id}$`));
+    await expect(status).toHaveText(new RegExp(`stop ${count} of ${count}$`));
+    for (let i = count - 2; i >= 0; i--) {
+      await press('ArrowLeft', new RegExp(`#/career/${CAREER[i]!.id}$`));
+      await expect(status).toHaveText(new RegExp(`stop ${i + 1} of ${count}$`));
+    }
+    // The career starts at lap 1: another step back stays there.
+    await press('ArrowLeft', new RegExp(`#/career/${CAREER[0]!.id}$`));
+    await press('ArrowRight', new RegExp(`#/career/${CAREER[1]!.id}$`));
+    await press('Escape', /#\/career$/);
 
-  await press('3', /#\/projects$/);
-  for (const project of PROJECTS) {
-    await press('d', new RegExp(`#/projects/${project.name}$`));
-    await expect(page.getByRole('complementary', { name: 'Project' })).toContainText(project.title);
-  }
-  // The bays are a circle: one more step is the first again.
-  await press('d', new RegExp(`#/projects/${PROJECTS[0]!.name}$`));
-  await press('a', new RegExp(`#/projects/${PROJECTS.at(-1)!.name}$`));
-  await press('Escape', /#\/projects$/);
+    await press('3', /#\/projects$/);
+    for (const project of PROJECTS) {
+      await press('d', new RegExp(`#/projects/${project.name}$`));
+      await expect(page.getByRole('complementary', { name: 'Project' })).toContainText(
+        project.title,
+      );
+    }
+    // The bays are a circle: one more step is the first again.
+    await press('d', new RegExp(`#/projects/${PROJECTS[0]!.name}$`));
+    await press('a', new RegExp(`#/projects/${PROJECTS.at(-1)!.name}$`));
+    await press('Escape', /#\/projects$/);
 
-  await press('4', /#\/contact$/);
-  await expect(page.getByRole('complementary', { name: 'Contact' })).toBeVisible();
-  await press('1', /#\/drive$/);
-  // Escape in Drive goes up to the landing.
-  await press('Escape', /#\/$/);
-  await press('3', /#\/projects$/);
-  await press('1', /#\/drive$/);
+    await press('4', /#\/contact$/);
+    await expect(page.getByRole('complementary', { name: 'Contact' })).toBeVisible();
+    await press('1', /#\/drive$/);
+    // Escape in Drive goes up to the landing.
+    await press('Escape', /#\/$/);
+    await press('3', /#\/projects$/);
+    await press('1', /#\/drive$/);
 
-  // Landmarks: one main heading, a labeled scene, a language.
-  await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
-  await expect(page.getByRole('img', { name: /3D view of a small race circuit/ })).toBeVisible();
-  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    // Landmarks: one main heading, a labeled scene, a language.
+    await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+    await expect(page.getByRole('img', { name: /3D view of a small race circuit/ })).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 
-  // Enter on a focused link moves the scene: the whole tour needs no pointer.
-  const dock = page.getByRole('navigation', { name: 'Sections' });
-  await dock.getByRole('link', { name: 'Career' }).focus();
-  await page.keyboard.press('Enter');
-  // Career opens at the current role; the list of all seven is one level up.
-  await expect(page).toHaveURL(new RegExp(`#/career/${CAREER.at(-1)!.id}$`));
-  await expect(
-    page.getByRole('complementary', { name: 'Career stop' }).getByRole('heading', { level: 2 }),
-  ).toBeFocused();
-  await page.keyboard.press('Escape');
-  await expect(page).toHaveURL(/#\/career$/);
-  const list = page
-    .getByRole('complementary', { name: 'Career', exact: true })
-    .getByRole('listitem');
-  await list.nth(3).getByRole('link').focus();
-  await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(new RegExp(`#/career/${NEWEST[3]!.id}$`));
-  const panel = page.getByRole('complementary', { name: 'Career stop' });
-  await expect(panel.getByRole('heading', { level: 2 })).toBeFocused();
-  await panel.getByRole('button', { name: 'Close' }).focus();
-  await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(/#\/drive$/);
-  await expect(dock.getByRole('link', { name: 'Drive' })).toBeFocused();
-});
+    // Enter on a focused link moves the scene: the whole tour needs no pointer.
+    const dock = page.getByRole('navigation', { name: 'Sections' });
+    await dock.getByRole('link', { name: 'Career' }).focus();
+    await page.keyboard.press('Enter');
+    // Career opens at the current role; the list of all seven is one level up.
+    await expect(page).toHaveURL(new RegExp(`#/career/${CAREER.at(-1)!.id}$`));
+    await expect(
+      page.getByRole('complementary', { name: 'Career stop' }).getByRole('heading', { level: 2 }),
+    ).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(page).toHaveURL(/#\/career$/);
+    const list = page
+      .getByRole('complementary', { name: 'Career', exact: true })
+      .getByRole('listitem');
+    await list.nth(3).getByRole('link').focus();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(new RegExp(`#/career/${NEWEST[3]!.id}$`));
+    const panel = page.getByRole('complementary', { name: 'Career stop' });
+    await expect(panel.getByRole('heading', { level: 2 })).toBeFocused();
+    await panel.getByRole('button', { name: 'Close' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/#\/drive$/);
+    await expect(dock.getByRole('link', { name: 'Drive' })).toBeFocused();
+  },
+);
 
 test('Tab reaches every control, in a sensible order, and each shows its focus', async ({
   page,
