@@ -84,7 +84,7 @@ gh workflow run refresh-content.yml
 
 When something changed it runs `npm run check` and opens a pull request from the `refresh-content` branch, with the diff stat in its body, or updates the one already open. It never pushes to `main`, and unchanged it stops there. The repository setting "Allow GitHub Actions to create and approve pull requests" (Settings, Actions, General) must be on for it to open the pull request. A pull request opened with the workflow's own token starts no other workflow, so the `check` workflow does not run on it; the refresh has already run the checks.
 
-New screenshots reach trail only when trail's own screenshots are refreshed; this copies what trail has.
+The screenshots are refreshed in trail, never here: trail's screenshot script, or its `refresh-projects` workflow, copies a project's new or changed README pictures into its `public/screenshots/` and writes each one's width and height to its `src/content/screenshots.json`, which `projects.ts` reads. Both arrive here with the next `content:sync` or `refresh-content` run: a new picture is added, a changed one replaced, and one trail dropped is deleted. Each picture is requested only when its panel opens, so none counts toward the JavaScript size ceilings; `screenshots.json` does.
 
 ## Retake the link-preview card
 

@@ -1,0 +1,54 @@
+{
+  "soundscape/analysis": {
+    "width": 640,
+    "height": 1000
+  },
+  "solar/moon-jump": {
+    "width": 1280,
+    "height": 800
+  },
+  "solar/system": {
+    "width": 1280,
+    "height": 800
+  },
+  "solar/explorer": {
+    "width": 1280,
+    "height": 800
+  },
+  "stellar/sky": {
+    "width": 460,
+    "height": 1000
+  },
+  "stellar/satellite": {
+    "width": 460,
+    "height": 1000
+  },
+  "stellar/pass": {
+    "width": 460,
+    "height": 1000
+  },
+  "bubble-box/calm": {
+    "width": 462,
+    "height": 1000
+  },
+  "bubble-box/showdown": {
+    "width": 462,
+    "height": 1000
+  },
+  "bubble-box/8-ball": {
+    "width": 462,
+    "height": 1000
+  },
+  "fore/course-day": {
+    "width": 1280,
+    "height": 860
+  },
+  "fore/course-phone": {
+    "width": 462,
+    "height": 1000
+  },
+  "fore/course-night": {
+    "width": 1280,
+    "height": 860
+  }
+}
