@@ -20,7 +20,7 @@ import { FASCIA, GARAGE, SIGN, SOLIDS } from './layout.ts';
 import { PALETTE } from './palette.ts';
 describe('the shell', () => {
   it('stands its three walls on the colliders, and leaves the opening free', () => {
-    const walls = shellBoxes().filter((b) => b.colour === 'garageWall');
+    const walls = shellBoxes().filter((b) => b.color === 'garageWall');
     expect(walls).toHaveLength(3);
     for (const wall of walls) {
       const [wx, wz] = garageToWorld(wall.at[0], wall.at[2]);
@@ -34,13 +34,13 @@ describe('the shell', () => {
       const front = b.at[2] + b.size[2] / 2 >= GARAGE.deep / 2 - 0.01;
       const low = b.at[1] - b.size[1] / 2 < FASCIA.y - FASCIA.height / 2 - 0.01;
       const narrow = b.size[0] < 1;
-      if (front && low && !narrow) expect(b.size[1], b.colour).toBeLessThan(0.1);
+      if (front && low && !narrow) expect(b.size[1], b.color).toBeLessThan(0.1);
     }
   });
 
   it('uses palette colors only', () => {
     for (const b of [...shellBoxes(), ...lightStrips(), ...screenFrames()]) {
-      expect(PALETTE[b.colour]).toMatch(/^#[0-9a-f]{6}$/);
+      expect(PALETTE[b.color]).toMatch(/^#[0-9a-f]{6}$/);
     }
   });
 });
@@ -53,7 +53,7 @@ describe('the screens', () => {
       expect(Math.abs(s.x) + s.width / 2).toBeLessThan(ROOM.halfX - ROOM.liner);
       expect(s.y - s.height / 2).toBeGreaterThan(1.1);
       expect(s.y + s.height / 2).toBeLessThan(ROOM.high - BEAMS.height);
-      if (s.id !== 'centre') expect(Math.abs(s.x) - s.width / 2).toBeGreaterThan(nameHalf + 0.3);
+      if (s.id !== 'center') expect(Math.abs(s.x) - s.width / 2).toBeGreaterThan(nameHalf + 0.3);
     }
     for (const a of SCREENS) {
       for (const b of SCREENS) {

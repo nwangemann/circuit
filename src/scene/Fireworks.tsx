@@ -83,33 +83,33 @@ const buffer = new Vector2();
 function volleyGeometry(v: Volley, only = -1): BufferGeometry {
   const { shells, trail, bursts } = FIREWORKS;
   const total = only < 0 ? v.points : v.sparks * trail.points;
-  const centre = new Float32Array(total * 3);
+  const center = new Float32Array(total * 3);
   const dir = new Float32Array(total * 3);
   const info = new Float32Array(total * 4);
   const rocket = new Float32Array(total);
-  const colour = new Float32Array(total * 3);
+  const color = new Float32Array(total * 3);
   const tint = new Color();
   let n = 0;
   for (let s = 0; s < shells; s++) {
     if (only >= 0 && s !== only) continue;
-    tint.set(FIREWORKS.colours[s]!).multiplyScalar(FIREWORKS.look.strength);
+    tint.set(FIREWORKS.colors[s]!).multiplyScalar(FIREWORKS.look.strength);
     for (let j = 0; j < v.sparks; j++) {
       for (let k = 0; k < trail.points; k++, n++) {
-        centre.set([v.centre[s * 3]!, v.centre[s * 3 + 1]!, v.centre[s * 3 + 2]!], n * 3);
+        center.set([v.center[s * 3]!, v.center[s * 3 + 1]!, v.center[s * 3 + 2]!], n * 3);
         const i = (s * v.sparks + j) * 3;
         dir.set([v.velocity[i]!, v.velocity[i + 1]!, v.velocity[i + 2]!], n * 3);
         info.set([bursts[s]!, k * trail.gap, trail.weight[k]!, trail.scale[k]!], n * 4);
         rocket[n] = j === 0 ? 1 : 0;
-        colour.set([tint.r, tint.g, tint.b], n * 3);
+        color.set([tint.r, tint.g, tint.b], n * 3);
       }
     }
   }
   const geometry = new BufferGeometry();
-  geometry.setAttribute('position', new BufferAttribute(centre, 3));
+  geometry.setAttribute('position', new BufferAttribute(center, 3));
   geometry.setAttribute('aDir', new BufferAttribute(dir, 3));
   geometry.setAttribute('aInfo', new BufferAttribute(info, 4));
   geometry.setAttribute('aRocket', new BufferAttribute(rocket, 1));
-  geometry.setAttribute('aColor', new BufferAttribute(colour, 3));
+  geometry.setAttribute('aColor', new BufferAttribute(color, 3));
   return geometry;
 }
 

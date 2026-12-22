@@ -29,7 +29,7 @@ const PAINT = {
 /** The paint comes on when the pulse reaches the first ramp. */
 const FIRST_AT = Math.min(...JUMP_ATS);
 
-const PAINT_COLOUR = new Color(PALETTE.signCool).multiplyScalar(PAINT.level);
+const PAINT_COLOR = new Color(PALETTE.signCool).multiplyScalar(PAINT.level);
 
 /** The ramp's height `z` meters past the lip (negative before it), or 0 when `flat`. */
 function heightAt(z: number, flat: boolean): number {
@@ -170,11 +170,11 @@ export function Ramp() {
         <meshLambertMaterial color={PALETTE.tarmac} />
       </mesh>
       <mesh ref={slopedMesh} geometry={sloped}>
-        <meshBasicMaterial color={PAINT_COLOUR} />
+        <meshBasicMaterial color={PAINT_COLOR} />
       </mesh>
       <mesh ref={flatMesh} geometry={flat} visible={false}>
         <meshBasicMaterial
-          color={PAINT_COLOUR}
+          color={PAINT_COLOR}
           polygonOffset
           polygonOffsetFactor={-4}
           polygonOffsetUnits={-4}

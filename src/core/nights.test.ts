@@ -15,9 +15,9 @@ import { AFTERGLOW, SKY_STOPS } from './sky';
 describe('nights', () => {
   it('night 7 is today’s sky', () => {
     const n = NIGHTS[6]!;
-    expect(n.stops).toEqual(SKY_STOPS.map((s) => s.colour));
+    expect(n.stops).toEqual(SKY_STOPS.map((s) => s.color));
     expect(n.light).toBe('skyLight');
-    expect(n.lobes).toEqual(AFTERGLOW.lobes.map((l) => l.colour));
+    expect(n.lobes).toEqual(AFTERGLOW.lobes.map((l) => l.color));
     expect(n.stars).toBe(1);
     expect(PALETTE[n.tint]).toBe('#ffffff');
   });

@@ -120,14 +120,14 @@ function makeGround() {
 }
 
 /** The checker as a tiny canvas, one pixel a square, drawn without smoothing. */
-function chequer(): CanvasTexture {
+function checker(): CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = START_LINE.squaresAcross;
   canvas.height = START_LINE.squaresAlong;
   const ctx = canvas.getContext('2d')!;
   for (let x = 0; x < canvas.width; x++) {
     for (let y = 0; y < canvas.height; y++) {
-      ctx.fillStyle = (x + y) % 2 === 0 ? PALETTE.kerbWhite : PALETTE.tyre;
+      ctx.fillStyle = (x + y) % 2 === 0 ? PALETTE.curbWhite : PALETTE.tire;
       ctx.fillRect(x, y, 1, 1);
     }
   }
@@ -141,7 +141,7 @@ function chequer(): CanvasTexture {
 
 /** The start line at the gantry. The grid slots are in the lines' mesh (`gridSlots`). */
 function StartAndGrid() {
-  const texture = useMemo(() => chequer(), []);
+  const texture = useMemo(() => checker(), []);
   useEffect(() => () => texture.dispose(), [texture]);
   return (
     <group position={[GANTRY.x, 0, GANTRY.z]} rotation={[0, GANTRY.heading, 0]}>
@@ -265,7 +265,7 @@ void main() {
 // Where a fragment is between two heads comes from the angle of `vTurn`, which goes round once
 // for each streak: unlike a distance round the lap, it has no jump where the lap closes.
 const LIGHT_FRAGMENT = /* glsl */ `
-uniform vec3 uColour;
+uniform vec3 uColor;
 // Seconds times streaks passing a second; the tail; the strength.
 uniform vec3 uLight;
 varying vec2 vTurn;
@@ -275,11 +275,11 @@ void main() {
   float level = (exp(-behind / uLight.y) - floor_) / (1.0 - floor_);
   // The last two meters or so ahead of a head ramp up to it, so its front edge is soft.
   level = max(level, smoothstep(0.955, 1.0, behind));
-  gl_FragColor = vec4(uColour * level * uLight.z, 1.0);
+  gl_FragColor = vec4(uColor * level * uLight.z, 1.0);
 }`;
 
 function makeEdgeLight() {
-  const { width, colour, tail } = ROAD.light;
+  const { width, color, tail } = ROAD.light;
   const middle = TRACK_HALF_WIDTH - EDGE_LINE.inset - EDGE_LINE.width / 2;
   const geometry = toGeometry(
     joined(
@@ -300,7 +300,7 @@ function makeEdgeLight() {
   geometry.setAttribute('turn', new BufferAttribute(turn, 2));
   const material = new ShaderMaterial({
     uniforms: {
-      uColour: { value: new Color(PALETTE[colour]) },
+      uColor: { value: new Color(PALETTE[color]) },
       uLight: { value: [0, tail, 0] },
     },
     vertexShader: LIGHT_VERTEX,
@@ -359,12 +359,12 @@ function makeVerge() {
   );
   // Two vertices a sample, band after band: the left band's inner edge is its second vertex,
   // the right band's its first. The fourth number of a color is how much of it is drawn.
-  const colour = new Float32Array(TRACK.count * 16);
+  const color = new Float32Array(TRACK.count * 16);
   for (let i = 0; i < TRACK.count; i++) {
-    colour[(i * 2 + 1) * 4 + 3] = GRASS_LOOK.verge.shade;
-    colour[(TRACK.count * 2 + i * 2) * 4 + 3] = GRASS_LOOK.verge.shade;
+    color[(i * 2 + 1) * 4 + 3] = GRASS_LOOK.verge.shade;
+    color[(TRACK.count * 2 + i * 2) * 4 + 3] = GRASS_LOOK.verge.shade;
   }
-  geometry.setAttribute('color', new BufferAttribute(colour, 4));
+  geometry.setAttribute('color', new BufferAttribute(color, 4));
   return geometry;
 }
 
@@ -445,7 +445,7 @@ export function Ground() {
       </mesh>
       <mesh geometry={geometry.lines}>
         <meshLambertMaterial
-          color={PALETTE.kerbWhite}
+          color={PALETTE.curbWhite}
           polygonOffset
           polygonOffsetFactor={PAINT_OFFSET}
           polygonOffsetUnits={PAINT_OFFSET}

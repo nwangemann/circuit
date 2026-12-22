@@ -36,7 +36,7 @@ const MOVE = {
 const BASE = 0.5;
 const LEVEL = 0.35;
 
-const COLOUR_PARS = /* glsl */ `
+const COLOR_PARS = /* glsl */ `
 uniform vec2 uCar;
 uniform vec2 uCar2;
 uniform float uTime;
@@ -45,7 +45,7 @@ uniform float uAwake;
 `;
 
 // After the color attribute is read: where the stalk's foot is, and the traveling ring's lift.
-const COLOUR_VERTEX = /* glsl */ `
+const COLOR_VERTEX = /* glsl */ `
 vec4 fieldFoot = instanceMatrix * vec4(0.0, -0.5, 0.0, 1.0);
 float fieldDist1 = length(fieldFoot.xz - uCar);
 float fieldDist2 = length(fieldFoot.xz - uCar2);
@@ -73,12 +73,12 @@ gl_Position = projectionMatrix * mvPosition;
 function stalkGeometry(): BoxGeometry {
   const geometry = new BoxGeometry(1, 1, 1, 1, 5, 1);
   const position = geometry.getAttribute('position');
-  const colours: number[] = [];
+  const colors: number[] = [];
   for (let i = 0; i < position.count; i++) {
     const level = position.getY(i) >= 0.3 - 1e-6 ? 1 : BASE;
-    colours.push(level, level, level);
+    colors.push(level, level, level);
   }
-  geometry.setAttribute('color', new Float32BufferAttribute(colours, 3));
+  geometry.setAttribute('color', new Float32BufferAttribute(colors, 3));
   return geometry;
 }
 
@@ -100,8 +100,8 @@ function stalkMaterial(
     shader.uniforms.uMotion = motion;
     shader.uniforms.uAwake = awake;
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', `#include <common>${COLOUR_PARS}`)
-      .replace('#include <color_vertex>', `#include <color_vertex>${COLOUR_VERTEX}`)
+      .replace('#include <common>', `#include <common>${COLOR_PARS}`)
+      .replace('#include <color_vertex>', `#include <color_vertex>${COLOR_VERTEX}`)
       .replace('#include <project_vertex>', PROJECT_VERTEX);
   };
   material.customProgramCacheKey = () => 'field';

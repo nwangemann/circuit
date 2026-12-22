@@ -179,15 +179,15 @@ export function turnPath(
   const points: GroundPoint[] = [{ x: from.x, z: from.z }, start];
   // The left of the heading is (cos h, −sin h); the turn's center is on the side it turns to.
   const side = Math.sign(turn);
-  const centre = {
+  const center = {
     x: start.x + side * Math.cos(from.heading) * radius,
     z: start.z - side * Math.sin(from.heading) * radius,
   };
   for (let i = 1; i <= steps; i++) {
     const h = from.heading + (turn * i) / steps;
     points.push({
-      x: centre.x - side * Math.cos(h) * radius,
-      z: centre.z + side * Math.sin(h) * radius,
+      x: center.x - side * Math.cos(h) * radius,
+      z: center.z + side * Math.sin(h) * radius,
     });
   }
   const end = points.at(-1)!;

@@ -34,26 +34,26 @@ export const AI_LIVERIES: readonly Livery[] = [
   {
     body: PALETTE.otherLivery,
     accent: PALETTE.otherAccent,
-    helmet: PALETTE.kerbWhite,
+    helmet: PALETTE.curbWhite,
     finish: GLOSSY,
   },
   // A low gloss: the mirrored blue sky turns yellow olive.
   {
     body: PALETTE.liveryYellow,
     accent: PALETTE.liveryPlum,
-    helmet: PALETTE.kerbWhite,
+    helmet: PALETTE.curbWhite,
     finish: { gloss: 0.15, glow: 0 },
   },
   {
     body: PALETTE.liveryViolet,
     accent: PALETTE.liveryChartreuse,
-    helmet: PALETTE.kerbWhite,
+    helmet: PALETTE.curbWhite,
     finish: { gloss: 0.3, glow: 0.9 },
   },
   {
     body: PALETTE.liveryMagenta,
     accent: PALETTE.liveryGold,
-    helmet: PALETTE.kerbWhite,
+    helmet: PALETTE.curbWhite,
     finish: { gloss: 0.6, glow: 0.8 },
   },
 ];

@@ -34,37 +34,37 @@ function towerGeometry() {
   return mergeParts([
     {
       geometry: new CylinderGeometry(T.base.radius, T.base.radius, T.base.height, 16),
-      colour: PALETTE.floor,
+      color: PALETTE.floor,
       at: [0, T.base.height / 2, 0],
     },
     {
       geometry: new CylinderGeometry(T.shaft.radius, T.shaft.radius, T.shaft.height, T.shaft.sides),
-      colour: PALETTE.garageWall,
+      color: PALETTE.garageWall,
       at: [0, shaftY, 0],
     },
     {
       geometry: new CylinderGeometry(T.cabin.top, T.cabin.bottom, T.cabin.height, T.cabin.sides),
-      colour: PALETTE.carDark,
+      color: PALETTE.carDark,
       at: [0, T.cabin.y, 0],
     },
     {
       geometry: new ConeGeometry(T.roof.radius, T.roof.height, T.cabin.sides),
-      colour: PALETTE.carDark,
+      color: PALETTE.carDark,
       at: [0, T.cabin.y + T.cabin.height / 2 + T.roof.height / 2, 0],
     },
     {
       geometry: new CylinderGeometry(T.aerial.radius, T.aerial.radius, T.aerial.height, 6),
-      colour: PALETTE.carDark,
+      color: PALETTE.carDark,
       at: [0, TOWER_ROOF_Y + T.aerial.height / 2 - 0.1, 0],
     },
     {
       geometry: new BoxGeometry(b.depth, b.height, b.width),
-      colour: PALETTE.carDark,
+      color: PALETTE.carDark,
       at: [b.east, b.y, 0],
     },
     ...[-1, 1].map((side) => ({
       geometry: new BoxGeometry(b.post, b.y, b.post),
-      colour: PALETTE.carDark,
+      color: PALETTE.carDark,
       at: [b.east - 0.02, b.y / 2, side * (b.width / 2 - 0.3)] as const,
     })),
   ]);
@@ -99,7 +99,7 @@ export function Tower() {
             text: 'Contact',
             width: 480,
             height: 128,
-            colour: PALETTE.text,
+            color: PALETTE.text,
             background: PALETTE.carDark,
           },
         ],

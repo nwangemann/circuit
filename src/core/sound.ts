@@ -6,7 +6,7 @@ export const SOUND = {
   master: 0.5,
   engine: { low: 55, high: 220, gain: 0.12, idle: 0.04 },
   filter: { base: 400, perSpeed: 2200, perBoost: 2000 },
-  road: { centre: 800, gain: 0.08, grass: 0.4 },
+  road: { center: 800, gain: 0.08, grass: 0.4 },
   pluck: { seconds: 0.4, gain: 0.25 },
   chord: { attack: 0.2, release: 1.3, gain: 0.12 },
   thump: { from: 80, to: 40, seconds: 0.15, gain: 0.4 },

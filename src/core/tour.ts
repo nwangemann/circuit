@@ -10,7 +10,7 @@ export interface Tour {
   /** Where the lap began, as a share of the lap. */
   startAlong: number;
   /** Forward distance covered, in laps. */
-  travelled: number;
+  traveled: number;
   lastAlong: number;
   pace: Pace;
 }
@@ -18,7 +18,7 @@ export interface Tour {
 export const createTour = (): Tour => ({
   on: false,
   startAlong: 0,
-  travelled: 0,
+  traveled: 0,
   lastAlong: 0,
   pace: createPace(),
 });
@@ -40,9 +40,9 @@ export function stepTour(tour: Tour, along01: number): boolean {
   let d = along01 - tour.lastAlong;
   if (d < -0.5) d += 1;
   if (d > 0.5) d -= 1;
-  if (d > 0) tour.travelled += d;
+  if (d > 0) tour.traveled += d;
   tour.lastAlong = along01;
-  return tour.travelled >= TOUR.laps;
+  return tour.traveled >= TOUR.laps;
 }
 
 /** The index of the lap marker just passed, whose card is showing, or −1. */

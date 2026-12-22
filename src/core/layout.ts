@@ -436,7 +436,7 @@ export function monogramSetup(): AnamorphSetup {
  * Bearings are from the center: 0 toward +Z, growing toward +X. Not solid.
  */
 export const FINS = {
-  centre: { x: -46.3, z: 11 },
+  center: { x: -46.3, z: 11 },
   radii: [66, 71],
   from: -1.95,
   to: -0.7,
@@ -464,8 +464,8 @@ export function finSpots(): FinSpot[] {
     for (let i = 0; i < count; i++) {
       const bearing = FINS.from + i * FINS.pitch;
       spots.push({
-        x: FINS.centre.x + Math.sin(bearing) * radius,
-        z: FINS.centre.z + Math.cos(bearing) * radius,
+        x: FINS.center.x + Math.sin(bearing) * radius,
+        z: FINS.center.z + Math.cos(bearing) * radius,
         facing: bearing + Math.PI,
         width: radius * FINS.pitch * FINS.fill,
         row,
@@ -1049,9 +1049,9 @@ export interface StationContext {
   dock: number;
 }
 
-/** A thing to frame: a box `width` × `height` round `centre`, seen from the `toward` side. */
+/** A thing to frame: a box `width` × `height` round `center`, seen from the `toward` side. */
 interface Subject {
-  centre: Vec3;
+  center: Vec3;
   width: number;
   height: number;
   /** Horizontal unit vector from the subject toward the camera, as [x, z]. */
@@ -1078,7 +1078,7 @@ function frame(s: Subject, aspect: number): Station {
   const forWidth = s.width / (2 * HALF_FOV_TAN * a * freeW);
   const forHeight = s.height / (2 * HALF_FOV_TAN * freeH);
   const d = clamp(Math.max(forWidth, forHeight), s.min, s.max);
-  const dy = s.eye - s.centre[1];
+  const dy = s.eye - s.center[1];
   const horizontal = Math.sqrt(Math.max(d * d - dy * dy, 1));
   const [tx, tz] = s.toward;
 
@@ -1091,9 +1091,9 @@ function frame(s: Subject, aspect: number): Station {
   const drop = (s.inset.bottom / 2) * visibleH;
 
   return {
-    position: [s.centre[0] + tx * horizontal + sx, s.eye, s.centre[2] + tz * horizontal + sz],
-    target: [s.centre[0] + sx, s.centre[1] - drop, s.centre[2] + sz],
-    focus: s.centre,
+    position: [s.center[0] + tx * horizontal + sx, s.eye, s.center[2] + tz * horizontal + sz],
+    target: [s.center[0] + sx, s.center[1] - drop, s.center[2] + sz],
+    focus: s.center,
   };
 }
 
@@ -1172,7 +1172,7 @@ export function stationFor(route: Route, ctx: StationContext): Station {
       // The whole garage front from out over the apron.
       return frame(
         {
-          centre: GARAGE_SUBJECT,
+          center: GARAGE_SUBJECT,
           width: narrow ? 14 : 22,
           height: 7,
           toward: [-1, 0],
@@ -1188,7 +1188,7 @@ export function stationFor(route: Route, ctx: StationContext): Station {
     // Low and closer, square on: the car nose-on, the screen behind it and the start lamps above.
     return frame(
       {
-        centre: GARAGE_SUBJECT,
+        center: GARAGE_SUBJECT,
         width: narrow ? 11 : 13,
         height: 6.2,
         toward: [-1, 0],
@@ -1206,7 +1206,7 @@ export function stationFor(route: Route, ctx: StationContext): Station {
       // High over the link road, east of the pad, so all six bays face the camera.
       return frame(
         {
-          centre: [PADDOCK.x, 2, PADDOCK.z],
+          center: [PADDOCK.x, 2, PADDOCK.z],
           width: narrow ? 42 : 46,
           height: 12,
           toward: [1, 0],
@@ -1223,7 +1223,7 @@ export function stationFor(route: Route, ctx: StationContext): Station {
     const [bx, , bz] = bayPlacement(ctx.projectIndex).position;
     return frame(
       {
-        centre: [bx, 2, bz],
+        center: [bx, 2, bz],
         width: 9,
         height: 5.5,
         toward: [-Math.cos(a), -Math.sin(a)],
@@ -1245,7 +1245,7 @@ export function stationFor(route: Route, ctx: StationContext): Station {
   // the opening; a phone stands out on the apron, where the name wall alone must fit.
   return frame(
     {
-      centre: [NAME_WALL.x, 2.9, NAME_WALL.z],
+      center: [NAME_WALL.x, 2.9, NAME_WALL.z],
       width: narrow ? NAME_WALL.width + 1.2 : GARAGE.wide,
       height: 5.6,
       toward: [-1, 0],

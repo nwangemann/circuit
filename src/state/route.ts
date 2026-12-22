@@ -16,7 +16,7 @@ let crossing: { from: Route['space']; to: Route['space']; at: number } | null = 
 const listeners = new Set<() => void>();
 
 /** Rewrites the address to the canonical link (`#/Career/` → `#/career`) without a history entry. */
-function canonicalise() {
+function canonicalize() {
   const link = formatRoute(route);
   const { hash } = window.location;
   // A bare address is already the default view: leave it clean.
@@ -49,14 +49,14 @@ function change(next: Route) {
 function onHashChange() {
   const next = parseRoute(window.location.hash, KNOWN);
   if (!sameRoute(next, route)) change(next);
-  canonicalise();
+  canonicalize();
 }
 
 function start() {
   if (started) return;
   started = true;
   route = parseRoute(window.location.hash, KNOWN);
-  canonicalise();
+  canonicalize();
   window.addEventListener('hashchange', onHashChange);
 }
 

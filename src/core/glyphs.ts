@@ -105,7 +105,7 @@ export function signCubes(lines: readonly string[]): Float32Array {
 }
 
 /** The x of each letter's center on a line, meters from the sign's center. */
-export function letterCentres(line: string): number[] {
+export function letterCenters(line: string): number[] {
   const cols = lineColumns(line);
   return Array.from(
     { length: line.length },
@@ -118,17 +118,17 @@ export function letterCentres(line: string): number[] {
 export const SWEEP = { width: 0.18, travel: 5, rest: 2 } as const;
 
 /** Where the sweep's middle is at time `t`, in `u`, or `null` while it rests off the sign. */
-export function sweepCentre(t: number): number | null {
+export function sweepCenter(t: number): number | null {
   const period = SWEEP.travel + SWEEP.rest;
   const phase = ((t % period) + period) % period;
   if (phase >= SWEEP.travel) return null;
   return -SWEEP.width + (1 + 2 * SWEEP.width) * (phase / SWEEP.travel);
 }
 
-/** How lit the sweep makes a cube at `u` when its middle is at `centre`: 1 there, 0 a width away. */
-export function sweepAt(u: number, centre: number | null): number {
-  if (centre === null) return 0;
-  const d = Math.abs(u - centre) / SWEEP.width;
+/** How lit the sweep makes a cube at `u` when its middle is at `center`: 1 there, 0 a width away. */
+export function sweepAt(u: number, center: number | null): number {
+  if (center === null) return 0;
+  const d = Math.abs(u - center) / SWEEP.width;
   return d >= 1 ? 0 : 0.5 + 0.5 * Math.cos(Math.PI * d);
 }
 

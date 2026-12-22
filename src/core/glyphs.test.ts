@@ -8,7 +8,7 @@ import {
   signCubes,
   signHeight,
   signLines,
-  sweepCentre,
+  sweepCenter,
 } from './glyphs.ts';
 import { SIGN } from './layout.ts';
 
@@ -61,9 +61,9 @@ describe('signCubes', () => {
 });
 describe('the sweep', () => {
   it('crosses the sign left to right in 5 s, then rests 2 s', () => {
-    expect(sweepCentre(0)).toBeCloseTo(-SWEEP.width, 6);
-    expect(sweepCentre(SWEEP.travel / 2)).toBeCloseTo(0.5, 6);
-    expect(sweepCentre(SWEEP.travel + 0.5)).toBeNull();
-    expect(sweepCentre(SWEEP.travel + SWEEP.rest)).toBeCloseTo(-SWEEP.width, 6);
+    expect(sweepCenter(0)).toBeCloseTo(-SWEEP.width, 6);
+    expect(sweepCenter(SWEEP.travel / 2)).toBeCloseTo(0.5, 6);
+    expect(sweepCenter(SWEEP.travel + 0.5)).toBeNull();
+    expect(sweepCenter(SWEEP.travel + SWEEP.rest)).toBeCloseTo(-SWEEP.width, 6);
   });
 });

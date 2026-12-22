@@ -42,14 +42,14 @@ const COOL = new Color(PALETTE.signCool).multiplyScalar(STRIP.level);
  * Every lit box of the gate: where it is, its size, its color, and how far out of the spiral
  * it is (−1 for the strip, which does not pulse). The spiral's cubes come first.
  */
-const LIGHTS: readonly { at: Vector3; size: Vector3; colour: Color; reach: number }[] = (() => {
+const LIGHTS: readonly { at: Vector3; size: Vector3; color: Color; reach: number }[] = (() => {
   const lights = [];
   for (const cell of gateLights()) {
     lights.push({
       at: new Vector3(cell.x, cell.y, FACE_Z + cell.size / 2),
       size: new Vector3(cell.size, cell.size, cell.size),
       // The chain cools toward its small end, to the outline's color.
-      colour: WARM.clone().lerp(TIP, cell.reach ** 2),
+      color: WARM.clone().lerp(TIP, cell.reach ** 2),
       reach: cell.reach,
     });
   }
@@ -59,14 +59,14 @@ const LIGHTS: readonly { at: Vector3; size: Vector3; colour: Color; reach: numbe
     lights.push({
       at: new Vector3(x, height / 2, z),
       size: new Vector3(STRIP.thick, height, STRIP.thick),
-      colour: COOL,
+      color: COOL,
       reach: -1,
     });
   }
   lights.push({
     at: new Vector3(0, height, z),
     size: new Vector3(width + STRIP.thick, STRIP.thick, STRIP.thick),
-    colour: COOL,
+    color: COOL,
     reach: -1,
   });
   return lights;
@@ -100,7 +100,7 @@ function frameGeometry() {
 const UNIT = new BoxGeometry(1, 1, 1);
 const matrix = new Matrix4();
 const upright = new Quaternion();
-const colour = new Color();
+const color = new Color();
 
 /**
  * The gate (docs/world.md, "Around the lap"): a dark portal over the track before the start
@@ -155,8 +155,8 @@ export function Gates() {
     LIGHTS.forEach((l, i) =>
       mesh.setColorAt(
         i,
-        colour
-          .copy(l.colour)
+        color
+          .copy(l.color)
           .multiplyScalar(next * works.gate * (still ? stillLevel(l.reach) : pulseAt(l.reach, t))),
       ),
     );

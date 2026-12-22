@@ -13,9 +13,9 @@ const edges: Part[] = [];
 for (const a of [-H, H]) {
   for (const b of [-H, H]) {
     edges.push(
-      box([SIDE, EDGE, EDGE], [0, a, b], 'kerbWhite'),
-      box([EDGE, SIDE, EDGE], [a, 0, b], 'kerbWhite'),
-      box([EDGE, EDGE, SIDE], [a, b, 0], 'kerbWhite'),
+      box([SIDE, EDGE, EDGE], [0, a, b], 'curbWhite'),
+      box([EDGE, SIDE, EDGE], [a, 0, b], 'curbWhite'),
+      box([EDGE, EDGE, SIDE], [a, b, 0], 'curbWhite'),
     );
   }
 }

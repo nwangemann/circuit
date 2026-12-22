@@ -17,7 +17,7 @@ export type V3 = readonly [number, number, number];
 /** One part of a merged model: a shape, its color, and where it sits in the model. */
 export interface Part {
   geometry: BufferGeometry;
-  colour: string;
+  color: string;
   at?: V3;
   rotation?: V3;
   scale?: V3;
@@ -28,7 +28,7 @@ const position = new Vector3();
 const turn = new Quaternion();
 const euler = new Euler();
 const size = new Vector3();
-const colour = new Color();
+const color = new Color();
 
 /**
  * Bakes each part's place and color into its vertices and joins them into one geometry, so a
@@ -43,11 +43,11 @@ export function mergeParts(parts: readonly Part[]): BufferGeometry {
     turn.setFromEuler(euler.set(...(p.rotation ?? [0, 0, 0])));
     size.set(...(p.scale ?? [1, 1, 1]));
     g.applyMatrix4(matrix.compose(position, turn, size));
-    colour.set(p.colour);
+    color.set(p.color);
     const count = g.getAttribute('position').count;
-    const colours = new Float32Array(count * 3);
-    for (let i = 0; i < count; i++) colours.set([colour.r, colour.g, colour.b], i * 3);
-    g.setAttribute('color', new BufferAttribute(colours, 3));
+    const colors = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) colors.set([color.r, color.g, color.b], i * 3);
+    g.setAttribute('color', new BufferAttribute(colors, 3));
     return g;
   });
   const merged = mergeGeometries(baked);
@@ -59,9 +59,9 @@ export function mergeParts(parts: readonly Part[]): BufferGeometry {
 /** A box as a part: `size` (width, height, depth) with its center at `at`. */
 export const box = (dimensions: V3, at: V3, hex: string): Part => ({
   geometry: new BoxGeometry(...dimensions),
-  colour: hex,
+  color: hex,
   at,
 });
 
 /** A box from the core's part lists (`core/garage.ts`, `core/bay.ts`), in its palette color. */
-export const boxFrom = (b: BoxPart): Part => box(b.size, b.at, PALETTE[b.colour]);
+export const boxFrom = (b: BoxPart): Part => box(b.size, b.at, PALETTE[b.color]);

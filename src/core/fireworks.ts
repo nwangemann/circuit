@@ -35,13 +35,7 @@ export const FIREWORKS = {
   jitter: 2,
   behind: 12,
   /** The shells' colors, in order: the car's livery, its accent, the helmet and the curbs. */
-  colours: [
-    PALETTE.livery,
-    PALETTE.liveryAccent,
-    PALETTE.helmet,
-    PALETTE.kerbWhite,
-    PALETTE.livery,
-  ],
+  colors: [PALETTE.livery, PALETTE.liveryAccent, PALETTE.helmet, PALETTE.curbWhite, PALETTE.livery],
   /**
    * A burst: its sparks leave at up to `speed` meters a second (the slowest at `slow` of it) and
    * slow down as `1 / e` of their speed per `1 / drag` seconds, so they reach at most
@@ -68,7 +62,7 @@ export interface Volley {
   /** Points in all: shells × sparks × trail points. */
   points: number;
   /** Where each shell bursts, `x, y, z`. */
-  centre: Float32Array;
+  center: Float32Array;
   /** Each spark's velocity at the burst, `x, y, z`, meters a second. */
   velocity: Float32Array;
 }
@@ -94,11 +88,11 @@ export function sparksFor(points: number): number {
 export function buildVolley(sparks: number, seed: number = FIREWORKS.seed): Volley {
   const random = seeded(seed);
   const { shells, burst, trail } = FIREWORKS;
-  const centre = new Float32Array(shells * 3);
+  const center = new Float32Array(shells * 3);
   const velocity = new Float32Array(shells * sparks * 3);
   for (let s = 0; s < shells; s++) {
     const jitter = () => (random() * 2 - 1) * FIREWORKS.jitter;
-    centre.set(
+    center.set(
       [
         SIGN.x + FIREWORKS.across[s]! + jitter(),
         FIREWORKS.up[s]! + jitter(),
@@ -118,7 +112,7 @@ export function buildVolley(sparks: number, seed: number = FIREWORKS.seed): Voll
       );
     }
   }
-  return { sparks, points: shells * sparks * trail.points, centre, velocity };
+  return { sparks, points: shells * sparks * trail.points, center, velocity };
 }
 
 /**
@@ -138,9 +132,9 @@ export function sparkAt(
   const { burst, rise, launch, rocket } = FIREWORKS;
   const age = time - trail * FIREWORKS.trail.gap;
   const tau = age - FIREWORKS.bursts[shell]!;
-  const cx = v.centre[shell * 3]!;
-  const cy = v.centre[shell * 3 + 1]!;
-  const cz = v.centre[shell * 3 + 2]!;
+  const cx = v.center[shell * 3]!;
+  const cy = v.center[shell * 3 + 1]!;
+  const cz = v.center[shell * 3 + 2]!;
   const weight = FIREWORKS.trail.weight[trail]!;
   if (tau < 0) {
     // Climbing: only the first spark, slowing as it goes.

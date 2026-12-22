@@ -21,7 +21,7 @@ import {
 import { GANTRY, GRANDSTAND } from '../core/layout.ts';
 import { TWINKLE, flagWave, flashLevel } from '../core/motion.ts';
 import { PALETTE } from '../core/palette.ts';
-import { MASTS, TYRE_WALL, mastSpots, treeSpots, tyreWall, type Spot } from '../core/scatter.ts';
+import { MASTS, TIRE_WALL, mastSpots, treeSpots, tireWall, type Spot } from '../core/scatter.ts';
 import { seededRandom } from '../core/sky.ts';
 import { show } from '../state/overture.ts';
 import { useShow } from './useShow.ts';
@@ -40,11 +40,11 @@ function placeAll(mesh: InstancedMesh | null, spots: readonly Spot[], y: number)
   mesh.computeBoundingSphere();
 }
 
-const TYRES = tyreWall();
-const BLACK_TYRES = TYRES.filter((t) => !t.white);
-const WHITE_TYRES = TYRES.filter((t) => t.white);
+const TIRES = tireWall();
+const BLACK_TIRES = TIRES.filter((t) => !t.white);
+const WHITE_TIRES = TIRES.filter((t) => t.white);
 /** Sides of a tire: still round when the car scrapes the wall (eight read as octagons). */
-const TYRE_SIDES = 10;
+const TIRE_SIDES = 10;
 
 /**
  * One tire: a ten-sided cylinder without its bottom cap, which stands on the ground and is never
@@ -52,29 +52,29 @@ const TYRE_SIDES = 10;
  * before the last. 30 triangles, from 48 for the twelve-sided, capped one; the wall has about 840
  * tires.
  */
-function tyreGeometry(): CylinderGeometry {
-  const g = new CylinderGeometry(TYRE_WALL.radius, TYRE_WALL.radius, TYRE_WALL.height, TYRE_SIDES);
-  g.setDrawRange(0, TYRE_SIDES * 6 + TYRE_SIDES * 3);
+function tireGeometry(): CylinderGeometry {
+  const g = new CylinderGeometry(TIRE_WALL.radius, TIRE_WALL.radius, TIRE_WALL.height, TIRE_SIDES);
+  g.setDrawRange(0, TIRE_SIDES * 6 + TIRE_SIDES * 3);
   return g;
 }
 
-const TYRE = tyreGeometry();
+const TIRE = tireGeometry();
 
 /** The tire wall round the boundary: two instanced meshes, black and white. */
-function TyreWall() {
+function TireWall() {
   const black = useRef<InstancedMesh>(null);
   const white = useRef<InstancedMesh>(null);
   useLayoutEffect(() => {
-    placeAll(black.current, BLACK_TYRES, TYRE_WALL.height / 2);
-    placeAll(white.current, WHITE_TYRES, TYRE_WALL.height / 2);
+    placeAll(black.current, BLACK_TIRES, TIRE_WALL.height / 2);
+    placeAll(white.current, WHITE_TIRES, TIRE_WALL.height / 2);
   }, []);
   return (
     <>
-      <instancedMesh ref={black} args={[TYRE, undefined, BLACK_TYRES.length]}>
-        <meshLambertMaterial color={PALETTE.tyre} />
+      <instancedMesh ref={black} args={[TIRE, undefined, BLACK_TIRES.length]}>
+        <meshLambertMaterial color={PALETTE.tire} />
       </instancedMesh>
-      <instancedMesh ref={white} args={[TYRE, undefined, WHITE_TYRES.length]}>
-        <meshLambertMaterial color={PALETTE.kerbWhite} />
+      <instancedMesh ref={white} args={[TIRE, undefined, WHITE_TIRES.length]}>
+        <meshLambertMaterial color={PALETTE.curbWhite} />
       </instancedMesh>
     </>
   );
@@ -142,13 +142,13 @@ function gantryLamps() {
   const g = GANTRY_PARTS;
   const top = g.lampXs.map((x): Part => ({
     geometry: new SphereGeometry(g.lampR, 12, 8),
-    colour: PALETTE.lampOn,
+    color: PALETTE.lampOn,
     at: [x, g.beamY + g.beam[1] / 2 + g.lampR, 0],
   }));
   const bar = lampBarAt();
   const start = g.startLampXs.map((x): Part => ({
     geometry: new SphereGeometry(g.startLampR, 12, 8),
-    colour: PALETTE.brake,
+    color: PALETTE.brake,
     at: [x, bar[1], bar[2] - g.lampBar[2] / 2],
   }));
   return mergeParts([...top, ...start]);
@@ -160,17 +160,17 @@ function gantryLamps() {
  * mesh's colors with every lamp on.
  */
 function lightStartLamps(lamps: BufferGeometry, lit: Float32Array): void {
-  const colours = lamps.getAttribute('color');
+  const colors = lamps.getAttribute('color');
   const top = GANTRY_PARTS.lampXs.length;
-  const each = colours.count / (top + show.lamps.length);
+  const each = colors.count / (top + show.lamps.length);
   for (let k = 0; k < show.lamps.length; k++) {
     const on = START_LAMP_OFF + (1 - START_LAMP_OFF) * show.lamps[k]!;
     const first = (top + k) * each;
     for (let v = first; v < first + each; v++) {
-      colours.setXYZ(v, lit[v * 3]! * on, lit[v * 3 + 1]! * on, lit[v * 3 + 2]! * on);
+      colors.setXYZ(v, lit[v * 3]! * on, lit[v * 3 + 1]! * on, lit[v * 3 + 2]! * on);
     }
   }
-  colours.needsUpdate = true;
+  colors.needsUpdate = true;
 }
 
 /** A start lamp that is off still shows this share of its red. */
@@ -192,8 +192,8 @@ function Gantry() {
   const flag = useMemo(() => flagGeometry(), []);
   useEffect(() => () => flag.dispose(), [flag]);
   // The opening show lights the seven start lamps one by one.
-  const lampColours = useMemo(() => Float32Array.from(lamps.getAttribute('color').array), [lamps]);
-  useShow(() => lightStartLamps(lamps, lampColours));
+  const lampColors = useMemo(() => Float32Array.from(lamps.getAttribute('color').array), [lamps]);
+  useShow(() => lightStartLamps(lamps, lampColors));
   useFrame(({ clock }) => {
     const still = prefersReducedMotion();
     const position = flag.getAttribute('position');
@@ -273,12 +273,12 @@ function standGeometry() {
   return mergeParts([...tiers, ...posts, roof]);
 }
 
-const CROWD_COLOURS = [
+const CROWD_COLORS = [
   PALETTE.livery,
   PALETTE.liveryAccent,
   PALETTE.helmet,
-  PALETTE.kerbWhite,
-  PALETTE.kerbRed,
+  PALETTE.curbWhite,
+  PALETTE.curbRed,
 ] as const;
 
 /** Each spectator's seat (x, y, z from the stand's center), color and phase; seeded. */
@@ -292,7 +292,7 @@ function crowdSeats() {
       x: STAND_FRONT - (k + 0.5) * STAND.tread - GRANDSTAND.x + (random() - 0.5) * 0.5,
       y: (k + 1) * STAND.rise + STAND.crowdR,
       z: -STAND.length / 2 + (j + 0.5) * spacing + (random() - 0.5) * 0.15,
-      colour: CROWD_COLOURS[Math.floor(random() * CROWD_COLOURS.length)]!,
+      color: CROWD_COLORS[Math.floor(random() * CROWD_COLORS.length)]!,
       phase: random() * Math.PI * 2,
       speed: 1.5 + random() * 1.5,
     };
@@ -345,13 +345,13 @@ function twinkleGeometry(): BufferGeometry {
 
 /** Sets each light's brightness for time `t`: its color, above 1 at the peak so it blooms. */
 function flashCrowd(geometry: BufferGeometry, t: number, still: boolean): void {
-  const colour = geometry.getAttribute('color');
-  flash.set(PALETTE.kerbWhite);
+  const color = geometry.getAttribute('color');
+  flash.set(PALETTE.curbWhite);
   FLASHERS.forEach((s, i) => {
     const level = TWINKLE.peak * flashLevel(t, s.phase / (2 * Math.PI), still);
-    colour.setXYZ(i, flash.r * level, flash.g * level, flash.b * level);
+    color.setXYZ(i, flash.r * level, flash.g * level, flash.b * level);
   });
-  colour.needsUpdate = true;
+  color.needsUpdate = true;
 }
 
 /**
@@ -383,7 +383,7 @@ function Grandstand() {
   useLayoutEffect(() => {
     const mesh = crowd.current;
     if (!mesh) return;
-    SEATS.forEach((s, i) => mesh.setColorAt(i, tint.set(s.colour)));
+    SEATS.forEach((s, i) => mesh.setColorAt(i, tint.set(s.color)));
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     seatCrowd(mesh, null);
     mesh.computeBoundingSphere();
@@ -551,7 +551,7 @@ function Trees() {
 export function Trackside() {
   return (
     <>
-      <TyreWall />
+      <TireWall />
       <Gantry />
       <Grandstand />
       <Masts />

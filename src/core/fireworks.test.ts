@@ -21,9 +21,9 @@ describe('the volley', () => {
   it('is the same show from the same seed, and another from another', () => {
     const a = buildVolley(160);
     const b = buildVolley(160);
-    expect(b.centre).toEqual(a.centre);
+    expect(b.center).toEqual(a.center);
     expect(b.velocity).toEqual(a.velocity);
-    expect(buildVolley(160, 7).centre).not.toEqual(a.centre);
+    expect(buildVolley(160, 7).center).not.toEqual(a.center);
     const p: [number, number, number] = [0, 0, 0];
     const q: [number, number, number] = [0, 0, 0];
     expect(sparkAt(a, 2, 31, 1, 6.9, p)).toBe(sparkAt(b, 2, 31, 1, 6.9, q));
@@ -50,7 +50,7 @@ describe('the volley', () => {
       [0.46, PHONE],
     ] as const) {
       for (let s = 0; s < shells; s++) {
-        expect(FULL.centre[s * 3 + 1]!).toBeGreaterThan(NAME_TOP);
+        expect(FULL.center[s * 3 + 1]!).toBeGreaterThan(NAME_TOP);
         const from = FIREWORKS.bursts[s]!;
         let widest = 0;
         let lowest = Infinity;
@@ -89,7 +89,7 @@ describe('the volley', () => {
       const launched = FIREWORKS.bursts[s]! - FIREWORKS.rise;
       expect(sparkAt(FULL, s, 0, 0, launched - 0.01, out)).toBe(0);
       expect(sparkAt(FULL, s, 0, 0, launched + 0.01, out)).toBeGreaterThan(0);
-      expect(out[1]).toBeLessThan(FULL.centre[s * 3 + 1]!);
+      expect(out[1]).toBeLessThan(FULL.center[s * 3 + 1]!);
       // Other sparks wait, dark, until the burst.
       expect(sparkAt(FULL, s, 5, 0, launched + 0.2, out)).toBe(0);
       expect(sparkAt(FULL, s, 0, 0, FIREWORKS.bursts[s]! + 0.3, out)).toBeGreaterThan(0);
@@ -117,7 +117,7 @@ describe('the volley', () => {
           const b = sparkAt(FULL, s, j, 0, t, out);
           expect(b).toBeLessThan(last);
           last = b;
-          const reach = Math.hypot(out[0] - FULL.centre[s * 3]!, out[2] - FULL.centre[s * 3 + 2]!);
+          const reach = Math.hypot(out[0] - FULL.center[s * 3]!, out[2] - FULL.center[s * 3 + 2]!);
           expect(reach).toBeLessThanOrEqual(burst.speed / burst.drag + 1e-6);
         }
       }

@@ -6,7 +6,7 @@ import {
   signCubes,
   signLines,
   sweepAt,
-  sweepCentre,
+  sweepCenter,
 } from '../core/glyphs.ts';
 import { initials } from '../core/monogram.ts';
 import { PALETTE } from '../core/palette.ts';
@@ -26,7 +26,7 @@ export const SWARM_FORMATIONS = buildSwarm(NAME_CUBES, initials(PROFILE.name));
 
 const WARM = new Color(PALETTE.signWarm);
 const COOL = new Color(PALETTE.signCool);
-const colour = new Color();
+const color = new Color();
 const matrix = new Matrix4();
 
 /** Stands every cube of an instanced mesh at its place in the name. */
@@ -55,28 +55,28 @@ const READING_ORDER = (() => {
 })();
 
 /**
- * Sets every cube's color for a sweep centered at `centre` (null: none), or the still level.
+ * Sets every cube's color for a sweep centered at `center` (null: none), or the still level.
  * `drop` is how far the swarm's drop into the name has gone (`Overture.swarm.drop`, 1: all of
  * it): a cube is lit once its drone has landed, in reading order. `level` dims the whole name
  * (1: as it is).
  */
 export function paintNameCubes(
   mesh: InstancedMesh,
-  centre: number | null,
+  center: number | null,
   still: boolean,
   drop = 1,
   level = 1,
 ): void {
   const lit = landedShare(drop);
   for (let i = 0; i < NAME_CUBE_COUNT; i++) {
-    const sweep = still ? 0 : sweepAt(NAME_CUBES[i * 3 + 2]!, centre);
+    const sweep = still ? 0 : sweepAt(NAME_CUBES[i * 3 + 2]!, center);
     const on = Math.min(1, Math.max(0, (lit * (1 + LIT_EDGE) - READING_ORDER[i]!) / LIT_EDGE));
     const brightness = (still ? SIGN_STILL : cubeBrightness(sweep)) * (UNLIT + (1 - UNLIT) * on);
-    colour
+    color
       .copy(WARM)
       .lerp(COOL, sweep)
       .multiplyScalar(brightness * level);
-    mesh.setColorAt(i, colour);
+    mesh.setColorAt(i, color);
   }
   if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
 }
@@ -91,12 +91,12 @@ export function sweepNameCubes(
   still: boolean,
   resting: { current: boolean },
 ): void {
-  const centre = still ? null : sweepCentre(time);
-  if (centre === null) {
+  const center = still ? null : sweepCenter(time);
+  if (center === null) {
     if (!resting.current) paintNameCubes(mesh, null, still);
     resting.current = true;
     return;
   }
   resting.current = false;
-  paintNameCubes(mesh, centre, false);
+  paintNameCubes(mesh, center, false);
 }

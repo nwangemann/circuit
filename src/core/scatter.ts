@@ -32,9 +32,9 @@ export interface Spot {
 }
 
 /** The tire wall: one ring of tires round `BOUNDS`, each sixth white. */
-export const TYRE_WALL = { spacing: 1.1, radius: 0.5, height: 0.9, whiteEvery: 6 } as const;
+export const TIRE_WALL = { spacing: 1.1, radius: 0.5, height: 0.9, whiteEvery: 6 } as const;
 
-export interface Tyre extends Spot {
+export interface Tire extends Spot {
   white: boolean;
 }
 
@@ -42,30 +42,30 @@ export interface Tyre extends Spot {
  * The tires along the four sides of the boundary, about `spacing` apart, centered one radius
  * outside it so their inner faces are the edge the car stops at. Each corner has one tire.
  */
-export function tyreWall(): Tyre[] {
-  const r = TYRE_WALL.radius;
+export function tireWall(): Tire[] {
+  const r = TIRE_WALL.radius;
   const corners: Spot[] = [
     { x: BOUNDS.minX - r, z: BOUNDS.minZ - r },
     { x: BOUNDS.maxX + r, z: BOUNDS.minZ - r },
     { x: BOUNDS.maxX + r, z: BOUNDS.maxZ + r },
     { x: BOUNDS.minX - r, z: BOUNDS.maxZ + r },
   ];
-  const tyres: Tyre[] = [];
+  const tires: Tire[] = [];
   corners.forEach((from, side) => {
     const to = corners[(side + 1) % 4]!;
     const length = Math.hypot(to.x - from.x, to.z - from.z);
-    const n = Math.round(length / TYRE_WALL.spacing);
+    const n = Math.round(length / TIRE_WALL.spacing);
     for (let k = 0; k < n; k++) {
       const t = k / n;
-      tyres.push({
+      tires.push({
         x: from.x + (to.x - from.x) * t,
         z: from.z + (to.z - from.z) * t,
         white: false,
       });
     }
   });
-  tyres.forEach((tyre, i) => (tyre.white = i % TYRE_WALL.whiteEvery === TYRE_WALL.whiteEvery - 1));
-  return tyres;
+  tires.forEach((tire, i) => (tire.white = i % TIRE_WALL.whiteEvery === TIRE_WALL.whiteEvery - 1));
+  return tires;
 }
 
 /** Floodlight masts: how many, how far outside the track's edge, and their parts. */

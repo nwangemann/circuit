@@ -1,6 +1,6 @@
 import { CanvasTexture } from 'three';
 
-type Stop = readonly [offset: number, colour: string];
+type Stop = readonly [offset: number, color: string];
 
 const made = new Map<string, CanvasTexture>();
 
@@ -17,7 +17,7 @@ function radial(kind: string, size: number, stops: readonly Stop[]): CanvasTextu
   if (ctx) {
     const half = size / 2;
     const gradient = ctx.createRadialGradient(half, half, 0, half, half, half);
-    for (const [offset, colour] of stops) gradient.addColorStop(offset, colour);
+    for (const [offset, color] of stops) gradient.addColorStop(offset, color);
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, size, size);
   }

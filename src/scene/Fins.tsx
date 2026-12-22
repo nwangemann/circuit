@@ -9,7 +9,7 @@ const UNIT = new BoxGeometry(1, 1, 1);
 const UP = new Vector3(0, 1, 0);
 /** Each row's color, the front row first, and how bright the blades are. */
 const LEVEL = 0.4;
-const COLOURS = [
+const COLORS = [
   new Color(PALETTE.signCool).multiplyScalar(LEVEL),
   new Color(PALETTE.signWarm).multiplyScalar(LEVEL),
 ] as const;
@@ -62,7 +62,7 @@ export function Fins() {
     shown.current = works.fins;
     [front.current, back.current].forEach((mesh, row) => {
       if (!mesh) return;
-      tint.copy(COLOURS[row]!).multiplyScalar(works.fins);
+      tint.copy(COLORS[row]!).multiplyScalar(works.fins);
       for (let i = 0; i < rows[row]!.length; i++) mesh.setColorAt(i, tint);
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     });

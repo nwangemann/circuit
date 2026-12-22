@@ -34,13 +34,13 @@ function fitted(
   y: number,
   size: number,
   maxWidth: number,
-  colour: string,
+  color: string,
   weight: number = SIGN_TEXT.weight,
 ): void {
   ctx.font = font(size, weight);
   const width = ctx.measureText(text).width;
   if (width > maxWidth) ctx.font = font((size * maxWidth) / width, weight);
-  ctx.fillStyle = colour;
+  ctx.fillStyle = color;
   ctx.fillText(text, x, y);
 }
 
@@ -49,8 +49,8 @@ function heading(ctx: Ctx, text: string, [x, y]: Rect): void {
   fitted(ctx, text, x + 30, y + 44, 34, 400, PALETTE.textMuted, 600);
 }
 
-function drawCentre(ctx: Ctx, lines: readonly string[]): void {
-  const cell = cellOf('centre');
+function drawCenter(ctx: Ctx, lines: readonly string[]): void {
+  const cell = cellOf('center');
   const [x, y, w, h] = cell;
   begin(ctx, cell);
   ctx.textAlign = 'center';
@@ -155,9 +155,9 @@ function drawProjects(ctx: Ctx, projects: ScreensContent['projects']): void {
   projects.titles.forEach((title, i) => {
     const col = i % 2;
     const row = Math.floor(i / 2);
-    const colour = all ? PALETTE.text : title.lit ? PALETTE.accent : PALETTE.textMuted;
+    const color = all ? PALETTE.text : title.lit ? PALETTE.accent : PALETTE.textMuted;
     const tx = x + 30 + col * (w / 2 - 10);
-    fitted(ctx, title.text, tx, y + 100 + step * row + step / 2 - 8, 38, w / 2 - 50, colour, 600);
+    fitted(ctx, title.text, tx, y + 100 + step * row + step / 2 - 8, 38, w / 2 - 50, color, 600);
   });
   ctx.restore();
 }
@@ -188,7 +188,7 @@ export function createScreenAtlas(chart: LapChart): ScreenAtlas {
     texture,
     draw(content) {
       if (!ctx) return;
-      drawCentre(ctx, content.centre);
+      drawCenter(ctx, content.center);
       drawCareer(ctx, content.career);
       drawLaps(ctx, content.laps, chart);
       drawSkills(ctx, content.skills);

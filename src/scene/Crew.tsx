@@ -24,27 +24,27 @@ const SHADOW = { r: 0.4, opacity: 0.3, y: 0.04, offset: -8 } as const;
 
 const part = (
   geometry: Part['geometry'],
-  colour: PaletteKey,
+  color: PaletteKey,
   at: V3,
   rotation?: V3,
   scale?: V3,
 ): Part => ({
   geometry,
-  colour: PALETTE[colour],
+  color: PALETTE[color],
   at,
   ...(rotation ? { rotation } : {}),
   ...(scale ? { scale } : {}),
 });
 
-const slab = (size: V3, colour: PaletteKey, at: V3, rotation?: V3): Part =>
-  part(new BoxGeometry(...size), colour, at, rotation);
+const slab = (size: V3, color: PaletteKey, at: V3, rotation?: V3): Part =>
+  part(new BoxGeometry(...size), color, at, rotation);
 
 /** The tool in a member's hand. */
 function toolParts(member: number): Part[] {
   if (member === 0) {
     return [
-      slab([0.05, 0.05, 0.34], 'kerbWhite', [0.3, 0.42, 0.28]),
-      slab([0.12, 0.05, 0.08], 'kerbWhite', [0.3, 0.42, 0.46]),
+      slab([0.05, 0.05, 0.34], 'curbWhite', [0.3, 0.42, 0.28]),
+      slab([0.12, 0.05, 0.08], 'curbWhite', [0.3, 0.42, 0.46]),
     ];
   }
   if (member === 1) return [slab([0.1, 0.14, 0.26], 'liveryAccent', [0.3, 0.42, 0.26])];

@@ -146,7 +146,7 @@ export function merge(parts: readonly Part[]): BufferGeometry {
       if (!g.getAttribute('normal')) g.computeVertexNormals();
       for (const name of Object.keys(g.attributes))
         if (name !== 'position' && name !== 'normal') g.deleteAttribute(name);
-      return { geometry: g.applyMatrix4(p.matrix), colour: PALETTE[p.color] };
+      return { geometry: g.applyMatrix4(p.matrix), color: PALETTE[p.color] };
     }),
   );
 }

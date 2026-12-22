@@ -9,7 +9,7 @@ import {
   type Mesh,
   type MeshBasicMaterial,
 } from 'three';
-import { GLYPH_ROWS, letterCentres } from '../core/glyphs.ts';
+import { GLYPH_ROWS, letterCenters } from '../core/glyphs.ts';
 import { SIGN, SIGN_HILL } from '../core/layout.ts';
 import { PALETTE } from '../core/palette.ts';
 import { prefersReducedMotion } from '../state/motion.ts';
@@ -46,7 +46,7 @@ const HALOS = LINES.map((line, li) => {
 });
 
 /** Posts under every second letter of the bottom line, from the ground to the sign's base. */
-const POSTS = letterCentres(LINES.at(-1) ?? '').filter((_, k) => k % 2 === 0);
+const POSTS = letterCenters(LINES.at(-1) ?? '').filter((_, k) => k % 2 === 0);
 
 const matrix = new Matrix4();
 

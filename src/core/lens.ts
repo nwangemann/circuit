@@ -7,7 +7,7 @@ import type { Route } from './route.ts';
  */
 export const LENS = {
   tilt: {
-    centre: 0.5,
+    center: 0.5,
     band: 0.24,
     soft: 0.26,
     blur: 0.004,
@@ -36,6 +36,6 @@ export function miniature(space: Route['space'], hasItem: boolean, showTime: num
 
 /** The blur radius (a share of the picture's height) for a pixel at height `v` (0 to 1). */
 export function tiltAmount(v: number, strength: number): number {
-  const { centre, band, soft, blur } = LENS.tilt;
-  return blur * strength * smoothstep(band, band + soft, Math.abs(v - centre));
+  const { center, band, soft, blur } = LENS.tilt;
+  return blur * strength * smoothstep(band, band + soft, Math.abs(v - center));
 }

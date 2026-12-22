@@ -9,13 +9,13 @@ describe('a project bay', () => {
       // The floor slab reaches the front too; it is a few centimeters thick.
       const tall = b.size[1] > 0.1;
       const acrossFront = tall && b.at[2] + b.size[2] / 2 > BAY.depth / 2 - 0.01 && b.size[0] > 1;
-      if (acrossFront) expect(b.at[1] - b.size[1] / 2, b.colour).toBeGreaterThanOrEqual(BAY.height);
+      if (acrossFront) expect(b.at[1] - b.size[1] / 2, b.color).toBeGreaterThanOrEqual(BAY.height);
     }
   });
 
   it('uses palette colors only', () => {
     for (const b of [...bayBoxes(), ...bayStrips()]) {
-      expect(PALETTE[b.colour]).toMatch(/^#[0-9a-f]{6}$/);
+      expect(PALETTE[b.color]).toMatch(/^#[0-9a-f]{6}$/);
     }
   });
 

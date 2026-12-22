@@ -59,7 +59,7 @@ void main() {
 
 // Brightest at the lamp and seen through the middle of the cone; nothing at its rim or its foot.
 const CONE_FRAGMENT = /* glsl */ `
-uniform vec3 uColour;
+uniform vec3 uColor;
 uniform vec3 uCone;
 varying float vAlong;
 varying vec3 vNormal;
@@ -67,7 +67,7 @@ varying vec3 vView;
 void main() {
   float through = pow(abs(dot(normalize(vNormal), normalize(vView))), uCone.y);
   float a = through * pow(clamp(1.0 - vAlong, 0.0, 1.0), uCone.z) * uCone.x;
-  gl_FragColor = vec4(uColour * a, 1.0);
+  gl_FragColor = vec4(uColor * a, 1.0);
   #include <colorspace_fragment>
 }`;
 
@@ -80,7 +80,7 @@ function makeCones(): InstancedMesh {
     ...SHARED,
     side: DoubleSide,
     uniforms: {
-      uColour: { value: new Color(PALETTE.signWarm) },
+      uColor: { value: new Color(PALETTE.signWarm) },
       uCone: { value: new Vector3(strength, edge, fall) },
     },
     vertexShader: CONE_VERTEX,
@@ -115,11 +115,11 @@ void main() {
 }`;
 
 const MOTE_FRAGMENT = /* glsl */ `
-uniform vec3 uColour;
+uniform vec3 uColor;
 varying float vLevel;
 void main() {
   float d = length(gl_PointCoord - 0.5) * 2.0;
-  gl_FragColor = vec4(uColour * vLevel * (1.0 - smoothstep(0.2, 1.0, d)), 1.0);
+  gl_FragColor = vec4(uColor * vLevel * (1.0 - smoothstep(0.2, 1.0, d)), 1.0);
   #include <colorspace_fragment>
 }`;
 
@@ -156,7 +156,7 @@ function makeMotes(): Points {
     ...SHARED,
     uniforms: {
       uTime: { value: 0 },
-      uColour: { value: new Color(PALETTE.signWarm).multiplyScalar(strength) },
+      uColor: { value: new Color(PALETTE.signWarm).multiplyScalar(strength) },
       uMote: { value: new Vector3(size, maxPixels, 360) },
     },
     vertexShader: MOTE_VERTEX,
@@ -187,10 +187,10 @@ void main() {
 }`;
 
 const RAIN_FRAGMENT = /* glsl */ `
-uniform vec3 uColour;
+uniform vec3 uColor;
 varying float vLevel;
 void main() {
-  gl_FragColor = vec4(uColour * vLevel, 1.0);
+  gl_FragColor = vec4(uColor * vLevel, 1.0);
   #include <colorspace_fragment>
 }`;
 
@@ -239,7 +239,7 @@ function makeRain(): LineSegments {
     ...SHARED,
     uniforms: {
       uTime: { value: 0 },
-      uColour: { value: new Color(PALETTE.signWarm).multiplyScalar(strength) },
+      uColor: { value: new Color(PALETTE.signWarm).multiplyScalar(strength) },
       uRain: {
         value: new Vector4(AIR.cone.length, speed, length, Math.tan((slantDeg * Math.PI) / 180)),
       },
@@ -266,11 +266,11 @@ void main() {
 
 // Strongest at the garage's opening and along the middle; nothing at the far end or the sides.
 const SPILL_FRAGMENT = /* glsl */ `
-uniform vec3 uColour;
+uniform vec3 uColor;
 varying vec2 vGlow;
 void main() {
   float a = vGlow.x * vGlow.x * (1.0 - vGlow.y * vGlow.y);
-  gl_FragColor = vec4(uColour * a, 1.0);
+  gl_FragColor = vec4(uColor * a, 1.0);
   #include <colorspace_fragment>
 }`;
 
@@ -291,7 +291,7 @@ function makeSpill() {
     polygonOffset: true,
     polygonOffsetFactor: -5,
     polygonOffsetUnits: -5,
-    uniforms: { uColour: { value: new Color(PALETTE.lampOn).multiplyScalar(AIR.spill) } },
+    uniforms: { uColor: { value: new Color(PALETTE.lampOn).multiplyScalar(AIR.spill) } },
     vertexShader: WORLD_VERTEX,
     fragmentShader: SPILL_FRAGMENT,
   });
@@ -301,7 +301,7 @@ function makeSpill() {
 // Patches of mist from layered noise, drifting; thin close to the camera, where a flat layer
 // would show as a sheet, gone far off, and never indoors.
 const MIST_FRAGMENT = /* glsl */ `
-uniform vec3 uColour;
+uniform vec3 uColor;
 uniform float uTime;
 // patch span (meters), strength, drift (meters a second)
 uniform vec3 uMist;
@@ -324,7 +324,7 @@ void main() {
   float a = smoothstep(0.42, 0.75, n) * smoothstep(8.0, 40.0, d) * (1.0 - smoothstep(180.0, 360.0, d));
   vec2 inside = step(uIndoors.xy, vWorld.xz) * step(vWorld.xz, uIndoors.zw);
   a *= 1.0 - inside.x * inside.y;
-  gl_FragColor = vec4(uColour * a * uMist.y, 1.0);
+  gl_FragColor = vec4(uColor * a * uMist.y, 1.0);
   #include <colorspace_fragment>
 }`;
 
@@ -336,7 +336,7 @@ function makeMist() {
     ...SHARED,
     side: DoubleSide,
     uniforms: {
-      uColour: { value: new Color(PALETTE.skyLight) },
+      uColor: { value: new Color(PALETTE.skyLight) },
       uTime: { value: 0 },
       uMist: { value: new Vector3(span, strength, drift) },
       uIndoors: {
@@ -396,11 +396,11 @@ function lightAir(air: ReturnType<typeof makeAir>): void {
   air.cones.visible = lit > 0;
   air.motes.visible = lit > 0;
   air.rain.visible = lit > 0;
-  ((air.rain.material as ShaderMaterial).uniforms.uColour!.value as Color)
+  ((air.rain.material as ShaderMaterial).uniforms.uColor!.value as Color)
     .set(PALETTE.signWarm)
     .multiplyScalar(RAIN.streaks.strength * lit);
   air.spill.material.visible = show.garage > 0;
-  (air.spill.material.uniforms.uColour!.value as Color)
+  (air.spill.material.uniforms.uColor!.value as Color)
     .set(PALETTE.lampOn)
     .multiplyScalar(AIR.spill * show.garage);
 }

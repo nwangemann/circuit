@@ -32,22 +32,22 @@ void main() {
 
 // A soft round puff: full in the middle, clear at the edge.
 const SMOKE_FRAGMENT = /* glsl */ `
-uniform vec3 uColour;
+uniform vec3 uColor;
 varying float vFade;
 
 void main() {
   float r = length(gl_PointCoord - 0.5) * 2.0;
   float alpha = vFade * (1.0 - smoothstep(0.35, 1.0, r));
   if (alpha <= 0.0) discard;
-  gl_FragColor = vec4(uColour, alpha);
+  gl_FragColor = vec4(uColor, alpha);
   #include <colorspace_fragment>
 }
 `;
 
-function smokeMaterial(colour: string) {
+function smokeMaterial(color: string) {
   return {
     uniforms: {
-      uColour: { value: new Color(colour) },
+      uColor: { value: new Color(color) },
       uViewHeight: { value: 1 },
       uPixelRatio: { value: 1 },
     },
@@ -79,20 +79,20 @@ function uploadSmoke(geometry: BufferGeometry): void {
  * Pale smoke where the car touches a wall (`core/smoke.ts`): a burst for a hit, a thin trail
  * while it scrapes. One `Points`, one draw call. `contact` is the simulation's own record,
  * read each frame; under reduced motion a hit shows one still puff. With other `params` and
- * `colour` the same particles are the dust from the wheels on grass, fed by `dustSource`.
+ * `color` the same particles are the dust from the wheels on grass, fed by `dustSource`.
  */
 export function ContactSmoke({
   contact,
   params = SMOKE,
-  colour = PALETTE.garageWall,
+  color = PALETTE.garageWall,
 }: {
   contact: Readonly<Contact>;
   params?: Readonly<SmokeParams>;
-  colour?: string;
+  color?: string;
 }) {
   const smoke = useMemo(() => createSmoke(params), [params]);
   const geometry = useMemo(() => smokeGeometry(smoke), [smoke]);
-  const look = useMemo(() => smokeMaterial(colour), [colour]);
+  const look = useMemo(() => smokeMaterial(color), [color]);
   const shader = useRef<ShaderMaterial>(null);
   useEffect(() => () => geometry.dispose(), [geometry]);
 

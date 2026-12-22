@@ -101,7 +101,7 @@ export interface Member {
   step: number;
   wait: number;
   /** Meters walked, for the hop. */
-  travelled: number;
+  traveled: number;
   gesture: Gesture;
   /** The pose for drawing: lift, share of height taken off (negative stretches), forward lean, twist. */
   y: number;
@@ -141,7 +141,7 @@ function atHome(route: CrewRoute): Member {
     heading: Math.atan2(-home.x, BOX_Z - home.z),
     step: route.start,
     wait: -1,
-    travelled: 0,
+    traveled: 0,
     gesture: 'idle',
     y: 0,
     squash: 0,
@@ -211,7 +211,7 @@ export function stepCrew(crew: Crew, car: CrewCar, dt: number, reduced: boolean)
       const move = Math.min(dist, CREW.walk * dt);
       m.x += (dx / dist) * move;
       m.z += (dz / dist) * move;
-      m.travelled += move;
+      m.traveled += move;
       moving = true;
       // Turn toward the way it goes.
       turnToward(m, Math.atan2(dx, dz), dt);
@@ -283,7 +283,7 @@ export function stepCrew(crew: Crew, car: CrewCar, dt: number, reduced: boolean)
     const m = members[i]!;
     switch (m.gesture) {
       case 'walk': {
-        m.y = CREW.hop * Math.abs(Math.sin((Math.PI * m.travelled) / CREW.stride));
+        m.y = CREW.hop * Math.abs(Math.sin((Math.PI * m.traveled) / CREW.stride));
         m.squash = -CREW.squash * (m.y / CREW.hop);
         m.lean = 0.15;
         m.twist = 0;

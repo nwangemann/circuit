@@ -10,7 +10,7 @@ import { arrowheads, fromTriangles } from './roadPaint.ts';
 /** Three arrowheads along the strip, as z from its start, 0.02 m over the road. */
 const HEADS = { width: 7, lead: 1.1, arm: 0.4, at: [0.2, 2.0, 3.8] } as const;
 const ABOVE = 0.02;
-const COLOUR = new Color(PALETTE.liveryAccent).multiplyScalar(0.8);
+const COLOR = new Color(PALETTE.liveryAccent).multiplyScalar(0.8);
 
 const flat = (): number => ABOVE;
 
@@ -55,7 +55,7 @@ function Mark({ geometry, from, at }: { geometry: BufferGeometry; from: number; 
       rotation={[0, pose.heading, 0]}
     >
       <meshBasicMaterial
-        color={COLOUR}
+        color={COLOR}
         polygonOffset
         polygonOffsetFactor={-4}
         polygonOffsetUnits={-4}

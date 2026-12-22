@@ -2,13 +2,13 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import * as catalogue from '../src/scene/threeCatalogue.ts';
+import * as catalog from '../src/scene/threeCatalog.ts';
 
-// The production build (three-catalogue.ts) gives React Three Fiber only the names in threeCatalogue.ts, while the
+// The production build (three-catalog.ts) gives React Three Fiber only the names in threeCatalog.ts, while the
 // dev server and these tests see all of three. These checks stop a gap from reaching the build.
 
 const root = join(import.meta.dirname, '..');
-const has = (name: string) => name in catalogue;
+const has = (name: string) => name in catalog;
 
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -18,7 +18,7 @@ function sourceFiles(dir: string): string[] {
   });
 }
 
-describe('threeCatalogue', () => {
+describe('threeCatalog', () => {
   it('has a class for every lowercase JSX element that names a three class', () => {
     const missing = new Set<string>();
     // Only the scene renders React Three Fiber; the DOM interface's SVG (<path>, <line>) is not three.

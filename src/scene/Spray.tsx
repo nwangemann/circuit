@@ -61,7 +61,7 @@ void main() {
 `;
 
 const FRAGMENT = /* glsl */ `
-uniform vec3 uColour;
+uniform vec3 uColor;
 uniform float uStrength;
 uniform sampler2D uMap;
 varying float vFade;
@@ -70,7 +70,7 @@ void main() {
   float a = texture2D(uMap, gl_PointCoord).a;
   float alpha = a * vFade * uStrength;
   if (alpha <= 0.001) discard;
-  gl_FragColor = vec4(uColour * alpha, alpha);
+  gl_FragColor = vec4(uColor * alpha, alpha);
   #include <colorspace_fragment>
 }
 `;
@@ -167,7 +167,7 @@ export function Spray() {
   const look = useMemo(
     () => ({
       uniforms: {
-        uColour: { value: new Color(PALETTE.kerbWhite) },
+        uColor: { value: new Color(PALETTE.curbWhite) },
         uStrength: { value: SPRAY.strength },
         uMap: { value: glowTexture() },
         uTime: { value: 0 },

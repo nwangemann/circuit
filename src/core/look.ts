@@ -80,7 +80,7 @@ export const GRASS_LOOK = {
     fineReach: 70,
   },
   sheen: {
-    colour: 'skyLight',
+    color: 'skyLight',
     /** Share of the light the dew sends back along the ground, and how fast it falls off above. */
     grazing: 0.2,
     power: 4,
@@ -88,7 +88,7 @@ export const GRASS_LOOK = {
     dry: 0.35,
   },
   glint: {
-    colour: 'signWarm',
+    color: 'signWarm',
     /** One drop may sit in each cell this many meters square; this share of the cells has one. */
     cell: 0.3,
     share: 0.08,
@@ -150,12 +150,12 @@ export const AIR = {
  * The road answering the car, in the lit look. A faint light runs along both edge lines the way
  * the lap is driven, as a row of short streaks, each with a bright head and a tail behind it,
  * so the direction can be read from a still. The curb blocks beside the car brighten as it
- * passes and fade again. `scene/Ground.tsx` and `scene/Kerbs.tsx` draw with them. Under reduced
+ * passes and fade again. `scene/Ground.tsx` and `scene/Curbs.tsx` draw with them. Under reduced
  * motion the streaks stand still and the curbs do not change.
  */
 export const ROAD = {
   light: {
-    colour: 'signCool',
+    color: 'signCool',
     /** Meters from one streak's head to the next, about; a whole number of them fits the lap. */
     spacing: 48,
     /** How far behind its head a streak fades to about a third, as a share of the spacing. */
@@ -169,7 +169,7 @@ export const ROAD = {
     /** Seconds to come up once the visitor has first driven. */
     fadeIn: 1.5,
   },
-  kerbs: {
+  curbs: {
     /** A block is fully lit this near the car, meters, and untouched beyond `reach`. */
     near: 3.5,
     reach: 9,
@@ -182,7 +182,7 @@ export const ROAD = {
   },
 } as const satisfies {
   light: Record<string, number | PaletteKey>;
-  kerbs: Record<string, number>;
+  curbs: Record<string, number>;
 };
 
 /** How many streaks of light run round a lap of `length` meters: a whole number, at least one. */
@@ -195,8 +195,8 @@ export function streaksPerLap(length: number): number {
  * meters, the car's speed and the seconds since the last frame. It jumps up as the car comes by
  * and eases back down after it.
  */
-export function kerbGlow(previous: number, distance: number, speed: number, dt: number): number {
-  const { near, reach, fade, fullSpeed } = ROAD.kerbs;
+export function curbGlow(previous: number, distance: number, speed: number, dt: number): number {
+  const { near, reach, fade, fullSpeed } = ROAD.curbs;
   const t = Math.min(1, Math.max(0, (reach - distance) / (reach - near)));
   const lit = t * t * (3 - 2 * t) * Math.min(1, Math.abs(speed) / fullSpeed);
   const faded = previous * Math.exp(-dt / fade);
@@ -216,8 +216,8 @@ export const TUNNEL_LIGHT = { idle: 0.25, near: 3, fade: 0.6, still: 0.6 } as co
  * lap in meters and the seconds since the last frame: full beside the car, then a straight fall
  * back to idle.
  */
-export function tunnelGlow(previous: number, metresFromCar: number, dt: number): number {
+export function tunnelGlow(previous: number, metersFromCar: number, dt: number): number {
   const { idle, near, fade } = TUNNEL_LIGHT;
-  if (Math.abs(metresFromCar) <= near) return 1;
+  if (Math.abs(metersFromCar) <= near) return 1;
   return Math.max(idle, previous - (dt * (1 - idle)) / fade);
 }

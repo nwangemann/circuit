@@ -76,9 +76,9 @@ const AIM_HEIGHT = 0.8;
 
 const scratch: TrackPose = { x: 0, z: 0, heading: 0 };
 
-/** A point `side` meters right of the center line `metres` along the lap, `height` up. */
-function standAt(metres: number, side: number, height: number, out: Triple): void {
-  const m = ((metres % trackLength) + trackLength) % trackLength;
+/** A point `side` meters right of the center line `meters` along the lap, `height` up. */
+function standAt(meters: number, side: number, height: number, out: Triple): void {
+  const m = ((meters % trackLength) + trackLength) % trackLength;
   poseAt(m, scratch);
   out[0] = scratch.x - Math.cos(scratch.heading) * side;
   out[1] = height;

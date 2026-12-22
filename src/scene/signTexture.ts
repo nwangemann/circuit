@@ -6,11 +6,11 @@ export interface SignLabel {
   text: string;
   width: number;
   height: number;
-  colour: string;
+  color: string;
   background: string;
-  /** Smaller lines under the text, in `subColour` (default `colour`). */
+  /** Smaller lines under the text, in `subColor` (default `color`). */
   sub?: readonly string[];
-  subColour?: string;
+  subColor?: string;
 }
 
 export interface SignAtlas {
@@ -27,13 +27,13 @@ function line(
   y: number,
   width: number,
   height: number,
-  colour: string,
+  color: string,
   weight: number = SIGN_TEXT.weight,
 ): void {
   ctx.font = `${weight} ${SIGN_TEXT.measureAt}px ${SIGN_TEXT.font}`;
   const size = fitLabel(ctx.measureText(text).width, width, height);
   ctx.font = `${weight} ${size}px ${SIGN_TEXT.font}`;
-  ctx.fillStyle = colour;
+  ctx.fillStyle = color;
   // Center the ink, not the line box: capitals and digits have no descent.
   const m = ctx.measureText(text);
   const shift = (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
@@ -61,11 +61,11 @@ export function signAtlas(labels: readonly SignLabel[], atlasWidth = 1024): Sign
       const sub = label.sub ?? [];
       // With lines under it, the text takes the upper half of the cell and they share the rest.
       const mainHeight = sub.length > 0 ? cell.height * 0.5 : cell.height;
-      line(ctx, label.text, cell.x, cell.y, cell.width, mainHeight, label.colour);
+      line(ctx, label.text, cell.x, cell.y, cell.width, mainHeight, label.color);
       const rowHeight = (cell.height - mainHeight) / Math.max(sub.length, 1);
       sub.forEach((text, k) => {
         const y = cell.y + mainHeight + rowHeight * k;
-        line(ctx, text, cell.x, y, cell.width, rowHeight, label.subColour ?? label.colour, 600);
+        line(ctx, text, cell.x, y, cell.width, rowHeight, label.subColor ?? label.color, 600);
       });
     });
   }

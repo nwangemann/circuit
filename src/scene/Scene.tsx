@@ -42,7 +42,7 @@ import { Paddock } from './Paddock.tsx';
 import { Trackside } from './Trackside.tsx';
 import { Ground } from './Ground.tsx';
 import { Joystick } from './Joystick.tsx';
-import { Kerbs } from './Kerbs.tsx';
+import { Curbs } from './Curbs.tsx';
 import { Lights } from './Lights.tsx';
 import { PerfProbe, type PerfReport } from './PerfProbe.tsx';
 import { QualityGovernor } from './QualityGovernor.tsx';
@@ -127,11 +127,11 @@ export default function Scene({ stick }: { stick: Stick }) {
         aria-label="A 3D view of a small race circuit at blue hour. The sections, panels and links on this page hold everything it shows."
       >
         <color attach="background" args={[PALETTE.skyMid]} />
-        <fog attach="fog" args={[PALETTE[FOG.colour], FOG.near, FOG.far]} />
+        <fog attach="fog" args={[PALETTE[FOG.color], FOG.near, FOG.far]} />
         <Sky />
         <Lights />
         <Ground />
-        <Kerbs />
+        <Curbs />
         <Parts stick={stick} onCompiled={onCompiled} />
         <CameraDirector />
         <ContextWatch />

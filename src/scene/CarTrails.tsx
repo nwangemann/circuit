@@ -22,7 +22,7 @@ interface Trails {
   trails: readonly Trail[];
   geometry: BufferGeometry;
   positions: BufferAttribute;
-  colours: BufferAttribute;
+  colors: BufferAttribute;
   material: MeshBasicMaterial;
   base: Color;
   hot: Color;
@@ -32,9 +32,9 @@ interface Trails {
 function createTrails(): Trails {
   const geometry = new BufferGeometry();
   const positions = new BufferAttribute(new Float32Array(SIDES.length * N * 2 * 3), 3);
-  const colours = new BufferAttribute(new Float32Array(SIDES.length * N * 2 * 3), 3);
+  const colors = new BufferAttribute(new Float32Array(SIDES.length * N * 2 * 3), 3);
   positions.setUsage(DynamicDrawUsage);
-  colours.setUsage(DynamicDrawUsage);
+  colors.setUsage(DynamicDrawUsage);
   const index: number[] = [];
   SIDES.forEach((_, s) => {
     for (let i = 0; i < N - 1; i++) {
@@ -43,13 +43,13 @@ function createTrails(): Trails {
     }
   });
   geometry.setAttribute('position', positions);
-  geometry.setAttribute('color', colours);
+  geometry.setAttribute('color', colors);
   geometry.setIndex(index);
   return {
     trails: SIDES.map(() => createTrail()),
     geometry,
     positions,
-    colours,
+    colors,
     // Additive, so the lit look leaves its color alone and it is light, not paint.
     material: new MeshBasicMaterial({
       vertexColors: true,
@@ -60,7 +60,7 @@ function createTrails(): Trails {
       fog: false,
     }),
     base: new Color(PALETTE.liveryAccent),
-    hot: new Color(PALETTE.kerbWhite),
+    hot: new Color(PALETTE.curbWhite),
   };
 }
 
@@ -78,7 +78,7 @@ function update(t: Trails, camera: Vector3, time: number, still: boolean): void 
   const g = t.base.g + (t.hot.g - t.base.g) * p.boost * 0.6;
   const b = t.base.b + (t.hot.b - t.base.b) * p.boost * 0.6;
   const pos = t.positions.array as Float32Array;
-  const col = t.colours.array as Float32Array;
+  const col = t.colors.array as Float32Array;
   SIDES.forEach((side, s) => {
     const trail = t.trails[s]!;
     // The car's left is (cos, −sin) and its forward (sin, cos).
@@ -128,7 +128,7 @@ function update(t: Trails, camera: Vector3, time: number, still: boolean): void 
     }
   });
   t.positions.needsUpdate = true;
-  t.colours.needsUpdate = true;
+  t.colors.needsUpdate = true;
 }
 
 /**

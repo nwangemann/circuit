@@ -38,7 +38,7 @@ interface Light {
   at: Vector3;
   size: Vector3;
   turn: number;
-  colour: Color;
+  color: Color;
   /** Which slab (and so which lap) it belongs to. */
   slab: number;
 }
@@ -59,7 +59,7 @@ const LIGHTS: readonly Light[] = (() => {
           at: new Vector3((Math.sin(heading) * s.width) / 2, y, (Math.cos(heading) * s.width) / 2),
           size: new Vector3(s.width + strip, strip, strip),
           turn: heading,
-          colour: COOL,
+          color: COOL,
           slab: i,
         });
       }
@@ -74,7 +74,7 @@ const LIGHTS: readonly Light[] = (() => {
         ),
         size: new Vector3(s.cube, s.cube, s.cube),
         turn: s.face,
-        colour: WARM,
+        color: WARM,
         slab: i,
       });
     }
@@ -99,7 +99,7 @@ function slabGeometry() {
 const UNIT = new BoxGeometry(1, 1, 1);
 const matrix = new Matrix4();
 const turn = new Quaternion();
-const colour = new Color();
+const color = new Color();
 
 /**
  * The career tower (docs/world.md, "Around the lap"): seven dark slabs, one a year of the software
@@ -156,10 +156,7 @@ export function CareerTower() {
     const mesh = lights.current;
     if (!mesh) return;
     LIGHTS.forEach((l, i) =>
-      mesh.setColorAt(
-        i,
-        colour.copy(l.colour).multiplyScalar(level.current * works.slabs[l.slab]!),
-      ),
+      mesh.setColorAt(i, color.copy(l.color).multiplyScalar(level.current * works.slabs[l.slab]!)),
     );
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
   });

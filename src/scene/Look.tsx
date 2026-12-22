@@ -122,7 +122,7 @@ function createPipeline(): Pipeline {
       tScene: { value: target.texture },
       knee: { value: LOOK.knee },
       vignette: { value: [LOOK.vignette, LOOK.vignetteFrom, LOOK.vignetteTo] },
-      uTilt: { value: new Vector3(LENS.tilt.centre, LENS.tilt.band, LENS.tilt.soft) },
+      uTilt: { value: new Vector3(LENS.tilt.center, LENS.tilt.band, LENS.tilt.soft) },
       uTiltBlur: { value: new Vector2(0, 1) },
       uStreak: { value: new Vector4(0.5, 0.45, 0, LENS.streak.clear) },
       uNight: { value: night.tint },

@@ -26,7 +26,7 @@ describe('screensFor', () => {
   it('shows the title on the center screen in Drive, with every lamp and marker lit', () => {
     const s = screensFor(DRIVE, source);
     // The title, and the current role's organization and dates under it.
-    expect(s.centre).toEqual([PROFILE.title, `${NOW.organization} · ${formatRange(NOW)}`]);
+    expect(s.center).toEqual([PROFILE.title, `${NOW.organization} · ${formatRange(NOW)}`]);
     expect(NOW.end).toBeNull();
     expect(s.lamps).toBe(7);
     expect(s.laps.lit.every(Boolean)).toBe(true);
@@ -38,7 +38,7 @@ describe('screensFor', () => {
   it('names the lap, the organization and the years at a stop, and lights up to it', () => {
     VISIT.forEach((stop, i) => {
       const s = screensFor({ space: 'career', stop: stop.id }, source);
-      expect(s.centre).toEqual([`Lap ${i + 1} of 7`, stop.organization, formatRange(stop)]);
+      expect(s.center).toEqual([`Lap ${i + 1} of 7`, stop.organization, formatRange(stop)]);
       expect(s.lamps).toBe(i + 1);
       expect(s.laps.lit.filter(Boolean)).toHaveLength(i + 1);
       expect(s.career.ticks.filter((t) => t.lit)).toHaveLength(i + 1);
@@ -73,7 +73,7 @@ describe('screensFor', () => {
     for (const route of [DRIVE, { space: 'career', stop: CAREER[3]!.id } as const]) {
       const s = screensFor(route, source, 3);
       const words = [
-        ...s.centre,
+        ...s.center,
         s.career.heading,
         ...s.career.ticks.map((t) => t.year),
         s.skills.heading,

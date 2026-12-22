@@ -93,7 +93,7 @@ function build(): Rig {
   noise.loop = true;
   const band = ctx.createBiquadFilter();
   band.type = 'bandpass';
-  band.frequency.value = SOUND.road.centre;
+  band.frequency.value = SOUND.road.center;
   const road = ctx.createGain();
   road.gain.value = 0;
   noise.connect(band).connect(road).connect(master);

@@ -32,7 +32,7 @@ export interface ScreenSource {
 
 export interface ScreensContent {
   /** The wide screen under the name: one to three lines, the first the largest. */
-  centre: string[];
+  center: string[];
   /** One tick per stop with its start year; `lit` up to the open stop. */
   career: { heading: string; ticks: { year: string; lit: boolean }[] };
   /** Which of the lap markers are lit (the outline itself never changes: `lapChart`). */
@@ -62,13 +62,13 @@ export function screensFor(route: Route, source: ScreenSource, page = 0): Screen
   const stop = source.stops[at];
   const reached = stop ? at + 1 : count;
 
-  let centre: string[];
-  if (stop) centre = [`Lap ${at + 1} of ${count}`, stop.organization, stop.range];
-  else if (route.space === 'career') centre = ['Career', source.span];
+  let center: string[];
+  if (stop) center = [`Lap ${at + 1} of ${count}`, stop.organization, stop.range];
+  else if (route.space === 'career') center = ['Career', source.span];
   else {
     // Most recent first: away from Career the screen names the current role, the last lap.
     const now = source.stops.at(-1);
-    centre = now ? [source.title, `${now.organization} · ${now.range}`] : [source.title];
+    center = now ? [source.title, `${now.organization} · ${now.range}`] : [source.title];
   }
 
   const n = source.skills.length;
@@ -79,7 +79,7 @@ export function screensFor(route: Route, source: ScreenSource, page = 0): Screen
   const open = route.space === 'projects' ? route.project : null;
 
   return {
-    centre,
+    center,
     career: {
       heading: 'Career',
       ticks: source.stops.map((s, i) => ({ year: s.start.slice(0, 4), lit: i < reached })),

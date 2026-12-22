@@ -29,7 +29,7 @@ import {
   SCREEN_Z,
   TABLE,
   TURNTABLE,
-  TYRES,
+  TIRES,
   WALL_NAME,
   haloSpots,
   lightStrips,
@@ -52,7 +52,7 @@ import { boxFrom, mergeParts, type Part } from './mergeParts.ts';
 import { monogramTexture } from './monogramTexture.ts';
 import { NAME_CUBE_COUNT, paintNameCubes, placeNameCubes, sweepNameCubes } from './nameCubes.ts';
 import { createScreenAtlas } from './screenTexture.ts';
-import { dimColours, lift } from './dim.ts';
+import { dimColors, lift } from './dim.ts';
 import { useShow } from './useShow.ts';
 
 /** A click on the garage opens Career where Career opens: at the current role. */
@@ -78,12 +78,12 @@ const SOURCE: ScreenSource = {
 const SKILLS_EVERY_MS = 2000;
 
 /** The tires of every stack, as parts. */
-function tyreParts(): Part[] {
-  return TYRES.stacks.flatMap(([x, z]) =>
-    Array.from({ length: TYRES.perStack }, (_, i): Part => ({
-      geometry: new CylinderGeometry(TYRES.radius, TYRES.radius, TYRES.height - 0.04, 14),
-      colour: PALETTE.tyre,
-      at: [x, TYRES.height * (i + 0.5), z],
+function tireParts(): Part[] {
+  return TIRES.stacks.flatMap(([x, z]) =>
+    Array.from({ length: TIRES.perStack }, (_, i): Part => ({
+      geometry: new CylinderGeometry(TIRES.radius, TIRES.radius, TIRES.height - 0.04, 14),
+      color: PALETTE.tire,
+      at: [x, TIRES.height * (i + 0.5), z],
     })),
   );
 }
@@ -93,7 +93,7 @@ function ringPart(): Part {
   const { r, line, y, z } = TURNTABLE;
   return {
     geometry: new RingGeometry(r - line, r, 48),
-    colour: PALETTE.kerbWhite,
+    color: PALETTE.curbWhite,
     at: [0, y, z],
     rotation: [-Math.PI / 2, 0, 0],
   };
@@ -113,7 +113,7 @@ function screenGeometry() {
           1 - (y + (1 - uv.getY(i)) * h) / SCREEN_ATLAS.height,
         );
       }
-      return { geometry, colour: '#ffffff', at: [s.x, s.y, SCREEN_Z] };
+      return { geometry, color: '#ffffff', at: [s.x, s.y, SCREEN_Z] };
     }),
   );
 }
@@ -155,16 +155,16 @@ const LAMP_ON = new Color(PALETTE.lampOn);
 const LAMP_OFF = new Color(PALETTE.lampOff);
 const BLACK = new Color('#000000');
 const matrix = new Matrix4();
-const lampColour = new Color();
+const lampColor = new Color();
 
 /** Colors the fascia's lamps: the first `lit` on, all of them at the garage's level. */
 function paintLamps(a: InstancedMesh | null, b: InstancedMesh | null, lit: number): void {
   if (!a || !b) return;
   const on = Math.min(1, show.garage);
   for (let i = 0; i < LAMPS.count; i++) {
-    a.setColorAt(i, lampColour.copy(i < lit ? LAMP_ON : LAMP_OFF).multiplyScalar(lift(on)));
+    a.setColorAt(i, lampColor.copy(i < lit ? LAMP_ON : LAMP_OFF).multiplyScalar(lift(on)));
     // An additive halo in black adds nothing: that is an unlit lamp.
-    b.setColorAt(i, lampColour.copy(i < lit ? LAMP_ON : BLACK).multiplyScalar(on));
+    b.setColorAt(i, lampColor.copy(i < lit ? LAMP_ON : BLACK).multiplyScalar(on));
   }
   if (a.instanceColor) a.instanceColor.needsUpdate = true;
   if (b.instanceColor) b.instanceColor.needsUpdate = true;
@@ -213,12 +213,12 @@ function monogramGeometry() {
   return mergeParts([
     ...[-fascia.x, fascia.x].map((x): Part => ({
       geometry: new PlaneGeometry(fascia.size, fascia.size),
-      colour: '#ffffff',
+      color: '#ffffff',
       at: [x, fascia.y, fascia.z],
     })),
     {
       geometry: new PlaneGeometry(floor.size, floor.size),
-      colour: '#ffffff',
+      color: '#ffffff',
       at: [floor.x, floor.y, floor.z],
       // Flat on the floor, its top toward the back wall, so it reads from the opening.
       rotation: [-Math.PI / 2, 0, 0],
@@ -276,7 +276,7 @@ interface GarageLights {
 function lightGarage(strips: BufferGeometry, lit: Float32Array, lights: GarageLights): void {
   const level = show.garage;
   const picture = lift(Math.min(1, level));
-  dimColours(strips, lit, lift(level));
+  dimColors(strips, lit, lift(level));
   lights.halos?.color.setScalar(level);
   if (lights.lamp) lights.lamp.intensity = ROOM_LIGHT.intensity * level;
   lights.screens?.color.setScalar(picture);
@@ -299,12 +299,12 @@ export function Garage() {
       mergeParts(
         [...shellBoxes(), ...screenFrames(), ...propBoxes()]
           .map(boxFrom)
-          .concat(tyreParts(), ringPart()),
+          .concat(tireParts(), ringPart()),
       ),
     [],
   );
   const strips = useMemo(() => mergeParts(lightStrips().map(boxFrom)), []);
-  const stripColours = useMemo(
+  const stripColors = useMemo(
     () => Float32Array.from(strips.getAttribute('color').array),
     [strips],
   );
@@ -313,7 +313,7 @@ export function Garage() {
   const screenMaterial = useRef<MeshBasicMaterial>(null);
   const monogramMaterial = useRef<MeshBasicMaterial>(null);
   useShow(() =>
-    lightGarage(strips, stripColours, {
+    lightGarage(strips, stripColors, {
       halos: haloMaterial.current,
       lamp: lamp.current,
       screens: screenMaterial.current,
@@ -327,7 +327,7 @@ export function Garage() {
       mergeParts(
         haloSpots().map((h): Part => ({
           geometry: new PlaneGeometry(HALO.width, HALO.height),
-          colour: PALETTE[h.colour],
+          color: PALETTE[h.color],
           at: h.at,
         })),
       ),

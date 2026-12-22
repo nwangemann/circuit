@@ -12,7 +12,7 @@ import type { PaletteKey } from './palette.ts';
 export const SKY_RADIUS = 300;
 
 /** The haze, in the low-sky color: none nearer than `near` meters, full at `far`. */
-export const FOG = { colour: 'skyLow', near: 120, far: 420 } as const satisfies Record<
+export const FOG = { color: 'skyLow', near: 120, far: 420 } as const satisfies Record<
   string,
   number | PaletteKey
 >;
@@ -20,7 +20,7 @@ export const FOG = { colour: 'skyLow', near: 120, far: 420 } as const satisfies 
 export interface SkyStop {
   /** Height of the view direction: 0 at the horizon, 1 straight up (the sine of the elevation). */
   h: number;
-  colour: PaletteKey;
+  color: PaletteKey;
 }
 
 /**
@@ -28,10 +28,10 @@ export interface SkyStop {
  * between two stops it eases from one to the next.
  */
 export const SKY_STOPS: readonly SkyStop[] = [
-  { h: 0, colour: 'skyHorizon' },
-  { h: 0.07, colour: 'skyLow' },
-  { h: 0.25, colour: 'skyMid' },
-  { h: 0.55, colour: 'skyHigh' },
+  { h: 0, color: 'skyHorizon' },
+  { h: 0.07, color: 'skyLow' },
+  { h: 0.25, color: 'skyMid' },
+  { h: 0.55, color: 'skyHigh' },
 ];
 
 const RAD = Math.PI / 180;
@@ -44,7 +44,7 @@ export function glowDirection(elevationDeg: number): Vec3 {
 
 /** The stars: where they may appear, how large they are drawn and how they twinkle. */
 export const STARS = {
-  colour: 'star',
+  color: 'star',
   /** No star below this elevation, degrees: the low sky is too bright for them. */
   minElevationDeg: 6,
   /** Stars reach full brightness at this elevation, degrees, rising from none at the minimum. */
@@ -127,7 +127,7 @@ export function createStarfield(count: number, seed = 1, cluster?: StarCluster):
 
 /** One lobe of light low in the sky, toward −Z unless it has a bearing. */
 export interface GlowLobe {
-  colour: PaletteKey;
+  color: PaletteKey;
   /** Bearing of its center, degrees from −Z toward +X; 0 when left out. */
   bearingDeg?: number;
   elevationDeg: number;
@@ -152,9 +152,9 @@ export function skyDirection(bearingDeg: number, elevationDeg: number): Vec3 {
 export const AFTERGLOW = {
   /** Widest first; each is laid over the ones before it. */
   lobes: [
-    { colour: 'skyViolet', elevationDeg: 3, widthDeg: 70, spread: 2.9, strength: 0.6 },
-    { colour: 'skyRose', elevationDeg: 0, widthDeg: 30, spread: 4.6, strength: 0.85 },
-    { colour: 'skyEmber', elevationDeg: 1.5, widthDeg: 15, spread: 5, strength: 0.95 },
+    { color: 'skyViolet', elevationDeg: 3, widthDeg: 70, spread: 2.9, strength: 0.6 },
+    { color: 'skyRose', elevationDeg: 0, widthDeg: 30, spread: 4.6, strength: 0.85 },
+    { color: 'skyEmber', elevationDeg: 1.5, widthDeg: 15, spread: 5, strength: 0.95 },
   ],
   /** The lobe whose reach decides how much of the sunset a cloud catches. */
   litBy: 1,
@@ -175,7 +175,7 @@ export const AFTERGLOW = {
     driftPeriod: 900,
   },
   moon: {
-    colour: 'signWarm',
+    color: 'signWarm',
     bearingDeg: 34,
     elevationDeg: 21,
     /** Radius of the disc, degrees, and how far the dark disc that cuts the crescent is offset. */
@@ -220,7 +220,7 @@ export const NORTH_CLEAR_DEG = 50;
 export const QUARTERS = {
   /** A fourth lobe of glow, colder than the three of the sunset. */
   west: {
-    colour: 'skyLight',
+    color: 'skyLight',
     bearingDeg: -90,
     elevationDeg: 2,
     widthDeg: 16,
@@ -233,7 +233,7 @@ export const QUARTERS = {
    * the small crescent keeps its place in the view of the name sign.
    */
   moon: {
-    colour: 'signWarm',
+    color: 'signWarm',
     bearingDeg: -90,
     elevationDeg: 7.5,
     radiusDeg: 4.5,

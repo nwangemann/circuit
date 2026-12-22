@@ -104,7 +104,7 @@ export function Driver({ stick = NO_STICK }: { stick?: Stick }) {
     };
     const startTour = () => {
       tour.on = true;
-      tour.travelled = 0;
+      tour.traveled = 0;
       tour.pace = createPace();
       tour.startAlong = carPose.along;
       tour.lastAlong = carPose.along;
@@ -217,7 +217,7 @@ export function Driver({ stick = NO_STICK }: { stick?: Stick }) {
         <Car />
       </group>
       <ContactSmoke contact={session.sim.contact} />
-      <ContactSmoke contact={dust} params={DUST} colour={PALETTE.dust} />
+      <ContactSmoke contact={dust} params={DUST} color={PALETTE.dust} />
       {OTHERS_COUNT > 0 && <BonkStars sim={session.sim} />}
     </>
   );

@@ -39,7 +39,7 @@ function shellGeometry() {
     ...bayBoxes().map(boxFrom),
     {
       geometry: new CylinderGeometry(PLINTH.radius, PLINTH.radius, PLINTH.height, 20),
-      colour: PALETTE.floor,
+      color: PALETTE.floor,
       at: [0, PLINTH.height / 2, 0],
     },
   ]);
@@ -51,7 +51,7 @@ function lightGeometry() {
     ...bayStrips().map(boxFrom),
     {
       geometry: new TorusGeometry(PLINTH.ring, PLINTH.tube, 6, 32),
-      colour: PALETTE.accent,
+      color: PALETTE.accent,
       at: [0, PLINTH.height, 0],
       rotation: [Math.PI / 2, 0, 0],
     },
@@ -69,7 +69,7 @@ const DIM = new Color('#8c8c8c');
 /** An empty bay's lights are nearly off. */
 const DARK = new Color('#1a1d2b');
 
-const bayColour = new Color();
+const bayColor = new Color();
 
 /**
  * Lights each bay: its strips and ring, and the face of its title board. The bay in focus keeps
@@ -83,7 +83,7 @@ function lightBays(mesh: InstancedMesh | null, boards: BufferGeometry, focus: nu
   for (let i = 0; i < BAY_COUNT; i++) {
     const on = lift(show.bays[i] ?? 1);
     const lit = focus < 0 || focus === i ? LIT : DIM;
-    mesh.setColorAt(i, bayColour.copy(ROUTES[i] ? lit : DARK).multiplyScalar(on));
+    mesh.setColorAt(i, bayColor.copy(ROUTES[i] ? lit : DARK).multiplyScalar(on));
     // The title boards are pictures: lit at most fully, while the strips may run brighter.
     const face = Math.min(on, 1);
     for (let v = i * each; v < (i + 1) * each; v++) faces.setXYZ(v, face, face, face);
@@ -122,7 +122,7 @@ export function Paddock() {
           text: PROJECTS[i]?.title ?? '',
           width: BAY_BOARD.cell.width,
           height: BAY_BOARD.cell.height,
-          colour: PALETTE.text,
+          color: PALETTE.text,
           background: PALETTE.carDark,
         })),
         2048,
@@ -153,7 +153,7 @@ export function Paddock() {
           const cos = Math.cos(bay.rotationY);
           return {
             geometry,
-            colour: '#ffffff',
+            color: '#ffffff',
             at: [
               bay.position[0] + bx * cos + front * sin,
               by,

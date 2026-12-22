@@ -36,7 +36,7 @@ float grassNoise(vec2 p) {
 // The color: the palette's grass moved toward its lighter or darker green by broad patches,
 // fine patches near the eye, and the mown stripes. Each pattern fades out where one pixel
 // covers too much of it to draw, so the far grass does not shimmer.
-const COLOUR_FRAGMENT = /* glsl */ `
+const COLOR_FRAGMENT = /* glsl */ `
 vec3 grassTo = cameraPosition - vGrassWorld;
 float grassFar = length(grassTo);
 vec2 grassAt = vGrassWorld.xz;
@@ -79,7 +79,7 @@ if (grassFar < uDrops.w) {
 `;
 
 /** A palette color with a fourth number beside it, as one uniform. */
-function colour(key: keyof typeof PALETTE, w: number): Vector4 {
+function color(key: keyof typeof PALETTE, w: number): Vector4 {
   const c = new Color(PALETTE[key]);
   return new Vector4(c.r, c.g, c.b, w);
 }
@@ -103,9 +103,9 @@ export function grassMaterial(dew = true): MeshLambertMaterial {
       value: new Vector4(1 / mottle.span, mottle.depth, 1 / mottle.fineSpan, mottle.fineDepth),
     },
     uFineReach: { value: mottle.fineReach },
-    uSheen: { value: colour(sheen.colour, sheen.grazing) },
+    uSheen: { value: color(sheen.color, sheen.grazing) },
     uSheenFall: { value: [sheen.power, sheen.dry] },
-    uGlint: { value: colour(glint.colour, glint.strength) },
+    uGlint: { value: color(glint.color, glint.strength) },
     uDrops: {
       value: new Vector4(1 / glint.cell, glint.share, glint.radius, dew ? glint.reach : 0),
     },
@@ -118,7 +118,7 @@ export function grassMaterial(dew = true): MeshLambertMaterial {
       .replace('#include <project_vertex>', `#include <project_vertex>${WORLD_VERTEX}`);
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>${PARS_FRAGMENT}`)
-      .replace('#include <color_fragment>', `#include <color_fragment>${COLOUR_FRAGMENT}`)
+      .replace('#include <color_fragment>', `#include <color_fragment>${COLOR_FRAGMENT}`)
       .replace('#include <opaque_fragment>', `${DEW_FRAGMENT}#include <opaque_fragment>`);
   };
   material.customProgramCacheKey = () => 'grass';

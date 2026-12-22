@@ -23,7 +23,7 @@ export const SMOKE = ['smoke', 'nojs', 'fallback'];
 
 /** Paths that change the build as a whole, its own plugins included: run every spec. */
 const EVERYTHING =
-  /^(package(-lock)?\.json|vite\.config\.ts|playwright\.config\.ts|tsconfig.*\.json|scripts\/(prerender|glsl-strip|three-catalogue|three-shaders)\.ts)$/;
+  /^(package(-lock)?\.json|vite\.config\.ts|playwright\.config\.ts|tsconfig.*\.json|scripts\/(prerender|glsl-strip|three-catalog|three-shaders)\.ts)$/;
 
 /** Paths that never reach the page (the build's plugins in `scripts/` are caught by EVERYTHING first). */
 const NOTHING = /^(docs\/|dev\/|\.claude\/|\.github\/|scripts\/|[^/]+\.md$)|\.test\.ts$/;

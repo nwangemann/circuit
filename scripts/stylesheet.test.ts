@@ -11,18 +11,15 @@ const root = css.slice(css.indexOf(':root {'), css.indexOf('}', css.indexOf(':ro
 const camel = (kebab: string) => kebab.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase());
 
 describe('index.css', () => {
-  const colours = [...root.matchAll(/--([a-z-]+):\s*(#[0-9a-f]{6});/gi)];
+  const colors = [...root.matchAll(/--([a-z-]+):\s*(#[0-9a-f]{6});/gi)];
 
   it('declares the interface colors', () => {
-    expect(colours.length).toBeGreaterThanOrEqual(7);
+    expect(colors.length).toBeGreaterThanOrEqual(7);
   });
 
-  it.each(colours.map(([, name, hex]) => [name!, hex!]))(
-    '--%s matches the palette',
-    (name, hex) => {
-      const key = camel(name) as PaletteKey;
-      expect(PALETTE[key]).toBeDefined();
-      expect(hex.toLowerCase()).toBe(PALETTE[key].toLowerCase());
-    },
-  );
+  it.each(colors.map(([, name, hex]) => [name!, hex!]))('--%s matches the palette', (name, hex) => {
+    const key = camel(name) as PaletteKey;
+    expect(PALETTE[key]).toBeDefined();
+    expect(hex.toLowerCase()).toBe(PALETTE[key].toLowerCase());
+  });
 });

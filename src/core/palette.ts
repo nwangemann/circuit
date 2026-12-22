@@ -94,15 +94,15 @@ export const PALETTE = {
   dust: '#8fae8a',
   tarmac: '#262a38',
   floor: '#3a4054',
-  kerbRed: '#ff4d5e',
-  kerbWhite: '#f4f6fb',
+  curbRed: '#ff4d5e',
+  curbWhite: '#f4f6fb',
 
   /** The car. */
-  tyre: '#14161f',
+  tire: '#14161f',
   livery: '#19d3c5',
   liveryAccent: '#ff4fa3',
   helmet: '#ffd166',
-  /** The other car's body and its trim (its helmet is `kerbWhite`). */
+  /** The other car's body and its trim (its helmet is `curbWhite`). */
   otherLivery: '#ff8a3d',
   otherAccent: '#6a3fd0',
   /** The three other AI cars' bodies and trim, chosen to stay apart from the two above. */

@@ -23,7 +23,7 @@ export function Generic({ title }: { title: string }) {
             text: letter,
             width: 124,
             height: 124,
-            colour: PALETTE.carDark,
+            color: PALETTE.carDark,
             background: PALETTE.garageWall,
           },
         ],

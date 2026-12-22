@@ -42,7 +42,7 @@ void main() {
 
 // A five-pointed cartoon star: a pale middle, a warm body and a dark outline.
 const STAR_FRAGMENT = /* glsl */ `
-uniform vec3 uColour;
+uniform vec3 uColor;
 uniform vec3 uCore;
 uniform vec3 uLine;
 varying float vFade;
@@ -58,9 +58,9 @@ void main() {
   float edge = mix(0.42, 0.96, pow(abs(cos(2.5 * a)), 2.5));
   float alpha = vFade * (1.0 - smoothstep(edge - 0.05, edge, r));
   if (alpha <= 0.0) discard;
-  vec3 fill = mix(uCore, uColour, smoothstep(0.1, 0.55, r / edge));
-  vec3 colour = mix(fill, uLine, smoothstep(edge - 0.2, edge - 0.13, r));
-  gl_FragColor = vec4(colour, alpha);
+  vec3 fill = mix(uCore, uColor, smoothstep(0.1, 0.55, r / edge));
+  vec3 color = mix(fill, uLine, smoothstep(edge - 0.2, edge - 0.13, r));
+  gl_FragColor = vec4(color, alpha);
   #include <colorspace_fragment>
 }
 `;
@@ -68,8 +68,8 @@ void main() {
 function starMaterial() {
   return {
     uniforms: {
-      uColour: { value: new Color(PALETTE.lampOn) },
-      uCore: { value: new Color(PALETTE.kerbWhite) },
+      uColor: { value: new Color(PALETTE.lampOn) },
+      uCore: { value: new Color(PALETTE.curbWhite) },
       uLine: { value: new Color(PALETTE.carDark) },
       uViewHeight: { value: 1 },
       uPixelRatio: { value: 1 },

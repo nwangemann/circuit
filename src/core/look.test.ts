@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LOOK, ROAD, kerbGlow, shoulder, TUNNEL_LIGHT, tunnelGlow } from './look.ts';
+import { LOOK, ROAD, curbGlow, shoulder, TUNNEL_LIGHT, tunnelGlow } from './look.ts';
 
 describe('shoulder', () => {
   it('rises all the way, without a step at the knee, and never reaches 1', () => {
@@ -15,33 +15,33 @@ describe('shoulder', () => {
 });
 
 describe('the curbs answering the car', () => {
-  const { near, reach, fade, fullSpeed } = ROAD.kerbs;
+  const { near, reach, fade, fullSpeed } = ROAD.curbs;
 
   it('lights a block in full beside a moving car, and not at all beyond its reach', () => {
-    expect(kerbGlow(0, near, fullSpeed, 1 / 60)).toBe(1);
-    expect(kerbGlow(0, 0, 2 * fullSpeed, 1 / 60)).toBe(1);
-    expect(kerbGlow(0, reach, fullSpeed, 1 / 60)).toBe(0);
-    expect(kerbGlow(0, 50, fullSpeed, 1 / 60)).toBe(0);
-    const part = kerbGlow(0, (near + reach) / 2, fullSpeed, 1 / 60);
+    expect(curbGlow(0, near, fullSpeed, 1 / 60)).toBe(1);
+    expect(curbGlow(0, 0, 2 * fullSpeed, 1 / 60)).toBe(1);
+    expect(curbGlow(0, reach, fullSpeed, 1 / 60)).toBe(0);
+    expect(curbGlow(0, 50, fullSpeed, 1 / 60)).toBe(0);
+    const part = curbGlow(0, (near + reach) / 2, fullSpeed, 1 / 60);
     expect(part).toBeGreaterThan(0);
     expect(part).toBeLessThan(1);
   });
 
   it('leaves the curbs alone beside a parked car, and lights them in reverse', () => {
-    expect(kerbGlow(0, 0, 0, 1 / 60)).toBe(0);
-    expect(kerbGlow(0, 0, -fullSpeed, 1 / 60)).toBe(1);
-    expect(kerbGlow(0, 0, fullSpeed / 2, 1 / 60)).toBeCloseTo(0.5, 10);
+    expect(curbGlow(0, 0, 0, 1 / 60)).toBe(0);
+    expect(curbGlow(0, 0, -fullSpeed, 1 / 60)).toBe(1);
+    expect(curbGlow(0, 0, fullSpeed / 2, 1 / 60)).toBeCloseTo(0.5, 10);
   });
 
   it('fades once the car has gone, to nothing, whatever the frame rate', () => {
-    expect(kerbGlow(1, 50, fullSpeed, fade)).toBeCloseTo(Math.exp(-1), 10);
+    expect(curbGlow(1, 50, fullSpeed, fade)).toBeCloseTo(Math.exp(-1), 10);
     let slow = 1;
-    for (let i = 0; i < 30; i++) slow = kerbGlow(slow, 50, 0, 1 / 30);
+    for (let i = 0; i < 30; i++) slow = curbGlow(slow, 50, 0, 1 / 30);
     let fast = 1;
-    for (let i = 0; i < 120; i++) fast = kerbGlow(fast, 50, 0, 1 / 120);
+    for (let i = 0; i < 120; i++) fast = curbGlow(fast, 50, 0, 1 / 120);
     expect(slow).toBeCloseTo(fast, 6);
     let level = 1;
-    for (let i = 0; i < 600; i++) level = kerbGlow(level, 50, 0, 1 / 60);
+    for (let i = 0; i < 600; i++) level = curbGlow(level, 50, 0, 1 / 60);
     expect(level).toBe(0);
   });
 });

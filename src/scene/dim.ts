@@ -10,16 +10,16 @@ export const lift = (level: number): number => OFF + (1 - OFF) * level;
  * Writes a geometry's vertex colors as `lit` (its colors fully lit) times `level`, for
  * `count` vertices from `first` (all of them by default).
  */
-export function dimColours(
+export function dimColors(
   geometry: BufferGeometry,
   lit: Float32Array,
   level: number,
   first = 0,
   count = lit.length / 3 - first,
 ): void {
-  const colours = geometry.getAttribute('color');
+  const colors = geometry.getAttribute('color');
   for (let v = first; v < first + count; v++) {
-    colours.setXYZ(v, lit[v * 3]! * level, lit[v * 3 + 1]! * level, lit[v * 3 + 2]! * level);
+    colors.setXYZ(v, lit[v * 3]! * level, lit[v * 3 + 1]! * level, lit[v * 3 + 2]! * level);
   }
-  colours.needsUpdate = true;
+  colors.needsUpdate = true;
 }

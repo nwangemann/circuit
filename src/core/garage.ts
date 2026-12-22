@@ -42,15 +42,15 @@ export const ROOM = {
 export interface BoxPart {
   at: readonly [number, number, number];
   size: readonly [number, number, number];
-  colour: PaletteKey;
+  color: PaletteKey;
 }
 
 /** A box part: its center, its size and its color. The bays use it too. */
 export const box = (
   at: readonly [number, number, number],
   size: readonly [number, number, number],
-  colour: PaletteKey,
-): BoxPart => ({ at, size, colour });
+  color: PaletteKey,
+): BoxPart => ({ at, size, color });
 
 /** The roof beams' places along the room, and their size. */
 export const BEAMS = { z: [-4.5, -1.5, 1.5, 4.5], height: 0.35, depth: 0.3 } as const;
@@ -73,10 +73,10 @@ function areaOutline(): BoxPart[] {
   const sideDepth = front - back - 2 * line;
   const midZ = (back + front) / 2;
   return [
-    box([0, 0.05, back + line / 2], [2 * halfX, 0.012, line], 'kerbWhite'),
-    box([0, 0.05, front - line / 2], [2 * halfX, 0.012, line], 'kerbWhite'),
-    box([-halfX + line / 2, 0.05, midZ], [line, 0.012, sideDepth], 'kerbWhite'),
-    box([halfX - line / 2, 0.05, midZ], [line, 0.012, sideDepth], 'kerbWhite'),
+    box([0, 0.05, back + line / 2], [2 * halfX, 0.012, line], 'curbWhite'),
+    box([0, 0.05, front - line / 2], [2 * halfX, 0.012, line], 'curbWhite'),
+    box([-halfX + line / 2, 0.05, midZ], [line, 0.012, sideDepth], 'curbWhite'),
+    box([halfX - line / 2, 0.05, midZ], [line, 0.012, sideDepth], 'curbWhite'),
   ];
 }
 
@@ -100,8 +100,8 @@ export function shellBoxes(): BoxPart[] {
     // Floor, the center lane and its two lines.
     box([0, 0.02, midZ], [2 * halfX, 0.04, roomDepth], 'floor'),
     box([0, 0.045, midZ], [LANE.width, 0.01, roomDepth], 'tarmac'),
-    box([-LANE.width / 2, 0.05, midZ], [LANE.line, 0.012, roomDepth], 'kerbWhite'),
-    box([LANE.width / 2, 0.05, midZ], [LANE.line, 0.012, roomDepth], 'kerbWhite'),
+    box([-LANE.width / 2, 0.05, midZ], [LANE.line, 0.012, roomDepth], 'curbWhite'),
+    box([LANE.width / 2, 0.05, midZ], [LANE.line, 0.012, roomDepth], 'curbWhite'),
     ...areaOutline(),
     // Roof beams and the fascia over the opening.
     ...BEAMS.z.map((z) =>
@@ -113,7 +113,7 @@ export function shellBoxes(): BoxPart[] {
 
 /** A screen on the back wall: its middle, its size, and its rectangle in the atlas, pixels. */
 export interface ScreenPart {
-  id: 'centre' | 'career' | 'laps' | 'skills' | 'projects';
+  id: 'center' | 'career' | 'laps' | 'skills' | 'projects';
   x: number;
   y: number;
   width: number;
@@ -127,7 +127,7 @@ export const SCREEN_ATLAS = { width: 2048, height: 1024 } as const;
 const SIDE = { x: 6.85, width: 3.4, height: 1.9, upperY: 4.3, lowerY: 2.1 } as const;
 
 export const SCREENS: readonly ScreenPart[] = [
-  { id: 'centre', x: 0, y: 1.95, width: 7.2, height: 1.5, atlas: [0, 0, 1536, 320] },
+  { id: 'center', x: 0, y: 1.95, width: 7.2, height: 1.5, atlas: [0, 0, 1536, 320] },
   {
     id: 'career',
     x: -SIDE.x,
@@ -235,14 +235,14 @@ export function lightStrips(): BoxPart[] {
 export const HALO = { width: 3.6, height: 1.3, opacity: 0.4 } as const;
 
 /** Where the soft halos sit, as x, y, z, and which color each takes. */
-export function haloSpots(): { at: readonly [number, number, number]; colour: PaletteKey }[] {
+export function haloSpots(): { at: readonly [number, number, number]; color: PaletteKey }[] {
   const y = ROOM.high - BEAMS.height - 0.1;
   return [
     ...BEAMS.z.flatMap((z) =>
-      [-5.5, 0, 5.5].map((x) => ({ at: [x, y, z] as const, colour: 'signWarm' as const })),
+      [-5.5, 0, 5.5].map((x) => ({ at: [x, y, z] as const, color: 'signWarm' as const })),
     ),
-    { at: [-ROOM.halfX + 0.3, 0.2, ROOM.backZ + 0.3], colour: 'accent' },
-    { at: [ROOM.halfX - 0.3, 0.2, ROOM.backZ + 0.3], colour: 'accent' },
+    { at: [-ROOM.halfX + 0.3, 0.2, ROOM.backZ + 0.3], color: 'accent' },
+    { at: [ROOM.halfX - 0.3, 0.2, ROOM.backZ + 0.3], color: 'accent' },
   ];
 }
 
@@ -257,7 +257,7 @@ export const CABINET = { width: 1.6, height: 1.1, depth: 0.6 } as const;
 const CABINET_Z = ROOM.backZ + ROOM.liner + CABINET.depth / 2 + 0.2;
 
 /** The tire stacks: where each stands, and one tire's size. Three tires to a stack. */
-export const TYRES = {
+export const TIRES = {
   radius: 0.5,
   height: 0.42,
   perStack: 3,
@@ -287,7 +287,7 @@ export const TABLE = {
   outline: { across: 2, y: 1.6, period: 24, every: 6 },
 } as const;
 
-/** The props' solid shapes (the tires are cylinders: see `TYRES`). */
+/** The props' solid shapes (the tires are cylinders: see `TIRES`). */
 export function propBoxes(): BoxPart[] {
   const w = SPARE_WING;
   return [
@@ -334,11 +334,11 @@ export function propFootprints(): [number, number, number, number][] {
     b.at[2] - b.size[2] / 2,
     b.at[2] + b.size[2] / 2,
   ]);
-  const tyres = TYRES.stacks.map(([x, z]): [number, number, number, number] => [
-    x - TYRES.radius,
-    x + TYRES.radius,
-    z - TYRES.radius,
-    z + TYRES.radius,
+  const tires = TIRES.stacks.map(([x, z]): [number, number, number, number] => [
+    x - TIRES.radius,
+    x + TIRES.radius,
+    z - TIRES.radius,
+    z + TIRES.radius,
   ]);
-  return [...boxes, ...tyres];
+  return [...boxes, ...tires];
 }

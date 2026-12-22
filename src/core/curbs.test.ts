@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { KERB_OFFSET, kerbPieces, kerbRuns } from './kerbs.ts';
+import { CURB_OFFSET, curbPieces, curbRuns } from './curbs.ts';
 import { COLLIDERS, onPaved } from './layout.ts';
 import { nearestOnTrack, poseAt, trackLength, TRACK_HALF_WIDTH } from './track.ts';
 
-const pieces = kerbPieces();
+const pieces = curbPieces();
 const near = { index: 0, distance: 0, along: 0 };
 const pose = { x: 0, z: 0, heading: 0 };
 describe('which stretches get a curb', () => {
   it('marks both hairpins, and every run is one side only', () => {
-    const runs = kerbRuns();
+    const runs = curbRuns();
     const hairpins = [
       [33, 78, 'left'],
       [-15, 40, 'right'],
@@ -29,7 +29,7 @@ describe('the curb blocks', () => {
     for (const p of pieces) {
       nearestOnTrack(p.x, p.z, near);
       expect(near.distance).toBeGreaterThan(TRACK_HALF_WIDTH);
-      expect(near.distance).toBeLessThan(KERB_OFFSET + 0.2);
+      expect(near.distance).toBeLessThan(CURB_OFFSET + 0.2);
       poseAt(near.along, pose);
       // Left of the direction of travel is (cos h, −sin h).
       const left =

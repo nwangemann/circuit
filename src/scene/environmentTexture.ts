@@ -27,7 +27,7 @@ export function environmentTexture(): CanvasTexture {
     sky.addColorStop(0.46, PALETTE.skyViolet);
     sky.addColorStop(0.5, PALETTE.skyHorizon);
     sky.addColorStop(0.52, PALETTE.tarmac);
-    sky.addColorStop(1, PALETTE.tyre);
+    sky.addColorStop(1, PALETTE.tire);
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, WIDTH, HEIGHT);
     // The sunset: −Z is a quarter of the way across. Wide and low.

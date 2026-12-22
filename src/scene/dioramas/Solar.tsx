@@ -6,7 +6,7 @@ import { modelTime } from './time.ts';
 
 const ORBITS = [
   { radius: 0.35, size: 0.05, color: 'liveryAccent', period: 6 },
-  { radius: 0.5, size: 0.07, color: 'kerbRed', period: 10 },
+  { radius: 0.5, size: 0.07, color: 'curbRed', period: 10 },
   { radius: 0.62, size: 0.06, color: 'grassLit', period: 16 },
 ] as const;
 const SUN = merge([

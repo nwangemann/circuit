@@ -797,8 +797,8 @@ describe('the fins', () => {
       expect(fin.z).toBeLessThan(BOUNDS.maxZ - 3);
       // Outside: further from the sweep's center than the road is.
       const road = poseAt(near.along, { x: 0, z: 0, heading: 0 });
-      expect(Math.hypot(fin.x - FINS.centre.x, fin.z - FINS.centre.z)).toBeGreaterThan(
-        Math.hypot(road.x - FINS.centre.x, road.z - FINS.centre.z),
+      expect(Math.hypot(fin.x - FINS.center.x, fin.z - FINS.center.z)).toBeGreaterThan(
+        Math.hypot(road.x - FINS.center.x, road.z - FINS.center.z),
       );
     }
   });

@@ -43,9 +43,9 @@ void main() {
 // so it lies along the horizon. The afterglow adds cloud and a moon. A little noise hides the
 // steps of 8-bit color.
 const SKY_FRAGMENT = /* glsl */ `
-uniform vec3 uColours[STOPS];
+uniform vec3 uColors[STOPS];
 uniform float uStops[STOPS];
-uniform vec3 uLobeColour[LOBES];
+uniform vec3 uLobeColor[LOBES];
 // Per lobe: elevation of its center, radius, sideways spread, strength.
 uniform vec4 uLobe[LOBES];
 uniform float uLobeBearing[LOBES];
@@ -55,7 +55,7 @@ uniform vec3 uCloudDark;
 // Elevation band (sines), then scale and stretch; then clear, soft, opacity, drift per second.
 uniform vec4 uCloudBand;
 uniform vec4 uCloud;
-uniform vec3 uMoonColour;
+uniform vec3 uMoonColor;
 uniform vec3 uMoonDir;
 uniform vec3 uMoonCut;
 // Disc radius, halo radius (radians), halo strength.
@@ -114,9 +114,9 @@ varying vec3 vDirection;
 
 void main() {
   vec3 d = normalize(vDirection);
-  vec3 colour = uColours[0];
+  vec3 color = uColors[0];
   for (int i = 1; i < STOPS; i++) {
-    colour = mix(colour, uColours[i], smoothstep(uStops[i - 1], uStops[i], d.y));
+    color = mix(color, uColors[i], smoothstep(uStops[i - 1], uStops[i], d.y));
   }
 
   float bearing = atan(d.x, -d.z);
@@ -127,19 +127,19 @@ void main() {
     across = atan(sin(across), cos(across));
     float away = length(vec2(across / uLobe[i].z, elevation - uLobe[i].x)) / uLobe[i].y;
     float reach = exp(-4.0 * away * away);
-    colour = mix(colour, uLobeColour[i], uLobe[i].w * reach);
+    color = mix(color, uLobeColor[i], uLobe[i].w * reach);
     if (i == LIT_BY) lit = reach;
   }
 
   // A sky for each heading: the east is the darkest, and curtains of aurora stand in the south.
   vec2 level = d.xz / max(length(d.xz), 1e-4);
   float east = smoothstep(uEast.x, uEast.y, level.x);
-  colour = mix(colour, uColours[STOPS - 1], east * uEast.z * smoothstep(0.0, uEast.w, d.y));
+  color = mix(color, uColors[STOPS - 1], east * uEast.z * smoothstep(0.0, uEast.w, d.y));
   float south = smoothstep(uAuroraShape.x, uAuroraShape.y, level.y);
   if (south > 0.0) {
     float u = atan(d.x, d.z);
     float t = uTime * uAurora.w;
-    colour += south * uAurora.z
+    color += south * uAurora.z
       * (curtain(u, elevation, 1.0, t) + 0.7 * curtain(u * 0.8 + 2.0, elevation * 0.8, 6.0, t * 0.7));
   }
 
@@ -148,8 +148,8 @@ void main() {
   float disc = 1.0 - smoothstep(uWestMoon.x * 0.97, uWestMoon.x, fromWest);
   float up = clamp((elevation - asin(uWestMoonDir.y)) / uWestMoon.x * 0.5 + 0.5, 0.0, 1.0);
   float westHalo = fromWest / uWestMoon.y;
-  colour += uMoonColour * uWestMoon.z * exp(-4.0 * westHalo * westHalo);
-  colour = mix(colour, uMoonColour * mix(uWestMoonShade.y, uWestMoonShade.x, up), disc);
+  color += uMoonColor * uWestMoon.z * exp(-4.0 * westHalo * westHalo);
+  color = mix(color, uMoonColor * mix(uWestMoonShade.y, uWestMoonShade.x, up), disc);
 
   // Streaks of cloud: noise on the direction itself, squeezed flat, so there is no seam.
   vec3 q = vec3(d.x, d.y * uCloudBand.w, d.z) * uCloudBand.z + vec3(uTime * uCloud.w, 0.0, 0.0);
@@ -157,8 +157,8 @@ void main() {
   float band = smoothstep(uCloudBand.x, uCloudBand.x + 0.05, d.y)
     * (1.0 - smoothstep(uCloudBand.y * 0.45, uCloudBand.y, d.y));
   vec3 cloud = mix(uCloudDark, uCloudLit, clamp(lit * 1.6, 0.0, 1.0));
-  colour = mix(
-    colour,
+  color = mix(
+    color,
     cloud,
     cover * band * uCloud.z * mix(0.55, 1.0, lit) * (1.0 - uAuroraClear * south)
   );
@@ -170,9 +170,9 @@ void main() {
   float crescent = (1.0 - smoothstep(uMoon.x - edge, uMoon.x, fromMoon))
     * smoothstep(uMoon.x - edge, uMoon.x, fromCut);
   float halo = fromMoon / uMoon.y;
-  colour += uMoonColour * (crescent * 1.5 + uMoon.z * exp(-4.0 * halo * halo));
+  color += uMoonColor * (crescent * 1.5 + uMoon.z * exp(-4.0 * halo * halo));
 
-  gl_FragColor = vec4(colour, 1.0);
+  gl_FragColor = vec4(color, 1.0);
   #include <colorspace_fragment>
   vec3 p = fract(gl_FragCoord.xyx * 0.1031);
   p += dot(p, p.yzx + 33.33);
@@ -207,11 +207,11 @@ void main() {
 `;
 
 const STAR_FRAGMENT = /* glsl */ `
-uniform vec3 uColour;
+uniform vec3 uColor;
 varying float vAlpha;
 
 void main() {
-  gl_FragColor = vec4(uColour, vAlpha);
+  gl_FragColor = vec4(uColor, vAlpha);
   #include <colorspace_fragment>
 }
 `;
@@ -236,9 +236,9 @@ function skyMaterial() {
       LIT_BY: AFTERGLOW.litBy,
     },
     uniforms: {
-      uColours: { value: SKY_STOPS.map((s) => new Color(PALETTE[s.colour])) },
+      uColors: { value: SKY_STOPS.map((s) => new Color(PALETTE[s.color])) },
       uStops: { value: SKY_STOPS.map((s) => s.h) },
-      uLobeColour: { value: lobes.map((l) => new Color(PALETTE[l.colour])) },
+      uLobeColor: { value: lobes.map((l) => new Color(PALETTE[l.color])) },
       uLobe: { value: lobes.map(lobeVector) },
       uLobeBearing: { value: lobes.map((l) => (l.bearingDeg ?? 0) * RAD) },
       uTime: { value: 0 },
@@ -255,7 +255,7 @@ function skyMaterial() {
       uCloud: {
         value: new Vector4(clouds.clear, clouds.soft, clouds.opacity, 1 / clouds.driftPeriod),
       },
-      uMoonColour: { value: new Color(PALETTE[moon.colour]) },
+      uMoonColor: { value: new Color(PALETTE[moon.color]) },
       uMoonDir: { value: new Vector3(...dirs.moon) },
       uMoonCut: { value: new Vector3(...dirs.cut) },
       uMoon: { value: new Vector3(moon.radiusDeg * RAD, moon.haloDeg * RAD, moon.halo) },
@@ -309,7 +309,7 @@ function starMaterial() {
   const full = Math.sin(STARS.fullElevationDeg * RAD);
   return {
     uniforms: {
-      uColour: { value: new Color(PALETTE[STARS.colour]) },
+      uColor: { value: new Color(PALETTE[STARS.color]) },
       uTime: { value: 0 },
       uLevel: { value: 1 },
       uPixelRatio: { value: 1 },
@@ -370,10 +370,10 @@ export function Sky() {
   useFrame(({ camera, gl, clock }, delta) => {
     root.current?.position.copy(camera.getWorldPosition(scratch));
     stepNight(delta, clock.elapsedTime);
-    const colours = skyRef.current?.uniforms.uColours?.value as Color[] | undefined;
-    colours?.forEach((c, i) => c.copy(night.stops[i]!));
-    const lobeColours = skyRef.current?.uniforms.uLobeColour?.value as Color[] | undefined;
-    lobeColours?.forEach((c, i) => {
+    const colors = skyRef.current?.uniforms.uColors?.value as Color[] | undefined;
+    colors?.forEach((c, i) => c.copy(night.stops[i]!));
+    const lobeColors = skyRef.current?.uniforms.uLobeColor?.value as Color[] | undefined;
+    lobeColors?.forEach((c, i) => {
       if (i < night.lobes.length) c.copy(night.lobes[i]!);
     });
     scene.fog?.color.copy(night.fog);

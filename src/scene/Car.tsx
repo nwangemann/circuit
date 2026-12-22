@@ -102,8 +102,8 @@ function lamps(accent: string): BodyPart[] {
  * separate mesh. The lamps are parts of the body, marked by a `glow` value on each vertex for the
  * body's material.
  */
-function bodyGeometry(colours: Livery): BufferGeometry {
-  const { body: livery, accent, helmet } = colours;
+function bodyGeometry(colors: Livery): BufferGeometry {
+  const { body: livery, accent, helmet } = colors;
   const dark = PALETTE.carDark;
   const parts: BodyPart[] = [
     // Tub, its ends softened by a lower, longer box through it.
@@ -112,12 +112,12 @@ function bodyGeometry(colours: Livery): BufferGeometry {
     // Nose: a cone pointing +Z, squashed in height, with a round tip.
     {
       geometry: new ConeGeometry(0.34, 1.1, 24),
-      colour: livery,
+      color: livery,
       at: [0, 0.36, 1.55],
       rotation: [Math.PI / 2, 0, 0],
       scale: [1, 1, 0.6],
     },
-    trim({ geometry: new SphereGeometry(0.1, 12, 8), colour: accent, at: [0, 0.36, 2.1] }),
+    trim({ geometry: new SphereGeometry(0.1, 12, 8), color: accent, at: [0, 0.36, 2.1] }),
     // Side pods.
     trim(box([0.5, 0.34, 1.1], [0.62, 0.38, POD_Z], accent)),
     trim(box([0.5, 0.34, 1.1], [-0.62, 0.38, POD_Z], accent)),
@@ -126,11 +126,11 @@ function bodyGeometry(colours: Livery): BufferGeometry {
     box([0.3, 0.3, 0.9], [0, 1.0, -0.75], livery),
     box([0.3, 0.22, 0.3], [0, 1.08, -0.35], dark),
     // Driver: helmet, visor and the halo over them, open toward the back.
-    { geometry: new SphereGeometry(0.3, 20, 14), colour: helmet, at: [0, 0.92, 0.15] },
+    { geometry: new SphereGeometry(0.3, 20, 14), color: helmet, at: [0, 0.92, 0.15] },
     box([0.42, 0.12, 0.2], [0, 0.95, 0.36], dark),
     {
       geometry: new TorusGeometry(0.36, 0.035, 8, 16, Math.PI),
-      colour: dark,
+      color: dark,
       at: [0, 0.86, 0.3],
       rotation: [Math.PI / 2, 0, 0],
     },
@@ -236,10 +236,10 @@ function wheelGeometry(w: (typeof WHEELS)[number]): BufferGeometry {
   const side = Math.sign(w.x);
   const sideways: V3 = [0, 0, Math.PI / 2];
   return mergeParts([
-    { geometry: new CylinderGeometry(w.r, w.r, w.w, 20), colour: PALETTE.tyre, rotation: sideways },
+    { geometry: new CylinderGeometry(w.r, w.r, w.w, 20), color: PALETTE.tire, rotation: sideways },
     {
       geometry: new CylinderGeometry(HUB.r, HUB.r, HUB.thickness, 16),
-      colour: PALETTE.kerbWhite,
+      color: PALETTE.curbWhite,
       at: [side * (w.w / 2 + HUB.thickness / 2), 0, 0],
       rotation: sideways,
     },
