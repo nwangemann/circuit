@@ -30,18 +30,20 @@ npm run perf       # load times, frame work and draw calls on the GPU
 The suite is deliberately small: one test for each behavior worth keeping, and no test that only restates a constant.
 
 - **Unit tests** (`src/**/*.test.ts`, Vitest) cover the pure `src/core` logic, the content rules (unique ids, no contact details or figures, no branding in `src` and `docs`) and the scripts. A camera station is checked at three window shapes: a phone (0.46), square (1) and wide (16/9). The test driver's lap (`core/driver.test.ts`) and the timed lap (`core/lap.test.ts`) stay in full.
-- **Browser tests** (`e2e/*.spec.ts`, Playwright) run against the production build on a software renderer, so they test the low quality tier. They cover only what a browser shows: every place loads without errors and each kind of place draws a scene, routes and history, keyboard-only use with a visible focus ring, text contrast, the plain page, no JavaScript, no WebGL, printing, reduced motion, and touch and the phone layout. One page or flow carries several related checks, so a spec loads the scene few times. The tests tagged `@critical` are the release gate: the plain page, the page without JavaScript and without WebGL, every place opening without errors, every route by keyboard alone, the keys, driving by keys and by touch, a panel opened from the keyboard, the landing, printing and a lost WebGL context. They are the tests CI runs; the others are for the area a change touches, through `test:changed`.
+- **Browser tests** (`e2e/*.spec.ts`, Playwright) run against the production build. On a Mac the browser draws on the GPU, six tests at a time, and the site picks its high quality tier (medium for a phone). In CI, off a Mac or with `CPU=1` it draws on a software renderer, which is several times slower, and the site picks the low tier: use `CPU=1` for a failure seen only in CI and for a change to what the low tier draws. They cover only what a browser shows: every place loads without errors and each kind of place draws a scene, routes and history, keyboard-only use with a visible focus ring, text contrast, the plain page, no JavaScript, no WebGL, printing, reduced motion, and touch and the phone layout. One page or flow carries several related checks, so a spec loads the scene few times. The tests tagged `@critical` are the release gate: the plain page, the page without JavaScript and without WebGL, every place opening without errors, every route by keyboard alone, the keys, driving by keys and by touch, a panel opened from the keyboard, the landing, printing and a lost WebGL context. They are the tests CI runs; the others are for the area a change touches, through `test:changed`.
 - `npm run perf` and `npm run test:pages` run on their own.
 
 ### Which tests run when
 
-| When                                                           | What runs                                        | About         |
-| -------------------------------------------------------------- | ------------------------------------------------ | ------------- |
-| Every commit (the hook)                                        | `npm run check`                                  | 6 s           |
-| A change to the interface, routes, keys, the content or a spec | `npm run test:changed`                           | 30 s to 2 min |
-| A change drawn in the scene only (a model, a light, an effect) | `check` and a look at shots; no browser tests    |               |
-| Before a release, and in CI for a pull request or a `v*` tag   | `npm run test:critical` and `npm run test:pages` | 2 to 3 min    |
-| By hand, after a wide change or when in doubt                  | `npm run test:e2e`                               | 6 to 10 min   |
+| When                                                           | What runs                                        | About       |
+| -------------------------------------------------------------- | ------------------------------------------------ | ----------- |
+| Every commit (the hook)                                        | `npm run check`                                  | 6 s         |
+| A change to the interface, routes, keys, the content or a spec | `npm run test:changed`                           | under 1 min |
+| A change drawn in the scene only (a model, a light, an effect) | `check` and a look at shots; no browser tests    |             |
+| Before a release, and in CI for a pull request or a `v*` tag   | `npm run test:critical` and `npm run test:pages` | 30 s        |
+| By hand, after a wide change or when in doubt                  | `npm run test:e2e`                               | 1 min       |
+
+The times are on a Mac's GPU. Drawn on the CPU, the critical set takes 2 to 6 minutes and the whole suite about 10.
 
 `test:changed` (`scripts/e2e-pick.mjs`) reads the uncommitted paths (`-- --base <ref>` adds the commits since a ref; `-- --dry` only prints the choice). A path that cannot reach the page (docs, unit tests, upkeep scripts) runs nothing; any other runs the smoke set (`smoke`, `nojs`, `fallback`) plus the specs its rules name; a change to dependencies, the build config or the build's own plugins (`scripts/prerender.ts`, `glsl-strip.ts`, `three-catalog.ts`, `three-shaders.ts`) runs every spec. A new spec, or a module a spec depends on, gets a rule there.
 

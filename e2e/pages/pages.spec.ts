@@ -47,7 +47,9 @@ test('a deep link opens its place under the base', async ({ page }) => {
   await expect(page.getByRole('complementary', { name: 'Career stop' })).toBeVisible();
   await expect(page).toHaveURL(/\/circuit\/#\/career\/hovrtek$/);
   await page.goto('/circuit/#/contact');
-  await expect(page.getByRole('link', { name: /github\.com\/nwangemann/ })).toBeVisible();
+  // In the panel: the plain resume has the same link and may still be fading out.
+  const contact = page.getByRole('complementary', { name: 'Contact' });
+  await expect(contact.getByRole('link', { name: /github\.com\/nwangemann/ })).toBeVisible();
   await page.waitForLoadState('networkidle');
   expect(problems).toEqual([]);
 });

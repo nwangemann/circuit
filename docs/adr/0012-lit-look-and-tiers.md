@@ -39,7 +39,7 @@ A richer look was built beside the plain one and measured: bloom, a tone curve a
 - The lit tiers draw through a half-float render target. The bloom is three.js's own pass from `three/examples/jsm`, which ships inside the `three` package, so no dependency is added. One output pass of our own then applies the tone curve and the vignette. The renderer's own tone mapping stays off.
 - The wet road is a second render of the scene, mirrored in the ground, at the tier's size.
 - The code for the lit look is a chunk of its own, loaded only on the lit tiers.
-- The browser tests draw on a software renderer, so they test the low tier. The performance run measures each tier by name on a real GPU.
+- The browser tests test the low tier in CI, where they draw on a software renderer, and the high tier (medium for a phone) on a Mac's GPU. The performance run measures each tier by name on a real GPU.
 
 ## Consequences
 
