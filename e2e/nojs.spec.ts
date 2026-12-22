@@ -15,7 +15,7 @@ test.describe('without JavaScript', () => {
         page.getByRole('heading', { level: 3, name: stop.role, exact: true }),
       ).toBeVisible();
     }
-    // The pinned projects are shown only in the scene.
+    // The projects are shown only in the scene.
     await expect(page.locator('#projects')).toHaveCount(0);
     for (const link of PROFILE.links) {
       await expect(page.getByRole('link', { name: link.text })).toHaveAttribute('href', link.href);

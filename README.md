@@ -1,6 +1,6 @@
 # circuit
 
-An interactive 3D resume for the browser. A small cartoon race circuit at blue hour that the visitor drives round in a generic open-wheel car, among four cars that race on their own: the site opens with a short show of lights on the starting grid and a title card, the career is a lit garage under the visitor's name, the six projects pinned on GitHub are bays in the paddock, and contact details are at the control tower. The career, skills and contact are always there as a plain page, which is what loads first and what prints.
+An interactive 3D resume for the browser. A small cartoon race circuit at blue hour that the visitor drives round in a generic open-wheel car, among four cars that race on their own: the site opens with a short show of lights on the starting grid and a title card, the career is a lit garage under the visitor's name, six projects are bays in the paddock, and contact details are at the control tower. The career, skills and contact are always there as a plain page, which is what loads first and what prints.
 
 **Live:** https://nwangemann.github.io/circuit/
 
@@ -14,7 +14,7 @@ An interactive 3D resume for the browser. A small cartoon race circuit at blue h
 - **Showcase Lap:** the dock's button (or `G`) drives the car once round the circuit by itself, with the camera cutting between shots of the work on the way and a card naming each role. Any key stops it. After a while without input the landing also turns to watch the other cars.
 - **Skies:** each stop of the career has its own sky, from a gold dusk at the first to the blue hour at the current role, and every visit opens with a first light. Light rain falls through the floodlights, rings spread on the wet road and the car throws spray.
 - **Sound:** off until you switch it on (the Sound button, or `M`): an engine that rises with speed, and soft notes as the car passes the work along the lap.
-- **Projects:** the six repositories pinned on GitHub, one per paddock bay, each with a small moving model and a panel with its screenshots and links.
+- **Projects:** six selected projects, one per paddock bay, each with a small moving model and a panel with its screenshots and links.
 - **Contact:** the control tower, with links to GitHub and LinkedIn.
 
 | Driving                                                                                                                                  | The career                                                                                                                        |

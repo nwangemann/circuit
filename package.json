@@ -21,7 +21,7 @@
     "size:check": "node scripts/size-check.mjs",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm test && npm run docs:check && npm run size:check",
     "prepare": "husky || true",
-    "pinned": "node scripts/fetch-pinned.ts",
+    "projects:refresh": "node scripts/refresh-projects.ts",
     "content:diff": "diff -ru ../trail/src/content src/content && diff -r ../trail/public/screenshots public/screenshots",
     "test:changed": "node scripts/e2e-pick.mjs",
     "content:sync": "node scripts/sync-content.mjs"
@@ -48,7 +48,7 @@
     "vite": "^8.3.6",
     "vitest": "^5.1.2"
   },
-  "description": "An interactive 3D resume: a small cartoon race circuit to drive round, where a career timeline, pinned projects and contact details are places to park at.",
+  "description": "An interactive 3D resume: a small cartoon race circuit to drive round, where a career timeline, selected projects and contact details are places to park at.",
   "license": "MIT",
   "engines": {
     "node": ">=24"

@@ -18,7 +18,7 @@ describe('projects', () => {
     }
   });
 
-  it('gives a newly pinned repository the generic model and tags from its metadata', () => {
+  it('gives a newly listed repository the generic model and tags from its metadata', () => {
     const [p] = toProjects([
       {
         name: 'brand-new',

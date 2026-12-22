@@ -6,12 +6,12 @@ This is the design of the scene: what is where, what each thing means, how a vis
 
 Blue hour at a small race circuit. The site opens on the starting grid: the circuit's lights come on, the name lights up on the hill, and a title card offers the four places. The career is in the garage: a small, friendly open-wheel race car stands in it, nose out, under the visitor's name in light, between screens that show the career, the projects and the skills. Drive (or the first touch of the throttle) lets the visitor drive wherever they like. On a hill beyond the first corner the name stands again in giant lit letters, a landmark from most of the lap. The resume is laid out as places to drive to:
 
-| Space    | Place                                  | What it holds                         | Link                                    |
-| -------- | -------------------------------------- | ------------------------------------- | --------------------------------------- |
-| Drive    | The circuit, from the garage           | The lap time and a mini-map           | `#/drive`                               |
-| Career   | The garage beside the main straight    | Summary, facts, seven stops as laps   | `#/career`, `#/career/<stop id>`        |
-| Projects | The paddock: six bays in an arc        | The six repositories pinned on GitHub | `#/projects`, `#/projects/<repository>` |
-| Contact  | The control tower inside the far sweep | GitHub and LinkedIn links             | `#/contact`                             |
+| Space    | Place                                  | What it holds                       | Link                                    |
+| -------- | -------------------------------------- | ----------------------------------- | --------------------------------------- |
+| Drive    | The circuit, from the garage           | The lap time and a mini-map         | `#/drive`                               |
+| Career   | The garage beside the main straight    | Summary, facts, seven stops as laps | `#/career`, `#/career/<stop id>`        |
+| Projects | The paddock: six bays in an arc        | Six selected projects               | `#/projects`, `#/projects/<repository>` |
+| Contact  | The control tower inside the far sweep | GitHub and LinkedIn links           | `#/contact`                             |
 
 A bare address (`#/`, or one this site does not know) opens the landing, the default view, without adding an entry to the history. The car waits on the starting grid, and for the first seven seconds a show plays (`core/overture.ts`): the floodlights on the road light as a pulse of light runs once round the circuit, a swarm of 261 points of light lifts off the circuit behind the pulse and hangs over it as a ribbon, streams to the hill and gathers as the monogram, then drops into the name, each point into one cube, which lights as it lands; the paddock's bays, the tower's ring and the garage come on, the gantry's seven lamps light one by one and go out together, and the camera comes down from high over the circuit to rest low behind the car, looking up the main straight at the name. As the lamps go out five fireworks burst over the name in the car's colours, mirrored in the wet straight, and fall away over the next three seconds. The title card rises as they burst: the name and title, a link to the current role, and the four places, each with its key. Any key, press or scroll skips the show; with reduced motion it does not play and the card is there at once. The dock's Home button plays it again from the start from any space: the view goes back to the landing, the car is put back on the grid, and the card rises with the show as it did the first time. Pointing at or focusing a place on the card turns the view toward it. Escape goes from a place to Drive and from Drive to the landing; holding the throttle on the landing starts the drive from the grid.
 
@@ -28,7 +28,7 @@ One rule decides every default: **whatever is shown or focused first is the most
 - **Career opens at the current role.** The dock, the `2` key, the mini-map, a click on the garage and parking in it all open the current role's panel. Previous goes back in time; Next is off at the last lap. The list of all seven is one level up (`Esc`).
 - **The lap chart** follows the laps: the first marker after the start line is lap 1, the first role, and driving a lap passes the career in order and ends at the current role. At the current role all seven start lamps are lit.
 - **The garage's screens:** away from Career the centre screen shows the title with the current role's organisation and dates; the career screen's ticks run from the first role's year to the current one's.
-- **Lists keep the current role at the top:** the Career overview's list, the plain resume and the printed page list the career newest first. The plain resume holds the career, skills and contact; the pinned projects are shown only in the scene.
+- **Lists keep the current role at the top:** the Career overview's list, the plain resume and the printed page list the career newest first. The plain resume holds the career, skills and contact; the projects are shown only in the scene.
 - The content itself (`src/content`) is oldest first, the same as in trail, and that is the lap order (`LAP_ORDER` and `entryRoute` in `src/state/known.ts`).
 
 ## Map

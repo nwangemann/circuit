@@ -6,13 +6,13 @@ The site opens on the career, with the car parked in the garage. The visitor can
 
 Each layer imports only from the layers above it in this list. The one exception is types: `src/core` may import a type from `src/content` (`import type`), since that adds no code.
 
-- `src/content`: the resume as typed data, and the pinned projects. No logic beyond formatting dates and joining the pinned list with display details. Copied unchanged from the sibling project trail (ADR 6).
+- `src/content`: the resume as typed data, and the projects. No logic beyond formatting dates and joining the list of repositories with display details. Copied unchanged from the sibling project trail (ADR 6).
 - `src/core`: pure TypeScript. Links, the track, world layout, the car's motion, camera stations, colours and maths. No React, three or DOM, so everything here runs and is unit-tested in Node.
 - `src/state`: small external stores read with `useSyncExternalStore`, and one plain mutable object for the car's pose, which per-frame code reads without React.
 - `src/scene`: React Three Fiber components, loaded as their own chunk. They read positions from `core/layout.ts` and `core/track.ts` and content from `src/content`; they hold no resume text and no layout numbers of their own.
 - `src/ui`: the DOM interface: the plain resume, and the controls and panels over the scene.
 - `src/App.tsx`: the page. Its first render is the plain resume, which is built into `index.html`; then it loads the scene and its interface over it.
-- `scripts`: Node scripts run by hand, by the build or in CI, such as the pinned-projects refresh.
+- `scripts`: Node scripts run by hand, by the build or in CI, such as the projects refresh.
 
 ## How a move works
 
@@ -52,10 +52,10 @@ A link, a key press, a click and parking all change the same address, so they al
 
 ## Content modules
 
-- `content/types.ts`: the shapes: `Profile`, `CareerStop`, `Milestone`, `SkillGroup`, `PinnedRepo`, `Project`.
+- `content/types.ts`: the shapes: `Profile`, `CareerStop`, `Milestone`, `SkillGroup`, `ProjectRepo`, `Project`.
 - `content/resume.ts`: `PROFILE`, `CAREER` (seven stops, oldest first) and `SKILLS`, plus `formatMonth` and `formatRange`.
-- `content/pinned.json`: the pinned repositories, written by `npm run pinned`.
-- `content/projects.ts`: `PROJECTS`: the pinned list joined with a display title, tags and which model each bay shows. An unknown repository gets the generic model.
+- `content/repositories.json`: the six repositories, chosen and ordered by hand in trail; `npm run projects:refresh` updates their description, links, language and topics.
+- `content/projects.ts`: `PROJECTS`: the list of repositories joined with a display title, tags and which model each bay shows. An unknown repository gets the generic model.
 
 ## Core modules
 
@@ -93,7 +93,7 @@ A link, a key press, a click and parking all change the same address, so they al
 - `bonk.ts`: the cartoon reaction when the two cars touch. A touch closing faster than 0.6 m/s starts a `Bonk` on each car (full at 8 m/s; a fresh touch within 0.3 s restarts it only when harder), which lasts 1.6 s: `bonkShape` gives the body's squash and spring back, a hop, and a roll and pitch wobble away from the side that was hit; `writeStars` writes the stars: a burst at the touch with four sparks flung from it, and after a hard touch three stars circling the driver's helmet. Under reduced motion it is still.
 - `trail.ts`: the light trails behind the car as pure state: for each rear lamp, the places it has been in the last fifth of a second, newest first (`createTrail`, `stepTrail`), how bright the trail is at a speed (`trailLevel`: none below 8 m/s, full at 20) and how a point fades with age (`trailFade`). A move of more than 5 m in one step starts the trail again.
 - `smoke.ts`: the pale smoke where the car touches a wall, fed each frame by the simulation's contact record. A pool of 64 particles in typed arrays, stepped in place (no allocation, seeded): a hit faster than 2 m/s gives a burst of up to 16, a scrape faster than 3 m/s leaves one every 1/30 s; each rises, drifts with a share of the car's velocity, grows and fades within 0.8 s. Under reduced motion a hit gives one still puff and a scrape nothing. `DUST` and `dustSource` make the same particles the dust from the rear wheels while the car drives on grass.
-- `pinned.ts`: the GraphQL query for pinned repositories and `parsePinned`, which validates the answer.
+- `repos.ts`: the GraphQL request for the listed repositories by name (`reposRequest`) and `parseRepos`, which validates the answer and keeps the list's order.
 - `damp.ts`: frame-rate independent smoothing and a critically damped spring.
 - `quality.ts`: the adaptive resolution governor, and the quality tiers: `Tier` (`high`, `medium` or `low`), `TIERS`, one record of what each draws (the lit look, the mirror's size, motes, mist, the grass, the highest pixel ratio, the grass stalks and the sparks), and `pickTier`, which chooses from the renderer, the cores, the memory and whether the pointer is coarse, unless `?tier=` names one. `frame-stats.ts`: rolling frame-time statistics for the performance overlay.
 
@@ -210,7 +210,7 @@ A link, a key press, a click and parking all change the same address, so they al
 
 - `App.tsx`: the page (see "How the page loads"). It shows the plain resume first, starts the scene unless `?plain` is set, cross-fades to it once it has drawn, and brings the resume back when the scene cannot draw or the page is printed.
 - `World.tsx`: the scene with the interface over it, as one lazy chunk: the visually hidden heading, the title block, the About and "Plain resume" links, the dock, the overlay and the status line. It runs the key and gesture hooks and creates the touch stick's `Stick` object for the scene.
-- `Resume.tsx`: the plain resume (profile, career, skills and contact; the pinned projects are only in the scene): the page's first render, `?plain`, wherever the scene cannot draw, and what prints. It offers "Print or save as PDF" once the script has run.
+- `Resume.tsx`: the plain resume (profile, career, skills and contact; the projects are only in the scene): the page's first render, `?plain`, wherever the scene cannot draw, and what prints. It offers "Print or save as PDF" once the script has run.
 - `SceneLoader.tsx`: the sign that the scene is loading: seven lamps lighting in turn and "Loading the 3D scene", a polite status, shown only while the scene is really on its way.
 - `SceneBoundary.tsx`: catches a scene that cannot start and tells the page, which keeps the resume up.
 - `TitleBlock.tsx`: at every place, the name and the title, small, in the top left corner; hidden on a phone, where the garage wall carries the name. Drive leaves the corner to its hint, and the landing to its title card. It takes no pointer input, and the page's heading stays the visually hidden `h1` in `App`. The summary and headline facts are at the top of the Career overview (`StopPanel.tsx`).
@@ -241,7 +241,7 @@ A link, a key press, a click and parking all change the same address, so they al
 
 ## Scripts
 
-- `scripts/fetch-pinned.ts`: `npm run pinned`. Fetches the pinned repositories and writes `src/content/pinned.json`.
+- `scripts/refresh-projects.ts`: `npm run projects:refresh`. Updates the facts about the repositories listed in `src/content/repositories.json`; never adds, drops or reorders one.
 - `scripts/prerender.ts`: a build plugin that renders the app's first render (`src/prerender.tsx`) to markup and puts it inside `#root` in `index.html` (ADR 7), writes the JSON-LD `Person` into the head (ADR 17), and, last, the Content Security Policy with the hashes of the finished page's inline code (ADR 18).
 - `scripts/glsl-strip.ts`: a build plugin that removes comments, indentation and blank lines from every template literal tagged `/* glsl */` in `src`. The dev server keeps the source as written.
 - `scripts/three-catalogue.ts`: a build plugin that points React Three Fiber's `three` import at `src/scene/threeCatalogue.ts`.

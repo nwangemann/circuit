@@ -23,7 +23,7 @@ Load the `web-stack` skill first (a user-level skill, kept outside this reposito
 - `npm run perf`: load and frame measurements on the GPU (`e2e/perf`, about 2.5 minutes); update `docs/performance.md` with what it prints.
 - `npx prettier --write <files>`: fixes formatting failures.
 - `npm run content:diff`: compares `src/content` with `../trail/src/content`. No output means they match. By hand, before a release.
-- `GITHUB_TOKEN=$(gh auth token) npm run pinned`: refreshes `src/content/pinned.json`. Only when asked.
+- `GITHUB_TOKEN=$(gh auth token) npm run projects:refresh`: refreshes the facts (description, links, language, topics) of the repositories listed in `src/content/repositories.json` (`-- --dry` writes nothing). Which ones, and their order, is edited by hand in trail and copied with `content:sync`. Only when asked.
 
 ## Preview pane
 
@@ -37,7 +37,7 @@ For screenshots at exact sizes use Playwright's own browser: `ARGS="<out dir> <t
 
 - `docs/world.md`: the design. The map, every object, the controls, the look.
 - `dev/specs.md`: every number. `dev/plan.md`: the steps.
-- `src/content/`: resume text and pinned projects, copied unchanged from trail.
+- `src/content/`: resume text and the six projects, copied unchanged from trail.
 - `src/core/track.ts`: the circuit. `src/core/layout.ts`: every other position and the camera stations. `src/core/route.ts`: links. `src/core/car.ts`: the car's motion.
 - Sibling projects to copy from: `../trail` (same content, most of the shell), `../solar` (performance, deploy) and `../elemental` (keyboard and stick input).
 

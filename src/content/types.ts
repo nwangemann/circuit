@@ -64,8 +64,8 @@ export interface SkillGroup {
   skills: readonly string[];
 }
 
-/** One pinned repository, as stored in `pinned.json` by `npm run pinned`. */
-export interface PinnedRepo {
+/** One listed repository, as stored in `repositories.json`; `npm run projects:refresh` updates it. */
+export interface ProjectRepo {
   name: string;
   description: string;
   url: string;
@@ -90,7 +90,7 @@ export interface Screenshot {
   height: number;
 }
 
-export interface Project extends PinnedRepo {
+export interface Project extends ProjectRepo {
   /** Display name: the repository name unless overridden. */
   title: string;
   diorama: DioramaKind;

@@ -1,5 +1,5 @@
-import pinned from './pinned.json' with { type: 'json' };
-import type { DioramaKind, PinnedRepo, Project, Screenshot } from './types.ts';
+import repositories from './repositories.json' with { type: 'json' };
+import type { DioramaKind, ProjectRepo, Project, Screenshot } from './types.ts';
 
 /** A project's panel shows at most this many screenshots. */
 export const MAX_SCREENSHOTS = 3;
@@ -22,11 +22,11 @@ const shot = (
 ): Screenshot => ({ src: `screenshots/${repository}/${name}.jpg`, alt, ...size });
 
 /**
- * What the site adds to a pinned repository: a display title, which model its wagon carries,
+ * What the site adds to a listed repository: a display title, which model its wagon carries,
  * the tags on its card, and up to three screenshots taken from its README (the files are
  * copied by `npm run screenshots`; the words are the README's own captions). A repository
- * that is pinned later and has no entry here still appears, with the generic model, tags
- * taken from its language and topics, and no screenshots.
+ * that is listed and has no entry here still appears, with the generic model, tags taken
+ * from its language and topics, and no screenshots.
  */
 const EXTRAS: Readonly<
   Record<
@@ -159,8 +159,8 @@ const EXTRAS: Readonly<
   },
 };
 
-/** Joins the pinned list with the site's extras. Pure, so tests can pass any list. */
-export function toProjects(repos: readonly PinnedRepo[]): Project[] {
+/** Joins the list of repositories with the site's extras. Pure, so tests can pass any list. */
+export function toProjects(repos: readonly ProjectRepo[]): Project[] {
   return repos.slice(0, PROJECT_SLOTS).map((repo) => {
     const extra = EXTRAS[repo.name];
     const fallbackTags = [repo.language, ...repo.topics].filter((t): t is string => !!t);
@@ -174,5 +174,5 @@ export function toProjects(repos: readonly PinnedRepo[]): Project[] {
   });
 }
 
-/** The six projects, in the order of `pinned.json`. */
-export const PROJECTS: readonly Project[] = toProjects(pinned);
+/** The six projects, in the order of `repositories.json`. */
+export const PROJECTS: readonly Project[] = toProjects(repositories);

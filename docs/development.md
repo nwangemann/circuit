@@ -49,10 +49,12 @@ The suite is deliberately small: one test for each behaviour worth keeping, and 
 
 The site is served by GitHub Pages from `.github/workflows/deploy.yml` ([ADR 9](adr/0009-pages-deploy.md)). Pushing a `v*` tag deploys that tag; a manual run of the workflow deploys the tag or commit it is given. Work on `main` does not go live by itself.
 
-## Refresh the pinned projects
+## Refresh the projects
+
+`src/content/repositories.json` lists the six projects, chosen and ordered by hand in trail. This updates their description, links, language and topics from GitHub, and never adds, drops or reorders one (`-- --dry` prints the result and writes nothing). Run it in trail and copy the result with `content:sync`, or the two differ:
 
 ```bash
-GITHUB_TOKEN=$(gh auth token) npm run pinned
+GITHUB_TOKEN=$(gh auth token) npm run projects:refresh
 ```
 
 ## Compare the content with trail

@@ -5,6 +5,7 @@
 - soundscape is one of the six projects, in the first bay: a sound wave of glowing bars over a round stage, and its panel shows the picture from its README. It replaces an earlier project, whose model and screenshots are gone.
 - On a phone the Projects overview shows all six bays' names; the first and the last were cut off at the edges.
 - The resume text uses American spelling and DevMountain's own name, and the student stop shows its start date alone, in the Showcase Lap's card too.
+- The six projects are described as selected projects, in the page's description and the README; the list no longer follows the GitHub profile's pins. `npm run projects:refresh` (before, `npm run pinned`) updates the facts about the listed projects and never changes which are listed.
 
 ## 0.6.0 — 2026-12-19
 

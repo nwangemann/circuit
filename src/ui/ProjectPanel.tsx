@@ -53,7 +53,7 @@ export function ProjectPanel({ route, index }: { route: Route; index: number }) 
   );
 }
 
-/** The projects overview: the six pinned repositories as links to their bays. */
+/** The projects overview: the six projects as links to their bays. */
 export function ProjectList({ route }: { route: Route }) {
   return (
     <Panel route={route} label="Projects" eyebrow={`${PROJECTS.length} bays`} heading="Projects">

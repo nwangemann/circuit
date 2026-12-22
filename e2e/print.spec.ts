@@ -24,7 +24,7 @@ test('the plain resume prints in black on white, with readable links and no navi
   await expect(page.getByRole('heading', { level: 2, name: 'Career' })).toHaveCSS('color', BLACK);
   await expect(page.locator('.resume-nav')).toBeHidden();
   await expect(print).toBeHidden();
-  // No projects section: the pinned projects are shown only in the scene.
+  // No projects section: the projects are shown only in the scene.
   await expect(page.locator('#projects')).toHaveCount(0);
   // The contact links already read as addresses.
   await expect(page.getByRole('link', { name: PROFILE.links[0]!.text, exact: true })).toBeVisible();

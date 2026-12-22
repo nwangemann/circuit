@@ -4,7 +4,7 @@ import { CAREER, PROFILE, SKILLS, formatRange } from '../content/resume.ts';
  * The resume as a plain, accessible page. It is what paints first, what screen readers and
  * search engines read, and what is shown when the 3D scene cannot run. It reads the same
  * content modules as the scene, so the two never disagree. It lists the career, skills and
- * contact; the pinned projects are shown only in the scene. Section ids match the routes
+ * contact; the projects are shown only in the scene. Section ids match the routes
  * (`#/career` ↔ `id="career"`).
  *
  * `sceneLink` offers the way back to the 3D view; it is off when the scene could not run.
