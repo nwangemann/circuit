@@ -41,7 +41,7 @@ The suite is deliberately small: one test for each behaviour worth keeping, and 
 | A change drawn in the scene only (a model, a light, an effect) | `check` and a look at shots; no browser tests |               |
 | Before a release, and in CI for a pull request or a `v*` tag   | `npm run test:e2e` and `npm run test:pages`   | 4 to 10 min   |
 
-`test:changed` (`scripts/e2e-pick.mjs`) reads the uncommitted paths (`-- --base <ref>` adds the commits since a ref; `-- --dry` only prints the choice). A path that cannot reach the page (docs, unit tests, upkeep scripts) runs nothing; any other runs the smoke set (`smoke`, `nojs`, `fallback`) plus the specs its rules name; a change to dependencies, the build config or the build's own plugins (`scripts/prerender.ts`, `glsl-strip.ts`, `three-catalogue.ts`) runs every spec. A new spec, or a module a spec depends on, gets a rule there.
+`test:changed` (`scripts/e2e-pick.mjs`) reads the uncommitted paths (`-- --base <ref>` adds the commits since a ref; `-- --dry` only prints the choice). A path that cannot reach the page (docs, unit tests, upkeep scripts) runs nothing; any other runs the smoke set (`smoke`, `nojs`, `fallback`) plus the specs its rules name; a change to dependencies, the build config or the build's own plugins (`scripts/prerender.ts`, `glsl-strip.ts`, `three-catalogue.ts`, `three-shaders.ts`) runs every spec. A new spec, or a module a spec depends on, gets a rule there.
 
 `check` also reads the README and fails on development detail there (commands like these, CI, release steps, agent files): that belongs in this file.
 

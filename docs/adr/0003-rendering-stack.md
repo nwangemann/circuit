@@ -25,10 +25,12 @@ The scene must look striking, start fast and run on phones. The priorities, in o
 - Glow is done with unlit emissive colours and additive halos. No bloom pass.
 - No shadow maps: a soft dark disc under the car. No tone mapping, so every surface shows the colour the palette gives it.
 - Only the three.js classes in use are registered with React Three Fiber, as in trail and solar, so the rest is left out of the bundle.
+- The build trims three.js's shader library the same way. three.js ships the shader text of every built-in material in one object the bundler cannot tree-shake. A build plugin (`scripts/three-shaders.ts`) keeps the text that the materials in use can reach (basic, Lambert, points, sprites and the background) and, inside it, removes the branches for features the scene never turns on: shadow maps, morphing, skinning, texture maps other than `map`, `alphaMap` and `envMap`, clipping planes, spot and area lights, and tone mapping. That is about 19 KB gzipped of the scene's download. The plugin holds both lists, and it fails the build when three.js's file is not laid out as it expects.
 - The scene is a lazily loaded chunk. The plain resume paints first and does not wait for it.
 
 ## Consequences
 
 - The whole page stays within the size budget in `docs/standards.md`, and start-up needs one HTML file, which holds the stylesheet (ADR 7), and the scripts.
 - The car and the buildings are stylised and simple: a toy, not a scale model. If the car cannot be made to look good from code, a small compressed model for it is the fallback, by a new ADR that records its size and licence.
+- The catalogue and the shader trim apply to the build only; the dev server has all of three.js. A class, a material or a renderer feature outside their lists therefore works in development and is missing from the build until the list names it. Tests compare the scene's source with both lists, and the browser tests run the build.
 - Bloom can be revisited after the scene is complete, with its measured frame cost on a phone in the ADR.

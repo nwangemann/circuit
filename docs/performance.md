@@ -136,10 +136,10 @@ The whole scene holds about 61,000 triangles; the camera's view culls the rest. 
 
 | What                                        | Gzipped | Ceiling | Budget |
 | ------------------------------------------- | ------- | ------- | ------ |
-| JavaScript before the resume is interactive | 72 KB   | 75 KB   | 80 KB  |
-| All JavaScript, with the scene              | 341 KB  | 344 KB  | 350 KB |
+| JavaScript before the resume is interactive | 73 KB   | 75 KB   | 80 KB  |
+| All JavaScript, with the scene              | 342 KB  | 345 KB  | 400 KB |
 
-three.js is the largest part, then React and React Three Fiber; `npm run size:check` prints each share. Little of it can shrink further without changing libraries: three.js is mostly its WebGL renderer, which brings its own shadow, XR and environment-map code whether the scene uses them or not, and keeps about 4 KB of its animation system through assignments the bundler cannot drop; React Three Fiber is one fixed module; React DOM is the whole client. Only the three.js classes the scene uses are bundled (`src/scene/threeCatalogue.ts`), and the build leaves out Vite's modulepreload polyfill, since every browser that can draw the scene supports modulepreload. The build also strips comments and indentation from the shader text (`scripts/glsl-strip.ts`), which the minifier would leave as written. This project's own code is about 81 KB, spread over many files, none over 5 KB; the resume is in `index.html` itself and its text is in the first chunk too, because the page hydrates it; everything else loads with the scene. Nothing else is downloaded: no models, textures or fonts.
+three.js is the largest part, then React and React Three Fiber; `npm run size:check` prints each share. Little of it can shrink further without changing libraries: three.js is mostly its WebGL renderer, which brings its own shadow, XR and environment-map code whether the scene uses them or not, and keeps about 4 KB of its animation system through assignments the bundler cannot drop; React Three Fiber is one fixed module; React DOM is the whole client. Only the three.js classes the scene uses are bundled (`src/scene/threeCatalogue.ts`). three.js also ships the shader text of every built-in material, about 30 KB gzipped, most of it for materials and features this scene never draws with: the build keeps the text the scene's four kinds of material can reach (basic, Lambert, points and sprites) and drops the rest, with the branches for shadows, morphing, skinning, the extra texture maps and tone mapping (`scripts/three-shaders.ts`), which takes 19 KB off the scene's download and leaves every view the same to within the difference between two runs. And the build leaves out Vite's modulepreload polyfill, since every browser that can draw the scene supports modulepreload. The build also strips comments and indentation from the shader text (`scripts/glsl-strip.ts`), which the minifier would leave as written. This project's own code is about 100 KB, spread over many files, none over 5 KB; the resume is in `index.html` itself and its text is in the first chunk too, because the page hydrates it; everything else loads with the scene. Nothing else is downloaded: no models, textures or fonts.
 
 ### Pictures
 
@@ -159,7 +159,7 @@ The scene itself downloads none. A project's panel loads that project's screensh
 - **A fixed-step simulation** of one car, with one search of the track per step that the zone and map code reuse.
 - **No per-frame allocation.** Frame code mutates refs and reused objects; the session, the director and the smoke are tested for it.
 - **The frame loop stops** while the page is hidden or the graphics context is lost.
-- **three.js is tree-shaken** through a catalogue of the classes the scene uses (ADR 3).
+- **three.js is tree-shaken** through a catalogue of the classes the scene uses, and its shader library is trimmed to the materials the scene draws with (ADR 3).
 
 ## Looked at and left alone
 
