@@ -196,8 +196,6 @@ const aim = { x: 0, z: 0, heading: 0 };
 
 /** The line's heading every `bendStep` meters ahead, reused each frame. */
 const headings: number[] = [];
-const pointsX: number[] = [];
-const pointsZ: number[] = [];
 
 /** The point on the line it will drive at `s`, reached in `t` seconds: the move across the road
  * and the blend go on meanwhile at their own rates, and `off` meters off the line now, `d` meters
@@ -567,18 +565,12 @@ export function stepPace(
     const z0 = aim.z;
     planned(pace, s + 1, t, split, splitRate, off, PACE.bendFrom + d + 1, aim);
     headings[i] = Math.atan2(aim.x - x0, aim.z - z0);
-    pointsX[i] = (aim.x + x0) / 2;
-    pointsZ[i] = (aim.z + z0) / 2;
   }
   const span = PACE.bendSpan / PACE.bendStep;
   let bend = Infinity;
   for (let i = 0; i * PACE.bendStep <= PACE.bendReach; i++) {
     const turn = Math.abs(wrapAngle(headings[i + span]! - headings[i]!));
     if (turn < 1e-3) continue;
-    // Its length along the line it drives: longer than the center line's outside a bend.
-    let length = 0;
-    for (let j = i; j < i + span; j++)
-      length += Math.hypot(pointsX[j + 1]! - pointsX[j]!, pointsZ[j + 1]! - pointsZ[j]!);
     const v = Math.max(
       PACE.bendFloor,
       ((fit * PACE.bendSpan) / turn - CAR.turnRadiusMin) / CAR.turnRadiusPerSpeed,
