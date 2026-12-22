@@ -5,6 +5,7 @@ import { CHASE } from '../core/chase.ts';
 import { PALETTE } from '../core/palette.ts';
 import { FOG } from '../core/sky.ts';
 import { LIT } from '../state/look.ts';
+import { reached } from '../state/stages.ts';
 import type { Stick } from '../core/steering.ts';
 import {
   sceneVisibility,
@@ -47,10 +48,13 @@ import { Tower } from './Tower.tsx';
  * Every tone curve three.js offers was built for photographic scenes and darkens or shifts the
  * dark colours this night scene is made of.
  */
+reached('scene-chunk');
+
 const RENDERER = { toneMapping: NoToneMapping, outputColorSpace: SRGBColorSpace } as const;
 
 /** Tells the page the scene is on screen, two frames after the renderer is ready. */
 function announceFirstFrames() {
+  reached('canvas');
   requestAnimationFrame(() => requestAnimationFrame(setSceneDrawn));
 }
 
@@ -180,7 +184,11 @@ function CompileAhead() {
   const camera = useThree((s) => s.camera);
   useEffect(() => {
     // Nothing waits on it: a material it misses compiles when it is first drawn, as before.
-    gl.compileAsync(scene, camera).catch(() => undefined);
+    reached('mounted');
+    gl.compileAsync(scene, camera).then(
+      () => reached('compiled'),
+      () => undefined,
+    );
   }, [gl, scene, camera]);
   return null;
 }

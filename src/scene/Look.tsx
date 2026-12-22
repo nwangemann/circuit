@@ -1,5 +1,6 @@
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo } from 'react';
+import { reached } from '../state/stages.ts';
 import {
   AdditiveBlending,
   HalfFloatType,
@@ -190,6 +191,7 @@ export default function Look() {
   const pipeline = useMemo(() => createPipeline(), []);
   const size = useMemo(() => new Vector2(), []);
   useEffect(() => () => dispose(pipeline), [pipeline]);
+  useEffect(() => reached('look'), []);
   useEffect(() => {
     // After the scene's own effects, and again shortly after, for anything mounted late.
     boostUnlit(scene);

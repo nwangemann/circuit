@@ -8,6 +8,7 @@ import { prefersReducedMotion } from '../state/motion.ts';
 import { answer, clock, show, startReplay } from '../state/overture.ts';
 import { currentPreview } from '../state/preview.ts';
 import { currentRoute, go } from '../state/route.ts';
+import { reached } from '../state/stages.ts';
 import { drawnAt } from '../state/visibility.ts';
 import { Fireworks } from './Fireworks.tsx';
 import { Swarm } from './Swarm.tsx';
@@ -112,6 +113,7 @@ export function Overture() {
       if (currentRoute().space !== 'landing') skip();
       // Held at its start while the page hands over from the resume to the scene.
       else if (HELD_AT === null && !(clock.time === 0 && handingOver())) {
+        reached('show');
         clock.time += Math.min(dt, LONGEST_STEP);
       }
     }

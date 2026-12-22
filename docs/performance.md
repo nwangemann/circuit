@@ -26,6 +26,20 @@ Taken on 2026-11-28 on an Apple M1 Pro laptop, 1280 × 720 CSS pixels at 2×, wi
 
 The first load of a fresh browser also starts its GPU process, which can add more than a second to that one run. On the slow connection the scene's chunk (three.js) is what the two seconds are spent on; the resume is readable throughout.
 
+### Load, by stage
+
+Taken on 2026-12-21 at version 0.6.2, on the same machine, 1280 × 720 at 2×, cache off, the median of three runs, in seconds from the start of navigation. The page marks each stage of the scene's start (`performance.mark('circuit:<stage>')`, `src/state/stages.ts`): `scene-chunk` when the scene's code has run, `canvas` when the renderer exists, `mounted` when the whole scene is in place, `scene-drawn` two frames later, `compiled` when the shaders compiled ahead are ready, `look` when the lit look is in place, and `show` when the opening show starts. The slower processors are the browser's own throttle (4× and 6×), standing in for a mid-range and a low-end phone.
+
+| Profile                         | Resume painted | Scene's code arrived | Code run | Renderer | First frames | Lit look | Show starts |
+| ------------------------------- | -------------- | -------------------- | -------- | -------- | ------------ | -------- | ----------- |
+| Fast (20 Mbps, 40 ms)           | 0.14           | 0.30                 | 0.36     | 0.59     | 0.73         | 0.89     | 1.53        |
+| Slow (1.6 Mbps, 150 ms)         | 0.41           | 2.32                 | 2.39     | 2.52     | 2.65         | 2.81     | 3.46        |
+| Slow, processor 4× slower       | 0.47           | 2.38                 | 2.63     | 3.00     | 3.48         | 3.85     | 4.28        |
+| Fast, processor 6× slower       | 0.26           | 0.47                 | 0.85     | 1.37     | 2.04         | 2.48     | 2.84        |
+| Slow, second visit (cache warm) | 0.34           | from cache           | 0.57     | 0.75     | 0.86         | 1.05     | 1.66        |
+
+On a slow connection the wait is the download: the scene's code is 1.6 of the 2.65 s. On a slow processor it is the main thread: between the code arriving and the first frames there are three long tasks (running the code, building the scene, the first draw: 0.25, 0.45 and 0.30 s at 4×), and a fourth of 0.29 s, the lit look, after the first frames. A second visit revalidates each file with the host and downloads nothing.
+
 ### Frames at rest
 
 | View                                | Frame work, 95th percentile | Draw calls |
