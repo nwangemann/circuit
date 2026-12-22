@@ -6,7 +6,7 @@ How to check, measure, deploy and maintain circuit. To run it, see the [README](
 
 Every visitor gets one experience: no address option changes what they see. These hooks exist for tests and measurement only:
 
-- `?perf` shows draw calls and frame times; the overlay's `data-*` attributes are what the browser tests read (`data-other-along` is AI car 0's place along the lap in metres, -1 while it is not in the scene).
+- `?perf` shows draw calls and frame times; the overlay's `data-*` attributes are what the browser tests read (`data-other-along` is AI car 0's place along the lap in meters, -1 while it is not in the scene).
 - `?quality=off` pins the resolution.
 - `?tier=high|medium|low` forces a device tier.
 - `?show=<seconds>` holds the opening show at a moment and `?cam=x,y,z,tx,ty,tz` holds the camera at a pose: both are for taking exact shots.
@@ -26,7 +26,7 @@ npm run perf       # load times, frame work and draw calls on the GPU
 
 ## How the tests are laid out
 
-The suite is deliberately small: one test for each behaviour worth keeping, and no test that only restates a constant.
+The suite is deliberately small: one test for each behavior worth keeping, and no test that only restates a constant.
 
 - **Unit tests** (`src/**/*.test.ts`, Vitest) cover the pure `src/core` logic, the content rules (unique ids, no contact details or figures, no branding in `src` and `docs`) and the scripts. A camera station is checked at three window shapes: a phone (0.46), square (1) and wide (16/9). The test driver's lap (`core/driver.test.ts`) and the timed lap (`core/lap.test.ts`) stay in full.
 - **Browser tests** (`e2e/*.spec.ts`, Playwright) run against the production build on a software renderer, so they test the low quality tier. They cover only what a browser shows: every place loads without errors and draws a scene, routes and history, keyboard-only use with a visible focus ring, text contrast, the plain page, no JavaScript, no WebGL, printing, reduced motion, touch and the phone layout, and the opening show mounting and removing its meshes. One page or flow carries several related checks, so a spec loads the scene few times.

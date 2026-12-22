@@ -3,7 +3,7 @@
 - Strict TypeScript with `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes`.
 - Components PascalCase, modules camelCase, named exports.
 - `src/core` stays free of React, three and DOM imports and is unit-tested. `src/content` holds all resume text.
-- One source of truth each: content in `src/content`, the track in `src/core/track.ts`, positions and camera stations in `src/core/layout.ts`, the car's handling in `src/core/car.ts`, links in `src/core/route.ts`, colours in `src/core/palette.ts`.
+- One source of truth each: content in `src/content`, the track in `src/core/track.ts`, positions and camera stations in `src/core/layout.ts`, the car's handling in `src/core/car.ts`, links in `src/core/route.ts`, colors in `src/core/palette.ts`.
 - Per-frame code mutates refs and reused objects; it allocates nothing and never sets React state.
 - Tone: all visible text is plain, professional and neutral. The theme is visual.
 - Branding: nothing from the real sport. No series, team, circuit or sponsor names or marks; the visitor's own name, monogram and skills take their place.

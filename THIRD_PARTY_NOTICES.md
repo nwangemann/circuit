@@ -1,6 +1,6 @@
 # Third-party notices
 
-npm dependencies and their licences are listed in [docs/dependencies.md](docs/dependencies.md).
+npm dependencies and their licenses are listed in [docs/dependencies.md](docs/dependencies.md).
 
 ## Project screenshots
 

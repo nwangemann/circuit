@@ -16,7 +16,7 @@ Each place (Career, Projects and its six bays, Contact) opened when the car stop
 ## Decision
 
 - Each place has an area (`PLACE_AREAS` in `src/core/layout.ts`): the garage's floor for Career, the paddock pad for Projects, and the tower's forecourt (a 14 m circle, at least 5 m clear of the track) for Contact. Every area is well off the track, so stopping on the circuit opens nothing.
-- On the paddock pad the middle (6 m round its centre) opens the projects overview; anywhere else opens the bay in focus, the project named on the focus card. A bay with no project opens the overview.
+- On the paddock pad the middle (6 m round its center) opens the projects overview; anywhere else opens the bay in focus, the project named on the focus card. A bay with no project opens the overview.
 - The car counts as stopped below 0.5 m/s, and the place opens after 0.8 s stopped (`SESSION` in `src/core/session.ts`). A car slowing through an area, or creeping across it, opens nothing.
 - When a visit ends, the area the car is in stays shut until the car has moved 6 m from where the visit ended, or left the area. So the visitor can drive away, or across the paddock to another bay, and stop again to open what is there.
 - The valet then glides the car to the place's box, a little faster than before (spring 6/s, from 5/s), so the move in stays short even from the far side of an area.

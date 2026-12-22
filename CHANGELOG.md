@@ -67,7 +67,7 @@
 
 ### The landing
 
-- The bare address opens the starting grid with a short show: the circuit's lights come on as a pulse of light runs round it, a swarm of lights lifts off the circuit behind it, hangs over it as a ribbon, gathers over the hill as the initials and drops into the name, lighting each cube as it lands, the bays, the tower's ring and the garage come on, the gantry's lamps count down, and the camera comes down to rest behind the car. As the lamps go out, five fireworks burst over the name in the car's colours, mirrored in the wet straight, and fall away over the next three seconds. A title card then offers the four places. Any key or a scroll skips it; with reduced motion it does not play. The fireworks are fewer on a modest device.
+- The bare address opens the starting grid with a short show: the circuit's lights come on as a pulse of light runs round it, a swarm of lights lifts off the circuit behind it, hangs over it as a ribbon, gathers over the hill as the initials and drops into the name, lighting each cube as it lands, the bays, the tower's ring and the garage come on, the gantry's lamps count down, and the camera comes down to rest behind the car. As the lamps go out, five fireworks burst over the name in the car's colors, mirrored in the wet straight, and fall away over the next three seconds. A title card then offers the four places. Any key or a scroll skips it; with reduced motion it does not play. The fireworks are fewer on a modest device.
 
 ### On the track
 
@@ -105,10 +105,10 @@ The first version of the site.
 
 ### The world
 
-- A small cartoon race circuit at blue hour: a teal horizon fading to deep blue, a soft glow behind the name sign, slowly twinkling stars and a light haze over the far side. White edge lines, a chequered start line under a gantry with two waving flags, red and white kerbs on the tight corners, a tyre wall, floodlight masts, trees and a grandstand with a crowd.
+- A small cartoon race circuit at blue hour: a teal horizon fading to deep blue, a soft glow behind the name sign, slowly twinkling stars and a light haze over the far side. White edge lines, a checkered start line under a gantry with two waving flags, red and white curbs on the tight corners, a tire wall, floodlight masts, trees and a grandstand with a crowd.
 - The name of the site's owner in lit block letters on a hill past the circuit, with a band of cooler light sweeping across it.
 - The car: a small, friendly open-wheel racer in teal and pink with a yellow helmet and the monogram on its nose. Its front wheels steer, all four spin, the body leans and pitches, a brake light comes on under braking, a soft shadow sits under it, dust rises from the rear wheels on grass and pale smoke where it touches a wall.
-- The garage, where the site opens: a dark room lit by strips, halos and one warm lamp, the name in lit cubes on the back wall, five screens (the current lap, the career's years, the lap chart, the skills, the projects), seven start lamps that light up to the open career stop, tool cabinets, tyre stacks, a spare wing, and the outline of the circuit turning slowly in light over a table.
+- The garage, where the site opens: a dark room lit by strips, halos and one warm lamp, the name in lit cubes on the back wall, five screens (the current lap, the career's years, the lap chart, the skills, the projects), seven start lamps that light up to the open career stop, tool cabinets, tire stacks, a spare wing, and the outline of the circuit turning slowly in light over a table.
 - The paddock: six open bays in an arc, one per project pinned on GitHub, each with a small moving model of its project (a sun and planets, element tiles, a box of bubbles, a globe with a river, a constellation, a golf green, or a lit crate for a project with no model of its own) and its title on a board.
 - The control tower: a slim shaft with a glazed cabin, a slowly pulsing ring of light, a blinking aerial lamp and a "Contact" board.
 - Seven numbered lap boards round the circuit, one per career stop in order, so a lap ends at the current role, and skill boards along the straights.
@@ -146,6 +146,6 @@ The first version of the site.
 
 - Vite, React 19, strict TypeScript 7, three.js through React Three Fiber, oxlint, Prettier, Vitest and Playwright, with commit hooks and a CI workflow.
 - Resume content as typed data, the same as in the sibling project trail (`npm run content:diff` compares them); pinned projects fetched by `npm run pinned`.
-- Unit tests for everything in `src/core`, including a test driver that laps the circuit at full throttle; browser tests of the production build for every route, the keyboard, a phone, printing, the fallbacks and contrast; `npm run perf` for load and frame times on the GPU; a size check, a branding check and a check that the stylesheet's colours match the palette.
+- Unit tests for everything in `src/core`, including a test driver that laps the circuit at full throttle; browser tests of the production build for every route, the keyboard, a phone, printing, the fallbacks and contrast; `npm run perf` for load and frame times on the GPU; a size check, a branding check and a check that the stylesheet's colors match the palette.
 - Deploys to GitHub Pages from a tag or a manual run, with `npm run test:pages` checking the build under its `/circuit/` base.
 - Docs: the world design, architecture, nine decision records, standards and budgets, performance, dependencies and data sources.

@@ -5,7 +5,7 @@
 
 ## Context
 
-The career is seven stops shown as laps, with numbered boards round the circuit, markers on a lap chart, start lamps and a "Lap 3 of 7" line. The rule for the site is that whatever is shown first is the most recent, most relevant experience. Until now that rule also set the numbering: lap 1 was the current role and the laps went back in time, so driving a lap passed the career backwards and the current role, the end of the story, was its start.
+The career is seven stops shown as laps, with numbered boards round the circuit, markers on a lap chart, start lamps and a "Lap 3 of 7" line. The rule for the site is that whatever is shown first is the most recent, most relevant experience. Until now that rule also set the numbering: lap 1 was the current role and the laps went back in time, so driving a lap passed the career backward and the current role, the end of the story, was its start.
 
 ## Options
 

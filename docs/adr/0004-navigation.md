@@ -26,7 +26,7 @@ A visitor may have a minute. They must reach any section at once, always know ho
 - **History.** A move made with a control (the dock, a key, a link, a click, the place button) adds a history entry. A move the car makes itself (stopping in a box to open it, driving away from a place) replaces the current entry, so a few minutes of driving do not leave dozens of entries behind Back (amended 2026-11-28).
 - `Enter` and `Space` open the place whose box the car is in only while focus is on the page or the canvas, never over a focused link or button.
 - A dock with the four spaces is always on screen.
-- With `prefers-reduced-motion`, the view cuts between places instead of travelling, and the chase camera follows without lag.
+- With `prefers-reduced-motion`, the view cuts between places instead of traveling, and the chase camera follows without lag.
 
 ## Consequences
 

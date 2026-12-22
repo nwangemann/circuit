@@ -7,7 +7,7 @@ Measured numbers for the production build, and how to take them again. The budge
 - `npm run perf` builds the app, serves it with `vite preview` and runs `e2e/perf/perf.spec.ts` in Chromium on the GPU, one test at a time, at twice the CSS resolution (a laptop's Retina screen) with the adaptive resolution pinned (`?quality=off`). It is not part of `npm run test:e2e`: run it before and after any change that could cost load or frame time.
 - **Load** is taken three times with the cache off, on a "fast connection" (20 Mbps down, 40 ms round trip) and on Lighthouse's slow mobile profile (1.6 Mbps, 150 ms). Two moments are read: the resume painted (first contentful paint; the resume is in the HTML, ADR 7) and the scene drawn (the mark `circuit:scene-drawn`, two frames after the renderer is ready, which is when the resume gives way to the scene).
 - **Frame work** is the time one frame takes from the start of its callback to the end of the GPU's work (`gl.finish`), so it is the cost of a frame, not the display's refresh interval. Only frames that drew are counted, and draw calls are counted at the WebGL calls themselves.
-- **The driven lap** is driven inside the page with key events: a small follower steers toward a point 15 m ahead on the centre line, as a visitor's keys would, for one whole lap from the garage. With `?perf` the page exposes the car's live pose (`window.circuitCar`) for it.
+- **The driven lap** is driven inside the page with key events: a small follower steers toward a point 15 m ahead on the center line, as a visitor's keys would, for one whole lap from the garage. With `?perf` the page exposes the car's live pose (`window.circuitCar`) for it.
 - **The landing at 15 s** opens the bare address, waits 15 s (the opening show has ended and the AI cars are on the main straight in view) and times the next 2 s.
 - `QUERY=<query>` adds a test hook to every address the spec opens, as `TIER` does. `CARS=on` measures with the four AI cars, which an automated browser otherwise leaves out. `-g "driven lap|on the landing"` runs only those two tests.
 - `npm run size:check` reports the gzipped JavaScript and where it goes by package.
@@ -159,19 +159,19 @@ The scene itself downloads none. A project's panel loads that project's screensh
 
 ## What keeps it cheap
 
-- **One draw call per object, or per kind of object.** The garage's shell and props, a bay, the tower, the car's body, the boards: each is a list of simple shapes baked into one geometry with a colour per vertex (`scene/mergeParts.ts`). Things that repeat (tyres, kerbs, trees, masts, the crowd, the six bays, the name's cubes, the start lamps) are instanced.
+- **One draw call per object, or per kind of object.** The garage's shell and props, a bay, the tower, the car's body, the boards: each is a list of simple shapes baked into one geometry with a color per vertex (`scene/mergeParts.ts`). Things that repeat (tires, curbs, trees, masts, the crowd, the six bays, the name's cubes, the start lamps) are instanced.
 - **Text shares textures.** The garage's five screens are one canvas and one mesh; the bays' name boards share one atlas, and so do all the boards round the lap. Each glow texture is drawn once and shared by everything that uses it.
 - **Screens redraw rarely.** On a route change, and the skills screen every two seconds; never per frame.
 - **Proximity focus costs nothing per frame.** The slice the car is in is a few lines of arithmetic in the driver's step; the bays' lights and the card change only when it changes.
-- **Small motions are cheap.** The dust is a second pool of the smoke's particles (one draw call); the two flags move eighteen vertices; the tower's ring changes one colour.
-- **Glow without a post-processing pass.** Unlit colours and a few additive sheets and sprites.
+- **Small motions are cheap.** The dust is a second pool of the smoke's particles (one draw call); the two flags move eighteen vertices; the tower's ring changes one color.
+- **Glow without a post-processing pass.** Unlit colors and a few additive sheets and sprites.
 - **Shadows without shadow maps.** A dark disc under the car.
 - **Shaders compile ahead, and nothing is drawn until they have.** Once the scene has mounted, every material is compiled at once and in parallel where the browser allows (`compileAsync`), for the kind of surface the tier draws into, and the first frame waits for it ("Load, by stage" above).
-- **Few triangles where things repeat.** A tyre in the wall is a ten-sided cylinder with no bottom cap (30 triangles, from 48; about 840 tyres), and a spectator's head is a twenty-sided ball shaded round (20 triangles, from 80; 400 heads). Together they had been 72 % of the scene's 100,000 triangles; the scene now holds about 61,000.
+- **Few triangles where things repeat.** A tire in the wall is a ten-sided cylinder with no bottom cap (30 triangles, from 48; about 840 tires), and a spectator's head is a twenty-sided ball shaded round (20 triangles, from 80; 400 heads). Together they had been 72 % of the scene's 100,000 triangles; the scene now holds about 61,000.
 - **A fixed-step simulation** of one car, with one search of the track per step that the zone and map code reuse.
 - **No per-frame allocation.** Frame code mutates refs and reused objects; the session, the director and the smoke are tested for it.
 - **The frame loop stops** while the page is hidden or the graphics context is lost.
-- **three.js is tree-shaken** through a catalogue of the classes the scene uses, and its shader library is trimmed to the materials the scene draws with (ADR 3).
+- **three.js is tree-shaken** through a catalog of the classes the scene uses, and its shader library is trimmed to the materials the scene draws with (ADR 3).
 
 ## Looked at and left alone
 
