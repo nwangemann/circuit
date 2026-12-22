@@ -4,11 +4,17 @@ import {
   COLLIDERS,
   FIELD,
   SOLIDS,
+  TOWER,
+  dockInset,
+  finSpots,
   onPaved,
+  panelInset,
   skillWallSpot,
+  stationFor,
   tunnelFrames,
 } from './layout.ts';
 import { MASTS, TREES_FROM_WORKS, fieldSpots, mastSpots, treeSpots } from './scatter.ts';
+import { TOWER_PARTS } from './tower.ts';
 import { TRACK_HALF_WIDTH, nearestOnTrack } from './track.ts';
 
 const near = { index: 0, distance: 0, along: 0 };
@@ -96,5 +102,69 @@ describe('the field', () => {
   it('gives the same field for the same seed, with a smaller count as its start', () => {
     expect(fieldSpots(600)).toEqual(stalks);
     expect(fieldSpots(150)).toEqual(stalks.slice(0, 150));
+  });
+});
+
+/** How far a point is from the segment `a` to `b`, seen from above. */
+const fromSegment = (
+  x: number,
+  z: number,
+  a: readonly [number, number],
+  b: readonly [number, number],
+): number => {
+  const dx = b[0] - a[0];
+  const dz = b[1] - a[1];
+  const t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz)));
+  return Math.hypot(x - (a[0] + dx * t), z - (a[1] + dz * t));
+};
+
+/** The foot of the sight line from a contact camera to the tower, and what stands near it. */
+const blockers = (eye: readonly [number, number], extra: readonly { x: number; z: number }[]) => {
+  const tower = [TOWER.x, TOWER.z] as const;
+  // As wide as the tower's roof, its widest part: the whole tower is seen, not only its middle.
+  const half = TOWER_PARTS.roof.radius;
+  const standing = [
+    ...fieldSpots(600).map((p) => ({ ...p, what: 'stalk', r: FIELD.thick })),
+    ...treeSpots().map((p) => ({ ...p, what: 'tree', r: 1 })),
+    ...mastSpots().map((p) => ({ ...p, what: 'mast', r: 0.2 })),
+    ...finSpots().map((p) => ({ ...p, what: 'fin', r: p.width / 2 })),
+    ...extra.map((p) => ({ ...p, what: 'extra', r: 0 })),
+    ...COLLIDERS.filter((c) => c !== SOLIDS.tower).map((c) => ({
+      x: c.x,
+      z: c.z,
+      what: 'solid',
+      r: c.kind === 'circle' ? c.r : Math.hypot(c.halfX, c.halfZ),
+    })),
+  ];
+  return standing
+    .filter((p) => fromSegment(p.x, p.z, eye, tower) < half + p.r)
+    .map((p) => `${p.what} at ${p.x.toFixed(1)}, ${p.z.toFixed(1)}`);
+};
+
+describe('the contact view', () => {
+  const windows = [
+    [375, 812],
+    [800, 800],
+    [1280, 720],
+  ] as const;
+  const eyes = windows.flatMap(([w, h]) =>
+    [panelInset(w, h), { right: 0, bottom: 0 }].map((inset) => {
+      const s = stationFor(
+        { space: 'contact' },
+        { aspect: w / h, projectIndex: -1, inset, dock: dockInset(h) },
+      );
+      return [s.position[0], s.position[2]] as const;
+    }),
+  );
+
+  it('has nothing standing between its camera and the tower: no stalk, tree, mast, fin or solid', () => {
+    for (const eye of eyes) expect(blockers(eye, [])).toEqual([]);
+  });
+
+  it('would be told of a stalk half way along the line', () => {
+    for (const eye of eyes) {
+      const mid = { x: (eye[0] + TOWER.x) / 2, z: (eye[1] + TOWER.z) / 2 };
+      expect(blockers(eye, [mid])).toHaveLength(1);
+    }
   });
 });
