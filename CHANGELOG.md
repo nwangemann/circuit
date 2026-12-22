@@ -7,6 +7,7 @@
 - The page opens on a poster: the name over the circuit drawn in outline, exactly as the 3D view first shows it, so the scene arrives as the same picture coming to light. The resume follows below it, set as a page (dates in their own column, the three facts as tiles), and still prints as plain black on white. On a phone the print link no longer pushes the page down when it appears.
 - A long wait says so. After four seconds the loading sign adds that the resume below is complete and ready to read; after ten it offers to keep waiting or to stay on the plain page. If the 3D view fails to load, or its start stops for thirty seconds, one line says it did not load, where before the sign simply went.
 - If your browser is set to save data, or reports a very slow connection, the 3D view is not downloaded by itself: a "Load the 3D view, about 300 KB" button offers it.
+- When the 3D view is ready almost at once (a return visit on a fast machine), it opens with no loading sign at all; otherwise the sign fades in after 0.4 s, where before it could flash for a few frames.
 - The loading lamps show real progress: one lights for each stage of the scene's start that has happened, and the next one breathes while its stage is under way. Before, they lit on a clock, were all lit after two seconds however long the wait, and stopped for up to a second on a slow processor just as the scene's code began to run.
 
 ## 0.6.2 — 2026-12-21

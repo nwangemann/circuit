@@ -309,6 +309,20 @@ html.scene-loading .scene-loader {
   display: flex;
 }
 
+/*
+ * The sign shows from 0.4 s: a scene that is ready sooner opens with no sign at all. Once shown
+ * it stays at least as long as the cue (0.6 s). Asked for with the offer's button, it shows at once.
+ */
+html.scene-loading:not(.scene-asked) .scene-loader {
+  animation: scene-loader-in 0.2s 0.4s backwards;
+}
+
+@keyframes scene-loader-in {
+  from {
+    opacity: 0;
+  }
+}
+
 .scene-loader-lamps {
   display: flex;
   gap: 0.4rem;

@@ -37,6 +37,8 @@ const FADE_MS = 600;
 const FADE_REDUCED_MS = 300;
 /** How long the sign says the scene is about to open before it opens by itself. */
 const CUE_MS = 600;
+/** A scene ready sooner than this after navigation opens with no sign at all (`index.css`). */
+const QUIET_MS = 400;
 /** When the sign first says more than its lamps do, and when it offers a way out of the wait. */
 const WORDS_MS = 4000;
 const CHOICE_MS = 10_000;
@@ -142,9 +144,16 @@ export function App() {
   }, [scene, ready]);
   useEffect(() => {
     if (!cue) return;
+    // Ready before the sign has shown: a sign that flashed for a few frames would read as a
+    // fault, so there is none and no cue.
+    if (!since && performance.now() < QUIET_MS) {
+      document.documentElement.classList.remove('scene-loading');
+      openScene();
+      return;
+    }
     const timer = setTimeout(openScene, CUE_MS);
     return () => clearTimeout(timer);
-  }, [cue]);
+  }, [cue, since]);
   // A long wait: words at 4 s, then a way out of it at 10 s.
   useEffect(() => {
     if (!scene || ready) return;
@@ -183,6 +192,7 @@ export function App() {
     if (held) {
       asked.current = true;
       document.documentElement.classList.replace('scene-offer', 'scene-loading');
+      document.documentElement.classList.add('scene-asked');
       setSince(performance.now());
       loadScene();
       setHeld(false);

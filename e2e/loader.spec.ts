@@ -31,6 +31,8 @@ test('the loading sign shows before the scene, takes no room, fits a phone and i
   const loader = page.locator('.scene-loader');
   await expect(loader).toBeVisible();
   await expect(loader).toHaveAttribute('role', 'status');
+  // It fades in from 0.4 s, so a scene that is ready sooner shows no sign.
+  await expect(loader).toHaveCSS('animation-delay', '0.4s');
   await expect(loader).toHaveText('Loading the 3D scene');
   await expect(loader.locator('.scene-loader-lamps i')).toHaveCount(7);
   // Two stages have happened: the page is here and its own script has run.
