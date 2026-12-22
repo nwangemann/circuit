@@ -64,7 +64,19 @@ No long task now falls after the first frames, where the hand-over's fade and th
 
 That task is now split. The scene is built in six steps before its first frame, each a task of its own: at 4× the longest falls from about 0.42 s to 0.15 s, with the first frames no later (0.89 s after the scene's code, from 0.88); at 6× from about 0.6 s to 0.24 s. With no slowdown no task passes 50 ms, and the first frames come 11 ms later. The picture is the same: six views shot before and after differ in under 0.1% of pixels, the level of two runs of the same code.
 
-The scene's chunk is 251 KB gzipped, of which three.js is 108 and React Three Fiber 51; this project's code in it is 73 KB over about 150 files, none above 3.1 KB, and what the first frame does not need comes to about 17 KB. So on a slow connection little more can come from the download, and the scene's chunk was not split further.
+The scene's chunk was 251 KB gzipped, of which three.js was 108 and React Three Fiber 51; this project's code in it is 73 KB over about 150 files, none above 3.1 KB, and what the first frame does not need comes to about 17 KB, so the chunk was not split further. About 30 KB of three.js's share was shader text, most of it for materials and features the scene never draws with; the build now leaves that out ("Size" below), and the chunk is 232 KB.
+
+Where the work ended, on 2026-12-22, with all of the above in place. Same profiles, the median of three runs; the machine was busy with other work, which moves these figures by about a tenth. The scene opens 0.6 s after its first frames, once the loading sign has said so and while the resume and the scene cross-fade, and the show starts 0.6 s after that: the two last columns include that wait, which the earlier tables' "Show starts" did not have.
+
+| Profile                   | Resume painted | Scene's code run | First frames     | Scene opens | Show starts | Longest task from the scene's code arriving |
+| ------------------------- | -------------- | ---------------- | ---------------- | ----------- | ----------- | ------------------------------------------- |
+| Fast                      | 0.10           | 0.28             | 0.54 (from 0.73) | 1.14        | 1.75        | under 0.05 (from 0.14)                      |
+| Slow                      | 0.26           | 2.16             | 2.42 (from 2.65) | 3.03        | 3.63        | under 0.05 (from 0.13)                      |
+| Slow, processor 4× slower | 0.31           | 2.27             | 3.07 (from 3.48) | 3.67        | 4.29        | 0.14 (from 0.45)                            |
+| Fast, processor 6× slower | 0.30           | 0.72             | 1.99 (from 2.04) | 2.60        | 3.21        | 0.25 (from 0.63)                            |
+| Slow, second visit        | 0.20           | 0.40             | 0.65 (from 0.86) | 1.25        | 1.86        | under 0.05                                  |
+
+On a slow connection the first frames come 0.3 s after the scene's code, so what is left of the wait there is the download itself: 232 KB at 1.6 Mbps is about 1.2 s, behind the page and its own script.
 
 ### Frames at rest
 
@@ -167,6 +179,11 @@ Measured, and too small to change:
 
 - **The crowd's bob** rewrites 400 small matrices each frame. A profile of the main thread while driving did not show it among the costs (under 0.3 % of the samples), so it was not moved into a vertex shader.
 - **Small closures created per frame** in the car and the trackside. The same profile had the main thread idle about 96 % of the time, and the scene's own frame code well under 0.1 ms a frame.
+- **A service worker.** A second visit on a slow connection draws its first frames in 0.65 s without one: the host answers each file with a short "not changed" and nothing is downloaded again. A worker would add stale-version handling for little gain on a page most people visit once.
+- **Leaving the resume unhydrated until the scene mounts.** Hydration takes 8 ms on this machine, 34 ms at 4× and 74 ms at 6×, and it ends before the scene's code has arrived on every profile, so it is never between a visitor and the first frame.
+- **Parts of the scene arriving after the first frame.** Every place is already in the picture in the show's first frame, so nothing could come later unseen. The scene is built in steps before that frame instead ("Load, by stage").
+- **Splitting the scene's chunk.** What the first frame does not need is about 17 KB of it, or 0.08 s on a slow connection.
+- **The rest of three.js's renderer.** Its XR, shadow-map, environment-map and animation code come to about 16 KB gzipped together, and none of it can be left out without patching the library's source.
 - **The screens' texture**, 2048 × 1024, is sent to the GPU again each time the skills move on (every two seconds). In Chromium that takes about 0.1 ms and drops no frame. Safari may copy it more slowly; it needs a real device to tell.
 
 ### With the expansion's features
