@@ -104,13 +104,63 @@ test('a visitor who has scrolled the resume keeps it until they open the scene',
   await expect(page.locator('.resume-layer')).toHaveCount(0);
 });
 
-test('no loading sign shows where no scene will come: the scene fails, or there is no WebGL', async ({
+test('a long wait is given words at 4 s and a way out at 10 s', async ({ page }) => {
+  test.slow();
+  await slowScene(page, 16_000);
+  await page.goto('/');
+  const loader = page.locator('.scene-loader');
+  await expect(loader).toContainText('The resume below is complete', { timeout: 8000 });
+  const keep = page.getByRole('button', { name: 'Keep waiting' });
+  await expect(keep).toBeVisible({ timeout: 10_000 });
+  await expect(loader).toContainText('Still loading the 3D view');
+  await expect(loader.getByRole('link', { name: 'Stay on the plain page' })).toHaveAttribute(
+    'href',
+    '?plain',
+  );
+  // The sentences wrap inside a phone's window.
+  await page.setViewportSize({ width: 320, height: 568 });
+  const sign = (await loader.boundingBox())!;
+  expect(sign.x).toBeGreaterThanOrEqual(0);
+  expect(sign.x + sign.width).toBeLessThanOrEqual(320);
+  await keep.click();
+  await expect(keep).toHaveCount(0);
+  await expect(loader).toContainText('Loading the 3D scene');
+});
+
+test('a visitor who saves data is offered the scene, and nothing of it is fetched until asked', async ({
+  page,
+}) => {
+  test.slow();
+  await page.addInitScript(
+    'Object.defineProperty(navigator, "connection", { get: () => ({ saveData: true }) })',
+  );
+  const fetched: string[] = [];
+  page.on('request', (request) => {
+    if (/\/assets\/(Scene|World)-/.test(request.url())) fetched.push(request.url());
+  });
+  await page.goto('/');
+  const load = page.getByRole('button', { name: 'Load the 3D view, about 300 KB' });
+  await expect(load).toBeVisible();
+  await expect(page.locator('html')).not.toHaveClass(/scene-loading/);
+  await page.waitForTimeout(1500);
+  expect(fetched).toEqual([]);
+  await load.click();
+  await expect(page.locator('.scene-loader')).toContainText('Loading the 3D scene');
+  await expect(page.locator('.world')).toHaveClass(/ready/, { timeout: 60_000 });
+  expect(fetched.length).toBeGreaterThan(0);
+});
+
+test('a scene that fails to load leaves one line saying so; with no WebGL no sign ever shows', async ({
   page,
 }) => {
   await page.route(/\/assets\/Scene-[^/]+\.js$/, (route) => route.abort());
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 2, name: 'Skills' })).toBeVisible();
-  await expect(page.locator('.scene-loader')).toBeHidden({ timeout: 30_000 });
+  const loader = page.locator('.scene-loader');
+  await expect(loader).toHaveText('The 3D view did not load. The resume below is complete.', {
+    timeout: 30_000,
+  });
+  await expect(loader.locator('.scene-loader-lamps')).toBeHidden();
   await page.unroute(/\/assets\/Scene-[^/]+\.js$/);
 
   await page.addInitScript(`

@@ -13,11 +13,18 @@
 export type Stage = 'shell' | 'scene-chunk' | 'canvas' | 'mounted' | 'compiled' | 'look' | 'show';
 
 const reachedStages = new Set<Stage>();
+let last = 0;
+
+/** When the latest stage was reached, in `performance.now()` milliseconds; 0 before the first. */
+export function lastStageAt(): number {
+  return last;
+}
 
 /** Marks a stage the first time it is reached; later calls do nothing. */
 export function reached(stage: Stage): void {
   if (reachedStages.has(stage)) return;
   reachedStages.add(stage);
+  last = performance.now();
   performance.mark(`circuit:${stage}`);
   const root = document.documentElement;
   if (stage !== 'show' && root.dataset.stage) root.dataset.stage = String(reachedStages.size + 1);

@@ -46,9 +46,16 @@
             : '';
           var lose = gl.getExtension('WEBGL_lose_context');
           if (lose) lose.loseContext();
-          document.documentElement.classList.add('scene-loading');
           // The first of the sign's seven lamps: the page is here (src/state/stages.ts).
           document.documentElement.dataset.stage = '1';
+          // A visitor who has asked to save data, or whose connection is very slow, is offered
+          // the scene with its size; nothing of it is fetched until they ask (src/App.tsx).
+          var net = navigator.connection;
+          if (net && (net.saveData || /2g/.test(net.effectiveType))) {
+            document.documentElement.classList.add('scene-offer');
+            return;
+          }
+          document.documentElement.classList.add('scene-loading');
           // Ask for the scene's code now, beside the page's own script, not after it has run.
           // The build writes the addresses in (scripts/prerender.ts); the dev server has none.
           var chunks = [/*scene-chunks*/];

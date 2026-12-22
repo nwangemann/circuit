@@ -413,14 +413,60 @@ html .scene-loader.cue .scene-loader-lamps i::after {
   transition: opacity 0.4s ease;
 }
 
-/* Held for a visitor who is using the resume: a backing, so it reads over the text below. */
-.scene-loader.waiting {
+/*
+ * Held for a visitor who is using the resume, or saying something that must be read: a backing,
+ * so it reads over the text below.
+ */
+.scene-loader:is(.waiting, .words, .choice, .offer, .failed) {
   top: 0.35rem;
   padding: 0.25rem 0.35rem 0.25rem 0.8rem;
   border-color: var(--panel-edge);
   background: var(--panel);
   box-shadow: 0 0.25rem 1.25rem color-mix(in srgb, var(--panel) 85%, transparent);
   color: var(--text);
+}
+
+/* Sentences: they wrap inside the window on a phone, and the sign's link can be pressed. */
+.scene-loader:is(.words, .choice, .offer, .failed) {
+  flex-wrap: wrap;
+  justify-content: center;
+  width: max-content;
+  max-width: calc(100vw - 1rem);
+  padding: 0.4rem 0.8rem;
+  border-radius: 1rem;
+  line-height: 1.35;
+  white-space: normal;
+  text-align: center;
+  pointer-events: auto;
+}
+
+/* On a phone two lines at the top would lie over the resume's navigation: they go to the foot. */
+@media (max-width: 40rem) {
+  .scene-loader:is(.words, .choice) {
+    top: auto;
+    bottom: 0.75rem;
+  }
+}
+
+.scene-loader.offer {
+  padding: 0.3rem;
+}
+
+/* The offer and the line after a failed start belong to the first view: they scroll away. */
+.scene-loader:is(.offer, .failed) {
+  position: absolute;
+}
+
+html.scene-offer .scene-loader.offer {
+  display: flex;
+}
+
+.scene-loader:is(.offer, .failed) .scene-loader-lamps {
+  display: none;
+}
+
+.scene-loader a {
+  color: var(--accent);
 }
 
 .scene-open {

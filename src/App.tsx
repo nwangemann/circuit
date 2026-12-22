@@ -2,6 +2,7 @@ import { createElement, useEffect, useRef, useState, useSyncExternalStore } from
 import { flushSync } from 'react-dom';
 import { prefersReducedMotion } from './state/motion.ts';
 import { isEngaged, subscribeEngaged, watchEngagement } from './state/engaged.ts';
+import { lastStageAt } from './state/stages.ts';
 import { openScene, sceneVisibility, subscribeVisibility } from './state/visibility.ts';
 import { Resume } from './ui/Resume.tsx';
 import { SceneBoundary } from './ui/SceneBoundary.tsx';
@@ -12,13 +13,20 @@ const IN_BROWSER = typeof window !== 'undefined';
 /** `?plain` shows the plain resume in place of the scene. */
 const PLAIN = IN_BROWSER && new URLSearchParams(window.location.search).has('plain');
 
+/**
+ * The visitor has asked the browser to save data, or the connection is very slow: the script in
+ * `index.html` found so, and the scene is offered, with its size, in place of being fetched.
+ */
+const OFFER = IN_BROWSER && document.documentElement.classList.contains('scene-offer');
+
 // The scene's interface and the scene itself (three, React Three Fiber) are their own chunks,
 // so the resume never waits for them (ADR 3). Both start loading at once.
 const loadWorld = () => import('./ui/World.tsx');
-if (IN_BROWSER && !PLAIN) {
+function loadScene() {
   void loadWorld();
   void import('./scene/Scene.tsx');
 }
+if (IN_BROWSER && !PLAIN && !OFFER) loadScene();
 
 const never = () => () => {};
 const NOT_YET = { pageHidden: false, contextLost: false, ready: false, drawn: false } as const;
@@ -29,6 +37,13 @@ const FADE_MS = 600;
 const FADE_REDUCED_MS = 300;
 /** How long the sign says the scene is about to open before it opens by itself. */
 const CUE_MS = 600;
+/** When the sign first says more than its lamps do, and when it offers a way out of the wait. */
+const WORDS_MS = 4000;
+const CHOICE_MS = 10_000;
+/** A start that reaches no new stage for this long, in a page that can be seen, has failed. */
+const STALL_MS = 30_000;
+/** How far the wait has come: lamps only, words, or the choice (answered, it is words again). */
+type Waited = 'lamps' | 'words' | 'choice';
 
 /**
  * False in the prerendered markup and in the first render in the browser, which must match it;
@@ -93,7 +108,12 @@ function WorldChunk() {
 export function App() {
   const started = useStarted();
   const [failed, setFailed] = useState(false);
-  const { contextLost, ready, drawn } = useSyncExternalStore(
+  // Held back until the visitor asks for it, where the scene is only offered.
+  const [held, setHeld] = useState(OFFER);
+  // When the wait began, in `performance.now()` milliseconds: navigation, or the asking.
+  const [since, setSince] = useState(0);
+  const [waited, setWaited] = useState<Waited>('lamps');
+  const { pageHidden, contextLost, ready, drawn } = useSyncExternalStore(
     subscribeVisibility,
     sceneVisibility,
     () => NOT_YET,
@@ -101,14 +121,16 @@ export function App() {
   const engaged = useSyncExternalStore(subscribeEngaged, isEngaged, notEngaged);
   const gone = useResumeGone(drawn);
   const printing = usePrinting();
-  const scene = started && !PLAIN && !failed;
+  const scene = started && !PLAIN && !failed && !held;
   const resume = !scene || contextLost || !gone || printing;
   // Fading out under the scene: still drawn for a moment, but no longer there to focus or read.
   const leaving = scene && drawn && !contextLost && !printing;
   // The loading sign is in the first render (and so in the built page), and stays until the
   // resume has gone. The page shows it only while the scene is really on its way: the class the
   // script in `index.html` set comes off as soon as the scene will not load or has arrived.
-  const loader = !started || (scene && !gone);
+  // After a failed start it stays, to say so in one line; where no sign ever showed (no WebGL),
+  // none shows then either. Where the scene is offered, the sign is the offer.
+  const loader = !started || (scene && !gone) || failed || (held && !PLAIN);
   // The scene is ready behind the resume. A visitor who has not touched the page is told it is
   // about to open, and then it opens; one who is using the resume keeps it until they ask.
   const cue = scene && ready && !drawn && !engaged;
@@ -123,6 +145,32 @@ export function App() {
     const timer = setTimeout(openScene, CUE_MS);
     return () => clearTimeout(timer);
   }, [cue]);
+  // A long wait: words at 4 s, then a way out of it at 10 s.
+  useEffect(() => {
+    if (!scene || ready) return;
+    const at = (ms: number, next: Waited) =>
+      setTimeout(() => setWaited(next), Math.max(0, since + ms - performance.now()));
+    const words = at(WORDS_MS, 'words');
+    const choice = at(CHOICE_MS, 'choice');
+    return () => {
+      clearTimeout(words);
+      clearTimeout(choice);
+    };
+  }, [scene, ready, since]);
+  // A start that has stopped: no new stage for 30 s. A hidden page draws nothing, so its time
+  // does not count.
+  useEffect(() => {
+    if (!scene || ready || pageHidden) return;
+    const from = performance.now();
+    let timer: ReturnType<typeof setTimeout>;
+    const check = () => {
+      const left = STALL_MS - (performance.now() - Math.max(from, lastStageAt()));
+      if (left <= 0) setFailed(true);
+      else timer = setTimeout(check, left);
+    };
+    timer = setTimeout(check, STALL_MS);
+    return () => clearTimeout(timer);
+  }, [scene, ready, pageHidden]);
   // Opened with the sign's button, which then leaves the page: focus goes on to the scene.
   const asked = useRef(false);
   useEffect(() => {
@@ -130,17 +178,38 @@ export function App() {
     asked.current = false;
     document.querySelector<HTMLElement>('.world a[href], .world button')?.focus();
   }, [gone]);
-  const open = () => {
-    asked.current = true;
-    openScene();
+  // The sign's button: load the offered scene, open the ready one, or keep waiting.
+  const act = () => {
+    if (held) {
+      asked.current = true;
+      document.documentElement.classList.replace('scene-offer', 'scene-loading');
+      setSince(performance.now());
+      loadScene();
+      setHeld(false);
+    } else if (ready) {
+      asked.current = true;
+      openScene();
+    } else setWaited('words');
   };
-  const phase = drawn ? 'open' : waiting ? 'waiting' : cue ? 'cue' : 'loading';
+  const phase = failed
+    ? 'failed'
+    : held
+      ? 'offer'
+      : drawn
+        ? 'open'
+        : waiting
+          ? 'waiting'
+          : cue
+            ? 'cue'
+            : waited === 'lamps'
+              ? 'loading'
+              : waited;
   useEffect(() => {
     if (started && !loader) document.documentElement.classList.remove('scene-loading');
   }, [started, loader]);
   return (
     <>
-      {loader && <SceneLoader phase={phase} onOpen={open} />}
+      {loader && <SceneLoader phase={phase} onAct={act} />}
       {resume && (
         <div className={leaving ? 'resume-layer leaving' : 'resume-layer'} inert={leaving}>
           {/* The way back to the scene is offered only where there is a scene to go back to. */}
