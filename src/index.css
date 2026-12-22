@@ -193,37 +193,46 @@ html.scene-loading .scene-loader {
   border-radius: 50%;
   background: var(--lamp-on);
   box-shadow: 0 0 0.5rem color-mix(in srgb, var(--lamp-on) 70%, transparent);
+  opacity: 0;
   will-change: opacity;
-  /* Forward, each lamp comes on in its turn and holds; back, each goes out in its turn. */
-  animation: scene-loader-lamp 2.8s ease-in-out infinite alternate both;
 }
 
-.scene-loader-lamps i:nth-child(2)::after {
-  animation-delay: 0.28s;
+/* A lamp is lit for each stage of the start that has happened (`state/stages.ts`). */
+html[data-stage='1'] .scene-loader-lamps i:nth-child(-n + 1)::after,
+html[data-stage='2'] .scene-loader-lamps i:nth-child(-n + 2)::after,
+html[data-stage='3'] .scene-loader-lamps i:nth-child(-n + 3)::after,
+html[data-stage='4'] .scene-loader-lamps i:nth-child(-n + 4)::after,
+html[data-stage='5'] .scene-loader-lamps i:nth-child(-n + 5)::after,
+html[data-stage='6'] .scene-loader-lamps i:nth-child(-n + 6)::after,
+html[data-stage='7'] .scene-loader-lamps i:nth-child(-n + 7)::after {
+  animation: scene-loader-lamp 0.25s ease-out both;
 }
-.scene-loader-lamps i:nth-child(3)::after {
-  animation-delay: 0.56s;
-}
-.scene-loader-lamps i:nth-child(4)::after {
-  animation-delay: 0.84s;
-}
-.scene-loader-lamps i:nth-child(5)::after {
-  animation-delay: 1.12s;
-}
-.scene-loader-lamps i:nth-child(6)::after {
-  animation-delay: 1.4s;
-}
-.scene-loader-lamps i:nth-child(7)::after {
-  animation-delay: 1.68s;
+
+/* The next lamp glows faintly and breathes: the stage it stands for is under way. */
+html[data-stage='1'] .scene-loader-lamps i:nth-child(2)::after,
+html[data-stage='2'] .scene-loader-lamps i:nth-child(3)::after,
+html[data-stage='3'] .scene-loader-lamps i:nth-child(4)::after,
+html[data-stage='4'] .scene-loader-lamps i:nth-child(5)::after,
+html[data-stage='5'] .scene-loader-lamps i:nth-child(6)::after,
+html[data-stage='6'] .scene-loader-lamps i:nth-child(7)::after {
+  animation: scene-loader-next 0.9s ease-in-out infinite alternate;
 }
 
 @keyframes scene-loader-lamp {
   0% {
-    opacity: 0;
+    opacity: 0.4;
   }
-  8%,
   100% {
     opacity: 1;
+  }
+}
+
+@keyframes scene-loader-next {
+  0% {
+    opacity: 0.08;
+  }
+  100% {
+    opacity: 0.4;
   }
 }
 
@@ -241,9 +250,17 @@ html.scene-loading .scene-loader {
 
 @media (prefers-reduced-motion: reduce) {
   .scene-loader-lamps i::after {
-    animation: none;
-    opacity: 0.55;
-    box-shadow: none;
+    animation: none !important;
+  }
+
+  html[data-stage='1'] .scene-loader-lamps i:nth-child(-n + 1)::after,
+  html[data-stage='2'] .scene-loader-lamps i:nth-child(-n + 2)::after,
+  html[data-stage='3'] .scene-loader-lamps i:nth-child(-n + 3)::after,
+  html[data-stage='4'] .scene-loader-lamps i:nth-child(-n + 4)::after,
+  html[data-stage='5'] .scene-loader-lamps i:nth-child(-n + 5)::after,
+  html[data-stage='6'] .scene-loader-lamps i:nth-child(-n + 6)::after,
+  html[data-stage='7'] .scene-loader-lamps i:nth-child(-n + 7)::after {
+    opacity: 1;
   }
 
   .scene-loader.done {

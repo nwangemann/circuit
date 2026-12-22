@@ -3,8 +3,8 @@ const LAMPS = [0, 1, 2, 3, 4, 5, 6];
 
 /**
  * The sign that the 3D scene is on its way, shown over the plain resume while the scene loads:
- * seven small lamps in the empty band at the top of the page that light one after another, as
- * the start lamps over the garage do, with "Loading the 3D scene" beside them. When the scene
+ * seven small lamps in the empty band at the top of the page, one lit for each stage of the
+ * start that has happened (`state/stages.ts`), as the start lamps over the garage light in turn, with "Loading the 3D scene" beside them. When the scene
  * has drawn (`done`) all seven light and the row fades out with the resume.
  *
  * It is in the page's first render, so it is in the built HTML, but it shows only when the

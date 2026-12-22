@@ -33,6 +33,8 @@ test('the loading sign shows before the scene, takes no room, fits a phone and i
   await expect(loader).toHaveAttribute('role', 'status');
   await expect(loader).toHaveText('Loading the 3D scene');
   await expect(loader.locator('.scene-loader-lamps i')).toHaveCount(7);
+  // Two stages have happened: the page is here and its own script has run.
+  await expect(page.locator('html')).toHaveAttribute('data-stage', '2');
   expect(await lampAnimation(loader.locator('.scene-loader-lamps i').first())).toBe(
     'scene-loader-lamp',
   );
