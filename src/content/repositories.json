@@ -16,7 +16,7 @@
   },
   {
     "name": "elemental",
-    "description": "A walkable 3D periodic table for the browser",
+    "description": "A walkable 3D periodic table for the browser. Explore the periodic table through an interactive world.",
     "url": "https://github.com/nwangemann/elemental",
     "homepage": null,
     "language": "TypeScript",
