@@ -65,7 +65,7 @@ const SOURCE: ScreenSource = {
   stops: LAP_ORDER.map((s) => ({
     id: s.id,
     role: s.role,
-    organisation: s.organisation,
+    organization: s.organization,
     start: s.start,
     range: formatRange(s),
   })),

@@ -3,11 +3,11 @@ import type { CareerStop, Profile } from '../content/types.ts';
 /**
  * The schema.org `Person` that `index.html` carries as JSON-LD, so search engines can read who
  * the page is about. Everything in it comes from the resume content; nothing is typed here.
- * `worksFor` is the current role's organisation, if there is a current role.
+ * `worksFor` is the current role's organization, if there is a current role.
  */
 export function personLd(
   profile: Pick<Profile, 'name' | 'title' | 'location' | 'summary' | 'links'>,
-  career: readonly Pick<CareerStop, 'organisation' | 'end'>[],
+  career: readonly Pick<CareerStop, 'organization' | 'end'>[],
   homepage: string,
 ): Record<string, unknown> {
   const current = career.findLast((stop) => stop.end === null);
@@ -19,7 +19,7 @@ export function personLd(
     description: profile.summary,
     url: homepage,
     homeLocation: { '@type': 'Place', name: profile.location },
-    ...(current ? { worksFor: { '@type': 'Organization', name: current.organisation } } : {}),
+    ...(current ? { worksFor: { '@type': 'Organization', name: current.organization } } : {}),
     sameAs: profile.links.map((link) => link.href),
   };
 }

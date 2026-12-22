@@ -31,7 +31,7 @@ test('the site opens on the landing, adding nothing to history, with the dock as
   await expect(card.getByText(PROFILE.title, { exact: true })).toHaveCount(1);
   const now = card.getByRole('link', { name: OTHER_TITLES });
   await expect(now).toHaveAttribute('href', `#/career/${CURRENT.id}`);
-  await expect(now).toHaveText(`${OTHER_TITLES}, ${CURRENT.organisation}`);
+  await expect(now).toHaveText(`${OTHER_TITLES}, ${CURRENT.organization}`);
   const dock = card.getByRole('navigation', { name: 'Sections' });
   await expect(dock.getByRole('link')).toHaveText([/Drive/, /Career/, /Projects/, /Contact/]);
   // One dock on the page, and the corner title gives way to the card.

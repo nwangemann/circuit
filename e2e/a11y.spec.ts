@@ -114,7 +114,7 @@ test('Tab reaches every control, in a sensible order, and each shows its focus',
   const dock = ['Drive', 'Career', 'Projects', 'Contact', 'Home', 'Showcase Lap'];
   // At a place the corner's name and title come first: a link back to the landing.
   const name = PROFILE.name;
-  const laps = CAREER.map((s, i) => `Lap ${i + 1}: ${s.role}, ${s.organisation}`.slice(0, 40));
+  const laps = CAREER.map((s, i) => `Lap ${i + 1}: ${s.role}, ${s.organization}`.slice(0, 40));
   for (const [path, expected] of [
     // Career open at the current role, the last lap: Next is off. The landing's own order is
     // in landing.spec.ts.

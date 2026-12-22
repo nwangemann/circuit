@@ -109,7 +109,7 @@ const EXTRAS: Readonly<
       shot(
         'bubble-box',
         'showdown',
-        "A Space showdown: cartoon aliens and astronauts in soap bubbles, two merging into one large bubble, a roster along the top and the line 'Brainiac Bloop vaporises Rocket Rick'",
+        "A Space showdown: cartoon aliens and astronauts in soap bubbles, two merging into one large bubble, a roster along the top and the line 'Brainiac Bloop vaporizes Rocket Rick'",
       ),
       shot(
         'bubble-box',

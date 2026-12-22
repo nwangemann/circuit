@@ -20,7 +20,7 @@ export function StopPanel({ route, index }: { route: Route; index: number }) {
       heading={stop.role}
     >
       <p className="panel-lead">
-        {stop.organisation}
+        {stop.organization}
         <span className="panel-muted"> · {stop.location}</span>
       </p>
       <p className="panel-muted">{formatRange(stop)}</p>
@@ -82,7 +82,7 @@ export function CareerPanel({ route }: { route: Route }) {
               <span className="panel-list-eyebrow">Lap {i + 1}</span>
               <span className="panel-list-title">{stop.role}</span>
               <span className="panel-muted">
-                {stop.organisation} · {formatRange(stop)}
+                {stop.organization} · {formatRange(stop)}
               </span>
             </a>
           </li>

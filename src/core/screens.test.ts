@@ -13,7 +13,7 @@ const source: ScreenSource = {
   stops: VISIT.map((s) => ({
     id: s.id,
     role: s.role,
-    organisation: s.organisation,
+    organization: s.organization,
     start: s.start,
     range: formatRange(s),
   })),
@@ -25,8 +25,8 @@ const source: ScreenSource = {
 describe('screensFor', () => {
   it('shows the title on the centre screen in Drive, with every lamp and marker lit', () => {
     const s = screensFor(DRIVE, source);
-    // The title, and the current role's organisation and dates under it.
-    expect(s.centre).toEqual([PROFILE.title, `${NOW.organisation} · ${formatRange(NOW)}`]);
+    // The title, and the current role's organization and dates under it.
+    expect(s.centre).toEqual([PROFILE.title, `${NOW.organization} · ${formatRange(NOW)}`]);
     expect(NOW.end).toBeNull();
     expect(s.lamps).toBe(7);
     expect(s.laps.lit.every(Boolean)).toBe(true);
@@ -35,10 +35,10 @@ describe('screensFor', () => {
     expect(s.projects.titles.every((t) => t.lit)).toBe(true);
   });
 
-  it('names the lap, the organisation and the years at a stop, and lights up to it', () => {
+  it('names the lap, the organization and the years at a stop, and lights up to it', () => {
     VISIT.forEach((stop, i) => {
       const s = screensFor({ space: 'career', stop: stop.id }, source);
-      expect(s.centre).toEqual([`Lap ${i + 1} of 7`, stop.organisation, formatRange(stop)]);
+      expect(s.centre).toEqual([`Lap ${i + 1} of 7`, stop.organization, formatRange(stop)]);
       expect(s.lamps).toBe(i + 1);
       expect(s.laps.lit.filter(Boolean)).toHaveLength(i + 1);
       expect(s.career.ticks.filter((t) => t.lit)).toHaveLength(i + 1);
@@ -63,9 +63,9 @@ describe('screensFor', () => {
       ...source.skills,
       ...PROJECTS.map((p) => p.title),
       ...VISIT.flatMap((c, i) => [
-        c.organisation,
+        c.organization,
         formatRange(c),
-        `${c.organisation} · ${formatRange(c)}`,
+        `${c.organization} · ${formatRange(c)}`,
         c.start.slice(0, 4),
         `Lap ${i + 1} of 7`,
       ]),

@@ -16,7 +16,7 @@ test('a career stop shows its panel, Next and Previous step through the laps, an
   const at = CAREER.indexOf(stop);
   await expect(panel.getByRole('heading', { name: stop.role })).toBeVisible();
   await expect(panel).toContainText(`Lap ${at + 1} of ${CAREER.length}`);
-  await expect(panel).toContainText(stop.organisation);
+  await expect(panel).toContainText(stop.organization);
   await expect(panel).toContainText(stop.growth);
 
   // The lap chart links every stop by name, and marks the open one.
@@ -26,7 +26,7 @@ test('a career stop shows its panel, Next and Previous step through the laps, an
   for (const [i, s] of CAREER.entries()) {
     await expect(chartLinks.nth(i)).toHaveAttribute('href', `#/career/${s.id}`);
     await expect(chartLinks.nth(i)).toHaveAccessibleName(
-      `Lap ${i + 1}: ${s.role}, ${s.organisation}`,
+      `Lap ${i + 1}: ${s.role}, ${s.organization}`,
     );
   }
   await expect(chartLinks.nth(at)).toHaveAttribute('aria-current', 'page');

@@ -15,7 +15,7 @@ const PLACES = placeMarkers();
 /**
  * The lap chart: the circuit's outline with one marker per career stop, in lap order: lap 1,
  * the first marker after the start line, is the first role, and the last is the current one. Each
- * marker is a link to its stop, named "Lap 3: role, organisation"; the stops up to `reached`
+ * marker is a link to its stop, named "Lap 3: role, organization"; the stops up to `reached`
  * are filled and the open one is larger. With `reached` −1 (the overview) all are filled.
  */
 export function LapChart({ reached, large = false }: { reached: number; large?: boolean }) {
@@ -35,7 +35,7 @@ export function LapChart({ reached, large = false }: { reached: number; large?: 
           <a
             key={stop.id}
             href={formatRoute({ space: 'career', stop: stop.id })}
-            aria-label={`Lap ${i + 1}: ${stop.role}, ${stop.organisation}`}
+            aria-label={`Lap ${i + 1}: ${stop.role}, ${stop.organization}`}
             aria-current={i === reached ? 'page' : undefined}
           >
             {/* A larger clear circle, so the marker is easy to hit. */}

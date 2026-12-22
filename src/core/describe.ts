@@ -3,7 +3,7 @@ import type { Route, Space } from './route.ts';
 /** What the status line needs to name a stop or a project. */
 export interface RouteNames {
   /** Career stops, oldest first, as in `CAREER`. */
-  stops: readonly { id: string; role: string; organisation: string }[];
+  stops: readonly { id: string; role: string; organization: string }[];
   /** Projects in gallery order, as in `PROJECTS`. */
   projects: readonly { name: string; title: string }[];
 }
@@ -33,7 +33,7 @@ export function describeRoute(route: Route, names: RouteNames): string {
       const at = route.stop ? names.stops.findIndex((s) => s.id === route.stop) : -1;
       const stop = names.stops[at];
       if (!stop) return `Career: all ${count} stops`;
-      return `Career: ${stop.role} at ${stop.organisation}, stop ${at + 1} of ${count}`;
+      return `Career: ${stop.role} at ${stop.organization}, stop ${at + 1} of ${count}`;
     }
     case 'projects': {
       const count = names.projects.length;

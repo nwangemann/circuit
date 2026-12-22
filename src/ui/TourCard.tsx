@@ -25,7 +25,7 @@ export function TourCard() {
       </p>
       <p className="focus-card-title">{stop.role}</p>
       <p className="focus-card-text">
-        {stop.organisation}, {years(stop)}
+        {stop.organization}, {years(stop)}
       </p>
       <p className="focus-card-text">{stop.growth}</p>
     </section>

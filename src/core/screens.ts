@@ -18,7 +18,7 @@ export interface ScreenSource {
   stops: readonly {
     id: string;
     role: string;
-    organisation: string;
+    organization: string;
     start: string;
     range: string;
   }[];
@@ -50,7 +50,7 @@ export const SKILLS_SHOWN = 6;
  * The screens for a route. `page` moves the skills on one line at a time (0 under reduced
  * motion). At a career stop the centre screen names the lap and everything that counts laps
  * lights up to it (the last lap is the current role); anywhere else all seven are lit and the centre
- * screen carries the title and the current role's organisation and dates, or at the career
+ * screen carries the title and the current role's organization and dates, or at the career
  * overview the career's span.
  */
 export function screensFor(route: Route, source: ScreenSource, page = 0): ScreensContent {
@@ -63,12 +63,12 @@ export function screensFor(route: Route, source: ScreenSource, page = 0): Screen
   const reached = stop ? at + 1 : count;
 
   let centre: string[];
-  if (stop) centre = [`Lap ${at + 1} of ${count}`, stop.organisation, stop.range];
+  if (stop) centre = [`Lap ${at + 1} of ${count}`, stop.organization, stop.range];
   else if (route.space === 'career') centre = ['Career', source.span];
   else {
     // Most recent first: away from Career the screen names the current role, the last lap.
     const now = source.stops.at(-1);
-    centre = now ? [source.title, `${now.organisation} · ${now.range}`] : [source.title];
+    centre = now ? [source.title, `${now.organization} · ${now.range}`] : [source.title];
   }
 
   const n = source.skills.length;

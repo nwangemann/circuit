@@ -34,7 +34,7 @@ export const PROFILE: Profile = {
 export const CAREER: readonly CareerStop[] = [
   {
     id: 'origins',
-    organisation: 'Utah State University and DevMountain',
+    organization: 'Utah State University and DevMountain',
     role: 'Student',
     location: 'Logan, UT and Phoenix, AZ',
     start: '2012-09',
@@ -58,7 +58,7 @@ export const CAREER: readonly CareerStop[] = [
   },
   {
     id: 'promineo',
-    organisation: 'Promineo Tech Coding Bootcamp',
+    organization: 'Promineo Tech Coding Bootcamp',
     role: 'Front End Development Mentor',
     location: 'Phoenix, AZ',
     start: '2020-05',
@@ -79,7 +79,7 @@ export const CAREER: readonly CareerStop[] = [
   },
   {
     id: 'hovrtek',
-    organisation: 'Hovrtek',
+    organization: 'Hovrtek',
     role: 'React Native Associate Developer',
     location: 'Portland, OR',
     start: '2020-06',
@@ -100,7 +100,7 @@ export const CAREER: readonly CareerStop[] = [
   },
   {
     id: 'busyhuman',
-    organisation: 'BusyHuman LLC',
+    organization: 'BusyHuman LLC',
     role: 'Web Developer',
     location: 'Orem, UT',
     start: '2021-05',
@@ -121,7 +121,7 @@ export const CAREER: readonly CareerStop[] = [
   },
   {
     id: 'extra-space-junior',
-    organisation: 'Extra Space Storage',
+    organization: 'Extra Space Storage',
     role: 'Junior Software Engineer',
     location: 'Cottonwood Heights, UT',
     start: '2021-10',
@@ -147,7 +147,7 @@ export const CAREER: readonly CareerStop[] = [
   },
   {
     id: 'extra-space-engineer',
-    organisation: 'Extra Space Storage',
+    organization: 'Extra Space Storage',
     role: 'Software Engineer',
     location: 'Cottonwood Heights, UT',
     start: '2022-07',
@@ -171,7 +171,7 @@ export const CAREER: readonly CareerStop[] = [
   },
   {
     id: 'extra-space-lead',
-    organisation: 'Extra Space Storage',
+    organization: 'Extra Space Storage',
     role: 'Senior Software Engineer, Development Lead and AI Guild Lead',
     location: 'Cottonwood Heights, UT',
     start: '2024-01',

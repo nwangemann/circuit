@@ -100,7 +100,7 @@ export function Landing() {
           onBlur={() => setPreview(null)}
         >
           <span>
-            {OTHER_TITLES}, {CURRENT.organisation}
+            {OTHER_TITLES}, {CURRENT.organization}
           </span>
         </a>
       )}

@@ -22,7 +22,7 @@ describe('personLd', () => {
     const current = CAREER.findLast((s) => s.end === null)!;
     expect(personLd(PROFILE, CAREER, HOME)['worksFor']).toEqual({
       '@type': 'Organization',
-      name: current.organisation,
+      name: current.organization,
     });
     const ended = CAREER.map((s) => ({ ...s, end: s.end ?? ('2026-01' as const) }));
     expect(personLd(PROFILE, ended, HOME)).not.toHaveProperty('worksFor');

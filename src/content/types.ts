@@ -20,7 +20,7 @@ export interface Milestone {
 export interface CareerStop {
   /** Used in links: `#/career/<id>`. Lowercase letters, digits and hyphens. */
   id: string;
-  organisation: string;
+  organization: string;
   role: string;
   location: string;
   start: YearMonth;
@@ -36,7 +36,7 @@ export interface CareerStop {
   milestones: readonly Milestone[];
   skills: readonly string[];
   structure: StructureKind;
-  /** Storeys of the structure: 1 for most, 1 to 3 for the headquarters. */
+  /** Stories of the structure: 1 for most, 1 to 3 for the headquarters. */
   floors: 1 | 2 | 3;
   stage: FigureStage;
 }

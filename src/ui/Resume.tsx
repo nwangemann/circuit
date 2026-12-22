@@ -70,7 +70,7 @@ export function Resume({
             <li key={s.id} id={`career-${s.id}`}>
               <h3>{s.role}</h3>
               <p className="meta">
-                {s.organisation} · {s.location} · {formatRange(s)}
+                {s.organization} · {s.location} · {formatRange(s)}
               </p>
               <p className="growth">{s.growth}</p>
               <ul>
