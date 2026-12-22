@@ -25,6 +25,7 @@ default-src 'self'; script-src 'self' 'sha256-…'; style-src 'self'; img-src 's
 connect-src 'self'; font-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'
 ```
 
+- **The stylesheet (amended 2026-12-21).** The build places the page's stylesheet in the page as one `<style>` element (ADR 7), and names it in `style-src` by its hash, as it does the inline script. No other inline style is allowed.
 - No `data:` or `blob:` images and no `worker-src`: the page has no worker, and the scene draws its textures on canvases in memory, which a policy does not restrict.
 - Should a style attribute appear in the built page, the build names it by hash with `'unsafe-hashes'`, which allows only those attributes, not inline styles in general. Styles React sets after loading go through the DOM style API, which a policy does not restrict.
 - `frame-ancestors`, `report-uri` and `sandbox` are left out: a meta policy ignores them, and the browser warns in the console if they are there.

@@ -42,6 +42,16 @@
           var lose = gl.getExtension('WEBGL_lose_context');
           if (lose) lose.loseContext();
           document.documentElement.classList.add('scene-loading');
+          // Ask for the scene's code now, beside the page's own script, not after it has run.
+          // The build writes the addresses in (scripts/prerender.ts); the dev server has none.
+          var chunks = [/*scene-chunks*/];
+          for (var i = 0; i < chunks.length; i++) {
+            var link = document.createElement('link');
+            link.rel = 'modulepreload';
+            link.crossOrigin = '';
+            link.href = chunks[i];
+            document.head.appendChild(link);
+          }
         } catch (e) {}
       })();
     </script>

@@ -9,6 +9,40 @@ const ROOT = '<div id="root"></div>';
 const PERSON = '<!--person-ld-->';
 /** In `index.html`'s head, first after the charset: where the Content Security Policy goes. */
 const CSP = '<!--csp-->';
+/** In `index.html`'s inline script: where the addresses of the scene's chunks go. */
+const CHUNKS = '/*scene-chunks*/';
+/** The lazily loaded chunks the scene needs before it can draw, by the name Vite gives them. */
+const SCENE_CHUNKS = ['Scene', 'World', 'Look'];
+
+interface BuiltChunk {
+  type: 'chunk';
+  fileName: string;
+  name: string;
+  isEntry: boolean;
+  imports: string[];
+}
+
+/**
+ * The files of the scene's chunks and of everything they import statically, largest need first,
+ * without the page's own entry (already a `<script>`). The inline script in `index.html` asks for
+ * them before the entry has run, so the scene's download starts with the page's.
+ */
+export function sceneChunkFiles(bundle: Record<string, { type: string }>): string[] {
+  const chunks = Object.values(bundle).filter((c): c is BuiltChunk => c.type === 'chunk');
+  const byFile = new Map(chunks.map((c) => [c.fileName, c]));
+  const files: string[] = [];
+  const add = (chunk: BuiltChunk | undefined) => {
+    if (!chunk || chunk.isEntry || files.includes(chunk.fileName)) return;
+    files.push(chunk.fileName);
+    for (const file of chunk.imports) add(byFile.get(file));
+  };
+  for (const name of SCENE_CHUNKS) {
+    const chunk = chunks.find((c) => c.name === name);
+    if (!chunk) throw new Error(`prerender: no chunk named ${name}`);
+    add(chunk);
+  }
+  return files;
+}
 /** The Pages address, which the JSON-LD names as the page's URL (ADR 9). */
 const HOMEPAGE = (
   JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as {
@@ -29,16 +63,30 @@ const HOMEPAGE = (
  * It also writes the JSON-LD `Person` (`src/core/person.ts`) into the head, from the resume
  * content and `package.json`'s `homepage`, so search engines read the same facts the page shows.
  *
+ * It writes the addresses of the scene's chunks into the page's inline script, which asks for
+ * them at once (`sceneChunkFiles`).
+ *
+ * It places the stylesheet in the page (`inlineStylesheet`).
+ *
  * Last, it writes the Content Security Policy (`src/core/csp.ts`, ADR 18) at the top of the head,
- * with the hashes of the page's own inline scripts and style attributes as served.
+ * with the hashes of the page's own inline scripts, stylesheet and style attributes as served.
  */
 export function prerender(): Plugin {
+  let base = '/';
   return {
     name: 'circuit:prerender',
     apply: 'build',
+    configResolved(config) {
+      base = config.base;
+    },
     transformIndexHtml: {
       order: 'post',
-      async handler(html) {
+      async handler(source, ctx) {
+        let html = source;
+        if (!html.includes(CHUNKS))
+          throw new Error('prerender: index.html has no scene-chunks mark');
+        html = inlineStylesheet(html, ctx.bundle ?? {});
+        const hrefs = sceneChunkFiles(ctx.bundle ?? {}).map((f) => JSON.stringify(base + f));
         if (!html.includes(ROOT)) throw new Error('prerender: index.html has no empty #root');
         if (!html.includes(PERSON)) throw new Error('prerender: index.html has no person-ld mark');
         if (!html.includes(CSP)) throw new Error('prerender: index.html has no csp mark');
@@ -56,6 +104,7 @@ export function prerender(): Plugin {
             renderPersonLd: (homepage: string) => string;
           };
           const page = html
+            .replace(CHUNKS, hrefs.join(','))
             .replace(
               PERSON,
               `<script type="application/ld+json">${entry.renderPersonLd(HOMEPAGE)}</script>`,
@@ -68,6 +117,30 @@ export function prerender(): Plugin {
       },
     },
   };
+}
+
+/**
+ * Puts the page's one stylesheet into the page itself, in place of its `<link>`: the resume can
+ * then paint as soon as the HTML arrives, with no second request ahead of it. The file is
+ * dropped from the build.
+ */
+export function inlineStylesheet(
+  html: string,
+  bundle: Record<string, { type: string; fileName: string; source?: string | Uint8Array }>,
+): string {
+  const link = /<link rel="stylesheet"[^>]*href="[^"]*?([^"/]+\.css)"[^>]*>/.exec(html);
+  if (!link) throw new Error('prerender: index.html has no stylesheet link');
+  const key = Object.keys(bundle).find((k) => bundle[k]!.fileName.endsWith(link[1]!));
+  const asset = key === undefined ? undefined : bundle[key];
+  if (key === undefined || asset?.type !== 'asset' || typeof asset.source !== 'string') {
+    throw new Error(`prerender: no stylesheet ${link[1]} in the build`);
+  }
+  const css = asset.source.trim();
+  if (css.includes('</style') || css.includes('url(')) {
+    throw new Error('prerender: the stylesheet cannot be placed in the page as it is');
+  }
+  delete bundle[key];
+  return html.replace(link[0], () => `<style>${css}</style>`);
 }
 
 const sha256 = (text: string) => createHash('sha256').update(text, 'utf8').digest('base64');
@@ -84,6 +157,11 @@ export function cspMeta(page: string): string {
     // The hash is of the attribute's value as the browser reads it; escapes would change it.
     if (style.includes('&')) throw new Error(`prerender: style attribute with an escape: ${style}`);
   }
-  const policy = contentSecurityPolicy({ scripts, styleAttributes: styles.map(sha256) });
+  const sheets = [...page.matchAll(/<style>([\s\S]*?)<\/style>/g)].map((m) => sha256(m[1]!));
+  const policy = contentSecurityPolicy({
+    scripts,
+    styles: sheets,
+    styleAttributes: styles.map(sha256),
+  });
   return `<meta http-equiv="Content-Security-Policy" content="${policy}" />`;
 }

@@ -29,6 +29,6 @@ The scene must look striking, start fast and run on phones. The priorities, in o
 
 ## Consequences
 
-- The whole page stays within the size budget in `docs/standards.md`, and start-up needs one HTML file, one stylesheet and two scripts.
+- The whole page stays within the size budget in `docs/standards.md`, and start-up needs one HTML file, which holds the stylesheet (ADR 7), and the scripts.
 - The car and the buildings are stylised and simple: a toy, not a scale model. If the car cannot be made to look good from code, a small compressed model for it is the fallback, by a new ADR that records its size and licence.
 - Bloom can be revisited after the scene is complete, with its measured frame cost on a phone in the ADR.

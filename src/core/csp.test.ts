@@ -29,6 +29,11 @@ describe('contentSecurityPolicy', () => {
     expect(p.get('style-src')).toEqual(["'self'"]);
   });
 
+  it('names the stylesheet the build put in the page by its hash', () => {
+    const p = parse(contentSecurityPolicy({ scripts: [], styleAttributes: [], styles: ['s='] }));
+    expect(p.get('style-src')).toEqual(["'self'", "'sha256-s='"]);
+  });
+
   it('leaves out what a meta policy ignores', () => {
     const text = contentSecurityPolicy({ scripts: [], styleAttributes: [] });
     expect(text).not.toMatch(/frame-ancestors|report-uri|sandbox/);

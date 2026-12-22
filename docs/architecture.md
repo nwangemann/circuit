@@ -209,7 +209,7 @@ A link, a key press, a click and parking all change the same address, so they al
 ## Interface modules
 
 - `App.tsx`: the page (see "How the page loads"). It shows the plain resume first, starts the scene unless `?plain` is set, cross-fades to it once it has drawn, and brings the resume back when the scene cannot draw or the page is printed.
-- `World.tsx`: the scene with the interface over it, as one lazy chunk: the visually hidden heading, the title block, the About and "Plain resume" links, the dock, the overlay and the status line. It runs the key and gesture hooks and creates the touch stick's `Stick` object for the scene.
+- `World.tsx`: the scene with the interface over it, as one lazy chunk (rendered when it arrives through `useChunk.ts`, not `Suspense`; ADR 7): the visually hidden heading, the title block, the About and "Plain resume" links, the dock, the overlay and the status line. It runs the key and gesture hooks and creates the touch stick's `Stick` object for the scene.
 - `Resume.tsx`: the plain resume (profile, career, skills and contact; the projects are only in the scene): the page's first render, `?plain`, wherever the scene cannot draw, and what prints. It offers "Print or save as PDF" once the script has run.
 - `SceneLoader.tsx`: the sign that the scene is loading: seven lamps lighting in turn and "Loading the 3D scene", a polite status, shown only while the scene is really on its way.
 - `SceneBoundary.tsx`: catches a scene that cannot start and tells the page, which keeps the resume up.

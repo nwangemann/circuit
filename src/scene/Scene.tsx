@@ -1,11 +1,12 @@
 import { Canvas, useThree } from '@react-three/fiber';
 import { NoToneMapping, SRGBColorSpace } from 'three';
-import { Suspense, lazy, useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
+import { createElement, useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
 import { CHASE } from '../core/chase.ts';
 import { PALETTE } from '../core/palette.ts';
 import { FOG } from '../core/sky.ts';
 import { LIT } from '../state/look.ts';
 import { reached } from '../state/stages.ts';
+import { useChunk } from '../ui/useChunk.ts';
 import type { Stick } from '../core/steering.ts';
 import {
   sceneVisibility,
@@ -61,7 +62,8 @@ function announceFirstFrames() {
 import { CameraHold } from './CameraHold.tsx';
 
 /** The lit look's post-processing: its own chunk, loaded only on a tier that draws it. */
-const Look = lazy(() => import('./Look.tsx'));
+const loadLook = () => import('./Look.tsx');
+if (LIT) void loadLook();
 
 /** `?perf` shows draw calls and frame times over the scene. */
 const SHOW_PERF = new URLSearchParams(window.location.search).has('perf');
@@ -128,17 +130,19 @@ export default function Scene({ stick }: { stick: Stick }) {
         <QualityGovernor />
         <CompileAhead />
         <CameraHold />
-        {LIT && (
-          <Suspense>
-            <Look />
-          </Suspense>
-        )}
+        {LIT && <LookChunk />}
         {SHOW_PERF && <PerfProbe onReport={onPerf.report} />}
       </Canvas>
       <Joystick stick={stick} />
       {SHOW_PERF && <output ref={onPerf.output} className="perf" aria-live="off" />}
     </>
   );
+}
+
+/** The lit look, once its chunk has arrived. */
+function LookChunk() {
+  const Look = useChunk(loadLook);
+  return Look && createElement(Look);
 }
 
 /**

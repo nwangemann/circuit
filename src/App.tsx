@@ -1,10 +1,11 @@
-import { Suspense, lazy, useEffect, useState, useSyncExternalStore } from 'react';
+import { createElement, useEffect, useState, useSyncExternalStore } from 'react';
 import { flushSync } from 'react-dom';
 import { prefersReducedMotion } from './state/motion.ts';
 import { sceneVisibility, subscribeVisibility } from './state/visibility.ts';
 import { Resume } from './ui/Resume.tsx';
 import { SceneBoundary } from './ui/SceneBoundary.tsx';
 import { SceneLoader } from './ui/SceneLoader.tsx';
+import { useChunk } from './ui/useChunk.ts';
 
 const IN_BROWSER = typeof window !== 'undefined';
 /** `?plain` shows the plain resume in place of the scene. */
@@ -13,7 +14,6 @@ const PLAIN = IN_BROWSER && new URLSearchParams(window.location.search).has('pla
 // The scene's interface and the scene itself (three, React Three Fiber) are their own chunks,
 // so the resume never waits for them (ADR 3). Both start loading at once.
 const loadWorld = () => import('./ui/World.tsx');
-const World = lazy(loadWorld);
 if (IN_BROWSER && !PLAIN) {
   void loadWorld();
   void import('./scene/Scene.tsx');
@@ -67,6 +67,12 @@ function usePrinting(): boolean {
   return printing;
 }
 
+/** The scene and its interface, once their chunk has arrived (`useChunk` says why not `lazy`). */
+function WorldChunk() {
+  const World = useChunk(loadWorld);
+  return World && createElement(World);
+}
+
 /**
  * The page. Its first render is the plain resume and nothing else: that is what is built into
  * `index.html` (ADR 7), so the resume shows before any script runs and without scripts. Then
@@ -109,9 +115,7 @@ export function App() {
         <SceneBoundary onFail={() => setFailed(true)}>
           {/* The same element either way, so hiding never remounts the scene. */}
           <div className={drawn ? 'world ready' : 'world'} hidden={contextLost}>
-            <Suspense>
-              <World />
-            </Suspense>
+            <WorldChunk />
           </div>
         </SceneBoundary>
       )}

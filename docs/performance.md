@@ -40,6 +40,18 @@ Taken on 2026-12-21 at version 0.6.2, on the same machine, 1280 × 720 at 2×, c
 
 On a slow connection the wait is the download: the scene's code is 1.6 of the 2.65 s. On a slow processor it is the main thread: between the code arriving and the first frames there are three long tasks (running the code, building the scene, the first draw: 0.25, 0.45 and 0.30 s at 4×), and a fourth of 0.29 s, the lit look, after the first frames. A second visit revalidates each file with the host and downloads nothing.
 
+After the first changes of 2026-12-21 (the stylesheet placed in the page, the scene's chunks asked for by the script in the head, and the chunks rendered as they arrive without `Suspense`), the same run:
+
+| Profile                   | Resume painted   | First frames                        | Lit look         | Show starts |
+| ------------------------- | ---------------- | ----------------------------------- | ---------------- | ----------- |
+| Fast                      | 0.09 (from 0.14) | 0.55 (from 0.73)                    | 0.56 (from 0.89) | 1.37        |
+| Slow                      | 0.22 (from 0.41) | 2.55 (from 2.65)                    | 2.56 (from 2.81) | 3.36        |
+| Slow, processor 4× slower | 0.28 (from 0.47) | 3.31 (from 3.48)                    | 3.64 (from 3.85) | 4.11        |
+| Fast, processor 6× slower | 0.26             | 2.20 (from 2.04, within the spread) | 2.72             | 3.00        |
+| Slow, second visit        | 0.19 (from 0.34) | 0.81 (from 0.86)                    | 0.82 (from 1.05) | 1.62        |
+
+The scene's chunk is 251 KB gzipped, of which three.js is 108 and React Three Fiber 51; this project's code in it is 73 KB over about 150 files, none above 3.1 KB, and what the first frame does not need comes to about 17 KB. So on a slow connection little more can come from the download, and the scene's chunk was not split further.
+
 ### Frames at rest
 
 | View                                | Frame work, 95th percentile | Draw calls |

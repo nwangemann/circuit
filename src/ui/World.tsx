@@ -1,4 +1,4 @@
-import { Suspense, lazy, useMemo, useSyncExternalStore } from 'react';
+import { createElement, useMemo, useSyncExternalStore } from 'react';
 import { PROFILE } from '../content/resume.ts';
 import { createStick } from '../core/steering.ts';
 import { helpOpen, setHelpOpen } from '../state/help.ts';
@@ -12,10 +12,11 @@ import { SoundToggle } from './SoundToggle.tsx';
 import { StatusLine } from './StatusLine.tsx';
 import { TitleBlock } from './TitleBlock.tsx';
 import { useGestures } from './useGestures.ts';
+import { useChunk } from './useChunk.ts';
 import { useKeys } from './useKeys.ts';
 
 // The scene (three, React Three Fiber) is its own chunk again, loaded alongside this one.
-const Scene = lazy(() => import('../scene/Scene.tsx'));
+const loadScene = () => import('../scene/Scene.tsx');
 
 /**
  * The scene with the interface over it: title block or, on the landing, the title card, the About and plain-resume links, dock, panels, place button, map, key list,
@@ -27,6 +28,7 @@ export default function World() {
   useKeys();
   useGestures();
   const stick = useMemo(() => createStick(), []);
+  const Scene = useChunk(loadScene);
   const route = useSyncExternalStore(subscribeRoute, currentRoute);
   const landing = route.space === 'landing';
   return (
@@ -34,9 +36,7 @@ export default function World() {
       <h1 className="visually-hidden">
         {PROFILE.name}, {PROFILE.title}
       </h1>
-      <Suspense>
-        <Scene stick={stick} />
-      </Suspense>
+      {Scene && createElement(Scene, { stick })}
       <TitleBlock />
       {/* On the landing the title card holds the dock, and Tab reaches it before the corner. */}
       {landing && <Landing />}

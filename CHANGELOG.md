@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The page paints sooner and the scene arrives sooner. The stylesheet is part of the page, so the resume shows as soon as the HTML arrives; the scene's code is asked for at once; and the scene is shown the moment it is ready. On a slow connection the resume paints in 0.22 s (from 0.41) and the scene draws in 2.55 s (from 2.65); on a fast one the scene draws in 0.55 s (from 0.73).
+
 ## 0.6.2 — 2026-12-21
 
 - elemental's description is the longer one its repository now has.

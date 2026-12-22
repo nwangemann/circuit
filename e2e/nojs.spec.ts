@@ -20,7 +20,7 @@ test.describe('without JavaScript', () => {
     for (const link of PROFILE.links) {
       await expect(page.getByRole('link', { name: link.text })).toHaveAttribute('href', link.href);
     }
-    // Styled, not bare markup: the stylesheet is a plain link in the head.
+    // Styled, not bare markup: the stylesheet is in the page itself.
     await expect(page.locator('main.resume')).toHaveCSS('max-width', '736px');
     // Nothing that needs a script is offered.
     await expect(page.locator('canvas')).toHaveCount(0);
