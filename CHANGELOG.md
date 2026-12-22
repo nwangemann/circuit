@@ -1,8 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.7.1 — 2026-12-22
 
-- With reduced motion the scene now holds still from the start: the sky no longer fades through first light, which changed the whole picture for the first minute, and the light along the road's edges no longer fades in.
+- With reduced motion the scene now holds still from the start. The sky no longer fades through first light, which changed the whole picture during the first minute, and the light along the road's edges no longer fades in.
+- The 3D view runs on three.js 0.188, and the tools that build the site are up to date. Nothing looks different.
 
 ## 0.7.0 — 2026-12-22
 
