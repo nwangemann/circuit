@@ -13,6 +13,7 @@ import { PALETTE } from '../core/palette.ts';
 import { FOG } from '../core/sky.ts';
 import { LIT } from '../state/look.ts';
 import { reached } from '../state/stages.ts';
+import { TIER } from '../state/tier.ts';
 import { useChunk } from '../ui/useChunk.ts';
 import type { Stick } from '../core/steering.ts';
 import {
@@ -117,6 +118,7 @@ export default function Scene({ stick }: { stick: Stick }) {
     <>
       <Canvas
         id="scene"
+        data-tier={TIER}
         className="scene"
         dpr={[1, 2]}
         frameloop={pageHidden || contextLost || held || !ready ? 'never' : 'always'}

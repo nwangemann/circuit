@@ -24,7 +24,14 @@ const EXTRA_QUERY = process.env.QUERY ?? '';
  */
 const CARS = process.env.CARS === 'on';
 /** Per tier: both pictures of the scene (the mirror's too) count on the lit tiers. */
-const DRAW_CALL_BUDGET = TIER === 'high' || TIER === 'medium' ? 280 : 150;
+const DRAW_CALL_BUDGET: Record<string, number> = { high: 280, medium: 280, low: 150 };
+/** The budget of the tier the page is drawing, whoever chose it. */
+async function drawCallBudget(page: Page): Promise<number> {
+  const tier = (await page.locator('#scene').getAttribute('data-tier')) ?? '';
+  const budget = DRAW_CALL_BUDGET[tier];
+  if (budget === undefined) throw new Error(`The scene names no known tier: "${tier}"`);
+  return budget;
+}
 /** An address with the tier's parameters added to its query. */
 const url = (query: string, hash = '') =>
   `/?${[query, TIER_QUERY, EXTRA_QUERY].filter(Boolean).join('&')}${hash}`;
@@ -177,7 +184,7 @@ async function timeFrames(page: Page, label: string, act: () => Promise<void>) {
   console.log(`${label} ${JSON.stringify(result)}`);
   expect(result.frames).toBeGreaterThan(30);
   expect(result.p95Ms).toBeLessThan(FRAME_WORK_BUDGET_MS);
-  expect(result.drawCalls).toBeLessThanOrEqual(DRAW_CALL_BUDGET);
+  expect(result.drawCalls).toBeLessThanOrEqual(await drawCallBudget(page));
   return result;
 }
 
@@ -351,7 +358,7 @@ test('frame work during the arrival', async ({ page }) => {
     drawCalls: Math.max(...calls),
   };
   console.log(`perf:arrival ${JSON.stringify(result)}`);
-  expect(result.drawCalls).toBeLessThanOrEqual(DRAW_CALL_BUDGET);
+  expect(result.drawCalls).toBeLessThanOrEqual(await drawCallBudget(page));
   expect(result.p95AfterWarmUpMs).toBeLessThan(FRAME_WORK_BUDGET_MS);
 });
 

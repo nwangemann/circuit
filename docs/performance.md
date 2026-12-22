@@ -9,7 +9,7 @@ Measured numbers for the production build, and how to take them again. The budge
 - **Frame work** is the time one frame takes from the start of its callback to the end of the GPU's work (`gl.finish`), so it is the cost of a frame, not the display's refresh interval. Only frames that drew are counted, and draw calls are counted at the WebGL calls themselves.
 - **The driven lap** is driven inside the page with key events: a small follower steers toward a point 15 m ahead on the center line, as a visitor's keys would, for one whole lap from the garage. With `?perf` the page exposes the car's live pose (`window.circuitCar`) for it.
 - **The landing at 15 s** opens the bare address, waits 15 s (the opening show has ended and the AI cars are on the main straight in view) and times the next 2 s.
-- `QUERY=<query>` adds a test hook to every address the spec opens, as `TIER` does. `CARS=on` measures with the four AI cars, which an automated browser otherwise leaves out. `-g "driven lap|on the landing"` runs only those two tests.
+- `QUERY=<query>` adds a test hook to every address the spec opens, as `TIER` does. `CARS=on` measures with the four AI cars, which an automated browser otherwise leaves out. `-g "driven lap|on the landing"` runs only those two tests. The draw calls are held to the budget of the tier the page draws, which the scene states in `data-tier`, whether `TIER`, `QUERY` or the machine chose it.
 - `npm run size:check` reports the gzipped JavaScript and where it goes by package.
 - In the browser, `?perf` shows draw calls, triangles, frame interval and the pixel ratio over the scene, and writes them, with the geometries and textures the renderer holds, onto the overlay's `data-*` attributes.
 
