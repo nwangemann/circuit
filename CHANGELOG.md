@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.7.0 — 2026-12-22
 
 - The car turns in more quickly: the wheel answers the keys or the stick sooner, and the turning circle at speed is a little tighter.
 - The camera takes more time over its moves into and out of Career, Projects and Contact, from the landing and from driving.
