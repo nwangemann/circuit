@@ -1,5 +1,5 @@
 import { useFrame, useThree } from '@react-three/fiber';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { reached } from '../state/stages.ts';
 import {
   AdditiveBlending,
@@ -204,7 +204,14 @@ export default function Look({ onReady }: { onReady?: () => void }) {
   }, [scene]);
 
   const spot = useMemo(() => new Vector3(), []);
+  const walked = useRef(false);
   useFrame(({ gl, scene: s, camera }, delta) => {
+    // The scene mounts in steps (`Parts` in `Scene.tsx`) and may not have been whole when this
+    // mounted; it is by the first frame.
+    if (!walked.current) {
+      walked.current = true;
+      boostUnlit(s);
+    }
     const route = currentRoute();
     const hasItem =
       (route.space === 'projects' && route.project !== null) ||

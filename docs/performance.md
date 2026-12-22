@@ -62,6 +62,8 @@ What changed:
 
 No long task now falls after the first frames, where the hand-over's fade and the show's start are. The largest left, 0.42 s at 4×, is React building the whole scene in one go.
 
+That task is now split. The scene is built in six steps before its first frame, each a task of its own: at 4× the longest falls from about 0.42 s to 0.15 s, with the first frames no later (0.89 s after the scene's code, from 0.88); at 6× from about 0.6 s to 0.24 s. With no slowdown no task passes 50 ms, and the first frames come 11 ms later. The picture is the same: six views shot before and after differ in under 0.1% of pixels, the level of two runs of the same code.
+
 The scene's chunk is 251 KB gzipped, of which three.js is 108 and React Three Fiber 51; this project's code in it is 73 KB over about 150 files, none above 3.1 KB, and what the first frame does not need comes to about 17 KB. So on a slow connection little more can come from the download, and the scene's chunk was not split further.
 
 ### Frames at rest

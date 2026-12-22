@@ -132,36 +132,76 @@ export default function Scene({ stick }: { stick: Stick }) {
         <Lights />
         <Ground />
         <Kerbs />
-        <Garage />
-        <Paddock />
-        <Tower />
-        <NameSign />
-        <Trackside />
-        <SkillWall />
-        <Gates />
-        <CareerTower />
-        <Monogram />
-        <Fins />
-        <Tunnel />
-        <Field />
-        <Ramp />
-        <BoostStrip />
-        <Overture />
-        <FirstLight />
-        <Driver stick={stick} />
-        <OtherCars />
-        <CarTrails />
-        {LIT && <SprayMount />}
+        <Parts stick={stick} onCompiled={onCompiled} />
         <CameraDirector />
         <ContextWatch />
         <QualityGovernor />
-        <CompileAhead onDone={onCompiled} />
         <CameraHold />
         {LIT && <LookChunk onReady={onLook} />}
         {SHOW_PERF && <PerfProbe onReport={onPerf.report} />}
       </Canvas>
       <Joystick stick={stick} />
       {SHOW_PERF && <output ref={onPerf.output} className="perf" aria-live="off" />}
+    </>
+  );
+}
+
+/** How many steps the scene's parts mount in. */
+const STEPS = 5;
+
+/**
+ * Everything in the scene but the sky, the lights and the ground, mounted after them in five
+ * steps, each a task of its own, and all before the first frame: building the whole scene in
+ * one go stopped the page for 0.4 s on a slow processor. The shaders are compiled in the last
+ * step, when the scene is whole. The lit look is not one of the parts: it mounts when its chunk
+ * arrives, and walks the scene again on its first frame (`Look.tsx`).
+ */
+function Parts({ stick, onCompiled }: { stick: Stick; onCompiled: () => void }) {
+  const [step, setStep] = useState(0);
+  useEffect(() => {
+    if (step >= STEPS) return;
+    const timer = setTimeout(() => setStep(step + 1), 0);
+    return () => clearTimeout(timer);
+  }, [step]);
+  return (
+    <>
+      {step >= 1 && (
+        <>
+          <Garage />
+          <Paddock />
+          <Tower />
+          <NameSign />
+        </>
+      )}
+      {step >= 2 && (
+        <>
+          <Trackside />
+          <SkillWall />
+          <Gates />
+          <CareerTower />
+        </>
+      )}
+      {step >= 3 && (
+        <>
+          <Monogram />
+          <Fins />
+          <Tunnel />
+          <Field />
+          <Ramp />
+          <BoostStrip />
+        </>
+      )}
+      {step >= 4 && (
+        <>
+          <Overture />
+          <FirstLight />
+          <Driver stick={stick} />
+          <OtherCars />
+          <CarTrails />
+          {LIT && <SprayMount />}
+        </>
+      )}
+      {step >= STEPS && <CompileAhead onDone={onCompiled} />}
     </>
   );
 }
@@ -217,7 +257,7 @@ function onCanvas({ gl }: { gl: WebGLRenderer }) {
  * (`compileAsync`), and calls `onDone` when they are ready: the scene draws nothing before then.
  * three otherwise compiles a material the first time it is drawn and waits for it, which stopped
  * the page for the whole of the first frame, and again each time a new part came into view.
- * Last in the canvas, so the scene is whole when its effect runs. Renders nothing.
+ * Mounted in the last step (`Parts`), so the scene is whole when its effect runs. Renders nothing.
  */
 function CompileAhead({ onDone }: { onDone: () => void }) {
   const gl = useThree((s) => s.gl);
