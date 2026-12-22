@@ -237,6 +237,9 @@ Off until the visitor switches it on, with the Sound button or `M`; nothing is l
 - Resolution adapts to frame rate within a tier (`core/quality.ts`).
 - The simulation runs at a fixed 120 steps a second and the picture is interpolated between steps, so motion is smooth at any refresh rate.
 - If WebGL cannot start, or the context is lost and does not come back, the plain resume is shown instead.
+- While the scene loads, the plain resume is the page and a small sign at the top says the scene is coming: seven lamps, one lit for each stage of the start that has happened. A scene ready within 0.4 s shows no sign. After 4 s the sign adds that the resume below is complete and ready to read; after 10 s it offers to keep waiting or to stay on the plain page. If the load fails, or stops for 30 s, one line says the 3D view did not load and the resume stays.
+- The scene opens by itself only for a visitor who has not started to use the resume; for one who has, it waits behind an Open button. The sign says the view is opening before it does, and the two cross-fade.
+- A visitor whose browser asks to save data, or reports a `2g` connection, is offered the scene with its size ("Load the 3D view, about 300 KB"); nothing of it is fetched until they ask.
 - The frame loop stops while the tab is hidden.
 
 ## Tone
