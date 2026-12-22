@@ -1,7 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.6.2 — 2026-12-21
 
+- elemental's description is the longer one its repository now has.
 - Each project screenshot's width and height now come from a list that trail's screenshot script writes (`src/content/screenshots.json`), copied from trail with the rest of the content. No picture changed.
 - The dock fits a 375 px and a 320 px phone whose system font is wider (Linux, some Android): it ran a few pixels past both edges of the window.
 

@@ -1,7 +1,7 @@
 {
   "name": "circuit",
   "private": true,
-  "version": "0.6.1",
+  "version": "0.6.2",
   "homepage": "https://nwangemann.github.io/circuit/",
   "type": "module",
   "scripts": {
