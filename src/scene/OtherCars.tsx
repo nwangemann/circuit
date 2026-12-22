@@ -1,5 +1,5 @@
 import { useFrame } from '@react-three/fiber';
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import type { Group } from 'three';
 import { CAR, type Body, type CarInput } from '../core/car.ts';
 import { createCarInput } from '../core/input.ts';
@@ -13,6 +13,7 @@ import {
 } from '../core/layout.ts';
 import { OVERTURE } from '../core/overture.ts';
 import { AI_LIVERIES } from '../core/livery.ts';
+import { fastLine } from '../core/lines.ts';
 import { PACE, createPace, leadersFor, type Pace, stepPace } from '../core/pace.ts';
 import { advance, createSim, placeSim, type Sim } from '../core/sim.ts';
 import { traitsFor } from '../core/traits.ts';
@@ -175,6 +176,16 @@ export function OtherCars() {
 
 function Pack() {
   const groups = useRef<(Group | null)[]>([]);
+  // The line the cars drive is worked out once the page is idle, before the first is let go.
+  useEffect(() => {
+    const idle = window.requestIdleCallback as typeof window.requestIdleCallback | undefined;
+    if (idle) {
+      const id = idle(() => fastLine(), { timeout: 3000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const timer = setTimeout(fastLine, 1500);
+    return () => clearTimeout(timer);
+  }, []);
   const field = useMemo<Field>(() => {
     const racers = Array.from({ length: OTHERS_COUNT }, (_, i): Racer => {
       const slot = otherSlot(i, { x: 0, z: 0, heading: 0 });

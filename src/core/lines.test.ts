@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { JUMP_ATS } from './layout.ts';
-import { FAST_LINE, FAST_LINE_REACH, LINES, fastLineAt } from './lines.ts';
+import { fastLine, FAST_LINE_REACH, LINES, fastLineAt } from './lines.ts';
 import { TRACK, trackLength } from './track.ts';
 
 /** The sharpest bend (heading change per metre over ±w samples) of a line offset from the centre. */
@@ -25,9 +25,9 @@ function sharpest(offset: (i: number) => number, w: number): number {
 
 describe('the fast line', () => {
   it('stays on the tarmac and uses both sides of it', () => {
-    expect(Math.max(...FAST_LINE.map(Math.abs))).toBeLessThanOrEqual(FAST_LINE_REACH + 1e-4);
-    expect(Math.min(...FAST_LINE)).toBeLessThan(-0.9 * FAST_LINE_REACH);
-    expect(Math.max(...FAST_LINE)).toBeGreaterThan(0.9 * FAST_LINE_REACH);
+    expect(Math.max(...fastLine().map(Math.abs))).toBeLessThanOrEqual(FAST_LINE_REACH + 1e-4);
+    expect(Math.min(...fastLine())).toBeLessThan(-0.9 * FAST_LINE_REACH);
+    expect(Math.max(...fastLine())).toBeGreaterThan(0.9 * FAST_LINE_REACH);
   });
 
   it('bends less than the centre line at the sharpest corner, and has no kinks', () => {
@@ -36,7 +36,7 @@ describe('the fast line', () => {
       [4, 0.9],
       [24, 0.95],
     ] as const) {
-      expect(sharpest((i) => FAST_LINE[i]!, w)).toBeLessThan(share * sharpest(() => 0, w));
+      expect(sharpest((i) => fastLine()[i]!, w)).toBeLessThan(share * sharpest(() => 0, w));
     }
   });
 

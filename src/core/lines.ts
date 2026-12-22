@@ -160,8 +160,17 @@ function findFastLine(): Float32Array {
   return Float32Array.from(off);
 }
 
-/** The fast line's offset at each track sample, metres right of the centre line. */
-export const FAST_LINE: Readonly<Float32Array> = findFastLine();
+let found: Readonly<Float32Array> | null = null;
+
+/**
+ * The fast line's offset at each track sample, metres right of the centre line. Worked out the
+ * first time it is asked for, not when the scene's code loads: it takes about 20 ms, and no car
+ * drives it until some seconds into the visit (`OtherCars` asks while the page is idle).
+ */
+export function fastLine(): Readonly<Float32Array> {
+  found ??= findFastLine();
+  return found;
+}
 
 /** The fast line's offset from the centre line, metres right of it, at a distance along the lap. */
 export function fastLineAt(distanceAlongLap: number): number {
@@ -177,6 +186,7 @@ export function fastLineAt(distanceAlongLap: number): number {
   }
   const span = cumulative[lo + 1]! - cumulative[lo]!;
   const f = span > 0 ? Math.min(1, (d - cumulative[lo]!) / span) : 0;
-  const a = FAST_LINE[lo]!;
-  return a + (FAST_LINE[(lo + 1) % count]! - a) * f;
+  const line = fastLine();
+  const a = line[lo]!;
+  return a + (line[(lo + 1) % count]! - a) * f;
 }

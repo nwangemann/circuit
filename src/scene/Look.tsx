@@ -184,14 +184,18 @@ function boostUnlit(root: Object3D): void {
 /**
  * The lit look, on the tiers that draw it: the scene is drawn into a half-float target, bright
  * things bleed light (three's own bloom pass), and a last pass applies the tone curve and the
- * vignette. Takes over the drawing from React Three Fiber. Renders nothing itself.
+ * vignette. Takes over the drawing from React Three Fiber. Renders nothing itself. `onReady` is
+ * called once it is in place: the scene waits for it before its first frame (`Scene.tsx`).
  */
-export default function Look() {
+export default function Look({ onReady }: { onReady?: () => void }) {
   const scene = useThree((s) => s.scene);
   const pipeline = useMemo(() => createPipeline(), []);
   const size = useMemo(() => new Vector2(), []);
   useEffect(() => () => dispose(pipeline), [pipeline]);
-  useEffect(() => reached('look'), []);
+  useEffect(() => {
+    reached('look');
+    onReady?.();
+  }, [onReady]);
   useEffect(() => {
     // After the scene's own effects, and again shortly after, for anything mounted late.
     boostUnlit(scene);

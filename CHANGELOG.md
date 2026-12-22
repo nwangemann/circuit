@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- The page paints sooner and the scene arrives sooner. The stylesheet is part of the page, so the resume shows as soon as the HTML arrives; the scene's code is asked for at once; and the scene is shown the moment it is ready. On a slow connection the resume paints in 0.22 s (from 0.41) and the scene draws in 2.55 s (from 2.65); on a fast one the scene draws in 0.55 s (from 0.73).
+- The page paints sooner, the scene arrives sooner, and it arrives without stutter. The stylesheet is part of the page, so the resume shows as soon as the HTML arrives; the scene's code is asked for at once; the scene's first frame waits until its shaders and its lit look are ready, so the page no longer stops while the scene fades in and the show starts. On a slow connection the resume paints in 0.21 s (from 0.41) and the scene draws in 2.53 s (from 2.65); on a fast one in 0.56 s (from 0.73); a second visit in 0.61 s (from 0.86).
 
 ## 0.6.2 — 2026-12-21
 

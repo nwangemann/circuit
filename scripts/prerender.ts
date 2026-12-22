@@ -76,8 +76,22 @@ export function prerender(): Plugin {
   return {
     name: 'circuit:prerender',
     apply: 'build',
+    enforce: 'post',
     configResolved(config) {
       base = config.base;
+    },
+    generateBundle: {
+      // After Vite has written each chunk's list of files to fetch first.
+      order: 'post',
+      handler(_, bundle) {
+        for (const chunk of Object.values(bundle)) {
+          if (chunk.type !== 'chunk') continue;
+          chunk.code = withoutStylesheetDeps(chunk.code);
+          if (/__vite__mapDeps=[^[]*\[[^\]]*\.css["'`]/.test(chunk.code)) {
+            throw new Error(`prerender: ${chunk.fileName} still names a stylesheet`);
+          }
+        }
+      },
     },
     transformIndexHtml: {
       order: 'post',
@@ -141,6 +155,25 @@ export function inlineStylesheet(
   }
   delete bundle[key];
   return html.replace(link[0], () => `<style>${css}</style>`);
+}
+
+/**
+ * Takes stylesheets out of a chunk's list of files to fetch before a lazy import. Vite lists the
+ * page's stylesheet there, and its loader fails the import when the file is missing; the
+ * stylesheet is in the page (`inlineStylesheet`) and its file is gone. Each stylesheet's place in
+ * the list is given to a script already in it, which the loader then skips as a repeat, so the
+ * numbers that point into the list stay right.
+ */
+const isCss = (item: string) => /\.css["'`]$/.test(item.trim());
+
+export function withoutStylesheetDeps(code: string): string {
+  return code.replace(/(__vite__mapDeps=[^[]*\[)([^\]]*)(\])/, (_, open, list: string, close) => {
+    const items = list.split(',');
+    if (!items.some(isCss)) return `${open}${list}${close}`;
+    const script = items.find((item) => !isCss(item));
+    if (script === undefined) throw new Error('prerender: a chunk waits on stylesheets alone');
+    return `${open}${items.map((item) => (isCss(item) ? script : item)).join(',')}${close}`;
+  });
 }
 
 const sha256 = (text: string) => createHash('sha256').update(text, 'utf8').digest('base64');

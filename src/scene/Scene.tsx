@@ -1,6 +1,13 @@
 import { Canvas, useThree } from '@react-three/fiber';
-import { NoToneMapping, SRGBColorSpace } from 'three';
-import { createElement, useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
+import { NoToneMapping, SRGBColorSpace, WebGLRenderTarget, type WebGLRenderer } from 'three';
+import {
+  createElement,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import { CHASE } from '../core/chase.ts';
 import { PALETTE } from '../core/palette.ts';
 import { FOG } from '../core/sky.ts';
@@ -53,11 +60,16 @@ reached('scene-chunk');
 
 const RENDERER = { toneMapping: NoToneMapping, outputColorSpace: SRGBColorSpace } as const;
 
-/** Tells the page the scene is on screen, two frames after the renderer is ready. */
+/** Tells the page the scene is on screen, two frames after it starts drawing. */
 function announceFirstFrames() {
-  reached('canvas');
   requestAnimationFrame(() => requestAnimationFrame(setSceneDrawn));
 }
+
+/**
+ * The longest the first frame waits for the shaders, in milliseconds. A browser without parallel
+ * compiling has finished by the time it is asked; this is for one that never answers.
+ */
+const COMPILE_WAIT_MS = 4000;
 
 import { CameraHold } from './CameraHold.tsx';
 
@@ -86,16 +98,28 @@ const CAMERA = { fov: CHASE.fovDeg, near: 0.1, far: 700, position: [0, 30, 60] }
 export default function Scene({ stick }: { stick: Stick }) {
   const onPerf = usePerfOverlay();
   const { pageHidden, contextLost } = useSyncExternalStore(subscribeVisibility, sceneVisibility);
+  // Nothing is drawn until the shaders have compiled (`CompileAhead`), so the first frame does
+  // not stop the page while it waits for them.
+  const [compiled, setCompiled] = useState(false);
+  // On a lit tier the look draws every frame, so the first frame waits for it too: the scene is
+  // never seen without it.
+  const [looked, setLooked] = useState(!LIT);
+  const ready = compiled && looked;
+  useEffect(() => {
+    if (ready) announceFirstFrames();
+  }, [ready]);
+  const onCompiled = useCallback(() => setCompiled(true), []);
+  const onLook = useCallback(() => setLooked(true), []);
   return (
     <>
       <Canvas
         id="scene"
         className="scene"
         dpr={[1, 2]}
-        frameloop={pageHidden || contextLost ? 'never' : 'always'}
+        frameloop={pageHidden || contextLost || !ready ? 'never' : 'always'}
         camera={CAMERA}
         gl={RENDERER}
-        onCreated={announceFirstFrames}
+        onCreated={onCanvas}
         role="img"
         aria-label="A 3D view of a small race circuit at blue hour. The sections, panels and links on this page hold everything it shows."
       >
@@ -128,9 +152,9 @@ export default function Scene({ stick }: { stick: Stick }) {
         <CameraDirector />
         <ContextWatch />
         <QualityGovernor />
-        <CompileAhead />
+        <CompileAhead onDone={onCompiled} />
         <CameraHold />
-        {LIT && <LookChunk />}
+        {LIT && <LookChunk onReady={onLook} />}
         {SHOW_PERF && <PerfProbe onReport={onPerf.report} />}
       </Canvas>
       <Joystick stick={stick} />
@@ -140,9 +164,9 @@ export default function Scene({ stick }: { stick: Stick }) {
 }
 
 /** The lit look, once its chunk has arrived. */
-function LookChunk() {
+function LookChunk({ onReady }: { onReady: () => void }) {
   const Look = useChunk(loadLook);
-  return Look && createElement(Look);
+  return Look && createElement(Look, { onReady });
 }
 
 /**
@@ -177,23 +201,45 @@ function usePerfOverlay() {
 }
 
 /**
- * Compiles every material in the scene once it has mounted, in parallel where the browser allows
- * (`compileAsync`). three otherwise compiles a material the first time it is drawn, so the
- * paddock, the tower and the trackside would each stall a frame the first time they come into
- * view. Last in the canvas, so the scene is whole when its effect runs. Renders nothing.
+ * The renderer exists. Outside development it does not ask the graphics driver for each
+ * program's log: three asks three times a program, and each answer stops the page.
  */
-function CompileAhead() {
+function onCanvas({ gl }: { gl: WebGLRenderer }) {
+  reached('canvas');
+  gl.debug.checkShaderErrors = import.meta.env.DEV;
+}
+
+/**
+ * Compiles every material in the scene once it has mounted, in parallel where the browser allows
+ * (`compileAsync`), and calls `onDone` when they are ready: the scene draws nothing before then.
+ * three otherwise compiles a material the first time it is drawn and waits for it, which stopped
+ * the page for the whole of the first frame, and again each time a new part came into view.
+ * Last in the canvas, so the scene is whole when its effect runs. Renders nothing.
+ */
+function CompileAhead({ onDone }: { onDone: () => void }) {
   const gl = useThree((s) => s.gl);
   const scene = useThree((s) => s.scene);
   const camera = useThree((s) => s.camera);
   useEffect(() => {
-    // Nothing waits on it: a material it misses compiles when it is first drawn, as before.
     reached('mounted');
-    gl.compileAsync(scene, camera).then(
-      () => reached('compiled'),
-      () => undefined,
-    );
-  }, [gl, scene, camera]);
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      reached('compiled');
+      onDone();
+    };
+    // The lit look draws the scene into a target, not onto the canvas, and three builds a
+    // different program for each; compile the one this tier draws.
+    const target = LIT ? new WebGLRenderTarget(1, 1) : null;
+    gl.setRenderTarget(target);
+    // A material it misses compiles when it is first drawn, as before.
+    gl.compileAsync(scene, camera).then(finish, finish);
+    gl.setRenderTarget(null);
+    target?.dispose();
+    const limit = setTimeout(finish, COMPILE_WAIT_MS);
+    return () => clearTimeout(limit);
+  }, [gl, scene, camera, onDone]);
   return null;
 }
 

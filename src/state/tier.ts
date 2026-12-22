@@ -17,8 +17,11 @@ function readRenderer(): string {
 
 const nav = navigator as Navigator & { deviceMemory?: number };
 
+/** The name the script in `index.html` already read, so a second context is not made for it. */
+const known = (window as { circuitGpu?: unknown }).circuitGpu;
+
 const device: DeviceInfo = {
-  renderer: readRenderer(),
+  renderer: typeof known === 'string' ? known : readRenderer(),
   cores: nav.hardwareConcurrency || undefined,
   memory: nav.deviceMemory,
   coarse: window.matchMedia('(pointer: coarse)').matches,

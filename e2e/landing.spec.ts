@@ -253,7 +253,8 @@ test.describe('the high tier', () => {
     });
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto('/?perf&tier=high');
-    await expect(page.locator('canvas')).toBeVisible();
+    // The scene shows once its shaders have compiled, which the software renderer does slowly.
+    await expect(page.locator('canvas')).toBeVisible({ timeout: 60_000 });
     await expect(page.locator('output.perf')).toHaveAttribute('data-frames', /[1-9]/, {
       timeout: 60_000,
     });

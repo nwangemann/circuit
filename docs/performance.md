@@ -40,15 +40,27 @@ Taken on 2026-12-21 at version 0.6.2, on the same machine, 1280 × 720 at 2×, c
 
 On a slow connection the wait is the download: the scene's code is 1.6 of the 2.65 s. On a slow processor it is the main thread: between the code arriving and the first frames there are three long tasks (running the code, building the scene, the first draw: 0.25, 0.45 and 0.30 s at 4×), and a fourth of 0.29 s, the lit look, after the first frames. A second visit revalidates each file with the host and downloads nothing.
 
-After the first changes of 2026-12-21 (the stylesheet placed in the page, the scene's chunks asked for by the script in the head, and the chunks rendered as they arrive without `Suspense`), the same run:
+After the changes of 2026-12-21, the same run:
 
-| Profile                   | Resume painted   | First frames                        | Lit look         | Show starts |
-| ------------------------- | ---------------- | ----------------------------------- | ---------------- | ----------- |
-| Fast                      | 0.09 (from 0.14) | 0.55 (from 0.73)                    | 0.56 (from 0.89) | 1.37        |
-| Slow                      | 0.22 (from 0.41) | 2.55 (from 2.65)                    | 2.56 (from 2.81) | 3.36        |
-| Slow, processor 4× slower | 0.28 (from 0.47) | 3.31 (from 3.48)                    | 3.64 (from 3.85) | 4.11        |
-| Fast, processor 6× slower | 0.26             | 2.20 (from 2.04, within the spread) | 2.72             | 3.00        |
-| Slow, second visit        | 0.19 (from 0.34) | 0.81 (from 0.86)                    | 0.82 (from 1.05) | 1.62        |
+| Profile                   | Resume painted   | First frames     | Show starts      | Long tasks from the scene's code arriving            |
+| ------------------------- | ---------------- | ---------------- | ---------------- | ---------------------------------------------------- |
+| Fast                      | 0.09 (from 0.14) | 0.56 (from 0.73) | 1.37 (from 1.53) | 0.11 (from 0.06, 0.13, 0.08, 0.14)                   |
+| Slow                      | 0.21 (from 0.41) | 2.53 (from 2.65) | 3.33 (from 3.46) | 0.12 (from 0.06, 0.12, 0.08, 0.13)                   |
+| Slow, processor 4× slower | 0.29 (from 0.47) | 3.22 (from 3.48) | 4.03 (from 4.28) | 0.15, 0.42, 0.14, 0.12 (from 0.25, 0.45, 0.30, 0.29) |
+| Fast, processor 6× slower | 0.25             | 1.87 (from 2.04) | 2.68 (from 2.84) | 0.23, 0.61, 0.22, 0.18 (from 0.37, 0.63, 0.42, 0.34) |
+| Slow, second visit        | 0.18 (from 0.34) | 0.61 (from 0.86) | 1.42 (from 1.66) | 0.08                                                 |
+
+What changed:
+
+- **The stylesheet is in the page**, so the resume paints when the HTML arrives.
+- **The scene's chunks are asked for by the script in the head**, beside the page's own script, not after it has run.
+- **The chunks are shown as they arrive, without `Suspense`**: React holds back a suspended part for up to 0.3 s after a fallback, longer than the download on a fast connection.
+- **The first frame waits for the shaders, and they are the right ones.** The scene draws nothing until `compileAsync` has finished, so the graphics driver compiles in parallel while the page stays free. On the lit tiers the scene is drawn into a target, for which three.js builds a different program than for the canvas: the programs compiled ahead had been the canvas's, and every one was compiled again, with the page stopped, in the first frames (0.13 s on this machine; the stall recorded below at the fourteenth frame). They are now compiled for a target.
+- **The first frame waits for the lit look**, which before could arrive after the scene was on screen.
+- **Outside development three.js does not ask the driver for each program's log.**
+- **The line the AI cars drive is worked out when the page is idle** (20 ms that had run as the scene's code loaded), and the graphics chip's name is read once, not from a second context.
+
+No long task now falls after the first frames, where the hand-over's fade and the show's start are. The largest left, 0.42 s at 4×, is React building the whole scene in one go.
 
 The scene's chunk is 251 KB gzipped, of which three.js is 108 and React Three Fiber 51; this project's code in it is 73 KB over about 150 files, none above 3.1 KB, and what the first frame does not need comes to about 17 KB. So on a slow connection little more can come from the download, and the scene's chunk was not split further.
 
@@ -140,7 +152,7 @@ The scene itself downloads none. A project's panel loads that project's screensh
 - **Small motions are cheap.** The dust is a second pool of the smoke's particles (one draw call); the two flags move eighteen vertices; the tower's ring changes one colour.
 - **Glow without a post-processing pass.** Unlit colours and a few additive sheets and sprites.
 - **Shadows without shadow maps.** A dark disc under the car.
-- **Shaders compile ahead.** Once the scene has mounted, every material is compiled at once and in parallel where the browser allows (`compileAsync`). Before, about a dozen compiled the first time their object came into view, each stalling a frame: the first frame took about 62 ms and the worst frames on a lap and on the swing out to the chase camera about 8 ms. Now they are 20 ms and about 5 ms.
+- **Shaders compile ahead, and nothing is drawn until they have.** Once the scene has mounted, every material is compiled at once and in parallel where the browser allows (`compileAsync`), for the kind of surface the tier draws into, and the first frame waits for it ("Load, by stage" above).
 - **Few triangles where things repeat.** A tyre in the wall is a ten-sided cylinder with no bottom cap (30 triangles, from 48; about 840 tyres), and a spectator's head is a twenty-sided ball shaded round (20 triangles, from 80; 400 heads). Together they had been 72 % of the scene's 100,000 triangles; the scene now holds about 61,000.
 - **A fixed-step simulation** of one car, with one search of the track per step that the zone and map code reuse.
 - **No per-frame allocation.** Frame code mutates refs and reused objects; the session, the director and the smoke are tested for it.
