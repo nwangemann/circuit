@@ -175,42 +175,55 @@ html.scene-loading .scene-loader {
 }
 
 .scene-loader-lamps i {
+  position: relative;
   width: 0.5rem;
   height: 0.5rem;
   border-radius: 50%;
   background: var(--panel-edge);
+}
+
+/*
+ * The lit lamp is a layer over the unlit one, and only its opacity moves: the browser runs that
+ * off the main thread, so the lamps keep going while the scene's code starts.
+ */
+.scene-loader-lamps i::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--lamp-on);
+  box-shadow: 0 0 0.5rem color-mix(in srgb, var(--lamp-on) 70%, transparent);
+  will-change: opacity;
   /* Forward, each lamp comes on in its turn and holds; back, each goes out in its turn. */
   animation: scene-loader-lamp 2.8s ease-in-out infinite alternate both;
 }
 
-.scene-loader-lamps i:nth-child(2) {
+.scene-loader-lamps i:nth-child(2)::after {
   animation-delay: 0.28s;
 }
-.scene-loader-lamps i:nth-child(3) {
+.scene-loader-lamps i:nth-child(3)::after {
   animation-delay: 0.56s;
 }
-.scene-loader-lamps i:nth-child(4) {
+.scene-loader-lamps i:nth-child(4)::after {
   animation-delay: 0.84s;
 }
-.scene-loader-lamps i:nth-child(5) {
+.scene-loader-lamps i:nth-child(5)::after {
   animation-delay: 1.12s;
 }
-.scene-loader-lamps i:nth-child(6) {
+.scene-loader-lamps i:nth-child(6)::after {
   animation-delay: 1.4s;
 }
-.scene-loader-lamps i:nth-child(7) {
+.scene-loader-lamps i:nth-child(7)::after {
   animation-delay: 1.68s;
 }
 
 @keyframes scene-loader-lamp {
   0% {
-    background: var(--panel-edge);
-    box-shadow: none;
+    opacity: 0;
   }
   8%,
   100% {
-    background: var(--lamp-on);
-    box-shadow: 0 0 0.5rem color-mix(in srgb, var(--lamp-on) 70%, transparent);
+    opacity: 1;
   }
 }
 
@@ -220,16 +233,17 @@ html.scene-loading .scene-loader {
   transition: opacity 0.4s ease 0.15s;
 }
 
-.scene-loader.done .scene-loader-lamps i {
+.scene-loader.done .scene-loader-lamps i::after {
   animation: none;
-  background: var(--lamp-on);
+  opacity: 1;
   box-shadow: 0 0 0.5rem color-mix(in srgb, var(--lamp-on) 70%, transparent);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .scene-loader-lamps i {
+  .scene-loader-lamps i::after {
     animation: none;
-    background: color-mix(in srgb, var(--lamp-on) 55%, var(--panel-edge));
+    opacity: 0.55;
+    box-shadow: none;
   }
 
   .scene-loader.done {

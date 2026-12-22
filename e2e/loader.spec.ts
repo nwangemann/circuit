@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 // While the scene loads over the built-in resume, a row of lamps says it is coming. It must tell
 // the truth: there only while the scene is really loading, gone once it has drawn, and never
@@ -12,6 +12,16 @@ async function slowScene(page: Page, ms: number) {
   });
 }
 
+/** The animation of a lamp's lit layer, which is the part that moves. */
+function lampAnimation(lamp: Locator): Promise<string> {
+  return lamp.evaluate(readLitLayer);
+}
+// Written as text: these files are type-checked without the DOM's types.
+const readLitLayer = new Function(
+  'lamp',
+  'return getComputedStyle(lamp, "::after").animationName',
+) as (lamp: unknown) => string;
+
 test('the loading sign shows before the scene, takes no room, fits a phone and is gone once drawn', async ({
   page,
 }) => {
@@ -23,8 +33,7 @@ test('the loading sign shows before the scene, takes no room, fits a phone and i
   await expect(loader).toHaveAttribute('role', 'status');
   await expect(loader).toHaveText('Loading the 3D scene');
   await expect(loader.locator('.scene-loader-lamps i')).toHaveCount(7);
-  await expect(loader.locator('.scene-loader-lamps i').first()).toHaveCSS(
-    'animation-name',
+  expect(await lampAnimation(loader.locator('.scene-loader-lamps i').first())).toBe(
     'scene-loader-lamp',
   );
   // The resume is on screen meanwhile, and the sign lies over none of it.
@@ -69,7 +78,7 @@ test('on a small phone under reduced motion the sign fits the window, and its la
   const nav = (await page.getByRole('navigation', { name: 'On this page' }).boundingBox())!;
   expect(sign.y + sign.height).toBeLessThanOrEqual(nav.y);
   for (const lamp of await loader.locator('.scene-loader-lamps i').all()) {
-    await expect(lamp).toHaveCSS('animation-name', 'none');
+    expect(await lampAnimation(lamp)).toBe('none');
   }
   await expect(loader).toHaveText('Loading the 3D scene');
 });
