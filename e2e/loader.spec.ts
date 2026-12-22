@@ -85,6 +85,25 @@ test('on a small phone under reduced motion the sign fits the window, and its la
   await expect(loader).toHaveText('Loading the 3D scene');
 });
 
+test('a visitor who has scrolled the resume keeps it until they open the scene', async ({
+  page,
+}) => {
+  test.slow();
+  await slowScene(page, 1500);
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await page.mouse.wheel(0, 400);
+  const open = page.getByRole('button', { name: 'Open' });
+  await expect(open).toBeVisible({ timeout: 60_000 });
+  await expect(page.locator('.scene-loader')).toContainText('The 3D view is ready');
+  // The resume is still the page, where the visitor left it.
+  await expect(page.locator('.resume-layer')).not.toHaveClass(/leaving/);
+  await expect(page.locator('.world')).not.toHaveClass(/ready/);
+  await open.click();
+  await expect(page.locator('.world')).toHaveClass(/ready/);
+  await expect(page.locator('.resume-layer')).toHaveCount(0);
+});
+
 test('no loading sign shows where no scene will come: the scene fails, or there is no WebGL', async ({
   page,
 }) => {

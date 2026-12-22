@@ -236,16 +236,54 @@ html[data-stage='6'] .scene-loader-lamps i:nth-child(7)::after {
   }
 }
 
-/* The scene has drawn: every lamp lit, and the row fades out with the resume. */
-.scene-loader.done {
-  opacity: 0;
-  transition: opacity 0.4s ease 0.15s;
-}
-
-.scene-loader.done .scene-loader-lamps i::after {
+/* The scene is ready, or open: every lamp is lit. */
+.scene-loader:is(.waiting, .open) .scene-loader-lamps i::after {
   animation: none;
   opacity: 1;
-  box-shadow: 0 0 0.5rem color-mix(in srgb, var(--lamp-on) 70%, transparent);
+}
+
+/* About to open by itself: all seven lit, then out together, as the gantry's lamps go. */
+.scene-loader.cue .scene-loader-lamps i::after {
+  animation: scene-loader-out 0.6s ease-in both;
+}
+
+@keyframes scene-loader-out {
+  0%,
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Open: the row fades out with the resume. */
+.scene-loader.open {
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+/* Held for a visitor who is using the resume: a backing, so it reads over the text below. */
+.scene-loader.waiting {
+  top: 0.35rem;
+  padding: 0.25rem 0.35rem 0.25rem 0.8rem;
+  border: 1px solid var(--panel-edge);
+  border-radius: 2rem;
+  background: var(--panel);
+  color: var(--text);
+}
+
+.scene-open {
+  min-height: 1.75rem;
+  padding: 0 0.8rem;
+  border: 0;
+  border-radius: 2rem;
+  background: var(--accent);
+  color: var(--panel);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  pointer-events: auto;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -263,8 +301,12 @@ html[data-stage='6'] .scene-loader-lamps i:nth-child(7)::after {
     opacity: 1;
   }
 
-  .scene-loader.done {
-    transition: none;
+  .scene-loader:is(.waiting, .open) .scene-loader-lamps i::after {
+    opacity: 1;
+  }
+
+  .scene-loader.cue .scene-loader-lamps i::after {
+    opacity: 1;
   }
 }
 
@@ -274,7 +316,7 @@ html[data-stage='6'] .scene-loader-lamps i:nth-child(7)::after {
  */
 .resume-layer.leaving {
   opacity: 0;
-  transition: opacity 0.4s ease;
+  transition: opacity 0.6s ease;
 }
 
 .world:not(.ready) {
@@ -287,14 +329,15 @@ html[data-stage='6'] .scene-loader-lamps i:nth-child(7)::after {
 
 .world.ready {
   opacity: 1;
-  /* After the resume has faded (0.4 s), so the two never show through each other. */
-  transition: opacity 0.4s ease 0.4s;
+  /* With the resume's fade, so the bare background is never the whole picture. */
+  transition: opacity 0.6s ease;
 }
 
+/* A short fade of opacity moves nothing, and is gentler than a cut. */
 @media (prefers-reduced-motion: reduce) {
   .resume-layer.leaving,
   .world.ready {
-    transition: none;
+    transition-duration: 0.3s;
   }
 }
 

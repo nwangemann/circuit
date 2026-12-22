@@ -18,7 +18,7 @@ import type { Stick } from '../core/steering.ts';
 import {
   sceneVisibility,
   setContextLost,
-  setSceneDrawn,
+  setSceneReady,
   subscribeVisibility,
 } from '../state/visibility.ts';
 import { SkillWall } from './SkillWall.tsx';
@@ -60,9 +60,9 @@ reached('scene-chunk');
 
 const RENDERER = { toneMapping: NoToneMapping, outputColorSpace: SRGBColorSpace } as const;
 
-/** Tells the page the scene is on screen, two frames after it starts drawing. */
+/** Tells the page the scene can be opened, two frames after it starts drawing. */
 function announceFirstFrames() {
-  requestAnimationFrame(() => requestAnimationFrame(setSceneDrawn));
+  requestAnimationFrame(() => requestAnimationFrame(setSceneReady));
 }
 
 /**
@@ -97,7 +97,10 @@ const CAMERA = { fov: CHASE.fovDeg, near: 0.1, far: 700, position: [0, 30, 60] }
  */
 export default function Scene({ stick }: { stick: Stick }) {
   const onPerf = usePerfOverlay();
-  const { pageHidden, contextLost } = useSyncExternalStore(subscribeVisibility, sceneVisibility);
+  const visibility = useSyncExternalStore(subscribeVisibility, sceneVisibility);
+  const { pageHidden, contextLost } = visibility;
+  // Drawn and waiting to be opened (`openScene`): nothing moves until the visitor can see it.
+  const held = visibility.ready && !visibility.drawn;
   // Nothing is drawn until the shaders have compiled (`CompileAhead`), so the first frame does
   // not stop the page while it waits for them.
   const [compiled, setCompiled] = useState(false);
@@ -116,7 +119,7 @@ export default function Scene({ stick }: { stick: Stick }) {
         id="scene"
         className="scene"
         dpr={[1, 2]}
-        frameloop={pageHidden || contextLost || !ready ? 'never' : 'always'}
+        frameloop={pageHidden || contextLost || held || !ready ? 'never' : 'always'}
         camera={CAMERA}
         gl={RENDERER}
         onCreated={onCanvas}

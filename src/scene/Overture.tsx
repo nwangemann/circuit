@@ -20,11 +20,10 @@ const SHOW_PRIORITY = -3;
 const LONGEST_STEP = 1 / 20;
 
 /**
- * How long the show waits at its start after the scene's first frames, in milliseconds: the
- * resume fades out (0.4 s) and then the scene fades in (0.4 s, `index.css`), so the show begins
- * as the scene is fully there.
+ * How long the show waits at its start after the scene is opened, in milliseconds: the resume
+ * and the scene cross-fade (0.6 s, `index.css`), so the show begins as the scene is fully there.
  */
-const HAND_OVER_MS = 800;
+const HAND_OVER_MS = 600;
 
 /** Whether the page is still handing over from the resume to the scene. */
 function handingOver(): boolean {

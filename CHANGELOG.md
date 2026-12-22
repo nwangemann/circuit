@@ -3,6 +3,7 @@
 ## Unreleased
 
 - The page paints sooner, the scene arrives sooner, and it arrives without stutter. The stylesheet is part of the page, so the resume shows as soon as the HTML arrives; the scene's code is asked for at once; the scene's first frame waits until its shaders and its lit look are ready, so the page no longer stops while the scene fades in and the show starts. On a slow connection the resume paints in 0.21 s (from 0.41) and the scene draws in 2.53 s (from 2.65); on a fast one in 0.56 s (from 0.73); a second visit in 0.61 s (from 0.86).
+- The scene no longer takes the page from someone reading it. If you have scrolled the resume, selected text, pressed a key or moved focus while the scene loads, the resume stays and a small "The 3D view is ready" sign offers an Open button. Otherwise the sign says the 3D view is opening and its lamps go out together before the resume and the scene cross-fade; the page no longer passes through a bare background, and with reduced motion the change is a short fade, not a cut.
 - The loading lamps show real progress: one lights for each stage of the scene's start that has happened, and the next one breathes while its stage is under way. Before, they lit on a clock, were all lit after two seconds however long the wait, and stopped for up to a second on a slow processor just as the scene's code began to run.
 
 ## 0.6.2 — 2026-12-21
