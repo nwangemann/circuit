@@ -60,6 +60,8 @@ test(
   'opened from the keyboard, focus moves to the panel heading and Close returns it to the dock',
   { tag: '@critical' },
   async ({ page }) => {
+    // Many key presses in one page, each waiting on a page that draws on the CPU.
+    test.slow();
     await page.goto('/#/drive');
     await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible();
     // Career opens at the current role, the last lap, with focus on its heading; Next is off there.

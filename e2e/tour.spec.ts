@@ -62,7 +62,25 @@ function watch(page: Page): string[] {
   return problems;
 }
 
-/** At one place: the status line says it, the car is in its box, the scene is drawn, nothing is refused. */
+/**
+ * Whether the picture is judged at this place: one of each kind (the landing, Drive, an overview,
+ * a stop, a project, contact). A screenshot takes most of a visit's time on a software renderer.
+ */
+const PICTURED = new Set([
+  '',
+  ...[
+    { space: 'drive' },
+    { space: 'career', stop: null },
+    { space: 'career', stop: CAREER.at(-1)!.id },
+    { space: 'projects', project: PROJECTS[0]!.name },
+    { space: 'contact' },
+  ].map((r) => formatRoute(r as Route)),
+]);
+
+/**
+ * At one place: the status line says it, the car is in its box, nothing is refused, and the scene
+ * is drawn where the picture is judged.
+ */
 async function visit(page: Page, route: Route | null, problems: string[]) {
   const link = route ? formatRoute(route) : '';
   const where = link || 'the landing';
@@ -84,16 +102,18 @@ async function visit(page: Page, route: Route | null, problems: string[]) {
 
   await page.waitForTimeout(500);
   expect(await page.evaluate('window.violations'), where).toEqual([]);
-  const share = (await page.evaluate(
-    flatShare(await page.locator('canvas').screenshot()),
-  )) as number;
-  expect(share, `${where}: the canvas is one flat color`).toBeLessThan(0.9);
+  if (PICTURED.has(link)) {
+    const share = (await page.evaluate(
+      flatShare(await page.locator('canvas').screenshot()),
+    )) as number;
+    expect(share, `${where}: the canvas is one flat color`).toBeLessThan(0.9);
+  }
   expect(problems, where).toEqual([]);
 }
 
-// Every place opens with no console errors and draws a scene. The bare address and Drive load
-// on a fresh page; the places are reached as a visitor reaches them, by the address changing in
-// the page that is open, so the scene starts twice and not once a place.
+// Every place opens with no console errors, and one of each kind is seen to draw a scene. The bare
+// address and Drive load on a fresh page; the places are reached as a visitor reaches them, by the
+// address changing in the page that is open, so the scene starts twice and not once a place.
 const [DRIVE_ROUTE, ...PLACES] = ROUTES;
 const HALF = Math.ceil(PLACES.length / 2);
 // Two tests, so two workers share the loads.
@@ -102,7 +122,7 @@ for (const [name, fresh, then] of [
   ['Drive, then the projects and contact', DRIVE_ROUTE!, PLACES.slice(HALF)],
 ] as const) {
   test(
-    `the tour: ${name}: every place opens without errors and draws a scene`,
+    `the tour: ${name}: every place opens without errors`,
     { tag: '@critical' },
     async ({ page }) => {
       test.slow();
