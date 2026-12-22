@@ -115,3 +115,14 @@ For screenshots at exact sizes use Playwright's own browser: `ARGS="<out dir> <t
 - The scene's chunks load through `ui/useChunk.ts`, not `lazy` and `Suspense`: React delays a suspended part's reveal by up to 0.3 s.
 - The build places the stylesheet in the page and takes it out of each chunk's fetch list (`scripts/prerender.ts`). A new lazy chunk is covered; a second stylesheet is not.
 
+- The wait, filmed: with `circuit-build` on 4183, `node --input-type=module < dev/film.mjs` (`ONLY`, `OUT`, `TAG`; `CROP=440,0,400,40 ZOOM=2` is a close-up of the sign). `0f` means nothing on the page changed.
+- A browser test that scrolls, presses a key or focuses something in `.resume` before the scene is ready must press the sign's Open button (`state/engaged.ts`), or the resume stays up.
+- First frames (`ready`, mark `circuit:scene-drawn`) come 0.6 s before the scene opens (`drawn`, mark `circuit:opened`); the frame loop is stopped in between. Ready within 0.4 s of navigation skips that cue, and an unthrottled local load is that fast.
+- Before-and-after shots at `?show=0`: the far ground drifts with the scene's clock, so a load that takes the quiet path and one that takes the cue differ by 15% in the top third with the same code. Shoot both sides the same way (`dev/lt7-shots.mjs`), and repeat a differing shot before believing it.
+- Before-and-after shots in general: serve the old and the new build side by side and shoot each twice; `show=3.2` differed 6.5% between two runs of the same build, and `#/contact` 1.2% between an early and a later shot.
+- Steps that mount parts of the scene must be driven from inside the canvas (`Parts`): state in `Scene` advances before React Three Fiber's first render. The lit look can mount before the scene is whole; it boosts again on its first frame.
+- A streamed `fetch` then `import()` of a chunk downloads it twice in WebKit: the lamps count stages, not bytes.
+- The sign's state rules (`.cue`, `.waiting`, `.open`) need the `html` prefix to outweigh the `html[data-stage]` rules. After a failed start `html.scene-loading` stays on purpose: it shows the failure line.
+- The poster art is outside React (`<!--poster-->` in `index.html`); it hides when `.resume-layer` is absent (`:has`).
+- The build trims three's shader library (`scripts/three-shaders.ts`, ADR 3): a built-in material not in `MATERIALS`, or a feature in `NEVER` (shadows, normal or other maps, alpha test, tone mapping, spot lights), works in the dev server and draws nothing in the build. Add it to the lists first; `scripts/three-shaders.test.ts` fails when `src` uses one. After a three upgrade, run `dev/lt3-shots.mjs` (it checks every program links).
+- To test the save-data offer, define `navigator.connection` in an init script (`e2e/loader.spec.ts`).
