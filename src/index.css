@@ -44,40 +44,121 @@ a {
   white-space: nowrap;
 }
 
-/* The plain resume: one readable column. */
+/*
+ * The plain resume. Its first screen is a poster: the name over the circuit as the scene first
+ * shows it (`.poster-art`, drawn into the page by the build), then the resume as a set page.
+ */
+.poster-art {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100svh;
+  min-height: 21rem;
+}
+
+/* Only the resume has the poster; the scene, once open, is the picture itself. */
+body:not(:has(.resume-layer)) .poster-art {
+  display: none;
+}
+
 .resume {
-  max-width: 46rem;
+  max-width: 62rem;
   margin: 0 auto;
-  padding: 2.5rem 1rem 4rem;
+  padding: 0 clamp(1rem, 4vw, 3rem) 5rem;
+}
+
+.poster {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  min-height: max(100svh, 21rem);
+  /* Room for the navigation, which is laid over the top and may wrap to a second line. */
+  padding: 9rem 0 2.2rem;
 }
 
 .resume h1 {
   margin: 0;
-  font-size: 2.25rem;
-  line-height: 1.15;
+  font-size: clamp(2.6rem, 8vw, 5.5rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 0.98;
+  text-shadow: 0 0 2.5rem color-mix(in srgb, var(--panel) 80%, transparent);
 }
 
 .resume h2 {
-  margin: 2.5rem 0 0.75rem;
-  padding-bottom: 0.25rem;
-  border-bottom: 1px solid var(--panel-edge);
-  font-size: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 4rem 0 1.5rem;
   color: var(--accent);
+  font-size: 0.8rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.resume h2::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--panel-edge);
 }
 
 .resume h3 {
   margin: 0;
+  font-size: 1.2rem;
+}
+
+.resume .title {
+  margin: 1rem 0 0.8rem;
+  color: var(--accent);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.resume header > p:not(.title) {
+  max-width: 36rem;
+  margin: 0;
+  color: var(--text-muted);
   font-size: 1.05rem;
 }
 
-.resume .title,
+/* Down to the resume itself. */
+.more {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  margin-top: 0.7rem;
+  color: var(--text);
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+}
+
+.more::after {
+  content: '';
+  width: 0.45rem;
+  height: 0.45rem;
+  border: solid var(--accent);
+  border-width: 0 2px 2px 0;
+  transform: translateY(-0.15rem) rotate(45deg);
+}
+
 .resume .meta {
-  margin: 0.15rem 0 0.5rem;
+  margin: 0.2rem 0 0;
   color: var(--text-muted);
+  font-size: 0.85rem;
 }
 
 .resume .growth {
-  margin: 0 0 0.5rem;
+  margin: 0.3rem 0 0.7rem;
+  color: var(--text-muted);
   font-style: italic;
 }
 
@@ -89,22 +170,58 @@ a {
 }
 
 .resume .facts {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
-  gap: 0.5rem 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 1.5rem 0 0;
+}
+
+.resume .facts li {
+  flex: 1 1 11rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--edge-soft);
+  border-radius: var(--radius);
+  color: var(--text-muted);
+  font-size: 0.85rem;
 }
 
 .resume .facts strong {
-  color: var(--accent);
+  display: block;
+  color: var(--text);
+  font-size: 1.35rem;
+  line-height: 1.2;
 }
 
+/* A career stop: where and when in a column of its own, beside what was done. */
 .resume .stops > li {
-  margin-bottom: 1.5rem;
+  display: grid;
+  grid-template-columns: 13rem 1fr;
+  column-gap: 2rem;
+  margin-bottom: 2.25rem;
+}
+
+.resume .stops > li > * {
+  grid-column: 2;
+}
+
+.resume .stops > li > .meta {
+  grid-column: 1;
+  grid-row: 1 / span 3;
 }
 
 .resume .stops ul {
   margin: 0;
   padding-left: 1.2rem;
+}
+
+@media (max-width: 44rem) {
+  .resume .stops > li {
+    display: block;
+  }
+
+  .resume .stops > li > .meta {
+    margin: 0.15rem 0 0.4rem;
+  }
 }
 
 .resume .skills dt {
@@ -116,17 +233,32 @@ a {
   color: var(--text-muted);
 }
 
+/* Laid over the top of the poster, clear of the loading sign above it. */
 .resume-nav {
+  position: absolute;
+  top: 3rem;
+  left: 0;
+  right: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 1.25rem;
-  margin-bottom: 2rem;
+  gap: 0 1.5rem;
 }
 
-.resume-nav a {
+.resume-nav a,
+.print-button {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+  color: var(--text);
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+}
+
+.resume-nav a:hover,
+.print-button:hover,
+.more:hover {
+  color: var(--accent);
 }
 
 .resume-nav .scene-link {
@@ -135,29 +267,37 @@ a {
 
 /* "Print or save as PDF", in the plain resume's navigation. */
 .print-button {
-  min-height: 44px;
   padding: 0;
   border: 0;
   background: none;
-  color: var(--accent);
-  font: inherit;
-  text-decoration: underline;
+  font-family: inherit;
   cursor: pointer;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
 /*
- * The sign that the scene is loading: seven lamps lighting in turn, in the empty band above the
+ * The sign that the scene is loading: seven lamps lighting in turn, on a soft backing above the
  * resume's navigation. Shown only when the script in index.html has set `scene-loading`.
  */
 .scene-loader {
   display: none;
   position: fixed;
-  top: 0.7rem;
+  top: 0.4rem;
   left: 50%;
   z-index: 3;
   transform: translateX(-50%);
   align-items: center;
   gap: 0.65rem;
+  /* A soft backing, so it reads over the poster and over text scrolled under it. */
+  padding: 0.45rem 0.8rem;
+  border: 1px solid transparent;
+  border-radius: 2rem;
+  background: color-mix(in srgb, var(--panel) 70%, transparent);
   color: var(--text-muted);
   font-size: 0.75rem;
   line-height: 1;
@@ -236,14 +376,24 @@ html[data-stage='6'] .scene-loader-lamps i:nth-child(7)::after {
   }
 }
 
-/* The scene is ready, or open: every lamp is lit. */
-.scene-loader:is(.waiting, .open) .scene-loader-lamps i::after {
+/* The scene is ready and held for a reader: every lamp is lit. */
+html .scene-loader.waiting .scene-loader-lamps i::after {
   animation: none;
   opacity: 1;
 }
 
-/* About to open by itself: all seven lit, then out together, as the gantry's lamps go. */
-.scene-loader.cue .scene-loader-lamps i::after {
+/* Open: the lamps are out, as the cue left them (or go out now, after the Open button). */
+html .scene-loader.open .scene-loader-lamps i::after {
+  animation: none;
+  opacity: 0;
+  transition: opacity 0.2s ease-in;
+}
+
+/*
+ * About to open by itself: all seven lit, then out together, as the gantry's lamps go. (`html`
+ * in these two selectors makes them count for as much as the stage rules above, so they win.)
+ */
+html .scene-loader.cue .scene-loader-lamps i::after {
   animation: scene-loader-out 0.6s ease-in both;
 }
 
@@ -267,13 +417,14 @@ html[data-stage='6'] .scene-loader-lamps i:nth-child(7)::after {
 .scene-loader.waiting {
   top: 0.35rem;
   padding: 0.25rem 0.35rem 0.25rem 0.8rem;
-  border: 1px solid var(--panel-edge);
-  border-radius: 2rem;
+  border-color: var(--panel-edge);
   background: var(--panel);
+  box-shadow: 0 0.25rem 1.25rem color-mix(in srgb, var(--panel) 85%, transparent);
   color: var(--text);
 }
 
 .scene-open {
+  position: relative;
   min-height: 1.75rem;
   padding: 0 0.8rem;
   border: 0;
@@ -284,6 +435,13 @@ html[data-stage='6'] .scene-loader-lamps i:nth-child(7)::after {
   font-weight: 600;
   cursor: pointer;
   pointer-events: auto;
+}
+
+/* A larger target than the button looks, for a finger. */
+.scene-open::before {
+  content: '';
+  position: absolute;
+  inset: -0.5rem;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -301,11 +459,12 @@ html[data-stage='6'] .scene-loader-lamps i:nth-child(7)::after {
     opacity: 1;
   }
 
-  .scene-loader:is(.waiting, .open) .scene-loader-lamps i::after {
+  html .scene-loader:is(.waiting, .open) .scene-loader-lamps i::after {
     opacity: 1;
+    transition: none;
   }
 
-  .scene-loader.cue .scene-loader-lamps i::after {
+  html .scene-loader.cue .scene-loader-lamps i::after {
     opacity: 1;
   }
 }
@@ -1579,8 +1738,89 @@ html[data-stage='6'] .scene-loader-lamps i:nth-child(7)::after {
 
   .world,
   .scene-loader,
+  .poster-art,
+  .more,
   .resume-nav {
     display: none !important;
+  }
+
+  .poster {
+    display: block;
+    min-height: 0;
+    padding: 0;
+  }
+
+  .resume h1 {
+    letter-spacing: 0;
+    line-height: 1.15;
+    text-shadow: none;
+  }
+
+  .resume .title {
+    margin: 0.15rem 0 0.5rem;
+    font-size: inherit;
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .resume header > p:not(.title) {
+    max-width: none;
+    margin: 0 0 1em;
+    color: #000;
+    font-size: inherit;
+  }
+
+  .resume .facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    gap: 0.5rem 1.5rem;
+    margin: 1em 0;
+  }
+
+  .resume .facts li {
+    padding: 0;
+    border: 0;
+    color: #000;
+    font-size: inherit;
+  }
+
+  .resume .facts strong {
+    display: inline;
+    font-size: inherit;
+  }
+
+  .resume h2 {
+    display: block;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.25rem;
+    border-bottom: 1px solid #000;
+    font-size: 1.25rem;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .resume h2::after {
+    content: none;
+  }
+
+  .resume h3 {
+    font-size: 1.05rem;
+  }
+
+  .resume .stops > li {
+    display: block;
+    margin-bottom: 1.5rem;
+  }
+
+  .resume .meta {
+    margin: 0.15rem 0 0.5rem;
+    font-size: inherit;
+  }
+
+  .resume .growth {
+    margin: 0 0 0.5rem;
+    color: #000;
   }
 
   .resume-layer {

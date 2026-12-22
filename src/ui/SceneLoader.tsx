@@ -13,7 +13,7 @@ const TEXT: Record<LoaderPhase, string> = {
 
 /**
  * The sign that the 3D scene is on its way, shown over the plain resume while the scene loads:
- * seven small lamps in the empty band at the top of the page, one lit for each stage of the
+ * seven small lamps on a soft backing at the top of the page, one lit for each stage of the
  * start that has happened (`state/stages.ts`), as the start lamps over the garage light in turn,
  * with "Loading the 3D scene" beside them.
  *

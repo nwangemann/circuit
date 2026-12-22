@@ -21,7 +21,7 @@ test.describe('without JavaScript', () => {
       await expect(page.getByRole('link', { name: link.text })).toHaveAttribute('href', link.href);
     }
     // Styled, not bare markup: the stylesheet is in the page itself.
-    await expect(page.locator('main.resume')).toHaveCSS('max-width', '736px');
+    await expect(page.locator('main.resume')).toHaveCSS('max-width', '992px');
     // Nothing that needs a script is offered.
     await expect(page.locator('canvas')).toHaveCount(0);
     await expect(page.getByRole('link', { name: '3D view' })).toHaveCount(0);

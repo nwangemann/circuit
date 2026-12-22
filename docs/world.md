@@ -28,7 +28,7 @@ One rule decides every default: **whatever is shown or focused first is the most
 - **Career opens at the current role.** The dock, the `2` key, the mini-map, a click on the garage and parking in it all open the current role's panel. Previous goes back in time; Next is off at the last lap. The list of all seven is one level up (`Esc`).
 - **The lap chart** follows the laps: the first marker after the start line is lap 1, the first role, and driving a lap passes the career in order and ends at the current role. At the current role all seven start lamps are lit.
 - **The garage's screens:** away from Career the centre screen shows the title with the current role's organisation and dates; the career screen's ticks run from the first role's year to the current one's.
-- **Lists keep the current role at the top:** the Career overview's list, the plain resume and the printed page list the career newest first. The plain resume holds the career, skills and contact; the projects are shown only in the scene.
+- **Lists keep the current role at the top:** the Career overview's list, the plain resume and the printed page list the career newest first. The plain resume holds the career, skills and contact; the projects are shown only in the scene. Its first screen is a poster: the name, title and summary over the circuit drawn in outline as the opening show first sees it, so the scene, when it opens, is the same picture lit; the resume follows below.
 - The content itself (`src/content`) is oldest first, the same as in trail, and that is the lap order (`LAP_ORDER` and `entryRoute` in `src/state/known.ts`).
 
 ## Map

@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import react from '@vitejs/plugin-react';
 import { createServer, type Plugin } from 'vite';
 import { contentSecurityPolicy } from '../src/core/csp.ts';
+import { POSTER, posterArt } from './poster.ts';
 
 const ROOT = '<div id="root"></div>';
 /** In `index.html`'s head: where the JSON-LD `Person` goes. */
@@ -68,6 +69,9 @@ const HOMEPAGE = (
  *
  * It places the stylesheet in the page (`inlineStylesheet`).
  *
+ * It draws the poster's picture, the circuit as the scene first shows it, into the page ahead of
+ * `#root` (`scripts/poster.ts`), so the first view has it with no script and nothing to fetch.
+ *
  * Last, it writes the Content Security Policy (`src/core/csp.ts`, ADR 18) at the top of the head,
  * with the hashes of the page's own inline scripts, stylesheet and style attributes as served.
  */
@@ -104,6 +108,7 @@ export function prerender(): Plugin {
         if (!html.includes(ROOT)) throw new Error('prerender: index.html has no empty #root');
         if (!html.includes(PERSON)) throw new Error('prerender: index.html has no person-ld mark');
         if (!html.includes(CSP)) throw new Error('prerender: index.html has no csp mark');
+        if (!html.includes(POSTER)) throw new Error('prerender: index.html has no poster mark');
         const server = await createServer({
           configFile: false,
           plugins: [react()],
@@ -119,6 +124,7 @@ export function prerender(): Plugin {
           };
           const page = html
             .replace(CHUNKS, hrefs.join(','))
+            .replace(POSTER, posterArt)
             .replace(
               PERSON,
               `<script type="application/ld+json">${entry.renderPersonLd(HOMEPAGE)}</script>`,
