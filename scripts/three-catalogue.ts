@@ -8,7 +8,7 @@ const R3F = /[\\/]node_modules[\\/]@react-three[\\/]fiber[\\/]/;
 
 /**
  * Points React Three Fiber's `three` import at `src/scene/threeCatalogue.ts` in the production
- * build. R3F registers the whole `three` namespace as its JSX catalogue, so without this every
+ * build. R3F registers the whole `three` namespace as its JSX catalog, so without this every
  * three export ships. Every other importer still gets the real `three`. Build only: the dev
  * server pre-bundles R3F and keeps the full namespace (ADR 3).
  */

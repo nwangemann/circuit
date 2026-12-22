@@ -109,7 +109,7 @@ describe('the lap timer', () => {
     expect(lap.laps).toBe(0);
   });
 
-  it('keeps the best when a lap is cancelled by a visit or a return to the garage', () => {
+  it('keeps the best when a lap is canceled by a visit or a return to the garage', () => {
     const lap = drive(55);
     const { best, laps } = lap;
     expect(laps).toBeGreaterThanOrEqual(1);

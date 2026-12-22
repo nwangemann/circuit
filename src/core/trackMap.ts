@@ -8,7 +8,7 @@ import { TRACK, poseAt, trackLength } from './track.ts';
  * docs/world.md, and `trackOutline()` (an SVG path in the same coordinates) drops straight in.
  */
 
-/** Room round the circuit inside the map's frame, metres. */
+/** Room round the circuit inside the map's frame, meters. */
 const MARGIN = 14;
 
 function extent() {

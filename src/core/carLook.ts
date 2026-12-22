@@ -4,7 +4,7 @@ import { damp } from './damp.ts';
 /**
  * How the car's model moves with the simulation: the front wheels steer, all four wheels spin,
  * the body rolls toward the outside of a turn and pitches with acceleration, bobs a little at
- * speed, and the brake light comes on under braking. Pure maths on the rendered pose; the model
+ * speed, and the brake light comes on under braking. Pure math on the rendered pose; the model
  * (`scene/Car.tsx`) copies these values onto its parts each frame.
  *
  * Frames, as everywhere: heading 0 faces +Z and the car's left is +X. Three's rotations are
@@ -23,7 +23,7 @@ export const CAR_LOOK = {
   pitchMax: 0.05,
   /** How quickly roll and pitch follow, 1/s. */
   lambda: 10,
-  /** The bob at top speed: rate in radians a second and depth in metres. */
+  /** The bob at top speed: rate in radians a second and depth in meters. */
   bobRate: 14,
   bobDepth: 0.008,
   /** The brake light is lit while braking above this speed, m/s. */
@@ -36,7 +36,7 @@ export interface CarLook {
   /** Wheels' spin about their axles, radians, kept in [0, 2π). */
   frontSpin: number;
   rearSpin: number;
-  /** Body rotation about z and x, radians, and its lift, metres. */
+  /** Body rotation about z and x, radians, and its lift, meters. */
   roll: number;
   pitch: number;
   bob: number;

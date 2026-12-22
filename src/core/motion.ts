@@ -1,10 +1,10 @@
 /**
- * Small idle motions, as maths: the wave along the gantry's flags, the pulse of the tower's ring
+ * Small idle motions, as math: the wave along the gantry's flags, the pulse of the tower's ring
  * of light and, for the lit look, the flashes in the crowd and
  * the car's breathing rear light. Under reduced motion all hold still.
  */
 
-/** The flags: how far the free end swings (metres), waves a second, and waves along the flag. */
+/** The flags: how far the free end swings (meters), waves a second, and waves along the flag. */
 export const FLAG = { swing: 0.25, hertz: 1.4, waves: 0.7 } as const;
 
 /**
@@ -29,7 +29,7 @@ export function ringPulse(t: number, reduced: boolean): number {
 /**
  * The crowd's twinkle, in the lit look: one spectator in `every` holds up a light that flashes
  * for `flash` seconds once every `period`, each at its own moment. `peak` is the flash's
- * brightness (above 1, so it blooms) and `size` its width in metres.
+ * brightness (above 1, so it blooms) and `size` its width in meters.
  */
 export const TWINKLE = { every: 10, period: 4, flash: 0.16, peak: 3, size: 0.9 } as const;
 

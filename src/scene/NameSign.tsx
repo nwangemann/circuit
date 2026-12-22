@@ -28,12 +28,12 @@ const LINES = NAME_LINES;
 const COUNT = NAME_CUBE_COUNT;
 const CUBE = new BoxGeometry(SIGN.cube, SIGN.cube, SIGN.cube);
 const POST = new BoxGeometry(0.25, SIGN.baseY, 0.25);
-/** One line's height and the step from one line's base to the next, metres. */
+/** One line's height and the step from one line's base to the next, meters. */
 const LINE_HEIGHT = (GLYPH_ROWS - 1) * SIGN.pitch + SIGN.cube;
 const LINE_STEP = (GLYPH_ROWS + SIGN.lineGap) * SIGN.pitch;
 const HALO = { width: 1.25, height: 2.2, opacity: 0.22, behind: 0.8 } as const;
 
-/** A soft halo behind each line, centred on it; the widest line is the bottom one. */
+/** A soft halo behind each line, centered on it; the widest line is the bottom one. */
 const HALOS = LINES.map((line, li) => {
   const cols = line.length * 5 + (line.length - 1) * SIGN.letterGap;
   const width = (cols - 1) * SIGN.pitch + SIGN.cube;

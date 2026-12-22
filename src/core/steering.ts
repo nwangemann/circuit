@@ -1,10 +1,10 @@
 /**
- * The touch stick, as pure maths. A thumb on the scene becomes a floating stick centred where it
+ * The touch stick, as pure math. A thumb on the scene becomes a floating stick centered where it
  * landed; its offset becomes a `Stick`, an analog deflection whose length is 0 to 1, and
  * `driveIntent` (`core/input.ts`) turns that into throttle and steering. The keyboard always wins.
  */
 
-/** The stick's travel from centre to full deflection, px, and the dead zone as a fraction of it. */
+/** The stick's travel from center to full deflection, px, and the dead zone as a fraction of it. */
 export interface SteeringParams {
   stickRadius: number;
   stickDeadZone: number;
@@ -58,14 +58,14 @@ export const TAP_MAX_PX = 10;
 
 /**
  * A floating joystick: on phones the stick appears where the thumb lands instead of in a fixed
- * place. A touch on the scene is first only a candidate; it becomes a stick, centred on where it
+ * place. A touch on the scene is first only a candidate; it becomes a stick, centered on where it
  * landed, once it drifts past the tap threshold (`TAP_MAX_PX`), so a short still touch stays a
  * tap. A second finger is a pinch and cancels it. Deflection uses `stickFromOffset`.
  */
 export interface FloatingStick {
   /** The finger being followed, or null. */
   pointer: number | null;
-  /** Where it landed, px; the stick's centre once engaged. */
+  /** Where it landed, px; the stick's center once engaged. */
   ox: number;
   oy: number;
   /** True once the finger has drifted far enough to be a stick rather than a tap. */
@@ -79,7 +79,7 @@ export function createFloatingStick(): FloatingStick {
 /**
  * A finger goes down at (x, y); `fingers` counts the fingers now down, this one included. The
  * first finger becomes the candidate; any further finger cancels the stick (writing zero into
- * `out`). Returns true when a stick that was engaged was cancelled.
+ * `out`). Returns true when a stick that was engaged was canceled.
  */
 export function floatPress(
   s: FloatingStick,

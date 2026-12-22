@@ -249,14 +249,14 @@ test('frame work during moves', async ({ page }) => {
   });
 });
 
-/** The centre line every 5 m, for the page's driver to follow. */
+/** The center line every 5 m, for the page's driver to follow. */
 const WAYPOINTS = Array.from({ length: Math.floor(trackLength / 5) }, (_, i) => {
   const p = poseAt(i * 5, { x: 0, z: 0, heading: 0 });
   return [p.x, p.z] as const;
 });
 
 // Drives the car round the lap from inside the page: steers toward a point 15 m ahead on the
-// centre line with key events, as a visitor's keys would. It runs on a timer, not on animation
+// center line with key events, as a visitor's keys would. It runs on a timer, not on animation
 // frames, so it adds nothing to the frames being timed. Resolves with the share of the lap done.
 const DRIVE_LAP = (points: readonly (readonly [number, number])[]) =>
   new Promise<number>((resolve) => {

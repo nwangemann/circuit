@@ -23,7 +23,7 @@ const source: ScreenSource = {
 };
 
 describe('screensFor', () => {
-  it('shows the title on the centre screen in Drive, with every lamp and marker lit', () => {
+  it('shows the title on the center screen in Drive, with every lamp and marker lit', () => {
     const s = screensFor(DRIVE, source);
     // The title, and the current role's organization and dates under it.
     expect(s.centre).toEqual([PROFILE.title, `${NOW.organization} · ${formatRange(NOW)}`]);
@@ -89,7 +89,7 @@ describe('screensFor', () => {
 describe('lapChart', () => {
   const chart = lapChart(7);
 
-  it('fits the outline and the markers in the unit square, centred', () => {
+  it('fits the outline and the markers in the unit square, centered', () => {
     const all = [...chart.outline, ...chart.markers];
     for (const v of all) {
       expect(v).toBeGreaterThanOrEqual(0);
@@ -97,7 +97,7 @@ describe('lapChart', () => {
     }
     const xs = chart.outline.filter((_, i) => i % 2 === 0);
     const ys = chart.outline.filter((_, i) => i % 2 === 1);
-    // The longer side spans the whole square and the shorter is centred in it.
+    // The longer side spans the whole square and the shorter is centered in it.
     const spanX = Math.max(...xs) - Math.min(...xs);
     const spanY = Math.max(...ys) - Math.min(...ys);
     expect(Math.max(spanX, spanY)).toBeGreaterThan(0.98);

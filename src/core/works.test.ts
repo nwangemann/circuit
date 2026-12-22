@@ -20,7 +20,7 @@ describe('pulseAt', () => {
       expect(pulseAt(at + WORKS.pulse.hold / 2, along, false)).toBeCloseTo(WORKS.pulse.gain, 10);
     }
   });
-  it('never takes a work past 1.5 times its own colour, and is over by 3.2 s', () => {
+  it('never takes a work past 1.5 times its own color, and is over by 3.2 s', () => {
     for (const along of [...alongs, 0, 1]) {
       for (let t = 0; t <= 5; t += 0.01) {
         for (const reduced of [false, true]) {

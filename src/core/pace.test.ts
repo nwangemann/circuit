@@ -82,7 +82,7 @@ function drive(sim: Sim, blockers: Body[], seconds: number): Result {
   };
 }
 
-/** A blocker `lat` metres right of the centre line at `frac` of the lap. */
+/** A blocker `lat` meters right of the center line at `frac` of the lap. */
 function parked(frac: number, lat: number): Body {
   const p = poseAt(frac * trackLength, pose());
   return still(p.x - Math.cos(p.heading) * lat, p.z + Math.sin(p.heading) * lat);
@@ -95,7 +95,7 @@ interface RaceFrame {
   sides: [number, number];
   offsets: [number, number];
   splits: [number, number];
-  /** Metres the second car is ahead of the first along the lap. */
+  /** Meters the second car is ahead of the first along the lap. */
   lead: number;
   clear: number;
   grass: boolean;
@@ -103,7 +103,7 @@ interface RaceFrame {
 }
 
 /**
- * Two AI cars with traits `fast` and `slow`, the faster `back` metres behind on the fast line at
+ * Two AI cars with traits `fast` and `slow`, the faster `back` meters behind on the fast line at
  * `startAt` of the lap, both rolling at 20 m/s (the `ra3` prototype's pair).
  */
 function race(fast: number, slow: number, startAt: number, back: number, seconds: number) {
@@ -170,10 +170,10 @@ function race(fast: number, slow: number, startAt: number, back: number, seconds
 }
 
 describe("the other car's pace rule", () => {
-  it('laps on the fast line with nothing in the way, faster than the centre line, on the tarmac', () => {
+  it('laps on the fast line with nothing in the way, faster than the center line, on the tarmac', () => {
     const r = drive(simAt(0.5), [], 75);
-    // The centre line took 21.5 s a lap; the fast line about 20.7 s, after a first lap from
-    // the centre line that joins it at passing speed before the first ramp.
+    // The center line took 21.5 s a lap; the fast line about 20.7 s, after a first lap from
+    // the center line that joins it at passing speed before the first ramp.
     expect(r.laps).toBeGreaterThan(3.5);
     expect(r.grass).toBe(0);
     expect(r.worstLateral).toBeLessThan(FAST_LINE_REACH + 0.3);
@@ -303,7 +303,7 @@ describe("the other car's pace rule", () => {
   });
 
   it('starts four cars from the grid behind the visitor and the camera, one behind another', () => {
-    // GR's slots: metres behind the grid and right of the centre line; released 0.3 s apart.
+    // GR's slots: meters behind the grid and right of the center line; released 0.3 s apart.
     const slots = [
       [26, 1.8],
       [34, -1.8],

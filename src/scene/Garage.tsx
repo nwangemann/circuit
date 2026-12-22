@@ -77,7 +77,7 @@ const SOURCE: ScreenSource = {
 /** How often the skills screen moves on, milliseconds. */
 const SKILLS_EVERY_MS = 2000;
 
-/** The tyres of every stack, as parts. */
+/** The tires of every stack, as parts. */
 function tyreParts(): Part[] {
   return TYRES.stacks.flatMap(([x, z]) =>
     Array.from({ length: TYRES.perStack }, (_, i): Part => ({
@@ -157,7 +157,7 @@ const BLACK = new Color('#000000');
 const matrix = new Matrix4();
 const lampColour = new Color();
 
-/** Colours the fascia's lamps: the first `lit` on, all of them at the garage's level. */
+/** Colors the fascia's lamps: the first `lit` on, all of them at the garage's level. */
 function paintLamps(a: InstancedMesh | null, b: InstancedMesh | null, lit: number): void {
   if (!a || !b) return;
   const on = Math.min(1, show.garage);
@@ -226,7 +226,7 @@ function monogramGeometry() {
   ]);
 }
 
-/** The circuit's outline as a flat loop `TABLE.outline.across` metres wide, centred. */
+/** The circuit's outline as a flat loop `TABLE.outline.across` meters wide, centered. */
 function outlineGeometry() {
   const { outline } = lapChart(CAREER.length, TABLE.outline.every);
   const points = new Float32Array((outline.length / 2) * 3);
@@ -271,7 +271,7 @@ interface GarageLights {
 
 /**
  * The garage at its level in the opening show: the strips, their halos and the room's lamp
- * flare with it; the screens and the monograms come up with it and stop at their own colours.
+ * flare with it; the screens and the monograms come up with it and stop at their own colors.
  */
 function lightGarage(strips: BufferGeometry, lit: Float32Array, lights: GarageLights): void {
   const level = show.garage;
@@ -321,7 +321,7 @@ export function Garage() {
     }),
   );
   // The halos are flat sheets that face the opening, not points: a point sprite has no upper
-  // size, and the camera comes within a metre or two of these when the car is indoors.
+  // size, and the camera comes within a meter or two of these when the car is indoors.
   const halos = useMemo(
     () =>
       mergeParts(

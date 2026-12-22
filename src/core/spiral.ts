@@ -5,29 +5,29 @@
  * across to a given half-width and then turns down, so it can follow a portal's lintel and
  * legs. Each spiral is drawn on its own square grid, as many cells across whatever its size, so
  * the figure is made of blocks like the name sign's and a small spiral is the large one again
- * in smaller blocks. Pure maths; `scene/Gates.tsx` draws the cubes.
+ * in smaller blocks. Pure math; `scene/Gates.tsx` draws the cubes.
  */
 
 export interface SpiralSetup {
-  /** The middle spiral's radius, metres. */
+  /** The middle spiral's radius, meters. */
   radius: number;
   /** Each spiral's radius as a share of the one before it. */
   shrink: number;
-  /** Metres left between two spirals. */
+  /** Meters left between two spirals. */
   gap: number;
   /** How many times each arm winds, and where it starts as a share of the spiral's radius. */
   turns: number;
   inner: number;
   /** The chain runs sideways while a spiral fits inside this half-width, then turns down. */
   halfWidth: number;
-  /** Where the spirals going down have their middles: metres from the centre line. */
+  /** Where the spirals going down have their middles: meters from the center line. */
   legX: number;
-  /** The chain stops at this depth below the middle spiral's centre. */
+  /** The chain stops at this depth below the middle spiral's center. */
   drop: number;
   /** Cells of its own grid in a spiral's radius, and a cube's side as a share of a cell. */
   grid: number;
   fill: number;
-  /** A spiral with a radius under this, metres, is left out, and the chain ends before it. */
+  /** A spiral with a radius under this, meters, is left out, and the chain ends before it. */
   least: number;
 }
 
@@ -39,11 +39,11 @@ export interface ChainLink {
   index: number;
 }
 
-/** One lit cell: its middle, from the middle spiral's centre. */
+/** One lit cell: its middle, from the middle spiral's center. */
 export interface SpiralCell {
   x: number;
   y: number;
-  /** The cube's side, metres. */
+  /** The cube's side, meters. */
   size: number;
   /** Which spiral of the chain it belongs to: 0 is the middle one. */
   link: number;
@@ -79,7 +79,7 @@ export function chainLinks(setup: Readonly<SpiralSetup>): ChainLink[] {
 
 /**
  * Every cell of the chain, both halves, the middle spiral first. Each spiral has two arms that
- * end on opposite sides, toward its neighbours, and winds the other way from the one before.
+ * end on opposite sides, toward its neighbors, and winds the other way from the one before.
  */
 export function fractalChain(setup: Readonly<SpiralSetup>): SpiralCell[] {
   const links = chainLinks(setup);

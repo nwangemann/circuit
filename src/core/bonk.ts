@@ -22,7 +22,7 @@ export const BONK = {
   springDecay: 4.5,
   /** The body widens by this share of what it loses in height. */
   widen: 0.5,
-  /** The hop: metres, and seconds up and down. */
+  /** The hop: meters, and seconds up and down. */
   hop: 0.32,
   hopTime: 0.34,
   /** The wobble, radians, its rate (rad/s) and decay (1/s); the yaw shake is a share of it. */
@@ -30,18 +30,18 @@ export const BONK = {
   wobbleRate: 21,
   wobbleDecay: 4,
   shake: 0.45,
-  /** The burst at the touch: metres across at its widest, seconds, and height. */
+  /** The burst at the touch: meters across at its widest, seconds, and height. */
   burstSize: 1.5,
   burstTime: 0.38,
   burstHeight: 0.7,
-  /** The flung sparks: how many, m/s out and up, gravity, metres across, seconds. */
+  /** The flung sparks: how many, m/s out and up, gravity, meters across, seconds. */
   sparks: 4,
   sparkSpeed: 4.5,
   sparkUp: 3.5,
   gravity: 12,
   sparkSize: 0.42,
   sparkTime: 0.55,
-  /** The stars round the helmet: from this strength, how many, when, metres, rad/s. */
+  /** The stars round the helmet: from this strength, how many, when, meters, rad/s. */
   dizzyFrom: 0.4,
   dizzy: 3,
   dizzyStart: 0.12,
@@ -50,7 +50,7 @@ export const BONK = {
   dizzyHeight: 1.5,
   dizzyRate: 7,
   dizzySize: 0.34,
-  /** Where the helmet is along the car, metres ahead of its centre. */
+  /** Where the helmet is along the car, meters ahead of its center. */
   helmetAhead: 0.15,
   /** Turns a second each star spins. */
   spin: 1.2,
@@ -65,7 +65,7 @@ export interface Bonk {
   /** Where the touch came from in the car's own frame, a unit vector: +left, +ahead. */
   left: number;
   ahead: number;
-  /** The touching point, world metres, and whether this car draws the burst there. */
+  /** The touching point, world meters, and whether this car draws the burst there. */
   x: number;
   z: number;
   burst: boolean;
@@ -127,7 +127,7 @@ export interface BonkShape {
   /** Share of height lost (negative: stretched taller), and share widened. */
   squash: number;
   widen: number;
-  /** Metres up. */
+  /** Meters up. */
   hop: number;
   /** Radians, added to the body's own. */
   roll: number;
@@ -163,7 +163,7 @@ export function bonkShape(b: Readonly<Bonk>, out: BonkShape, still = false): Bon
 /** Points each car's reaction draws: the burst, the sparks, the stars round the helmet. */
 export const STARS_PER_CAR = 1 + BONK.sparks + BONK.dizzy;
 
-/** The stars as drawn: world positions, metres across, opacity (0: not drawn), and spin. */
+/** The stars as drawn: world positions, meters across, opacity (0: not drawn), and spin. */
 export interface StarPoints {
   readonly positions: Float32Array;
   readonly sizes: Float32Array;

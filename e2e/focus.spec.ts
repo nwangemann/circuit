@@ -15,7 +15,7 @@ async function driveFrom(page: Page, name: string) {
   await page.goto(`/?perf&quality=off#/projects/${name}`);
   const perf = page.locator('output.perf');
   await expect(perf).toHaveAttribute('data-frames', /[1-9]/);
-  // The car has reached this project's box (it glides there from a neighbouring bay).
+  // The car has reached this project's box (it glides there from a neighboring bay).
   await expect(perf).toHaveAttribute('data-zone', `#/projects/${name}`);
   await page.waitForTimeout(600);
   await page.keyboard.down('KeyW');

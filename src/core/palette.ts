@@ -1,5 +1,5 @@
 /**
- * Every colour in the world and the interface, in one place. The scene is blue hour: a teal
+ * Every color in the world and the interface, in one place. The scene is blue hour: a teal
  * band at the horizon under a deep blue sky, dark ground, and lit things as the bright accents.
  * Hex strings, so both three.js (`new Color(hex)`) and CSS can use them.
  */
@@ -139,7 +139,7 @@ const channel = (v: number) => {
   return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
 };
 
-/** Relative luminance of a `#rrggbb` colour (WCAG 2). */
+/** Relative luminance of a `#rrggbb` color (WCAG 2). */
 export function luminance(hex: string): number {
   const n = Number.parseInt(hex.slice(1), 16);
   return (
@@ -147,7 +147,7 @@ export function luminance(hex: string): number {
   );
 }
 
-/** WCAG contrast ratio between two `#rrggbb` colours, from 1 to 21. */
+/** WCAG contrast ratio between two `#rrggbb` colors, from 1 to 21. */
 export function contrast(a: string, b: string): number {
   const la = luminance(a);
   const lb = luminance(b);

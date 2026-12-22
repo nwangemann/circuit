@@ -25,7 +25,7 @@ function draw(): HTMLCanvasElement {
   ctx.fillStyle = PALETTE.carDark;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
-  // Centre the letters' ink, not their line box: capitals have no descent.
+  // Center the letters' ink, not their line box: capitals have no descent.
   const m = ctx.measureText(text);
   const inkHeight = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
   ctx.fillText(text, side / 2, (side + inkHeight) / 2 - m.actualBoundingBoxDescent);

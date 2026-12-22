@@ -12,7 +12,7 @@ export const WORKS = {
   /** The roles that count. */
   roleCount: 7,
   pulse: {
-    /** Extra light at the top of the pulse, as a share of the work's own colour. */
+    /** Extra light at the top of the pulse, as a share of the work's own color. */
     gain: 0.5,
     /** Seconds the pulse lasts at a work, and the time it takes to come up and to go down. */
     hold: 0.5,

@@ -9,7 +9,7 @@ import { EVEN, type Traits } from './traits.ts';
 import { TRACK_HALF_WIDTH, lateralOf, nearestOnTrack, poseAt, trackLength } from './track.ts';
 
 export const PACE = {
-  /** Metres from the centre line the car moves to when it passes. */
+  /** Meters from the center line the car moves to when it passes. */
   offset: 3.2,
   /** Top speed while anything is near the road ahead, m/s. */
   passSpeed: 13,
@@ -22,13 +22,13 @@ export const PACE = {
   gainSeconds: 1.5,
   /** Once a blocker is this far behind, it no longer slows for it. */
   past: 2,
-  /** Things further than this from the centre line are not on its road. */
+  /** Things further than this from the center line are not on its road. */
   sideReach: 10,
   /** Something off the road moving toward it faster than this (m/s) is driving onto it. */
   entering: 2,
   /** It goes first only if it clears the place this many seconds before the other reaches the road. */
   first: 0.5,
-  /** Clear metres between the two circles that count as room to pass. */
+  /** Clear meters between the two circles that count as room to pass. */
   room: 0.9,
   /** With this much clear at the chosen line, it does not slow. */
   ample: 3.5,
@@ -42,13 +42,13 @@ export const PACE = {
   splitTime: 0.8,
   /** Racing, the blend takes this long, eased in and out, so the car does not swing wide. */
   raceSplitTime: 1.4,
-  /** Far off the line it drives (from a grid slot, say), it closes on it at most this many metres
-   * sideways per metre ahead, so it does not cross the road steeply and run wide past it. */
+  /** Far off the line it drives (from a grid slot, say), it closes on it at most this many meters
+   * sideways per meter ahead, so it does not cross the road steeply and run wide past it. */
   joinSlope: 0.15,
   /** Further than this off the line it drives, it is at passing speed until it is back on it. */
   /** Off the fast line (from a grid slot, or after blending off it) it reaches each ramp's lip,
-   * `joinBefore` metres early, at passing speed, below a jump's take-off speed, until it is within
-   * `joinGap` metres of the line and `joinAngle` radians of its heading: crooked over a ramp at
+   * `joinBefore` meters early, at passing speed, below a jump's take-off speed, until it is within
+   * `joinGap` meters of the line and `joinAngle` radians of its heading: crooked over a ramp at
    * speed, it would fly off the road, where it cannot steer. */
   joinGap: 0.5,
   joinAngle: 0.08,
@@ -59,24 +59,24 @@ export const PACE = {
   /** The braking it counts on, m/s², and the gap it stops with, m. */
   brake: 26,
   standoff: 9,
-  /** The bend it slows for is read from `bendFrom` to `bendFrom + bendSpan` metres ahead. */
+  /** The bend it slows for is read from `bendFrom` to `bendFrom + bendSpan` meters ahead. */
   bendFrom: 4,
   bendSpan: 24,
   /** The share of the bend's radius its turning circle may take, and the slowest a bend makes it. */
   bendFit: 0.6,
   bendFloor: 12,
-  /** It also reads bends every `bendStep` metres further on, up to `bendReach`, and slows for
+  /** It also reads bends every `bendStep` meters further on, up to `bendReach`, and slows for
    * them in time, counting on `bendBrake` m/s² of braking. */
   bendStep: 8,
   bendReach: 40,
   bendBrake: 16,
-  /** At full lock above `bendFloor` it lifts; more than this many metres off its line, it brakes. */
+  /** At full lock above `bendFloor` it lifts; more than this many meters off its line, it brakes. */
   wideOff: 1,
-  /** Within this of the centre line it counts as on it. */
+  /** Within this of the center line it counts as on it. */
   onLine: 0.3,
   /** Seconds it holds still after touching a car. */
   yield: 0.6,
-  /** Stopped this long with nothing in the way: put back on the centre line. */
+  /** Stopped this long with nothing in the way: put back on the center line. */
   stuck: 4,
   /** Behind another AI car it counts on this much braking (m/s²) to close to `standoff`. */
   followBrake: 8,
@@ -84,12 +84,12 @@ export const PACE = {
    * leaders brake hard for the bends ahead, and a fixed gap shrinks to nothing as both slow. */
   followTime: 0.35,
   /** Held back short of something on its line while its chosen line is clear, it edges across at
-   * this speed (m/s) until it is `creepGap` metres short of it. */
+   * this speed (m/s) until it is `creepGap` meters short of it. */
   creep: 3,
   creepGap: 4,
   /** Racing another AI car. It goes for a pass when closing faster than `attackClose` m/s, or
-   * after following for `attackAfter` seconds, with the car ahead within `attackGap` metres beyond
-   * its follow gap, and not within `attackLip` metres of a ramp's lip. */
+   * after following for `attackAfter` seconds, with the car ahead within `attackGap` meters beyond
+   * its follow gap, and not within `attackLip` meters of a ramp's lip. */
   attackClose: 1.5,
   attackAfter: 3,
   attackGap: 8,
@@ -101,25 +101,25 @@ export const PACE = {
   lean: 0.5,
   /** A car going for a pass on it from no further back than this takes the other lane and holds it. */
   defendBehind: 25,
-  /** The pass is done once the other car is this far behind; the defence once it is this far ahead. */
+  /** The pass is done once the other car is this far behind; the defense once it is this far ahead. */
   clearBehind: 8,
   clearAhead: 4,
   /** Not alongside this many seconds after going for it, and no longer gaining: it drops back. */
   giveUp: 5,
-  /** Alongside (within `beside` metres along the lap) for `besideMax` seconds and gaining no more
+  /** Alongside (within `beside` meters along the lap) for `besideMax` seconds and gaining no more
    * than `besideGain` m/s: it drops back. */
   beside: 5,
   besideMax: 2,
   besideGain: 0.5,
   /** It takes the inside of a bend that turns more than `bendTurn` radians within `bendAhead`
-   * metres; with none, the lane with more room past the car ahead. */
+   * meters; with none, the lane with more room past the car ahead. */
   bendAhead: 80,
   bendTurn: 0.3,
   /** Seconds before it goes for another pass after one ends. */
   cool: 2,
   /** After dropping back from a pass that failed: a train of cars does not keep trying. */
   coolAfterBack: 2,
-  /** Going for a pass, it first closes to `stalkGap` metres on the fast line, and pulls out into
+  /** Going for a pass, it first closes to `stalkGap` meters on the fast line, and pulls out into
    * its lane within `pullGap`; not there within `stalkMax` seconds, it gives up. */
   stalkGap: 5,
   pullGap: 7,
@@ -133,7 +133,7 @@ export const PACE = {
 export type Role = 'free' | 'attack' | 'defend' | 'back';
 
 export interface Pace {
-  /** The line it has chosen, metres right of the centre line, eased toward `chosen`. */
+  /** The line it has chosen, meters right of the center line, eased toward `chosen`. */
   offset: number;
   /** The line it has chosen: 0, +PACE.offset or −PACE.offset. */
   chosen: number;
@@ -194,13 +194,13 @@ const near = { index: 0, distance: 0, along: 0 };
 const there = { index: 0, distance: 0, along: 0 };
 const aim = { x: 0, z: 0, heading: 0 };
 
-/** The line's heading every `bendStep` metres ahead, reused each frame. */
+/** The line's heading every `bendStep` meters ahead, reused each frame. */
 const headings: number[] = [];
 const pointsX: number[] = [];
 const pointsZ: number[] = [];
 
 /** The point on the line it will drive at `s`, reached in `t` seconds: the move across the road
- * and the blend go on meanwhile at their own rates, and `off` metres off the line now, `d` metres
+ * and the blend go on meanwhile at their own rates, and `off` meters off the line now, `d` meters
  * back, it closes on it. */
 function planned(
   pace: Readonly<Pace>,
@@ -217,7 +217,7 @@ function planned(
   const e = splitRate * t;
   const k = pace.split + Math.max(-e, Math.min(e, splitTo - pace.split));
   const f = fastLineAt(s);
-  // Off the line now, it closes on it at `joinSlope` across per metre ahead.
+  // Off the line now, it closes on it at `joinSlope` across per meter ahead.
   const rest = Math.sign(off) * Math.max(0, Math.abs(off) - PACE.joinSlope * d);
   const lat = f + (o - f) * k * k * (3 - 2 * k) + rest;
   poseAt(s, out);
@@ -226,11 +226,11 @@ function planned(
   return out;
 }
 
-/** The line it drives, metres right of the centre line, at `s` along the lap. */
+/** The line it drives, meters right of the center line, at `s` along the lap. */
 const lineAt = (pace: Readonly<Pace>, s: number) =>
   fastLineAt(s) + (pace.offset - fastLineAt(s)) * pace.split * pace.split * (3 - 2 * pace.split);
 
-/** The heading of the line it drives at `s`: from a metre before to a metre after. */
+/** The heading of the line it drives at `s`: from a meter before to a meter after. */
 function lineHeading(pace: Readonly<Pace>, s: number): number {
   poseAt(s - 1, aim);
   let o = lineAt(pace, s - 1);
@@ -241,7 +241,7 @@ function lineHeading(pace: Readonly<Pace>, s: number): number {
   return Math.atan2(aim.x - Math.cos(aim.heading) * o - x0, aim.z + Math.sin(aim.heading) * o - z0);
 }
 
-/** Metres along the lap from `s` to the next ramp's lip ahead. */
+/** Meters along the lap from `s` to the next ramp's lip ahead. */
 function toLip(s: number): number {
   let least = Infinity;
   for (const at of JUMP_ATS) {
@@ -358,7 +358,7 @@ export function stepPace(
 
   // The other AI cars. Each one ahead whose path crosses its own sets a speed: its own along the
   // lap, plus what it can close at `followBrake` down to the follow gap; inside that gap, less a
-  // metre a second a metre. The nearest ahead may be raced; the nearest close behind defended.
+  // meter a second a meter. The nearest ahead may be raced; the nearest close behind defended.
   let follow = Infinity;
   let front: Body | null = null;
   let frontGap = window;
@@ -471,7 +471,7 @@ export function stepPace(
       pace.out = false;
       pace.outFor = 0;
       pace.besideFor = 0;
-      // Away from the car ahead when it is well off the centre line (it is still in a lane, and
+      // Away from the car ahead when it is well off the center line (it is still in a lane, and
       // defending it would cross its path); else the inside of the bend ahead (right is + across
       // the road, and turning right makes the heading smaller); with none, the side with more room.
       const now = aim.heading;
@@ -487,7 +487,7 @@ export function stepPace(
   }
   const racing = pace.role !== 'free' && (pace.role !== 'attack' || pace.out);
   // Back from a race with nothing near, it blends from its lane straight to the fast line at
-  // racing speed; anything near and it is an ordinary car off the centre line again.
+  // racing speed; anything near and it is an ordinary car off the center line again.
   if (racing || any || (pace.split === 0 && pace.offset === pace.chosen)) pace.returning = false;
   else if (pace.split > 0) pace.returning = true;
   const returning = pace.returning;
@@ -511,8 +511,8 @@ export function stepPace(
   pace.chosen = chosen;
   const move = PACE.offsetRate * dt;
   pace.offset += Math.max(-move, Math.min(move, chosen - pace.offset));
-  // With nothing near and back on the centre line, it blends onto the fast line; else off it.
-  // The fast line itself is never rate-limited: its slope across the road reaches 0.3 m per metre.
+  // With nothing near and back on the center line, it blends onto the fast line; else off it.
+  // The fast line itself is never rate-limited: its slope across the road reaches 0.3 m per meter.
   const split =
     any || racing || (!returning && (chosen !== 0 || Math.abs(pace.offset) > PACE.onLine)) ? 1 : 0;
   const splitRate = 1 / (racing || returning ? PACE.raceSplitTime : PACE.splitTime);
@@ -549,9 +549,9 @@ export function stepPace(
   // Past something in the way it keeps its speed while its line has room: the bends of the line
   // it will drive, and each ramp's lip until it is lined up, set it. Short of room, passing speed.
   const slow = ahead && clearOf(chosen) < PACE.room;
-  // The bend ahead: the turn of the line it drives over `bendSpan` metres gives its radius, and
+  // The bend ahead: the turn of the line it drives over `bendSpan` meters gives its radius, and
   // the car's own turning circle (CAR.turnRadiusMin + CAR.turnRadiusPerSpeed · speed) has to fit
-  // inside it. The fast line turns less than the centre line, so it corners faster there.
+  // inside it. The fast line turns less than the center line, so it corners faster there.
   // Bends further on count less by what it can shed braking before them.
   const fit = PACE.bendFit * pace.traits.corner;
   const decel = 2 * PACE.bendBrake * pace.traits.brake;
@@ -575,7 +575,7 @@ export function stepPace(
   for (let i = 0; i * PACE.bendStep <= PACE.bendReach; i++) {
     const turn = Math.abs(wrapAngle(headings[i + span]! - headings[i]!));
     if (turn < 1e-3) continue;
-    // Its length along the line it drives: longer than the centre line's outside a bend.
+    // Its length along the line it drives: longer than the center line's outside a bend.
     let length = 0;
     for (let j = i; j < i + span; j++)
       length += Math.hypot(pointsX[j + 1]! - pointsX[j]!, pointsZ[j + 1]! - pointsZ[j]!);
@@ -604,7 +604,7 @@ export function stepPace(
   else if (car.speed >= cap) out.throttle = 0;
   else out.throttle = 1;
   // At full lock and still not turning enough (swinging across the road in a tight bend, say)
-  // it lifts, and brakes a little while more than `wideOff` metres off its line.
+  // it lifts, and brakes a little while more than `wideOff` meters off its line.
   if (Math.abs(out.steer) >= 1 && car.speed > PACE.bendFloor)
     out.throttle = Math.min(out.throttle, Math.abs(off) > PACE.wideOff ? -0.4 : 0);
   return out;

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { LENS, miniature, tiltAmount } from './lens.ts';
 
 describe('lens', () => {
-  it('blurs nothing at the centre and the full amount at the top edge', () => {
+  it('blurs nothing at the center and the full amount at the top edge', () => {
     expect(tiltAmount(0.5, 1)).toBe(0);
     expect(tiltAmount(1, 1)).toBeCloseTo(LENS.tilt.blur, 10);
   });

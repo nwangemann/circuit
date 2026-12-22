@@ -1,13 +1,13 @@
 import type { BufferGeometry } from 'three';
 
-/** A light that is off in the opening show still shows this share of its colour. */
+/** A light that is off in the opening show still shows this share of its color. */
 export const OFF = 0.04;
 
 /** How bright a light at `level` (0 to 1, or a little over as it flares) is drawn. */
 export const lift = (level: number): number => OFF + (1 - OFF) * level;
 
 /**
- * Writes a geometry's vertex colours as `lit` (its colours fully lit) times `level`, for
+ * Writes a geometry's vertex colors as `lit` (its colors fully lit) times `level`, for
  * `count` vertices from `first` (all of them by default).
  */
 export function dimColours(

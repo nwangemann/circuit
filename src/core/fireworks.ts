@@ -3,7 +3,7 @@ import { PALETTE } from './palette.ts';
 
 /**
  * The volley that ends the opening show (`dev/show-proposal.md`): five shells go up from behind
- * the hill as the lamps go out and burst over the name, in the car's colours, then fall away.
+ * the hill as the lamps go out and burst over the name, in the car's colors, then fall away.
  * Pure: where a spark is at any moment is a function of the show's time (the seconds since the
  * show began; `OVERTURE.volley` says when it runs), so the shader and the tests use the same
  * formulas, and the schedule is seeded, so it is the same on every machine.
@@ -23,10 +23,10 @@ export const FIREWORKS = {
   bursts: [6.2, 6.45, 6.7, 7.2, 7.45],
   /** How long a shell takes to climb, from `launch` up, before it bursts. */
   rise: 0.4,
-  /** The height a shell is fired from, metres: behind the hill, which hides its first climb. */
+  /** The height a shell is fired from, meters: behind the hill, which hides its first climb. */
   launch: 2,
   /**
-   * Where each shell bursts: metres across from the name's middle, metres up, with up to `jitter`
+   * Where each shell bursts: meters across from the name's middle, meters up, with up to `jitter`
    * either way (seeded), behind the name's plane by `behind`. All above the name, and whole in
    * the resting view on a phone as well as a wide window.
    */
@@ -34,7 +34,7 @@ export const FIREWORKS = {
   up: [52, 57, 54, 58, 51],
   jitter: 2,
   behind: 12,
-  /** The shells' colours, in order: the car's livery, its accent, the helmet and the kerbs. */
+  /** The shells' colors, in order: the car's livery, its accent, the helmet and the curbs. */
   colours: [
     PALETTE.livery,
     PALETTE.liveryAccent,
@@ -43,9 +43,9 @@ export const FIREWORKS = {
     PALETTE.livery,
   ],
   /**
-   * A burst: its sparks leave at up to `speed` metres a second (the slowest at `slow` of it) and
+   * A burst: its sparks leave at up to `speed` meters a second (the slowest at `slow` of it) and
    * slow down as `1 / e` of their speed per `1 / drag` seconds, so they reach at most
-   * `speed / drag` metres; `gravity` pulls them down; they last `life` seconds and come up to
+   * `speed / drag` meters; `gravity` pulls them down; they last `life` seconds and come up to
    * full over `attack`.
    */
   burst: { speed: 36, slow: 0.55, drag: 2.4, gravity: 5, life: 1.35, attack: 0.08 },
@@ -58,7 +58,7 @@ export const FIREWORKS = {
   },
   /** How bright a rising shell is, against a spark's 1. */
   rocket: 0.9,
-  /** How each point is drawn: its size in metres, the most pixels it may cover, and its glow. */
+  /** How each point is drawn: its size in meters, the most pixels it may cover, and its glow. */
   look: { size: 1.7, maxPixels: 14, strength: 1.8 },
 } as const;
 
@@ -69,7 +69,7 @@ export interface Volley {
   points: number;
   /** Where each shell bursts, `x, y, z`. */
   centre: Float32Array;
-  /** Each spark's velocity at the burst, `x, y, z`, metres a second. */
+  /** Each spark's velocity at the burst, `x, y, z`, meters a second. */
   velocity: Float32Array;
 }
 

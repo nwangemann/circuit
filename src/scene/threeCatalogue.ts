@@ -2,7 +2,7 @@
 // R3F does `import * as THREE from 'three'` and `extend(THREE)`, which keeps every three export
 // alive. `scripts/three-catalogue.ts` points R3F's `three` import here instead, so the bundler can
 // tree-shake the rest; `scripts/three-catalogue.test.ts` checks both lists. Two groups of names belong here:
-// - what R3F's own code reads off `THREE` (renderer, camera, colour space and shadow constants);
+// - what R3F's own code reads off `THREE` (renderer, camera, color space and shadow constants);
 // - the constructor behind every lowercase JSX element the scene uses (`<mesh>` needs `Mesh`).
 // A JSX element whose class is missing throws at runtime in the built app only; e2e catches it.
 export {

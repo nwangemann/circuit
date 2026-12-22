@@ -6,16 +6,16 @@
  * steering and the throttle away until it lands. Pure numbers.
  */
 export const JUMP = {
-  /** The ramp, along the road: this many metres up to the lip, then down its back. */
+  /** The ramp, along the road: this many meters up to the lip, then down its back. */
   rise: 5,
   fall: 1.5,
-  /** The lip's height, metres. */
+  /** The lip's height, meters. */
   height: 0.4,
   /** At or above this speed (m/s) over the lip, in the lap's direction, the car leaves the ground. */
   minSpeed: 14,
-  /** The upward speed at the lip, per metre a second of the car's own. */
+  /** The upward speed at the lip, per meter a second of the car's own. */
   liftPerSpeed: 0.2,
-  /** Metres a second squared. With the lift above, top speed stays up for about 0.7 s. */
+  /** Meters a second squared. With the lift above, top speed stays up for about 0.7 s. */
   gravity: 16,
   /** The steepest climb or fall the body shows, as rise over run. */
   maxClimb: 0.35,
@@ -28,7 +28,7 @@ export const JUMP = {
   squashOmega: 22,
 } as const;
 
-/** Where a ramp is: its lip, in metres along the lap, on a lap of `lapLength`. */
+/** Where a ramp is: its lip, in meters along the lap, on a lap of `lapLength`. */
 export interface Ramp {
   lip: number;
   /** Half its width across the road. */
@@ -37,7 +37,7 @@ export interface Ramp {
 }
 
 export interface Jump {
-  /** The height of the car's wheels over flat ground, metres. */
+  /** The height of the car's wheels over flat ground, meters. */
   y: number;
   /** The height of the ground under the car: the ramp's surface, or 0. */
   ground: number;
@@ -66,14 +66,14 @@ export function resetJump(jump: Jump): void {
   jump.sinceLanding = 1e9;
 }
 
-/** Metres from the lip to `along`, the short way round the lap: negative before it. */
+/** Meters from the lip to `along`, the short way round the lap: negative before it. */
 export function fromLip(along: number, ramp: Readonly<Ramp>): number {
   const half = ramp.lapLength / 2;
   return ((((along - ramp.lip + half) % ramp.lapLength) + ramp.lapLength) % ramp.lapLength) - half;
 }
 
 /**
- * The ramp's height at a place given as metres along the lap and metres from the centre line.
+ * The ramp's height at a place given as meters along the lap and meters from the center line.
  */
 export function rampHeight(along: number, distance: number, ramp: Readonly<Ramp>): number {
   if (Math.abs(distance) > ramp.halfWidth) return 0;
@@ -85,8 +85,8 @@ export function rampHeight(along: number, distance: number, ramp: Readonly<Ramp>
 const clampClimb = (v: number): number => Math.max(-JUMP.maxClimb, Math.min(JUMP.maxClimb, v));
 
 /**
- * One step of `dt` seconds. The car was `alongBefore` metres round the lap and is now at `along`,
- * `distance` from the centre line, moving at `speed`. On the ground the height follows the ramp;
+ * One step of `dt` seconds. The car was `alongBefore` meters round the lap and is now at `along`,
+ * `distance` from the center line, moving at `speed`. On the ground the height follows the ramp;
  * crossing the lip forward at `minSpeed` or more starts a flight, which ends where the arc meets
  * the ground again. Changes `jump` in place and allocates nothing.
  */

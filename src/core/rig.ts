@@ -17,7 +17,7 @@ export interface Rig {
    * a crane shot, which also carries the camera over what stands between two places instead of through it.
    */
   lift: number;
-  /** The station being travelled to, and how far away it was when the move began. */
+  /** The station being traveled to, and how far away it was when the move began. */
   goal: Station | null;
   span: number;
 }
@@ -26,7 +26,7 @@ export interface Rig {
 export const RIG_OMEGA = 3.5;
 /** Longest step fed to the springs, so a stalled frame does not fling the camera. */
 export const RIG_MAX_DT = 0.1;
-/** The arc's peak height is this share of the move's length, up to `RIG_MAX_LIFT` metres. */
+/** The arc's peak height is this share of the move's length, up to `RIG_MAX_LIFT` meters. */
 export const RIG_LIFT_PER_METRE = 0.12;
 export const RIG_MAX_LIFT = 3.5;
 
@@ -92,7 +92,7 @@ export function stepRig(rig: Rig, station: Station, dt: number, cut = false): vo
   rig.lift = Math.min(rig.span * RIG_LIFT_PER_METRE, RIG_MAX_LIFT) * 4 * done * (1 - done);
 }
 
-/** True once the camera is within `epsilon` metres of the station and nearly still. */
+/** True once the camera is within `epsilon` meters of the station and nearly still. */
 export function rigSettled(rig: Rig, station: Station, epsilon = 0.01): boolean {
   for (let i = 0; i < 3; i++) {
     const axis = i as 0 | 1 | 2;

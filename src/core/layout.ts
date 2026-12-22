@@ -18,7 +18,7 @@ import {
 } from './track.ts';
 
 /**
- * Where everything stands, and where the camera stands to look at it. One unit is one metre and
+ * Where everything stands, and where the camera stands to look at it. One unit is one meter and
  * +Y is up. Pure numbers; the scene reads them, and docs/world.md has the map.
  */
 export type Vec3 = readonly [x: number, y: number, z: number];
@@ -37,7 +37,7 @@ export interface Placement {
   rotationY: number;
 }
 
-/** The edge of the world, lined with a tyre wall. The car stays inside it. */
+/** The edge of the world, lined with a tire wall. The car stays inside it. */
 export const BOUNDS = { minX: -125, maxX: 125, minZ: -108, maxZ: 100 } as const;
 
 export type PavedShape =
@@ -81,7 +81,7 @@ export function onPaved(x: number, z: number): boolean {
 
 /**
  * The garage's light on the apron in the lit look: a wedge on the ground from the opening
- * (`x`, between `minZ` and `maxZ`), `reach` metres toward the track, wider by `spread` each side
+ * (`x`, between `minZ` and `maxZ`), `reach` meters toward the track, wider by `spread` each side
  * at its far end.
  */
 export const SPILL = {
@@ -151,7 +151,7 @@ export const FLOODLIGHT = { from: [30, 60, 40] } as const satisfies { from: Vec3
 
 /**
  * The name sign: cubes spelling the visitor's name on a hill past the north boundary, facing +Z.
- * `cube` and `pitch` are metres; `letterGap` and `lineGap` are in pitches.
+ * `cube` and `pitch` are meters; `letterGap` and `lineGap` are in pitches.
  */
 export const SIGN = {
   x: 66,
@@ -163,14 +163,14 @@ export const SIGN = {
   lineGap: 2,
 } as const;
 
-/** The hill under the name sign: a half sphere scaled to these sizes (x, y, z), metres. */
+/** The hill under the name sign: a half sphere scaled to these sizes (x, y, z), meters. */
 export const SIGN_HILL = { x: 66, z: -132, size: [60, 12, 22] } as const satisfies {
   x: number;
   z: number;
   size: Vec3;
 };
 
-/** How far either side of the centre line the gantry's posts stand. */
+/** How far either side of the center line the gantry's posts stand. */
 const GANTRY_HALF_SPAN = 6.5;
 
 const startX = TRACK.xz[0]!;
@@ -275,9 +275,9 @@ export const COLLIDERS: readonly Collider[] = [
 
 /**
  * The gate: a dark portal over the track before the start line, crowned with a fractal spiral
- * of lit cubes like the name's (`core/spiral.ts`). Metres. `clear` is the grass between the
+ * of lit cubes like the name's (`core/spiral.ts`). Meters. `clear` is the grass between the
  * tarmac's edge and a leg, `leg` a leg's width across the track and `deep` its depth along it;
- * the lintel is the top `lintel` metres. The spiral's centre is `spiralY` up, on the face
+ * the lintel is the top `lintel` meters. The spiral's center is `spiralY` up, on the face
  * toward oncoming cars.
  * `step` is how far along the lap a gate moves at a time to find grass for both legs, and
  * `beforeLine` how far before the start line the last gate stands. It is not solid: the car
@@ -308,7 +308,7 @@ export const GATE = {
   beforeLine: 9,
 } as const satisfies Record<string, number | SpiralSetup>;
 
-/** How far the gate's legs stand from the centre line, to the middle of a leg. */
+/** How far the gate's legs stand from the center line, to the middle of a leg. */
 export const GATE_HALF_SPAN = TRACK_HALF_WIDTH + GATE.clear + GATE.leg / 2;
 
 /** The clear opening under the gate: across the track, and up to the lintel. */
@@ -317,7 +317,7 @@ export const GATE_OPENING = {
   height: GATE.height - GATE.lintel,
 } as const;
 
-/** A gate: its middle on the centre line, the track's heading there, and its two legs. */
+/** A gate: its middle on the center line, the track's heading there, and its two legs. */
 export interface GateSpot {
   x: number;
   z: number;
@@ -346,7 +346,7 @@ function legStands(x: number, z: number): boolean {
 }
 
 /**
- * Where the gate stands: square across the track `beforeLine` metres before the start line, or
+ * Where the gate stands: square across the track `beforeLine` meters before the start line, or
  * a little further on if a leg would stand on paved ground. From the last corner to here is the
  * straight a phone's chase camera needs to hold it for 1.5 s (`core/sightline.ts`), and here it
  * is over the grid slot, above and beside what the camera shows from the grid.
@@ -393,9 +393,9 @@ export function gateLights(): SpiralCell[] {
  * The anamorphic monogram (docs/world.md, "Around the lap"): the initials as lit bars hung over
  * the grass of the north-west corner, at different depths, so that they line up only from one
  * stretch of the top straight (`core/anamorph.ts`). The eye is where a desktop's chase camera
- * stands `at` of the way round the lap; the picture stands `distance` metres along that
+ * stands `at` of the way round the lap; the picture stands `distance` meters along that
  * camera's aim, `height` tall with its bottom edge `baseY` up, and the bars are spread over
- * `spread` metres of depth. `clear` is the least any bar or post keeps from the tarmac. Each bar
+ * `spread` meters of depth. `clear` is the least any bar or post keeps from the tarmac. Each bar
  * hangs on a post `post` square. Not solid.
  */
 export const MONOGRAM_WORK = {
@@ -429,11 +429,11 @@ export function monogramSetup(): AnamorphSetup {
 
 /**
  * The fins (docs/world.md, "Around the lap"): two rows of tall thin blades on the grass outside
- * the far sweep, on arcs about the sweep's own centre, each blade square to the line from that
- * centre. Both rows have a blade on every `pitch` of bearing, `fill` of it wide, so from the
- * centre each back blade stands exactly behind a front one; from the road, which is off the
- * centre, they fall in and out of step along the rows, and those bands travel with the car.
- * Bearings are from the centre: 0 toward +Z, growing toward +X. Not solid.
+ * the far sweep, on arcs about the sweep's own center, each blade square to the line from that
+ * center. Both rows have a blade on every `pitch` of bearing, `fill` of it wide, so from the
+ * center each back blade stands exactly behind a front one; from the road, which is off the
+ * center, they fall in and out of step along the rows, and those bands travel with the car.
+ * Bearings are from the center: 0 toward +Z, growing toward +X. Not solid.
  */
 export const FINS = {
   centre: { x: -46.3, z: 11 },
@@ -447,7 +447,7 @@ export const FINS = {
   clear: 3,
 } as const;
 
-/** One blade: its foot, the heading its face looks along (at the centre), its width and its row. */
+/** One blade: its foot, the heading its face looks along (at the center), its width and its row. */
 export interface FinSpot {
   x: number;
   z: number;
@@ -478,7 +478,7 @@ export function finSpots(): FinSpot[] {
 /**
  * The jumps (`core/jump.ts`): a low ramp right across the road at each of `JUMP_PLACES`. A lip is
  * at `at` of the lap, where the straight has room for the flight and the landing before the next
- * corner begins. `clear` is how far (metres) the ramp's slope and back stand from the start line,
+ * corner begins. `clear` is how far (meters) the ramp's slope and back stand from the start line,
  * the grid, the tunnel, the monogram's eye and the boost strips: 12 m, but the second ramp has the
  * one straight with room for a boosted flight and keeps the 6 m its lip measures from the grid, so
  * the strip can sit just before it. `inLanding` marks the ramp on the main straight just after
@@ -497,11 +497,11 @@ export const JUMP_RAMPS: readonly Readonly<Ramp>[] = JUMP_ATS.map((at) => ({
 }));
 
 /**
- * The boost strips (`BOOST` in `core/car.ts`): the road's whole width for `BOOST_LENGTH` metres
+ * The boost strips (`BOOST` in `core/car.ts`): the road's whole width for `BOOST_LENGTH` meters
  * from each of `BOOST_PLACES` (`at` a fraction of the lap). The first is at the start of the top
  * straight, so the boost is spent along it and is over before the monogram lines up at the
  * straight's end. The second is at the start of the stretch before the second ramp, so the car
- * meets that lip still boosted. `clear` is the strip's distance (metres) from the start line and
+ * meets that lip still boosted. `clear` is the strip's distance (meters) from the start line and
  * the grid.
  */
 export const BOOST_PLACES: readonly { at: number; clear: number }[] = [
@@ -520,7 +520,7 @@ export const BOOST_STRIPS: readonly Readonly<Strip>[] = BOOST_ATS.map((at) => ({
 /**
  * The tunnel: `frames` square frames over the top straight, evenly spaced by distance along the
  * lap from `from` to `to` (fractions of the lap, both ends included). Each is square to the
- * track at its place: two legs `clear` metres outside the tarmac's edges and a lintel `height`
+ * track at its place: two legs `clear` meters outside the tarmac's edges and a lintel `height`
  * up, every bar `bar` thick. Not solid. It ends at 0.30 so the monogram's read, from 0.31, is
  * clear of it.
  */
@@ -533,14 +533,14 @@ export const TUNNEL = {
   bar: 0.14,
 } as const;
 
-/** One tunnel frame: its centre on the road, the road's heading there, and half its span. */
+/** One tunnel frame: its center on the road, the road's heading there, and half its span. */
 export interface TunnelFrame {
-  /** Metres along the lap. */
+  /** Meters along the lap. */
   along: number;
   x: number;
   z: number;
   heading: number;
-  /** Metres from the centre line to the middle of a leg. */
+  /** Meters from the center line to the middle of a leg. */
   half: number;
 }
 
@@ -561,12 +561,12 @@ export function tunnelFrames(): TunnelFrame[] {
 export interface TowerSlab {
   /** Its year. */
   year: string;
-  /** Height of its underside, and its side, metres. */
+  /** Height of its underside, and its side, meters. */
   baseY: number;
   width: number;
   /** Its turn about +Y, radians: the heading of the normal of the face that carries the year. */
   face: number;
-  /** The distance between the year's lit cubes, metres, and the cube's edge. */
+  /** The distance between the year's lit cubes, meters, and the cube's edge. */
   pitch: number;
   cube: number;
   /** The year's lit cells: x across the face to the viewer's right, y up from the slab's middle, as `signCubes` gives. */
@@ -628,7 +628,7 @@ export function towerSlabs(years: readonly string[]): TowerSlab[] {
  * the last corner, standing `baseY` up on `posts` thin dark posts and facing the track (the
  * lap's heading `at` of the way round, a quarter-turn on). `width` is its width, `letter` the
  * height of a capital and `lineGap` the space under a line, for at most `lines` lines; its
- * height is `lines` × (`letter` + `lineGap`). Names are set in `advance` metres a letter, with
+ * height is `lines` × (`letter` + `lineGap`). Names are set in `advance` meters a letter, with
  * `gap` letters between two on a line. `leaveOut` names the skill groups the wall does not carry
  * (the languages: the wall shows the work, not the tools). Not solid: it is more than 8 m from
  * the tarmac.
@@ -649,7 +649,7 @@ export const SKILL_WALL = {
   leaveOut: ['Languages and frameworks'],
 } as const;
 
-/** The wall's height, metres. */
+/** The wall's height, meters. */
 export const SKILL_WALL_HEIGHT = SKILL_WALL.lines * (SKILL_WALL.letter + SKILL_WALL.lineGap);
 
 /** How many letters fit across the wall. */
@@ -684,7 +684,7 @@ export function skillWallSpot(): SkillWallSpot {
 /**
  * The field: a circle of grass in the infield, the largest clear one on the map (6 m and more
  * from the tarmac, off every paved shape and place area), full of thin upright lit stalks
- * `minHeight` to `maxHeight` metres tall and `thick` across, none within `fromTrees` metres of
+ * `minHeight` to `maxHeight` meters tall and `thick` across, none within `fromTrees` meters of
  * a tree or a mast and `fromPaved` of a paved shape or solid (the circle's edge touches the paddock's pad and the tower's). `seed` fixes their places (`fieldSpots` in `core/scatter.ts`). Not solid.
  */
 export const FIELD = {
@@ -707,8 +707,8 @@ export const GRID_POSE = GRID;
 
 /**
  * The AI cars (docs/world.md, "The other cars"): `count` of them, each standing on a grid slot
- * behind the visitor's car for the opening show. A slot is `behind` metres of track before the
- * grid and `side` metres right of the centre line (negative: left), facing along the lap: two
+ * behind the visitor's car for the opening show. A slot is `behind` meters of track before the
+ * grid and `side` meters right of the center line (negative: left), facing along the lap: two
  * staggered columns behind the boost strip and the ramp, out of the landing's resting frame, seen
  * as the camera comes down over them. The first car is let go `after` seconds after the camera
  * settles (`OVERTURE.camera.settle`), and each one after it `ripple` seconds after the one in
@@ -849,7 +849,7 @@ function trackArrowPath(): { x: number; z: number }[] {
 }
 
 /**
- * The track arrow: on the centre line of the main straight, beside the apron, pointing the way
+ * The track arrow: on the center line of the main straight, beside the apron, pointing the way
  * the lap is driven.
  */
 export const TRACK_ARROW_PATH: readonly { x: number; z: number }[] = trackArrowPath();
@@ -898,7 +898,7 @@ export const PLACE_AREAS = [
 ] as const satisfies readonly { place: 'career' | 'projects' | 'contact'; shape: PavedShape }[];
 
 /**
- * The paddock pad within `hub` metres of its middle opens the projects overview; anywhere else on
+ * The paddock pad within `hub` meters of its middle opens the projects overview; anywhere else on
  * the pad opens the bay whose slice the car is in, the project on the focus card.
  */
 export const PADDOCK_AREA = { hub: 6 } as const;
@@ -1133,7 +1133,7 @@ const BACK_WALL_X = GARAGE.x + GARAGE.deep / 2 - GARAGE.wall;
 
 /**
  * The name wall: the part of the garage's back wall that carries the visitor's name and the
- * centre screen under it. `x` is the wall's inner face; `y` and `z` are its middle.
+ * center screen under it. `x` is the wall's inner face; `y` and `z` are its middle.
  */
 export const NAME_WALL = { x: BACK_WALL_X, y: 3.4, z: GARAGE.z, width: 9.6, height: 4.6 } as const;
 
@@ -1144,7 +1144,7 @@ export const FASCIA = {
   z: GARAGE.z,
   width: GARAGE.wide + 0.6,
   height: 1.1,
-  /** The seven start lamps stand in a row this long, centred. */
+  /** The seven start lamps stand in a row this long, centered. */
   lampSpan: 6,
 } as const;
 
@@ -1261,8 +1261,8 @@ export function stationFor(route: Route, ctx: StationContext): Station {
 
 /**
  * The landing's resting view: low behind the car on the grid, looking up the main straight
- * through the gantry to the name on its hill. The camera stands `back` metres behind the grid
- * slot, `side` metres to the car's right (negative: its left) and `eye` metres up, and looks at
+ * through the gantry to the name on its hill. The camera stands `back` meters behind the grid
+ * slot, `side` meters to the car's right (negative: its left) and `eye` meters up, and looks at
  * `look`. A tall window stands square behind the car, further back and higher, or the car
  * leaves the frame; between the aspects `narrowAt` and `wideAt` the view moves evenly from one
  * to the other.
@@ -1300,12 +1300,12 @@ export function landingStation(ctx: Pick<StationContext, 'aspect'>): Station {
 /**
  * The landing's lean toward a destination pointed at on the title card: the camera turns toward
  * the place by `share` of half the window's width (never past the place itself) and its eye
- * steps `step` metres that way, so the place comes in from the side. The turn stops short of
+ * steps `step` meters that way, so the place comes in from the side. The turn stops short of
  * taking the car past `carRoom` of the way to the edge of the view. Only Career turns: the
  * paddock and the tower lie behind the grandstand from the grid, so a turn toward them only
- * filled the view with the stand. Projects and Contact lift the eye `rise` metres instead,
+ * filled the view with the stand. Projects and Contact lift the eye `rise` meters instead,
  * looking where it looked, and their lights answer. Drive leans in: the eye moves `forward`
- * metres up the straight and `down` lower.
+ * meters up the straight and `down` lower.
  */
 export const LANDING_LEAN = {
   share: 0.3,
@@ -1394,11 +1394,11 @@ export function landingLean(
  * Leaving the landing and coming back to it: each is one timed move of the camera, from wherever
  * it is to where it is going (`core/director.ts`, `startMove`). `seconds` is how long the move
  * takes, and `arc` how far above the straight line between the two poses its middle passes, in
- * metres, as low as clears what stands between them: low for the crane to the garage, over the
+ * meters, as low as clears what stands between them: low for the crane to the garage, over the
  * grandstand to the paddock, high across the infield to the tower. `side` bends the crane to the
  * garage to the left of its way, so it passes beside the car on the grid, not over it. Coming
  * back takes `back` seconds on the arc and bend of the place left; from driving, anywhere on the
- * circuit, on `driveArc`. `roll` is how far out on the apron, in metres, the car starts before
+ * circuit, on `driveArc`. `roll` is how far out on the apron, in meters, the car starts before
  * it rolls back into the garage's box while the camera cranes round.
  */
 export const LEAVE = {
@@ -1415,7 +1415,7 @@ export const LEAVE = {
 export interface Move {
   seconds: number;
   arc: number;
-  /** How far the middle of the path bends to the left of its way, metres (0 when left out). */
+  /** How far the middle of the path bends to the left of its way, meters (0 when left out). */
   side?: number;
 }
 
@@ -1460,7 +1460,7 @@ export function arrivalDelay(
 
 /**
  * Where the car starts its roll into the garage when Career is chosen on the landing: `roll`
- * metres out of the box along the way it faces (out of the opening), so it rolls back in.
+ * meters out of the box along the way it faces (out of the opening), so it rolls back in.
  */
 export function rollStart(): { x: number; z: number; heading: number } {
   const box = PLACE_BOXES[CAREER_BOX]!;
@@ -1474,13 +1474,13 @@ export function rollStart(): { x: number; z: number; heading: number } {
 /** An angle brought into −π to π. */
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 
-/** How far the car reaches from its centre: to each side, and ahead and behind (metres). */
+/** How far the car reaches from its center: to each side, and ahead and behind (meters). */
 const CAR_REACH = { side: 1, ahead: 2.2 } as const;
 
 /**
  * The arrival: where the camera starts when the site opens, before it comes down to the
- * first view. `back` metres from the name wall, out over the apron and the track, and `up`
- * metres high, looking at the middle of the garage's floor.
+ * first view. `back` meters from the name wall, out over the apron and the track, and `up`
+ * meters high, looking at the middle of the garage's floor.
  */
 export const ARRIVAL = { back: 34, up: 24 } as const;
 

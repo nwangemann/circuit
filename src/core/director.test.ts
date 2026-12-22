@@ -180,7 +180,7 @@ describe('the opening show', () => {
   });
 });
 
-// How tall each solid thing is, metres (dev/specs.md, "Trackside" and the objects' entries).
+// How tall each solid thing is, meters (dev/specs.md, "Trackside" and the objects' entries).
 const tall = (c: (typeof COLLIDERS)[number]): number =>
   (SOLIDS.garageWalls as readonly unknown[]).includes(c)
     ? 6

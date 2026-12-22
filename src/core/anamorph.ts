@@ -6,7 +6,7 @@ import { seededRandom } from './sky.ts';
  * line up into a picture, and from anywhere else they are scattered. Each bar lies on the ray
  * from the eye through its place in the picture, and is scaled by its distance, so from the eye
  * it covers exactly its part. The picture here is the monogram's letters in the name sign's
- * block glyphs. Pure maths; `scene/Monogram.tsx` draws the bars.
+ * block glyphs. Pure math; `scene/Monogram.tsx` draws the bars.
  */
 
 /** A point in the world: x, height, z. */
@@ -21,7 +21,7 @@ export const ANAMORPH = {
   letterGap: 2,
 } as const;
 
-/** One piece of the picture: its middle and size in metres, from the picture's centre-bottom. */
+/** One piece of the picture: its middle and size in meters, from the picture's center-bottom. */
 export interface Slat {
   u: number;
   v: number;
@@ -29,7 +29,7 @@ export interface Slat {
   height: number;
 }
 
-/** The picture's width in metres for a number of letters at a height. */
+/** The picture's width in meters for a number of letters at a height. */
 export function monogramWidth(letters: number, height: number): number {
   const cols = letters * GLYPH_COLS + Math.max(0, letters - 1) * ANAMORPH.letterGap;
   return (cols * height) / GLYPH_ROWS;
@@ -38,7 +38,7 @@ export function monogramWidth(letters: number, height: number): number {
 /**
  * The letters as slats: every lit cell of each letter's glyph cut into `perCell` upright slats
  * a whole cell tall, so a column of lit cells reads as one stroke. `height` is the letters'
- * height in metres; `u` grows to the right as the picture is read.
+ * height in meters; `u` grows to the right as the picture is read.
  */
 export function monogramSlats(letters: string, height: number): Slat[] {
   const cell = height / GLYPH_ROWS;
@@ -74,7 +74,7 @@ export interface AnamorphSetup {
   foot: { x: number; z: number };
   /** How far the picture's bottom edge is above the ground. */
   baseY: number;
-  /** Metres of depth the bars are spread over, half in front of the picture's plane and half behind. */
+  /** Meters of depth the bars are spread over, half in front of the picture's plane and half behind. */
   spread: number;
   seed: number;
 }
@@ -112,7 +112,7 @@ function onPicture(setup: Readonly<AnamorphSetup>, u: number, v: number, nx: num
 /**
  * A bar for every slat, in the slats' order. Each is moved along the ray from the eye through
  * its slat to its own depth and scaled by it. The depths are evenly spaced over `spread` and
- * dealt out in a shuffled order, so neighbours in the picture are far apart in depth.
+ * dealt out in a shuffled order, so neighbors in the picture are far apart in depth.
  */
 export function anamorphBars(slats: readonly Slat[], setup: Readonly<AnamorphSetup>): Bar[] {
   const { nx, nz, distance } = frame(setup);
@@ -137,7 +137,7 @@ export function anamorphBars(slats: readonly Slat[], setup: Readonly<AnamorphSet
   });
 }
 
-/** How far the bars are from lining up, seen from a point: metres in the picture's plane. */
+/** How far the bars are from lining up, seen from a point: meters in the picture's plane. */
 export interface Misalignment {
   mean: number;
   max: number;

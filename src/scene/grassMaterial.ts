@@ -33,7 +33,7 @@ float grassNoise(vec2 p) {
 }
 `;
 
-// The colour: the palette's grass moved toward its lighter or darker green by broad patches,
+// The color: the palette's grass moved toward its lighter or darker green by broad patches,
 // fine patches near the eye, and the mown stripes. Each pattern fades out where one pixel
 // covers too much of it to draw, so the far grass does not shimmer.
 const COLOUR_FRAGMENT = /* glsl */ `
@@ -54,7 +54,7 @@ grassTone += grassStripe * uMow.z;
 diffuseColor.rgb = mix(diffuseColor.rgb, grassTone > 0.0 ? uGrassLit : uGrassDark, abs(grassTone));
 `;
 
-// The dew, added to the lit colour: a sheen of the sky's colour at a low angle, stronger on the
+// The dew, added to the lit color: a sheen of the sky's color at a low angle, stronger on the
 // stripes mown away from the eye and on damp patches, and a drop here and there that catches
 // the floodlight. Both follow how much light is on the ground, so they come up with the masts.
 const DEW_FRAGMENT = /* glsl */ `
@@ -78,7 +78,7 @@ if (grassFar < uDrops.w) {
 }
 `;
 
-/** A palette colour with a fourth number beside it, as one uniform. */
+/** A palette color with a fourth number beside it, as one uniform. */
 function colour(key: keyof typeof PALETTE, w: number): Vector4 {
   const c = new Color(PALETTE[key]);
   return new Vector4(c.r, c.g, c.b, w);
@@ -91,7 +91,7 @@ function colour(key: keyof typeof PALETTE, w: number): Vector4 {
 export function grassMaterial(dew = true): MeshLambertMaterial {
   const { mow, mottle, sheen, glint } = GRASS_LOOK;
   // Each uniform packs a few numbers: `uMow` the stripes' direction over their width and their
-  // depth; `uMottle` 1 / span, depth, 1 / fine span, fine depth; `uSheen` and `uGlint` a colour
+  // depth; `uMottle` 1 / span, depth, 1 / fine span, fine depth; `uSheen` and `uGlint` a color
   // and its share; `uSheenFall` power and dry share; `uDrops` 1 / cell, share, radius, reach.
   const uniforms = {
     uGrassLit: { value: new Color(PALETTE.grassLit) },

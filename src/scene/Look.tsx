@@ -164,7 +164,7 @@ const isUnlit = (m: Material): m is Unlit =>
   m instanceof SpriteMaterial;
 
 /**
- * Makes every self-lit colour brighter than white can be, once, so the bloom finds the lamps,
+ * Makes every self-lit color brighter than white can be, once, so the bloom finds the lamps,
  * strips and the name and nothing else. Additive halos are left as they are: they are
  * already glow.
  */

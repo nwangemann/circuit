@@ -24,10 +24,10 @@ const MOVE = {
   /** Seconds for a ring to run from the car out to `reach`. */
   period: 4,
   reach: 60,
-  /** Ring half-width, metres, and how much brighter a stalk is at the ring's crest. */
+  /** Ring half-width, meters, and how much brighter a stalk is at the ring's crest. */
   width: 3,
   gain: 1.6,
-  /** A stalk within `leanReach` metres of the car leans away from it, up to `lean` radians. */
+  /** A stalk within `leanReach` meters of the car leans away from it, up to `lean` radians. */
   leanReach: 4,
   lean: (35 * Math.PI) / 180,
 } as const;
@@ -44,7 +44,7 @@ uniform float uMotion;
 uniform float uAwake;
 `;
 
-// After the colour attribute is read: where the stalk's foot is, and the travelling ring's lift.
+// After the color attribute is read: where the stalk's foot is, and the traveling ring's lift.
 const COLOUR_VERTEX = /* glsl */ `
 vec4 fieldFoot = instanceMatrix * vec4(0.0, -0.5, 0.0, 1.0);
 float fieldDist1 = length(fieldFoot.xz - uCar);
@@ -69,7 +69,7 @@ vec4 mvPosition = modelViewMatrix * fieldWorld;
 gl_Position = projectionMatrix * mvPosition;
 `;
 
-/** The unit stalk: a box with the top fifth in full colour (the vertex colour). */
+/** The unit stalk: a box with the top fifth in full color (the vertex color). */
 function stalkGeometry(): BoxGeometry {
   const geometry = new BoxGeometry(1, 1, 1, 1, 5, 1);
   const position = geometry.getAttribute('position');

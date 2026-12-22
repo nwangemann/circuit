@@ -48,8 +48,8 @@ export const SKILLS_SHOWN = 6;
 
 /**
  * The screens for a route. `page` moves the skills on one line at a time (0 under reduced
- * motion). At a career stop the centre screen names the lap and everything that counts laps
- * lights up to it (the last lap is the current role); anywhere else all seven are lit and the centre
+ * motion). At a career stop the center screen names the lap and everything that counts laps
+ * lights up to it (the last lap is the current role); anywhere else all seven are lit and the center
  * screen carries the title and the current role's organization and dates, or at the career
  * overview the career's span.
  */
@@ -108,7 +108,7 @@ export interface LapChart {
 /**
  * The outline of the circuit (every `every`th sample of `TRACK`) and `laps` markers spaced
  * evenly round it, at `poseAt((i + 0.5) / laps · trackLength)`: where the lap boards stand. Both
- * are scaled together to fit a unit square, keeping the circuit's proportions, centred; x is
+ * are scaled together to fit a unit square, keeping the circuit's proportions, centered; x is
  * the world's x and y the world's z, so it reads as the map does (−Z at the top).
  */
 export function lapChart(laps: number, every = 6): LapChart {

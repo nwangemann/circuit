@@ -57,7 +57,7 @@ function closed(points: readonly (readonly [number, number])[]): string {
  * road and the three places are projected through the show's starting camera
  * (`OVERTURE.camera`, at the chase camera's field of view), so when the scene opens over the
  * poster its first frame is the same picture, lit. It is an inline SVG with no script, no
- * style attribute and nothing to fetch. Colours are the palette's.
+ * style attribute and nothing to fetch. Colors are the palette's.
  */
 export function posterArt(): string {
   const eye = OVERTURE.camera.from;

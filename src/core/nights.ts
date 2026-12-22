@@ -7,7 +7,7 @@ export interface Night {
   lobes: [PaletteKey, PaletteKey, PaletteKey];
   /** 0 to 1: how many of the stars show. */
   stars: number;
-  /** The colour the whole scene's light takes under this sky; `skyTint` (white) is none. */
+  /** The color the whole scene's light takes under this sky; `skyTint` (white) is none. */
   tint: PaletteKey;
 }
 
@@ -39,7 +39,7 @@ export const NIGHTS: readonly Night[] = [
 export const DAWN: Night = make('dawn', 0.1);
 
 /**
- * Scales a linear colour in place so its luminance is 1: as a multiplier of the whole frame it
+ * Scales a linear color in place so its luminance is 1: as a multiplier of the whole frame it
  * shifts the hue of every light and keeps the frame as bright as before. Black stays black.
  */
 export function evenTint(rgb: [number, number, number]): [number, number, number] {

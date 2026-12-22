@@ -6,7 +6,7 @@ import { prefersReducedMotion } from './motion.ts';
 import { currentRoute } from './route.ts';
 
 /**
- * How lit each work is this frame (`core/works.ts`), as a share of its own colour: the level the
+ * How lit each work is this frame (`core/works.ts`), as a share of its own color: the level the
  * visit has earned plus the pulse after a lap. One plain mutable object, as `show` is, written
  * by `stepWorks` and read by the works' components in their frame code. Nothing is stored
  * between visits: a reload starts again at the base level.

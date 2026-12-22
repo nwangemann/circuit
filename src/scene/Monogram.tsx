@@ -69,9 +69,9 @@ export function Monogram() {
     }
   }, [placed]);
 
-  // Lit by the instance colours, times how awake the work is (`state/works.ts`). A mesh with
-  // no colours yet is painted whatever the level: a hot reload makes the mesh anew, and
-  // uncoloured it would draw at full white.
+  // Lit by the instance colors, times how awake the work is (`state/works.ts`). A mesh with
+  // no colors yet is painted whatever the level: a hot reload makes the mesh anew, and
+  // uncolored it would draw at full white.
   const shown = useRef(-1);
   useFrame(({ clock }) => {
     stepWorks(clock.elapsedTime);

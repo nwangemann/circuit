@@ -62,13 +62,13 @@ function lineColumns(line: string): number {
   return line.length * GLYPH_COLS + (line.length - 1) * SIGN.letterGap;
 }
 
-/** The widest line's extent in metres, from the outer face of its first cube to its last. */
+/** The widest line's extent in meters, from the outer face of its first cube to its last. */
 export function signWidth(lines: readonly string[]): number {
   const cols = Math.max(0, ...lines.map(lineColumns));
   return cols > 0 ? (cols - 1) * SIGN.pitch + SIGN.cube : 0;
 }
 
-/** The sign's height in metres, from the bottom face of the lowest cube to the top of the highest. */
+/** The sign's height in meters, from the bottom face of the lowest cube to the top of the highest. */
 export function signHeight(lines: readonly string[]): number {
   if (lines.length === 0) return 0;
   const rows = lines.length * GLYPH_ROWS + (lines.length - 1) * SIGN.lineGap;
@@ -76,9 +76,9 @@ export function signHeight(lines: readonly string[]): number {
 }
 
 /**
- * Every lit cube of the sign, as x, y, u per cube: x and y are the cube's centre in metres from
- * the sign's centre-bottom (x grows to the right as seen from the front, +X), and u runs from 0
- * at the sign's left edge to 1 at its right, for the sweep. Each line is centred.
+ * Every lit cube of the sign, as x, y, u per cube: x and y are the cube's center in meters from
+ * the sign's center-bottom (x grows to the right as seen from the front, +X), and u runs from 0
+ * at the sign's left edge to 1 at its right, for the sweep. Each line is centered.
  */
 export function signCubes(lines: readonly string[]): Float32Array {
   const width = signWidth(lines);
@@ -104,7 +104,7 @@ export function signCubes(lines: readonly string[]): Float32Array {
   return Float32Array.from(out);
 }
 
-/** The x of each letter's centre on a line, metres from the sign's centre. */
+/** The x of each letter's center on a line, meters from the sign's center. */
 export function letterCentres(line: string): number[] {
   const cols = lineColumns(line);
   return Array.from(

@@ -17,8 +17,8 @@ import { mergeParts } from '../mergeParts.ts';
 
 /**
  * Building the project models from simple shapes, copied from trail with them. A model is a
- * list of parts (a shape, where it goes, its colour); `merge` bakes the list into one geometry
- * with a colour per vertex, so a model is a draw call or two however many pieces it has. The
+ * list of parts (a shape, where it goes, its color); `merge` bakes the list into one geometry
+ * with a color per vertex, so a model is a draw call or two however many pieces it has. The
  * builders are trail's; the merging itself is the scene's own `mergeParts.ts`.
  */
 export type V3 = readonly [number, number, number];
@@ -66,12 +66,12 @@ export function rod(from: V3, to: V3, thickness: number, color: PaletteKey): Par
   return { geometry: UNIT_BOX, matrix, color };
 }
 
-/** A box `size` (width, height, depth) with its centre at `at`. */
+/** A box `size` (width, height, depth) with its center at `at`. */
 export function box(size: V3, at: V3, color: PaletteKey, rot?: V3): Part {
   return { geometry: UNIT_BOX, matrix: place(at, rot, size), color };
 }
 
-/** A cylinder standing on end (before `rot`), centre at `at`. Unequal radii give a taper. */
+/** A cylinder standing on end (before `rot`), center at `at`. Unequal radii give a taper. */
 export function cyl(
   radiusTop: number,
   radiusBottom: number,
@@ -94,7 +94,7 @@ export function ring(radius: number, tube: number, at: V3, color: PaletteKey, ro
   return { geometry, matrix: place(at, rot), color };
 }
 
-/** A faceted ball of `radius`, centre at `at`; `scale` squashes it. */
+/** A faceted ball of `radius`, center at `at`; `scale` squashes it. */
 export function ball(radius: number, at: V3, color: PaletteKey, scale?: V3, detail = 1): Part {
   return {
     geometry: new IcosahedronGeometry(radius, detail),
@@ -136,7 +136,7 @@ export function prism(
 }
 
 /**
- * Bakes parts into one geometry with positions, normals and a colour per vertex, through the
+ * Bakes parts into one geometry with positions, normals and a color per vertex, through the
  * scene's `mergeParts`. Each part is copied first, so shared shapes (the unit box) survive.
  */
 export function merge(parts: readonly Part[]): BufferGeometry {
@@ -151,7 +151,7 @@ export function merge(parts: readonly Part[]): BufferGeometry {
   );
 }
 
-/** Lit by the scene's lights, flat-shaded, coloured per vertex: every solid thing. */
+/** Lit by the scene's lights, flat-shaded, colored per vertex: every solid thing. */
 export const LIT = new MeshLambertMaterial({ vertexColors: true, flatShading: true });
-/** Unlit, coloured per vertex: things that glow. */
+/** Unlit, colored per vertex: things that glow. */
 export const GLOW = new MeshBasicMaterial({ vertexColors: true, toneMapped: false });

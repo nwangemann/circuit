@@ -50,7 +50,7 @@ function createTrails(): Trails {
     geometry,
     positions,
     colours,
-    // Additive, so the lit look leaves its colour alone and it is light, not paint.
+    // Additive, so the lit look leaves its color alone and it is light, not paint.
     material: new MeshBasicMaterial({
       vertexColors: true,
       blending: AdditiveBlending,

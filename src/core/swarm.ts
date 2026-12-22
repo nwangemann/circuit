@@ -12,9 +12,9 @@ import { poseAt, trackLength } from './track.ts';
  * skipping is just asking for the end.
  */
 export const SWARM = {
-  /** The ribbon's three heights over the centre line, metres, in turn from drone to drone. */
+  /** The ribbon's three heights over the center line, meters, in turn from drone to drone. */
   lanes: [15, 22.5, 30],
-  /** A drone waiting on the track, metres up. */
+  /** A drone waiting on the track, meters up. */
   ground: 0.6,
   /**
    * The monogram: its height (seven cells), the height of its base, its middle and the plane it
@@ -24,9 +24,9 @@ export const SWARM = {
   monogram: { height: 30, baseY: 34, x: SIGN.x - 7, z: SIGN.z },
   /** How long each drone takes over its own flight in each stage, seconds. */
   flight: { lift: OVERTURE.swarm.rise, form: 0.6, drop: 0.5 },
-  /** How high a drone arches over the straight line from the ribbon to the monogram, metres. */
+  /** How high a drone arches over the straight line from the ribbon to the monogram, meters. */
   arch: 14,
-  /** How each point is drawn: its size in metres, the most pixels it may cover, and its glow. */
+  /** How each point is drawn: its size in meters, the most pixels it may cover, and its glow. */
   look: { size: 1.8, maxPixels: 18, strength: 2.2 },
   /** A landed drone fades out over the last `fade` of its drop. */
   fade: 0.25,
@@ -48,7 +48,7 @@ export interface Formations {
   count: number;
   /** Over the track, the ribbon. */
   track: Float32Array;
-  /** The same drones waiting on the track's centre line. */
+  /** The same drones waiting on the track's center line. */
   ground: Float32Array;
   /** The monogram. */
   monogram: Float32Array;
@@ -62,7 +62,7 @@ export interface Formations {
 
 /**
  * Builds the three formations for the cubes of a name (`signCubes`: `x, y, u` per cube, from
- * the sign's centre-bottom) and its monogram letters. Every formation is sorted the same way
+ * the sign's center-bottom) and its monogram letters. Every formation is sorted the same way
  * (along the lap, left to right, and the name's two lines top first), so drone `d` stays near
  * drone `d + 1` all the way and the paths do not cross.
  */

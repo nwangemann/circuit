@@ -17,10 +17,10 @@ export interface TourShot {
   kind: 'chase' | 'close' | 'fixed' | 'crane';
   /** Where on the lap a fixed or crane camera stands (0 to 1). */
   at?: number;
-  /** Metres to the right of the direction of travel; negative is left. */
+  /** Meters to the right of the direction of travel; negative is left. */
   side?: number;
   height?: number;
-  /** Metres to aim ahead of the car along its heading. */
+  /** Meters to aim ahead of the car along its heading. */
   lead?: number;
   /** A shot that cannot be framed in a tall window: the chase view stands in for it there. */
   chaseOnPhone?: boolean;
@@ -36,7 +36,7 @@ export function kindFor(shot: Readonly<TourShot>, aspect: number): TourShot['kin
 
 /**
  * Ten cameras round the lap. A fixed camera stands on the side of the road away from the work it
- * shows, so the car passes between the two; the crane takes the side nearer the field's centre.
+ * shows, so the car passes between the two; the crane takes the side nearer the field's center.
  */
 export const SHOTS: readonly TourShot[] = [
   { from: 0.955, to: 0.06, kind: 'fixed', at: 0.025, side: -5, height: 0.9, chaseOnPhone: true },
@@ -76,7 +76,7 @@ const AIM_HEIGHT = 0.8;
 
 const scratch: TrackPose = { x: 0, z: 0, heading: 0 };
 
-/** A point `side` metres right of the centre line `metres` along the lap, `height` up. */
+/** A point `side` meters right of the center line `metres` along the lap, `height` up. */
 function standAt(metres: number, side: number, height: number, out: Triple): void {
   const m = ((metres % trackLength) + trackLength) % trackLength;
   poseAt(m, scratch);

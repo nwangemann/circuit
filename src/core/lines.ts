@@ -1,6 +1,6 @@
 /**
  * The lines the AI cars drive: one fast line round the lap and two lanes for when two
- * cars meet. Each is a lateral offset from the centre line, in metres right of it (negative:
+ * cars meet. Each is a lateral offset from the center line, in meters right of it (negative:
  * left), the same sense as `lateralOf` in `track.ts`. Pure numbers: no three, no DOM.
  */
 import { BOOST, CAR } from './car.ts';
@@ -16,29 +16,29 @@ export const LINES = {
   passes: 100,
   /** The spacings, in samples, the line is smoothed at, coarse to fine. */
   steps: [24, 12, 6, 3, 1],
-  /** Metres from the centre line to the middle of each lane. */
+  /** Meters from the center line to the middle of each lane. */
   lane: 3.2,
-  /** Round each jump the line runs parallel to the road, from `jumpBefore` metres before the
+  /** Round each jump the line runs parallel to the road, from `jumpBefore` meters before the
    * ramp's foot (so the car is settled on it at the lip) to `jumpAfter` past where the fastest
    * car lands, so a car in the air (which cannot steer) flies along the road. */
   jumpBefore: 25,
   jumpAfter: 4,
 } as const;
 
-/** The stretches round the jumps, `[from, to]` in metres along the lap, where the line is parallel. */
+/** The stretches round the jumps, `[from, to]` in meters along the lap, where the line is parallel. */
 const FLIGHTS: readonly (readonly [number, number])[] = JUMP_ATS.map((at) => {
   const top = CAR.maxSpeed * BOOST.top * (1 + TRAITS.spread);
   const lip = at * trackLength;
   return [lip - JUMP.rise - LINES.jumpBefore, lip + top * airTime(top) + LINES.jumpAfter];
 });
 
-/** How far the fast line may go from the centre line, either side. */
+/** How far the fast line may go from the center line, either side. */
 export const FAST_LINE_REACH = TRACK_HALF_WIDTH - CAR.radius - LINES.margin;
 
 /**
  * Finds the fast line by evening out its curvature (the method of Rémi Coulom's K1999 driver):
  * each point slides sideways across the road until the line's bend there is the mean of its
- * neighbours' bends, within `FAST_LINE_REACH` of the centre line. Evening the bend out round a
+ * neighbors' bends, within `FAST_LINE_REACH` of the center line. Evening the bend out round a
  * corner opens it: the line runs wide on the way in, close to the inside at the apex and wide on
  * the way out. It is first found on points far apart, then refined on closer ones. About 10 ms.
  */
@@ -163,7 +163,7 @@ function findFastLine(): Float32Array {
 let found: Readonly<Float32Array> | null = null;
 
 /**
- * The fast line's offset at each track sample, metres right of the centre line. Worked out the
+ * The fast line's offset at each track sample, meters right of the center line. Worked out the
  * first time it is asked for, not when the scene's code loads: it takes about 20 ms, and no car
  * drives it until some seconds into the visit (`OtherCars` asks while the page is idle).
  */
@@ -172,7 +172,7 @@ export function fastLine(): Readonly<Float32Array> {
   return found;
 }
 
-/** The fast line's offset from the centre line, metres right of it, at a distance along the lap. */
+/** The fast line's offset from the center line, meters right of it, at a distance along the lap. */
 export function fastLineAt(distanceAlongLap: number): number {
   const { count, cumulative } = TRACK;
   let d = distanceAlongLap % trackLength;

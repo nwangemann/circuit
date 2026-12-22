@@ -1,7 +1,7 @@
 import { CanvasTexture, SRGBColorSpace } from 'three';
 import { SIGN_TEXT, cellUv, fitLabel, packCells, powerOfTwo, type CellUv } from '../core/signs.ts';
 
-/** One label: its text, the size of its cell in pixels, and its colours. */
+/** One label: its text, the size of its cell in pixels, and its colors. */
 export interface SignLabel {
   text: string;
   width: number;
@@ -19,7 +19,7 @@ export interface SignAtlas {
   uvs: CellUv[];
 }
 
-/** One line of text, centred in a box and fitted to it. */
+/** One line of text, centered in a box and fitted to it. */
 function line(
   ctx: CanvasRenderingContext2D,
   text: string,
@@ -34,7 +34,7 @@ function line(
   const size = fitLabel(ctx.measureText(text).width, width, height);
   ctx.font = `${weight} ${size}px ${SIGN_TEXT.font}`;
   ctx.fillStyle = colour;
-  // Centre the ink, not the line box: capitals and digits have no descent.
+  // Center the ink, not the line box: capitals and digits have no descent.
   const m = ctx.measureText(text);
   const shift = (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
   ctx.fillText(text, x + width / 2, y + height / 2 + shift);
@@ -42,7 +42,7 @@ function line(
 
 /**
  * Draws labels into one canvas and returns it as a texture with each label's texture
- * coordinates, so many boards share one texture and one draw call. Text is centred in its cell
+ * coordinates, so many boards share one texture and one draw call. Text is centered in its cell
  * and fitted to it (`core/signs.ts`). The caller owns the texture and disposes it on unmount.
  */
 export function signAtlas(labels: readonly SignLabel[], atlasWidth = 1024): SignAtlas {

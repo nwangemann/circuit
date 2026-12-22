@@ -124,7 +124,7 @@ describe('the ground', () => {
     expect(PAVED.apron.maxX).toBeLessThan(BOUNDS.maxX);
   });
 
-  it('keeps the round pads 6 m clear of the centre line, except where a link joins them', () => {
+  it('keeps the round pads 6 m clear of the center line, except where a link joins them', () => {
     const out = nearest();
     const links = [PAVED.link, PAVED.towerLink, PAVED.apron];
     const inLink = (x: number, z: number) =>
@@ -154,7 +154,7 @@ const overlaps = (x: number, z: number, margin: number) =>
 describe('the colliders', () => {
   it('leave the whole racing line clear', () => {
     for (let i = 0; i < TRACK.count; i++) {
-      // The car's circle anywhere within 4 m of the centre line touches nothing.
+      // The car's circle anywhere within 4 m of the center line touches nothing.
       const x = TRACK.xz[i * 2]!;
       const z = TRACK.xz[i * 2 + 1]!;
       expect(overlaps(x, z, 4 + CAR.radius), `sample ${i} at ${x}, ${z}`).toBe(false);
@@ -181,7 +181,7 @@ describe('the colliders', () => {
 
 describe('the place boxes', () => {
   it('are wholly on tarmac and clear of every solid thing', () => {
-    // The parking spot and a margin round it, 2.8 m each way from its centre.
+    // The parking spot and a margin round it, 2.8 m each way from its center.
     const reach = 2.8;
     for (const b of PLACE_BOXES) {
       for (const [dx, dz] of [
@@ -401,7 +401,7 @@ describe('camera stations', () => {
         route.space === 'contact' ? [SOLIDS.tower] : bay >= 0 ? [SOLIDS.bays[bay]] : [];
       // A camera more than 8 m up looks over everything on the way down to its subject.
       if (s.position[1] > 8) return;
-      // Up to just short of the subject's centre, which may lie on its own wall.
+      // Up to just short of the subject's center, which may lie on its own wall.
       for (let i = 0; i <= 196; i++) {
         const t = i / 200;
         const x = s.position[0] + (s.focus[0] - s.position[0]) * t;
@@ -446,7 +446,7 @@ describe('camera stations', () => {
   it('stands the AI cars on the grid behind the strip and the ramp, out of the resting frame', () => {
     const near = { index: 0, distance: 0, along: 0 };
     const slots = OTHER_CARS.slots.map((_, i) => otherSlot(i, { x: 0, z: 0, heading: 0 }));
-    // A car's body reaches this far ahead of and behind its centre, and this far to each side.
+    // A car's body reaches this far ahead of and behind its center, and this far to each side.
     const reach = 2.5;
     const half = 1;
     slots.forEach((p, i) => {
@@ -481,7 +481,7 @@ describe('camera stations', () => {
       const c = ctxFor(w, h);
       const s = landingStation(c);
       const seen = (p: Vec3) => expect(inFree(s, c.aspect, p), `${w} × ${h}: ${p}`).toBe(true);
-      // The car (it reaches about 2.2 m from its centre and 1 m to each side): its corners and top.
+      // The car (it reaches about 2.2 m from its center and 1 m to each side): its corners and top.
       for (const sx of [-1, 1]) {
         for (const sz of [-1, 1]) {
           seen([GRID_POSE.x + sx * 1, 0, GRID_POSE.z + sz * 2.2]);
@@ -504,7 +504,7 @@ describe('camera stations', () => {
     }
   });
 
-  it('leans the landing toward each destination, with the eye within a metre', () => {
+  it('leans the landing toward each destination, with the eye within a meter', () => {
     for (const [w, h] of WINDOWS) {
       const c = ctxFor(w, h);
       const rest = landingStation(c);
@@ -709,7 +709,7 @@ describe('the anamorphic monogram', () => {
 
   it('is read from the chase camera on the top straight, looking at the north-west corner', () => {
     nearestOnTrack(setup.eye[0], setup.eye[2], near);
-    // The camera trails the car, so it is a little before `at` and near the centre line.
+    // The camera trails the car, so it is a little before `at` and near the center line.
     expect(near.along / trackLength).toBeGreaterThan(MONOGRAM_WORK.at - 0.03);
     expect(near.along / trackLength).toBeLessThan(MONOGRAM_WORK.at);
     expect(setup.foot.x).toBeLessThan(-60);
@@ -793,7 +793,7 @@ describe('the fins', () => {
       expect(onPaved(fin.x, fin.z)).toBe(false);
       expect(fin.x).toBeGreaterThan(BOUNDS.minX + 3);
       expect(fin.z).toBeLessThan(BOUNDS.maxZ - 3);
-      // Outside: further from the sweep's centre than the road is.
+      // Outside: further from the sweep's center than the road is.
       const road = poseAt(near.along, { x: 0, z: 0, heading: 0 });
       expect(Math.hypot(fin.x - FINS.centre.x, fin.z - FINS.centre.z)).toBeGreaterThan(
         Math.hypot(road.x - FINS.centre.x, road.z - FINS.centre.z),

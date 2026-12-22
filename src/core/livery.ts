@@ -2,8 +2,8 @@ import { PALETTE } from './palette.ts';
 
 /**
  * How a livery's paint takes the light, on the car's existing body material: `gloss` is how much
- * of the painted sky the body mirrors (0 to 1, added over its own colour), and `glow` lights the
- * trim parts by this share of their own colour (0: none; above 1 the lit look blooms them).
+ * of the painted sky the body mirrors (0 to 1, added over its own color), and `glow` lights the
+ * trim parts by this share of their own color (0: none; above 1 the lit look blooms them).
  */
 export interface Finish {
   gloss: number;

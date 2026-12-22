@@ -43,14 +43,14 @@ function placeAll(mesh: InstancedMesh | null, spots: readonly Spot[], y: number)
 const TYRES = tyreWall();
 const BLACK_TYRES = TYRES.filter((t) => !t.white);
 const WHITE_TYRES = TYRES.filter((t) => t.white);
-/** Sides of a tyre: still round when the car scrapes the wall (eight read as octagons). */
+/** Sides of a tire: still round when the car scrapes the wall (eight read as octagons). */
 const TYRE_SIDES = 10;
 
 /**
- * One tyre: a ten-sided cylinder without its bottom cap, which stands on the ground and is never
+ * One tire: a ten-sided cylinder without its bottom cap, which stands on the ground and is never
  * seen. Its index lists the sides, then the top cap, then the bottom cap, so the draw range stops
  * before the last. 30 triangles, from 48 for the twelve-sided, capped one; the wall has about 840
- * tyres.
+ * tires.
  */
 function tyreGeometry(): CylinderGeometry {
   const g = new CylinderGeometry(TYRE_WALL.radius, TYRE_WALL.radius, TYRE_WALL.height, TYRE_SIDES);
@@ -60,7 +60,7 @@ function tyreGeometry(): CylinderGeometry {
 
 const TYRE = tyreGeometry();
 
-/** The tyre wall round the boundary: two instanced meshes, black and white. */
+/** The tire wall round the boundary: two instanced meshes, black and white. */
 function TyreWall() {
   const black = useRef<InstancedMesh>(null);
   const white = useRef<InstancedMesh>(null);
@@ -157,7 +157,7 @@ function gantryLamps() {
 /**
  * Lights the seven start lamps to their levels in the opening show. They are the last seven of
  * the twelve spheres in the lamps' mesh, each with the same number of vertices; `lit` holds the
- * mesh's colours with every lamp on.
+ * mesh's colors with every lamp on.
  */
 function lightStartLamps(lamps: BufferGeometry, lit: Float32Array): void {
   const colours = lamps.getAttribute('color');
@@ -176,7 +176,7 @@ function lightStartLamps(lamps: BufferGeometry, lit: Float32Array): void {
 /** A start lamp that is off still shows this share of its red. */
 const START_LAMP_OFF = 0.04;
 
-/** The flags are cloth, not lamps: the lit look leaves their colours as they are. */
+/** The flags are cloth, not lamps: the lit look leaves their colors as they are. */
 const PAINT = { boosted: true } as const;
 
 /**
@@ -227,7 +227,7 @@ function Gantry() {
 }
 
 /**
- * The grandstand's parts, from its front edge (the side facing the track, +X) and centre:
+ * The grandstand's parts, from its front edge (the side facing the track, +X) and center:
  * five tiers each 1.6 deep and 0.9 higher, 40 long, and a roof on four posts.
  */
 const STAND = {
@@ -281,7 +281,7 @@ const CROWD_COLOURS = [
   PALETTE.kerbRed,
 ] as const;
 
-/** Each spectator's seat (x, y, z from the stand's centre), colour and phase; seeded. */
+/** Each spectator's seat (x, y, z from the stand's center), color and phase; seeded. */
 function crowdSeats() {
   const random = seededRandom(11);
   return Array.from({ length: STAND.tiers * STAND.perRow }, (_, i) => {
@@ -302,7 +302,7 @@ function crowdSeats() {
 const SEATS = crowdSeats();
 /**
  * A spectator's head: a twenty-sided ball, from 80 triangles for the old sphere (there are 400
- * heads). Its normals point straight out from the centre, so it shades as round, not faceted.
+ * heads). Its normals point straight out from the center, so it shades as round, not faceted.
  */
 function headGeometry(): IcosahedronGeometry {
   // Its faces sit inside the sphere through its corners: a tenth larger keeps the old size.
@@ -343,7 +343,7 @@ function twinkleGeometry(): BufferGeometry {
   return geometry;
 }
 
-/** Sets each light's brightness for time `t`: its colour, above 1 at the peak so it blooms. */
+/** Sets each light's brightness for time `t`: its color, above 1 at the peak so it blooms. */
 function flashCrowd(geometry: BufferGeometry, t: number, still: boolean): void {
   const colour = geometry.getAttribute('color');
   flash.set(PALETTE.kerbWhite);
@@ -439,7 +439,7 @@ function haloGeometry(): BufferGeometry {
   return g;
 }
 
-/** A lamp that is off still shows this share of its colour, so it reads as a lamp. */
+/** A lamp that is off still shows this share of its color, so it reads as a lamp. */
 const LAMP_OFF = 0.04;
 const lampLevel = new Color();
 
@@ -546,7 +546,7 @@ function Trees() {
 
 /**
  * What stands round the circuit (docs/world.md; positions from `core/scatter.ts` and
- * `core/layout.ts`): the tyre wall, the start gantry, the grandstand with its crowd, the floodlight masts and the trees. Everything repeated is instanced.
+ * `core/layout.ts`): the tire wall, the start gantry, the grandstand with its crowd, the floodlight masts and the trees. Everything repeated is instanced.
  */
 export function Trackside() {
   return (

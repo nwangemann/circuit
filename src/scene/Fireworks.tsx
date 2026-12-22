@@ -37,7 +37,7 @@ uniform float uTime;
 uniform vec4 uBurst;
 // drag, gravity, a rising shell's brightness
 uniform vec3 uFall;
-// size in metres, largest size in pixels, half the picture's height in pixels
+// size in meters, largest size in pixels, half the picture's height in pixels
 uniform vec3 uPoint;
 varying float vLevel;
 varying vec3 vColor;

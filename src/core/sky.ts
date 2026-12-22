@@ -8,10 +8,10 @@ import type { PaletteKey } from './palette.ts';
  * parallax; the scene reads everything about it from here.
  */
 
-/** Radius of the sky sphere, metres: beyond the furthest scenery, inside the camera's far plane. */
+/** Radius of the sky sphere, meters: beyond the furthest scenery, inside the camera's far plane. */
 export const SKY_RADIUS = 300;
 
-/** The haze, in the low-sky colour: none nearer than `near` metres, full at `far`. */
+/** The haze, in the low-sky color: none nearer than `near` meters, full at `far`. */
 export const FOG = { colour: 'skyLow', near: 120, far: 420 } as const satisfies Record<
   string,
   number | PaletteKey
@@ -24,7 +24,7 @@ export interface SkyStop {
 }
 
 /**
- * The gradient, from the horizon up. Below the first stop and above the last the colour holds;
+ * The gradient, from the horizon up. Below the first stop and above the last the color holds;
  * between two stops it eases from one to the next.
  */
 export const SKY_STOPS: readonly SkyStop[] = [
@@ -36,7 +36,7 @@ export const SKY_STOPS: readonly SkyStop[] = [
 
 const RAD = Math.PI / 180;
 
-/** Unit vector from the camera toward the centre of the glow. */
+/** Unit vector from the camera toward the center of the glow. */
 export function glowDirection(elevationDeg: number): Vec3 {
   const e = elevationDeg * RAD;
   return [0, Math.sin(e), -Math.cos(e)];
@@ -128,7 +128,7 @@ export function createStarfield(count: number, seed = 1, cluster?: StarCluster):
 /** One lobe of light low in the sky, toward −Z unless it has a bearing. */
 export interface GlowLobe {
   colour: PaletteKey;
-  /** Bearing of its centre, degrees from −Z toward +X; 0 when left out. */
+  /** Bearing of its center, degrees from −Z toward +X; 0 when left out. */
   bearingDeg?: number;
   elevationDeg: number;
   widthDeg: number;
@@ -181,7 +181,7 @@ export const AFTERGLOW = {
     /** Radius of the disc, degrees, and how far the dark disc that cuts the crescent is offset. */
     radiusDeg: 1.7,
     cutDeg: 1.0,
-    /** Radius of the soft light round it, degrees, and its share at the centre. */
+    /** Radius of the soft light round it, degrees, and its share at the center. */
     haloDeg: 9,
     halo: 0.16,
   },
@@ -237,10 +237,10 @@ export const QUARTERS = {
     bearingDeg: -90,
     elevationDeg: 7.5,
     radiusDeg: 4.5,
-    /** How bright its top is and its foot, as shares of the colour: it fades toward the haze. */
+    /** How bright its top is and its foot, as shares of the color: it fades toward the haze. */
     top: 1.25,
     foot: 0.7,
-    /** Radius of the soft light round it, degrees, and its share at the centre. */
+    /** Radius of the soft light round it, degrees, and its share at the center. */
     haloDeg: 16,
     halo: 0.22,
   },
@@ -255,7 +255,7 @@ export const QUARTERS = {
     /** Elevation of a curtain's foot, degrees, about which it wanders, and how tall it stands. */
     footDeg: 6,
     heightDeg: 12,
-    /** Share of the colour added where a curtain is brightest. */
+    /** Share of the color added where a curtain is brightest. */
     strength: 0.9,
     /** Share of the cloud that is cleared away in front of it. */
     clear: 0.75,
@@ -269,7 +269,7 @@ export const QUARTERS = {
     bearingDeg: 90,
     innerDeg: 18,
     outerDeg: 40,
-    /** Share of the top-of-sky colour laid over the gradient, full from height `fromH` up. */
+    /** Share of the top-of-sky color laid over the gradient, full from height `fromH` up. */
     dark: 0.8,
     fromH: 0.1,
     /** The extra stars of this quarter, and how low they come out (the rest wait until 6°). */

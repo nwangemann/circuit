@@ -3,7 +3,7 @@ import { JUMP_ATS } from './layout.ts';
 import { fastLine, FAST_LINE_REACH, LINES, fastLineAt } from './lines.ts';
 import { TRACK, trackLength } from './track.ts';
 
-/** The sharpest bend (heading change per metre over ±w samples) of a line offset from the centre. */
+/** The sharpest bend (heading change per meter over ±w samples) of a line offset from the center. */
 function sharpest(offset: (i: number) => number, w: number): number {
   const { count, xz, heading } = TRACK;
   const at = (i: number) => {
@@ -30,7 +30,7 @@ describe('the fast line', () => {
     expect(Math.max(...fastLine())).toBeGreaterThan(0.9 * FAST_LINE_REACH);
   });
 
-  it('bends less than the centre line at the sharpest corner, and has no kinks', () => {
+  it('bends less than the center line at the sharpest corner, and has no kinks', () => {
     // At 24 samples it eases less: the stretches held parallel round the jumps take some room.
     for (const [w, share] of [
       [4, 0.9],

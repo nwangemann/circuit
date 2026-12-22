@@ -33,7 +33,7 @@ export interface PerfReport {
    * (`zoneAt` in `core/layout.ts`).
    */
   zone: string;
-  /** Metres along the lap of AI car 0's place, or -1 while it is not in the scene. */
+  /** Meters along the lap of AI car 0's place, or -1 while it is not in the scene. */
   otherAlong: number;
 }
 

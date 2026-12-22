@@ -46,7 +46,7 @@ describe('boardSkills', () => {
 });
 
 describe('wallLines', () => {
-  it('sets names left to right, wraps at the width, and centres each line', () => {
+  it('sets names left to right, wraps at the width, and centers each line', () => {
     const lines = wallLines(['aaaa', 'bbbb', 'cccccc', 'dd'], 12, 2, 5);
     expect(lines.map((l) => l.map((n) => n.name))).toEqual([
       ['aaaa', 'bbbb'],

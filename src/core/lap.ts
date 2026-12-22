@@ -7,7 +7,7 @@ import { trackLength } from './track.ts';
  * while driving; a step allocates nothing.
  */
 export const LAP = {
-  /** Further than this from the centre line, the car's place on the lap is not trusted. */
+  /** Further than this from the center line, the car's place on the lap is not trusted. */
   near: 20,
   /** The lap is this many parts, which must be driven in order. */
   sectors: 4,
@@ -26,7 +26,7 @@ export interface Lap {
   laps: number;
   /** The furthest part of the lap reached, in order, since the line: 0 to `sectors` − 1. */
   sector: number;
-  /** Where the car was at the last trusted step, metres round the lap; −1 for unknown. */
+  /** Where the car was at the last trusted step, meters round the lap; −1 for unknown. */
   along: number;
 }
 
@@ -47,7 +47,7 @@ const sectorOf = (along: number) =>
 
 /**
  * One frame of the timer. `along` and `off` are the car's place on the lap and its distance
- * from the centre line (`sim.nearest`), `speed` its speed along its heading, and `dt` the
+ * from the center line (`sim.nearest`), `speed` its speed along its heading, and `dt` the
  * simulation time this frame.
  *
  * Crossing the line forward ends a lap that has been through every part in order, and starts
@@ -66,7 +66,7 @@ export function stepLap(lap: Lap, along: number, off: number, speed: number, dt:
   const to = sectorOf(along);
   const last = LAP.sectors - 1;
   if (from === last && to === 0 && speed > 0) {
-    // Over the line, forward. `along` metres of this frame were driven after it.
+    // Over the line, forward. `along` meters of this frame were driven after it.
     const after = Math.min(dt, along / Math.max(speed, 1));
     if (lap.running && lap.sector === last) {
       lap.last = lap.current - after;

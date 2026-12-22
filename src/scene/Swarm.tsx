@@ -35,7 +35,7 @@ uniform vec3 uSpans;
 uniform vec3 uFlights;
 // the ground's height, the arch's height, the share of the drop that fades
 uniform vec3 uShape;
-// size in metres, largest size in pixels, half the picture's height in pixels
+// size in meters, largest size in pixels, half the picture's height in pixels
 uniform vec3 uPoint;
 varying float vLevel;
 varying float vForm;

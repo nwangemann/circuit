@@ -1,24 +1,24 @@
 /**
  * The light trails behind the car: where each rear lamp has been in the last moments, kept as a
- * short list of points, newest first. Pure state and maths; `scene/CarTrails.tsx` draws a ribbon
+ * short list of points, newest first. Pure state and math; `scene/CarTrails.tsx` draws a ribbon
  * through them that fades with each point's age.
  */
 export const TRAIL = {
-  /** Points kept for each lamp, and the metres between two of them. */
+  /** Points kept for each lamp, and the meters between two of them. */
   points: 24,
   spacing: 0.3,
   /** Seconds a point of the trail stays lit. */
   life: 0.2,
-  /** No trail below `from` metres a second; full brightness at `full`. */
+  /** No trail below `from` meters a second; full brightness at `full`. */
   from: 8,
   full: 20,
   /** A move this long in one step is a jump to another place: the trail starts again. */
   jump: 5,
-  /** Half the ribbon's width at the lamp, metres, driving and at a full boost; its far end is `taper` of that. */
+  /** Half the ribbon's width at the lamp, meters, driving and at a full boost; its far end is `taper` of that. */
   taper: 0.3,
   halfWidth: 0.035,
   boostHalfWidth: 0.08,
-  /** The lamps in the car's frame: metres to each side, up, and behind the centre. */
+  /** The lamps in the car's frame: meters to each side, up, and behind the center. */
   side: 0.76,
   up: 1.12,
   back: 1.67,
@@ -66,7 +66,7 @@ export function stepTrail(trail: Trail, x: number, y: number, z: number, t: numb
   born[0] = t;
 }
 
-/** How bright the trail is at `speed` metres a second, 0 to 1: none in reverse or when slow. */
+/** How bright the trail is at `speed` meters a second, 0 to 1: none in reverse or when slow. */
 export function trailLevel(speed: number): number {
   const u = Math.min(1, Math.max(0, (speed - TRAIL.from) / (TRAIL.full - TRAIL.from)));
   return u * u * (3 - 2 * u);

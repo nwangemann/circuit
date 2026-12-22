@@ -1,5 +1,5 @@
 /**
- * Labels drawn into one canvas (an atlas), as maths: how big a label's text can be in its box,
+ * Labels drawn into one canvas (an atlas), as math: how big a label's text can be in its box,
  * and where each label's cell goes. `scene/signTexture.ts` does the drawing. Used for the name
  * boards on the bays, the skill wall and anything else that carries a short label.
  */
@@ -43,7 +43,7 @@ export function fitLabel(measuredWidth: number, width: number, height: number): 
 
 /**
  * Lays cells of the given sizes out in rows, left to right and top to bottom, in an atlas
- * `atlasWidth` pixels wide, `gap` pixels apart (so neighbours do not bleed into each other when
+ * `atlasWidth` pixels wide, `gap` pixels apart (so neighbors do not bleed into each other when
  * the texture is filtered). Returns each cell in the order given, and the height used. A cell
  * wider than the atlas throws: that is a mistake in the caller's numbers.
  */
@@ -111,7 +111,7 @@ export interface WallName {
 
 /**
  * Sets names left to right in lines `columns` letters wide, `gap` letters between two on a line,
- * at most `lines` lines, each line centred. A name longer than a whole line cannot be whole
+ * at most `lines` lines, each line centered. A name longer than a whole line cannot be whole
  * anywhere and is left out; when the next name will not fit the last line, it and every name
  * after it are left off, so the names kept stay in the order given.
  */

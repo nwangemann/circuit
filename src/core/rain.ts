@@ -28,7 +28,7 @@ export const RAIN = {
   },
 } as const;
 
-/** A ring's radius (metres) and strength (0 to 1) `age` seconds after its drop landed. */
+/** A ring's radius (meters) and strength (0 to 1) `age` seconds after its drop landed. */
 export function ringAt(age: number): { radius: number; strength: number } {
   const { life, radius } = RAIN.rings;
   if (age < 0 || age >= life) return { radius: 0, strength: 0 };

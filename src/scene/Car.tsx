@@ -34,7 +34,7 @@ const CAR_PRIORITY = -1.5;
 
 /**
  * Departures from the parts table in the specs, found when the model was first looked at:
- * the side pods sit 0.15 further forward so they clear the rear tyres; a small gearbox block
+ * the side pods sit 0.15 further forward so they clear the rear tires; a small gearbox block
  * carries the rear-wing pillar and the brake light, which otherwise float behind the tub; the
  * monogram is 0.32 square and lies on the slope of the nose instead of level above it.
  */
@@ -86,7 +86,7 @@ const lamp = (size: V3, at: V3, hex: string, glow: number): BodyPart => ({
 /**
  * The car's lamps, as parts of the body: a bar the width of the rear wing under its
  * lower plane and the small light on the gearbox, which brighten under braking; a strip down the
- * back edge of each rear end plate in the trim colour.
+ * back edge of each rear end plate in the trim color.
  */
 function lamps(accent: string): BodyPart[] {
   return [
@@ -160,7 +160,7 @@ function bodyGeometry(colours: Livery): BufferGeometry {
   return merged;
 }
 
-/** How bright the lamps are, as a share of their colour: above 1, so the lit look blooms them. */
+/** How bright the lamps are, as a share of their color: above 1, so the lit look blooms them. */
 const LAMP = { steady: LOOK.boost, braking: LOOK.boost * 1.5 } as const;
 
 interface LampLevels {
@@ -175,7 +175,7 @@ function setLamps(levels: LampLevels, braking: boolean, rest: number): void {
 
 /**
  * Makes the body's material draw its lamps: where a vertex carries `glow`, the pixel is the
- * part's own colour times the lamp's level, with no shading and no reflection.
+ * part's own color times the lamp's level, with no shading and no reflection.
  */
 function lightLamps(material: MeshLambertMaterial, levels: LampLevels): void {
   material.onBeforeCompile = (shader) => {
@@ -200,7 +200,7 @@ function lightLamps(material: MeshLambertMaterial, levels: LampLevels): void {
 }
 
 /**
- * The light the car throws on the road under it, in its own colour: faint, so the wet road's
+ * The light the car throws on the road under it, in its own color: faint, so the wet road's
  * mirror shows through it.
  */
 const ROAD_GLOW = { halfWidth: 1.7, halfLength: 2.6, level: 0.12, y: 0.05, offset: -10 } as const;
@@ -231,7 +231,7 @@ function roadGlowGeometry(body: string): BufferGeometry {
   return geometry;
 }
 
-/** One wheel, tyre, hub and hub bar merged, centred on its axle. */
+/** One wheel, tire, hub and hub bar merged, centered on its axle. */
 function wheelGeometry(w: (typeof WHEELS)[number]): BufferGeometry {
   const side = Math.sign(w.x);
   const sideways: V3 = [0, 0, Math.PI / 2];
@@ -253,7 +253,7 @@ function makeMaterials(finish: Finish) {
     uBrake: { value: 0 },
     uTrim: { value: finish.glow },
   };
-  // The body: glossy, mirroring a small painted sky. The tyres stay matt.
+  // The body: glossy, mirroring a small painted sky. The tires stay matt.
   const body = new MeshLambertMaterial({
     vertexColors: true,
     envMap: environmentTexture(),
@@ -265,7 +265,7 @@ function makeMaterials(finish: Finish) {
     levels,
     parts: new MeshLambertMaterial({ vertexColors: true }),
     body,
-    // Additive and with a picture, so the lit look leaves its colour alone.
+    // Additive and with a picture, so the lit look leaves its color alone.
     roadGlow: new MeshBasicMaterial({
       map: glowTexture(),
       vertexColors: true,

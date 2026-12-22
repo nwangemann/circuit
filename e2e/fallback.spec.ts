@@ -27,7 +27,7 @@ test('without WebGL the plain resume stays, with nothing that needs the scene', 
   for (const name of ['Career', 'Skills', 'Contact']) {
     await expect(page.getByRole('heading', { level: 2, name })).toBeVisible();
   }
-  // Give the scene time to try and fail; the resume must still be there afterwards.
+  // Give the scene time to try and fail; the resume must still be there afterward.
   await page.waitForTimeout(2500);
   await expect(page.getByRole('heading', { level: 2, name: 'Skills' })).toBeVisible();
   await expect(page.locator('canvas')).toBeHidden();

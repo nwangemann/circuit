@@ -10,12 +10,12 @@ describe('the track map', () => {
     expect(Number(first![2])).toBeCloseTo(TRACK.xz[1]!, 0);
   });
 
-  it('puts seven lap markers on the centre line, evenly spaced in lap order', () => {
+  it('puts seven lap markers on the center line, evenly spaced in lap order', () => {
     const markers = lapMarkers(7);
     expect(markers).toHaveLength(7);
     markers.forEach((m, i) => {
       const near = nearestOnTrack(m.x, m.z, { index: 0, distance: 0, along: 0 });
-      // `nearestOnTrack` answers to the nearest sample, and samples are about a metre apart.
+      // `nearestOnTrack` answers to the nearest sample, and samples are about a meter apart.
       expect(near.distance).toBeLessThan(0.6);
       expect(Math.abs(near.along - ((i + 0.5) / 7) * trackLength)).toBeLessThan(1);
     });

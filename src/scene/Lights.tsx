@@ -10,7 +10,7 @@ import { useShow } from './useShow.ts';
 
 /**
  * Intensities, for a renderer with no tone mapping. A Lambert surface shows albedo × light ×
- * intensity ÷ π (and × the cosine of the angle for the floodlight), in linear colour. With these,
+ * intensity ÷ π (and × the cosine of the angle for the floodlight), in linear color. With these,
  * a white top face comes to about 0.52, 0.54, 0.72 linear (bright, a little cool, not white),
  * `garageWall` on top to about #94a1c9, and `tarmac` to about #1a1d2e, still dark.
  */
@@ -30,9 +30,9 @@ function lightScene(sky: HemisphereLight | null, flood: DirectionalLight | null)
 
 /**
  * The two lights of the scene (docs/world.md, "Look"): the cool light of the blue-hour sky from
- * above, with the grass's colour from below, and one warm floodlight from high above the
+ * above, with the grass's color from below, and one warm floodlight from high above the
  * grandstand's side. No point lights and no shadow maps; lamps and screens glow by their own
- * unlit colours.
+ * unlit colors.
  */
 export function Lights() {
   const sky = useRef<HemisphereLight>(null);

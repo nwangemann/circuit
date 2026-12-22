@@ -45,10 +45,10 @@ import { grassMaterial } from './grassMaterial.ts';
 import { PAINT_OFFSET, PAINT_Y } from './roadPaint.ts';
 import { QUALITY_OF } from '../state/tier.ts';
 
-/** The grass, 600 m square, centred on the origin. */
+/** The grass, 600 m square, centered on the origin. */
 const GRASS_SIZE = 600;
 /**
- * The flat layers sit a centimetre or two apart: paved shapes under the track ribbon, both over
+ * The flat layers sit a centimeter or two apart: paved shapes under the track ribbon, both over
  * the grass. Seen from far off that gap is finer than the depth buffer can tell apart, so each
  * layer is also pulled toward the camera in depth (`polygonOffset`), more for the higher one.
  */
@@ -62,7 +62,7 @@ const TRACK_OFFSET = -4;
 /** The edge lines: 0.2 m wide, 0.3 m in from each edge of the tarmac. */
 const EDGE_LINE = { width: 0.2, inset: 0.3 } as const;
 
-/** The start line: a chequered strip across the track, 22 × 2 squares. */
+/** The start line: a checkered strip across the track, 22 × 2 squares. */
 const START_LINE = { across: 11, along: 0.6, squaresAcross: 22, squaresAlong: 2 } as const;
 
 /**
@@ -80,7 +80,7 @@ function areaOutlines(): FlatMesh {
 
 /**
  * A grid slot: a white bracket round the front of a car on the grid. A bar across, just ahead of
- * the nose, and a short leg back from each end. Metres, in the car's own frame. One for the
+ * the nose, and a short leg back from each end. Meters, in the car's own frame. One for the
  * visitor's car and one for each AI car's slot (`OTHER_CARS`), all in the lines' mesh.
  */
 const GRID_SLOT = { across: 2.6, line: 0.15, ahead: 2.1, legs: 1 } as const;
@@ -119,7 +119,7 @@ function makeGround() {
   };
 }
 
-/** The chequer as a tiny canvas, one pixel a square, drawn without smoothing. */
+/** The checker as a tiny canvas, one pixel a square, drawn without smoothing. */
 function chequer(): CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = START_LINE.squaresAcross;
@@ -161,7 +161,7 @@ function StartAndGrid() {
 /**
  * The pulse of the opening show: a band of light along each edge of the track, pink on the
  * outside and teal on the inside, drawn round the lap behind a bright head. `width` is each
- * band's, metres; `trail` the level the drawn part holds (of the head's `peak`, above 1 so it
+ * band's, meters; `trail` the level the drawn part holds (of the head's `peak`, above 1 so it
  * blooms); `head` how many laps⁻¹ the head's glow falls off over. How long the drawn circuit
  * takes to go out once the pulse is home is `OVERTURE.pulse.fade`.
  */
@@ -273,7 +273,7 @@ void main() {
   float behind = 1.0 - fract(atan(vTurn.y, vTurn.x) / 6.28318530718 - uLight.x);
   float floor_ = exp(-1.0 / uLight.y);
   float level = (exp(-behind / uLight.y) - floor_) / (1.0 - floor_);
-  // The last two metres or so ahead of a head ramp up to it, so its front edge is soft.
+  // The last two meters or so ahead of a head ramp up to it, so its front edge is soft.
   level = max(level, smoothstep(0.955, 1.0, behind));
   gl_FragColor = vec4(uColour * level * uLight.z, 1.0);
 }`;
@@ -358,7 +358,7 @@ function makeVerge() {
     ),
   );
   // Two vertices a sample, band after band: the left band's inner edge is its second vertex,
-  // the right band's its first. The fourth number of a colour is how much of it is drawn.
+  // the right band's its first. The fourth number of a color is how much of it is drawn.
   const colour = new Float32Array(TRACK.count * 16);
   for (let i = 0; i < TRACK.count; i++) {
     colour[(i * 2 + 1) * 4 + 3] = GRASS_LOOK.verge.shade;
@@ -401,9 +401,9 @@ function LitGrass() {
 
 /**
  * The ground: grass, the tarmac ribbon round the lap, and the paved shapes beside it (the apron,
- * the paddock pad, the tower pad and their links), in flat colours; and the paint on it: white
+ * the paddock pad, the tower pad and their links), in flat colors; and the paint on it: white
  * edge lines round the lap, the outline of each round place area and the two direction arrows that show which
- * way the lap is driven as the car leaves the garage (one mesh together), the chequered start
+ * way the lap is driven as the car leaves the garage (one mesh together), the checkered start
  * line at the gantry and the grid slot. A faint light runs along the edge lines the way the lap
  * is driven; on the tiers that draw it the grass is mown in stripes and wet with dew.
  */

@@ -14,7 +14,7 @@ import { PALETTE } from '../core/palette.ts';
 
 export type V3 = readonly [number, number, number];
 
-/** One part of a merged model: a shape, its colour, and where it sits in the model. */
+/** One part of a merged model: a shape, its color, and where it sits in the model. */
 export interface Part {
   geometry: BufferGeometry;
   colour: string;
@@ -31,7 +31,7 @@ const size = new Vector3();
 const colour = new Color();
 
 /**
- * Bakes each part's place and colour into its vertices and joins them into one geometry, so a
+ * Bakes each part's place and color into its vertices and joins them into one geometry, so a
  * model of many fixed parts costs one draw call. Draw it with a material that has
  * `vertexColors`. The parts' own geometries are consumed (disposed).
  */
@@ -56,12 +56,12 @@ export function mergeParts(parts: readonly Part[]): BufferGeometry {
   return merged;
 }
 
-/** A box as a part: `size` (width, height, depth) with its centre at `at`. */
+/** A box as a part: `size` (width, height, depth) with its center at `at`. */
 export const box = (dimensions: V3, at: V3, hex: string): Part => ({
   geometry: new BoxGeometry(...dimensions),
   colour: hex,
   at,
 });
 
-/** A box from the core's part lists (`core/garage.ts`, `core/bay.ts`), in its palette colour. */
+/** A box from the core's part lists (`core/garage.ts`, `core/bay.ts`), in its palette color. */
 export const boxFrom = (b: BoxPart): Part => box(b.size, b.at, PALETTE[b.colour]);

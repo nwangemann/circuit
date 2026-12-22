@@ -24,7 +24,7 @@ const SETUP: AnamorphSetup = {
 };
 const BARS = anamorphBars(SLATS, SETUP);
 
-/** The eye moved `side` metres to its right and `toward` metres toward the picture. */
+/** The eye moved `side` meters to its right and `toward` meters toward the picture. */
 const from = (side: number, toward = 0): [number, number, number] => [
   SETUP.eye[0] - toward,
   SETUP.eye[1],
@@ -81,7 +81,7 @@ describe('anamorphBars', () => {
     }
   });
 
-  it('holds together a metre to either side, and for 8 m either way along the line of sight', () => {
+  it('holds together a meter to either side, and for 8 m either way along the line of sight', () => {
     expect(misalignment(BARS, SLATS, SETUP, from(1)).max).toBeLessThan(SLOT / 4);
     for (const toward of [-8, 8]) {
       expect(misalignment(BARS, SLATS, SETUP, from(0, toward)).max).toBeLessThan(SLOT / 2);

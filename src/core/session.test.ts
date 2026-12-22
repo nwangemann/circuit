@@ -277,9 +277,9 @@ describe('the valet', () => {
     expect(Math.hypot(s.sim.state.x - to.x, s.sim.state.z - to.z)).toBeLessThan(0.05);
   });
 
-  it("centres a car that drove into the area and turns it to the box's heading", () => {
+  it("centers a car that drove into the area and turns it to the box's heading", () => {
     const s = nearProjects();
-    // Arrive heading west, a little off centre, then the box opens.
+    // Arrive heading west, a little off center, then the box opens.
     driveTo(s, PROJECTS_BOX.x + 1, PROJECTS_BOX.z + 0.5);
     run(s, PROJECTS, IDLE, 3);
     expect(Math.hypot(s.sim.state.x - PROJECTS_BOX.x, s.sim.state.z - PROJECTS_BOX.z)).toBeLessThan(

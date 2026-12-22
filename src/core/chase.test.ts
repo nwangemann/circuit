@@ -7,7 +7,7 @@ const at = (x: number, z: number, heading: number, speed = 0) => ({ x, z, headin
 const DT = 1 / 60;
 
 /**
- * Where a world point lands in normalised device coordinates for a camera at `c` looking at its
+ * Where a world point lands in normalized device coordinates for a camera at `c` looking at its
  * target with a vertical field of view of `CHASE.fovDeg` and up +Y: x and y from −1 to 1 inside
  * the view, and whether the point is in front of the camera.
  */

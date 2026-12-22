@@ -30,7 +30,7 @@ import { writePose } from './Driver.tsx';
 /** After the `Driver` (−2) has written the visitor's pose, before the cars' models (−1.5). */
 const OTHER_PRIORITY = -1.8;
 
-/** The camera counts as a blocker only below this height (metres), and with this radius. */
+/** The camera counts as a blocker only below this height (meters), and with this radius. */
 const CAMERA_LOW = 4;
 const CAMERA_RADIUS = 0.6;
 /** A camera that moves further than this in one frame has been cut to a new place. */
@@ -43,7 +43,7 @@ const releaseAt = (i: number) => OVERTURE.camera.settle + OTHER_CARS.after + i *
 
 const blocker = (r: number): Body => ({ on: false, x: 0, z: 0, vx: 0, vz: 0, r });
 
-/** Writes a sim's car as a moving circle: place and velocity in metres a second. */
+/** Writes a sim's car as a moving circle: place and velocity in meters a second. */
 function bodyOf(sim: Readonly<Sim>, out: Body): void {
   const { x, z, heading, speed } = sim.state;
   out.x = x;
@@ -93,7 +93,7 @@ function race(field: Field, i: number, frame: number): void {
   sim.jumpOn = true;
   advance(sim, input, frame);
 
-  // Stopped with the throttle down and nothing to wait for: back on the centre line.
+  // Stopped with the throttle down and nothing to wait for: back on the center line.
   if (input.throttle > 0 && sim.state.speed < 1) r.stuck += frame;
   else r.stuck = 0;
   if (r.stuck >= PACE.stuck) {
@@ -165,7 +165,7 @@ function stepField(
 
 /**
  * The AI cars (docs/world.md, "The other cars"): `OTHERS_COUNT` of them, each the visitor's car in
- * other colours with its own sim, steered by `core/pace.ts`, which passes the visitor's car and
+ * other colors with its own sim, steered by `core/pace.ts`, which passes the visitor's car and
  * the low camera and follows the AI car ahead. They stand on the grid slots behind the visitor's
  * car (`OTHER_CARS`) until they are let go one by one after the opening show's camera settles.
  * Not there under reduced motion.

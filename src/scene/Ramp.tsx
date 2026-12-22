@@ -15,7 +15,7 @@ const PAINT = {
   width: 7,
   lead: 1.1,
   arm: 0.4,
-  /** Where each one's ends are, metres before the lip. */
+  /** Where each one's ends are, meters before the lip. */
   at: [4.4, 3.0, 1.6],
   /** The lip's line: how deep, and how far in from the ramp's sides. */
   lip: 0.25,
@@ -31,7 +31,7 @@ const FIRST_AT = Math.min(...JUMP_ATS);
 
 const PAINT_COLOUR = new Color(PALETTE.signCool).multiplyScalar(PAINT.level);
 
-/** The ramp's height `z` metres past the lip (negative before it), or 0 when `flat`. */
+/** The ramp's height `z` meters past the lip (negative before it), or 0 when `flat`. */
 function heightAt(z: number, flat: boolean): number {
   if (flat || z < -JUMP.rise || z > JUMP.fall) return 0;
   return JUMP.height * (z <= 0 ? 1 + z / JUMP.rise : 1 - z / JUMP.fall);

@@ -3,7 +3,7 @@ import { damp } from './damp.ts';
 
 /**
  * The chase camera that follows the car while driving (docs/world.md, "Camera"). Distances are
- * in metres behind, above and ahead of the car; the lambdas are damping rates per second.
+ * in meters behind, above and ahead of the car; the lambdas are damping rates per second.
  */
 export const CHASE = {
   fovDeg: 50,
@@ -44,7 +44,7 @@ export interface ChaseSubject {
   z: number;
   heading: number;
   speed: number;
-  /** Height off the ground, metres; 0 when left out. */
+  /** Height off the ground, meters; 0 when left out. */
   y?: number;
 }
 

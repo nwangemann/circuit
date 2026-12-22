@@ -75,7 +75,7 @@ test('every route is reachable with the keys alone, without driving', async ({ p
   await press('3', /#\/projects$/);
   await press('1', /#\/drive$/);
 
-  // Landmarks: one main heading, a labelled scene, a language.
+  // Landmarks: one main heading, a labeled scene, a language.
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
   await expect(page.getByRole('img', { name: /3D view of a small race circuit/ })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
@@ -190,7 +190,7 @@ test('under reduced motion the camera cuts and the scene holds still; otherwise 
   await page.keyboard.press('2');
   await page.keyboard.press('ArrowLeft');
   await expect(page).toHaveURL(new RegExp(`#/career/${CAREER.at(-2)!.id}$`));
-  // A travelling camera would still be on its way at the first of these.
+  // A traveling camera would still be on its way at the first of these.
   await page.waitForTimeout(400);
   const early = await canvas.screenshot();
   await page.waitForTimeout(1500);

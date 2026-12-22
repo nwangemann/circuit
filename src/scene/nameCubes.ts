@@ -55,7 +55,7 @@ const READING_ORDER = (() => {
 })();
 
 /**
- * Sets every cube's colour for a sweep centred at `centre` (null: none), or the still level.
+ * Sets every cube's color for a sweep centered at `centre` (null: none), or the still level.
  * `drop` is how far the swarm's drop into the name has gone (`Overture.swarm.drop`, 1: all of
  * it): a cube is lit once its drone has landed, in reading order. `level` dims the whole name
  * (1: as it is).

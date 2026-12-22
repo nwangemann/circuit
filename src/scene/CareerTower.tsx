@@ -131,7 +131,7 @@ export function CareerTower() {
     mesh.computeBoundingSphere();
   }, []);
 
-  // Dimmed through the instance colours: the lit look multiplies the material's colour once.
+  // Dimmed through the instance colors: the lit look multiplies the material's color once.
   useFrame(({ clock }, dt) => {
     stepWorks(clock.elapsedTime);
     const goal = currentRoute().space === 'landing' ? 0 : 1;

@@ -1,10 +1,10 @@
 /**
- * The circuit's centre line. A closed loop through fifteen control points, smoothed with a
+ * The circuit's center line. A closed loop through fifteen control points, smoothed with a
  * uniform Catmull-Rom curve and sampled once at module load. Everything that needs to know
  * where the track is (the tarmac, the car's surface, the test driver, the mini-map) reads the
  * samples here. Pure numbers: no three, no DOM.
  *
- * One unit is one metre. Points are `[x, z]`. A heading is an angle in radians: 0 faces +Z and
+ * One unit is one meter. Points are `[x, z]`. A heading is an angle in radians: 0 faces +Z and
  * it grows toward +X, so forward is `(sin h, cos h)`. Distances along the lap are measured from
  * the start line, in the direction the lap is driven.
  */
@@ -31,7 +31,7 @@ export const TRACK_POINTS = [
 /** Half the width of the tarmac ribbon: the track is 11 m wide. */
 export const TRACK_HALF_WIDTH = 5.5;
 
-/** Samples between one control point and the next: 600 round the lap, under a metre apart. */
+/** Samples between one control point and the next: 600 round the lap, under a meter apart. */
 export const SAMPLES_PER_SPAN = 40;
 
 /** The start line is the sample nearest this point on the main straight. */
@@ -54,7 +54,7 @@ export interface TrackSamples {
   cumulative: Float32Array;
 }
 
-/** A point on the centre line and the direction of travel there. */
+/** A point on the center line and the direction of travel there. */
 export interface TrackPose {
   x: number;
   z: number;
@@ -65,9 +65,9 @@ export interface TrackPose {
 export interface TrackNearest {
   /** The nearest sample. */
   index: number;
-  /** Metres from the point to the centre line. */
+  /** Meters from the point to the center line. */
   distance: number;
-  /** Distance along the lap, from the start line, of the closest place on the centre line. */
+  /** Distance along the lap, from the start line, of the closest place on the center line. */
   along: number;
 }
 
@@ -149,14 +149,14 @@ function buildTrack(): { samples: TrackSamples; length: number } {
 
 const built = buildTrack();
 
-/** The centre line, sampled. Built once; treat it as read-only. */
+/** The center line, sampled. Built once; treat it as read-only. */
 export const TRACK: Readonly<TrackSamples> = built.samples;
 
-/** Metres round one lap of the centre line. */
+/** Meters round one lap of the center line. */
 export const trackLength: number = built.length;
 
 /**
- * The point on the centre line `distanceAlongLap` metres after the start line, and the heading
+ * The point on the center line `distanceAlongLap` meters after the start line, and the heading
  * of travel there. Any distance works: more than a lap wraps round, and a negative one is that
  * far before the start line. Writes into `out` and returns it.
  */
@@ -205,7 +205,7 @@ function segmentDistanceSq(x: number, z: number, i: number): number {
 }
 
 /**
- * The nearest place on the centre line to a point: the nearest sample, the distance to the line
+ * The nearest place on the center line to a point: the nearest sample, the distance to the line
  * (measured to the segments either side of that sample, not only to the sample), and how far
  * round the lap that place is. A plain search over all the samples, which allocates nothing.
  * Writes into `out` and returns it.
@@ -242,7 +242,7 @@ export function nearestOnTrack<T extends TrackNearest>(x: number, z: number, out
 const lateralAim: TrackPose = { x: 0, z: 0, heading: 0 };
 
 /**
- * Metres right of the centre line (negative: left) of a point whose nearest place is `n` (from
+ * Meters right of the center line (negative: left) of a point whose nearest place is `n` (from
  * `nearestOnTrack`). On the main straight, heading π, positive is +X, the apron's side.
  */
 export function lateralOf(x: number, z: number, n: { index: number; along: number }): number {
@@ -270,8 +270,8 @@ export const GRID: Readonly<TrackPose> = Object.freeze({
 let outline: string | null = null;
 
 /**
- * The centre line as the `d` of a closed SVG path, for the mini-map and the lap chart: world x
- * across and world z down, in metres, so −Z (the name sign) is at the top as on the map.
+ * The center line as the `d` of a closed SVG path, for the mini-map and the lap chart: world x
+ * across and world z down, in meters, so −Z (the name sign) is at the top as on the map.
  */
 export function trackOutline(): string {
   if (outline !== null) return outline;

@@ -38,7 +38,7 @@ describe('the shell', () => {
     }
   });
 
-  it('uses palette colours only', () => {
+  it('uses palette colors only', () => {
     for (const b of [...shellBoxes(), ...lightStrips(), ...screenFrames()]) {
       expect(PALETTE[b.colour]).toMatch(/^#[0-9a-f]{6}$/);
     }

@@ -102,7 +102,7 @@ function makeCones(): InstancedMesh {
 const MOTE_VERTEX = /* glsl */ `
 attribute vec3 aSeed;
 uniform float uTime;
-// size in metres, largest size in pixels, half the picture's height in pixels
+// size in meters, largest size in pixels, half the picture's height in pixels
 uniform vec3 uMote;
 varying float vLevel;
 void main() {
@@ -169,7 +169,7 @@ function makeMotes(): Points {
 }
 
 const RAIN_VERTEX = /* glsl */ `
-// lamp to a point across the cone's foot (metres); phase, which end, share of the radius
+// lamp to a point across the cone's foot (meters); phase, which end, share of the radius
 attribute vec3 aReach;
 attribute vec3 aStreak;
 uniform float uTime;
@@ -303,7 +303,7 @@ function makeSpill() {
 const MIST_FRAGMENT = /* glsl */ `
 uniform vec3 uColour;
 uniform float uTime;
-// patch span (metres), strength, drift (metres a second)
+// patch span (meters), strength, drift (meters a second)
 uniform vec3 uMist;
 uniform vec4 uIndoors;
 varying vec3 vWorld;

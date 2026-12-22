@@ -51,8 +51,8 @@ export const OVERTURE = {
   /**
    * The camera: it holds at `from`, looking at `lookFrom`, until `start`, then comes down one
    * curve and stops at the resting view at `settle`. `swing` bends the curve round the south of
-   * the circuit; the last stretch comes in from `back` metres behind the resting view and `up`
-   * metres above it, so the camera arrives low along the straight.
+   * the circuit; the last stretch comes in from `back` meters behind the resting view and `up`
+   * meters above it, so the camera arrives low along the straight.
    */
   camera: {
     start: 0.6,
@@ -191,7 +191,7 @@ export function overtureAt(time: number, rest: Station, out: Overture): Overture
 
   // The camera: one cubic curve from the high start to the resting view. The third control
   // point is behind and above the resting view, on the line it looks along, so the curve ends
-  // travelling the way the view looks.
+  // traveling the way the view looks.
   const u = ease(ramp(t, camera.start, camera.settle - camera.start));
   const [px, py, pz] = rest.position;
   const [tx, ty, tz] = rest.target;

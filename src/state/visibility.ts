@@ -1,5 +1,5 @@
 /**
- * Whether the scene should draw: the page is hidden (another tab, a minimised window), or the
+ * Whether the scene should draw: the page is hidden (another tab, a minimized window), or the
  * browser has taken the WebGL context away (a GPU reset, too many contexts). A tiny external
  * store, read with `useSyncExternalStore`. The scene pauses its frame loop while either holds,
  * and while the context is lost the plain resume stands in for the scene.

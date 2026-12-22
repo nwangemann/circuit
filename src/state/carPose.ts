@@ -7,13 +7,13 @@ export interface CarPose {
   x: number;
   z: number;
   heading: number;
-  /** Metres a second along the heading; negative in reverse. */
+  /** Meters a second along the heading; negative in reverse. */
   speed: number;
   /** Where the wheel is, −1 to 1; +1 is full right. */
   steer: number;
   /** What the driver asks for, −1 to 1. */
   throttle: number;
-  /** The wheels' height over flat ground, metres: on the ramp, or in the air after it. */
+  /** The wheels' height over flat ground, meters: on the ramp, or in the air after it. */
   y: number;
   /** The height of the ground under the car: the ramp's surface, or 0. */
   ground: number;

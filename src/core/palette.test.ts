@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { PALETTE, contrast } from './palette.ts';
 
 describe('palette', () => {
-  it('holds only #rrggbb colours', () => {
+  it('holds only #rrggbb colors', () => {
     for (const hex of Object.values(PALETTE)) expect(hex).toMatch(/^#[0-9a-f]{6}$/);
   });
 

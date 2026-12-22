@@ -4,12 +4,12 @@ import { seededRandom } from './sky.ts';
 /**
  * The pale smoke where the car touches a wall: a burst for a hit, a thin trail while it scrapes.
  * A fixed pool of particles in typed arrays made once; a step writes into them in place, so a
- * frame allocates nothing. Positions are world metres. Fed each frame from `sim.contact`.
+ * frame allocates nothing. Positions are world meters. Fed each frame from `sim.contact`.
  */
 
 export interface SmokeParams {
   count: number;
-  /** A hit above this many metres a second into the wall gives a burst. */
+  /** A hit above this many meters a second into the wall gives a burst. */
   hitAbove: number;
   /** The most particles one hit gives. */
   hitMax: number;
@@ -19,7 +19,7 @@ export interface SmokeParams {
   /** A particle starts this high, within `jitter` of the contact point in x and z. */
   height: number;
   jitter: number;
-  /** Rising speed, metres a second. */
+  /** Rising speed, meters a second. */
   minRise: number;
   maxRise: number;
   /** The share of the car's velocity a particle keeps, and its sideways drift, m/s. */
@@ -28,7 +28,7 @@ export interface SmokeParams {
   /** Seconds from start to gone. */
   minLife: number;
   maxLife: number;
-  /** Metres across at the start and at the end of a life. */
+  /** Meters across at the start and at the end of a life. */
   startSize: number;
   endSize: number;
   /** Opacity at the start of a life; it falls to 0 at the end. */
@@ -63,9 +63,9 @@ export interface Smoke {
   readonly count: number;
   /** xyz per particle. */
   readonly positions: Float32Array;
-  /** Metres a second, xyz per particle. */
+  /** Meters a second, xyz per particle. */
   readonly velocities: Float32Array;
-  /** Metres across now, and at the start and end of the life. */
+  /** Meters across now, and at the start and end of the life. */
   readonly sizes: Float32Array;
   readonly sizeFrom: Float32Array;
   readonly sizeTo: Float32Array;
@@ -248,7 +248,7 @@ export const DUST: Readonly<SmokeParams> = {
   puffLife: 0,
 };
 
-/** How far behind the car's centre its rear axle is, metres: where the dust starts. */
+/** How far behind the car's center its rear axle is, meters: where the dust starts. */
 export const DUST_BEHIND = 1.3;
 
 /** The car as the dust needs it. */

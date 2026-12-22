@@ -15,14 +15,14 @@ export const DIRECTOR = {
   blendLambda: 3.5,
   /** A swing half way round the car takes this many times longer again than no swing. */
   slowForTurn: 1.5,
-  /** Stations further from the car than this (metres) slow the swing more, up to the factor. */
+  /** Stations further from the car than this (meters) slow the swing more, up to the factor. */
   nearReach: 8,
   maxReachFactor: 1.6,
   /** Below this blend the camera counts as driving: a new visit snaps the station rig first. */
   drivingBelow: 0.05,
-  /** The chase camera keeps this far inside the garage's walls and under its roof, metres. */
+  /** The chase camera keeps this far inside the garage's walls and under its roof, meters. */
   indoorMargin: 0.6,
-  /** The indoor limits fade in over this depth past the opening, metres, so nothing jumps. */
+  /** The indoor limits fade in over this depth past the opening, meters, so nothing jumps. */
   indoorFade: 2,
 } as const;
 
@@ -52,7 +52,7 @@ export interface TimedMove {
   active: boolean;
   seconds: number;
   arc: number;
-  /** How far the middle of the path bends to the left of its way, metres. */
+  /** How far the middle of the path bends to the left of its way, meters. */
   side: number;
   elapsed: number;
   position: Triple;
@@ -84,7 +84,7 @@ export function createDirector(): Director {
  * Starts a timed move from where the camera is now (leaving the landing, or coming back). While
  * it runs, the director underneath goes straight to its goal (the station at rest, or the chase
  * pose as it moves) and the camera travels from its start to that goal in `move.seconds`, its
- * middle `move.arc` metres above the straight line. A new move, or a new station, mid-way bends
+ * middle `move.arc` meters above the straight line. A new move, or a new station, mid-way bends
  * the path from where the camera is: nothing jumps. Does nothing before the first step.
  */
 export function startMove(d: Director, move: Readonly<Move>): void {
@@ -104,7 +104,7 @@ export function startMove(d: Director, move: Readonly<Move>): void {
 /**
  * The pose `t` (0 to 1) of the way along a move from `from` to `to`. The eye moves over the
  * ground eased in and out (smoothstep); in height, the same plus `arc` × 16t²(1 − t)², which is
- * `arc` at the middle and leaves and lands level; and it bends `side` × 4e(1 − e) metres to the
+ * `arc` at the middle and leaves and lands level; and it bends `side` × 4e(1 − e) meters to the
  * left of its way (e the eased fraction), to pass beside something rather than over it. The view
  * turns at an even rate: its bearing (the short way round), its pitch and its distance to the
  * target are eased the same way, not the target point, which would swing the view fastest where
@@ -126,7 +126,7 @@ export function movePose(
   const gx = toPosition[0] - fromPosition[0];
   const gz = toPosition[2] - fromPosition[2];
   const ground = Math.hypot(gx, gz);
-  // Left of the way, looking along it: (dz, −dx) normalised (heading 0 faces +Z, its left +X).
+  // Left of the way, looking along it: (dz, −dx) normalized (heading 0 faces +Z, its left +X).
   const bend = ground > 1e-6 ? (side * 4 * e * (1 - e)) / ground : 0;
   out.position[0] = lerp(fromPosition[0], toPosition[0], e) + gz * bend;
   out.position[1] = lerp(fromPosition[1], toPosition[1], e) + rise;

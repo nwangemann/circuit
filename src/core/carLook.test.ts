@@ -21,7 +21,7 @@ describe('the wheels', () => {
     expect(look.wheelYaw).toBeCloseTo(CAR_LOOK.steerLock / 2, 10);
   });
 
-  it('roll the distance travelled: the top of a wheel moves forward going forward', () => {
+  it('roll the distance traveled: the top of a wheel moves forward going forward', () => {
     const look = createCarLook();
     stepCarLook(look, { speed: 0.44, steer: 0, throttle: 1 }, 0.5, 0, false);
     // 0.22 m on a 0.44 m radius is half a radian; positive about x tips the top toward +Z.

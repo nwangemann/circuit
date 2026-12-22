@@ -13,7 +13,7 @@ export const SOUND = {
   /**
    * The jump: at take-off a `whoop`, two triangles gliding up from scale steps `from` to `to`
    * (and the same a fifth higher, `fifth` steps up) over `seconds`; in the air a quiet sine
-   * `whistle` that rises an octave with every `octave` metres of height and falls as the car does.
+   * `whistle` that rises an octave with every `octave` meters of height and falls as the car does.
    */
   jump: {
     whoop: { from: 5, to: 10, fifth: 3, seconds: 0.4, attack: 0.03, gain: 0.14 },
@@ -46,7 +46,7 @@ export const SOUND = {
   },
 } as const;
 
-/** The boosted top speed, in metres a second. */
+/** The boosted top speed, in meters a second. */
 export const TOP_SPEED = 34;
 
 /** How near top speed, from 0 to 1. */
@@ -146,7 +146,7 @@ export function whoopHz(fifth: boolean): [number, number] {
   return [noteHz(w.from + up), noteHz(w.to + up)];
 }
 
-/** The slide whistle's pitch at height `y` metres: D5 on the ground, an octave higher per `octave` m. */
+/** The slide whistle's pitch at height `y` meters: D5 on the ground, an octave higher per `octave` m. */
 export function whistleHz(y: number): number {
   return noteHz(SOUND.jump.whoop.to) * 2 ** (Math.max(0, y) / SOUND.jump.whistle.octave);
 }
@@ -184,7 +184,7 @@ export function tunnelFrameAt(along01: number): number {
   return Math.min(last, Math.max(0, Math.round(at)));
 }
 
-/** Where the wall of tyres stands, as a share of the lap. */
+/** Where the wall of tires stands, as a share of the lap. */
 const WALL_ALONG = 0.9;
 
 /** The places that play a chord as the car passes. */
@@ -216,7 +216,7 @@ export function workPassed(previousAlong01: number, along01: number): string | n
   return null;
 }
 
-/** The gain of another car at `distance` metres: nothing beyond `reach`. */
+/** The gain of another car at `distance` meters: nothing beyond `reach`. */
 export function otherGain(distance: number): number {
   return SOUND.others.gain * Math.max(0, 1 - distance / SOUND.others.reach);
 }

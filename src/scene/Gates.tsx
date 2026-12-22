@@ -30,7 +30,7 @@ const FACE_Z = GATE.deep / 2;
 /**
  * The pulse: a soft band of light that leaves the spiral's middle every `every` seconds and
  * reaches its edge in `travel`; `width` is the band's, as a share of the way out. A cube rests
- * at `rest` of its colour and is at full in the band's middle.
+ * at `rest` of its color and is at full in the band's middle.
  */
 const PULSE = { every: 6, travel: 3.5, width: 0.22, rest: 0.6 } as const;
 
@@ -39,7 +39,7 @@ const TIP = new Color(PALETTE.signCool);
 const COOL = new Color(PALETTE.signCool).multiplyScalar(STRIP.level);
 
 /**
- * Every lit box of the gate: where it is, its size, its colour, and how far out of the spiral
+ * Every lit box of the gate: where it is, its size, its color, and how far out of the spiral
  * it is (−1 for the strip, which does not pulse). The spiral's cubes come first.
  */
 const LIGHTS: readonly { at: Vector3; size: Vector3; colour: Color; reach: number }[] = (() => {
@@ -48,7 +48,7 @@ const LIGHTS: readonly { at: Vector3; size: Vector3; colour: Color; reach: numbe
     lights.push({
       at: new Vector3(cell.x, cell.y, FACE_Z + cell.size / 2),
       size: new Vector3(cell.size, cell.size, cell.size),
-      // The chain cools toward its small end, to the outline's colour.
+      // The chain cools toward its small end, to the outline's color.
       colour: WARM.clone().lerp(TIP, cell.reach ** 2),
       reach: cell.reach,
     });
@@ -131,7 +131,7 @@ export function Gates() {
     mesh.computeBoundingSphere();
   }, []);
 
-  // Dimmed through the instance colours: the lit look multiplies the material's colour once.
+  // Dimmed through the instance colors: the lit look multiplies the material's color once.
   useFrame(({ clock }, dt) => {
     stepWorks(clock.elapsedTime);
     const goal = currentRoute().space === 'landing' ? 0 : 1;

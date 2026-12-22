@@ -2,14 +2,14 @@ import { wrapAngle, type CarInput, type CarState } from './car.ts';
 import { nearestOnTrack, poseAt, type TrackNearest, type TrackPose } from './track.ts';
 
 /**
- * A driver that follows the centre line: it aims at a point on the line a little way ahead and
+ * A driver that follows the center line: it aims at a point on the line a little way ahead and
  * steers toward it (pure pursuit). The drivability test uses it to prove the circuit can be
  * lapped flat out, and it is the base for moving the car without a visitor at the wheel.
  */
 export const DRIVER = {
-  /** Aim at least this far ahead, in metres. */
+  /** Aim at least this far ahead, in meters. */
   minAhead: 6,
-  /** And further at speed: this many metres per metre a second. */
+  /** And further at speed: this many meters per meter a second. */
   aheadPerSpeed: 0.45,
   /** Steering per radian of error, before it is limited to full lock. */
   gain: 2.5,
@@ -18,7 +18,7 @@ export const DRIVER = {
 const nearest: TrackNearest = { index: 0, distance: 0, along: 0 };
 const aim: TrackPose = { x: 0, z: 0, heading: 0 };
 
-/** How far ahead on the centre line the driver aims at a given speed. */
+/** How far ahead on the center line the driver aims at a given speed. */
 export function aheadFor(speed: number): number {
   return Math.max(DRIVER.minAhead, DRIVER.aheadPerSpeed * Math.abs(speed));
 }
@@ -33,7 +33,7 @@ export function steerToward(state: Readonly<CarState>, x: number, z: number): nu
 }
 
 /**
- * The input for following the centre line from where the car is, at `throttle`. Writes into
+ * The input for following the center line from where the car is, at `throttle`. Writes into
  * `out` and returns it. Allocates nothing.
  */
 export function followTrack<T extends CarInput>(

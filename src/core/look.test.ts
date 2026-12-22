@@ -14,7 +14,7 @@ describe('shoulder', () => {
   });
 });
 
-describe('the kerbs answering the car', () => {
+describe('the curbs answering the car', () => {
   const { near, reach, fade, fullSpeed } = ROAD.kerbs;
 
   it('lights a block in full beside a moving car, and not at all beyond its reach', () => {
@@ -27,7 +27,7 @@ describe('the kerbs answering the car', () => {
     expect(part).toBeLessThan(1);
   });
 
-  it('leaves the kerbs alone beside a parked car, and lights them in reverse', () => {
+  it('leaves the curbs alone beside a parked car, and lights them in reverse', () => {
     expect(kerbGlow(0, 0, 0, 1 / 60)).toBe(0);
     expect(kerbGlow(0, 0, -fullSpeed, 1 / 60)).toBe(1);
     expect(kerbGlow(0, 0, fullSpeed / 2, 1 / 60)).toBeCloseTo(0.5, 10);

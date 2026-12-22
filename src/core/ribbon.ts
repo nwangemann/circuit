@@ -3,7 +3,7 @@ import type { TrackSamples } from './track.ts';
 
 /**
  * Flat ground meshes as plain arrays: the tarmac ribbon round the lap and the paved shapes
- * beside it. Positions are `x, y, z` triples and every triangle winds anticlockwise seen from
+ * beside it. Positions are `x, y, z` triples and every triangle winds counterclockwise seen from
  * above, so its face points up (+Y). The scene wraps them in a `BufferGeometry`.
  */
 export interface FlatMesh {
@@ -12,7 +12,7 @@ export interface FlatMesh {
 }
 
 /**
- * A closed band round the lap, `halfWidth` either side of the centre line, at height `y`. Two
+ * A closed band round the lap, `halfWidth` either side of the center line, at height `y`. Two
  * vertices per sample: the left edge, then the right edge.
  */
 export function ribbon(track: Readonly<TrackSamples>, halfWidth: number, y: number): FlatMesh {
@@ -20,7 +20,7 @@ export function ribbon(track: Readonly<TrackSamples>, halfWidth: number, y: numb
 }
 
 /**
- * A closed band round the lap between two offsets from the centre line, measured to the left of
+ * A closed band round the lap between two offsets from the center line, measured to the left of
  * the direction of travel (negative is to the right), at height `y`: an edge line, for one.
  * `left` must be greater than `right`. Two vertices per sample: the left edge, then the right.
  */
@@ -90,7 +90,7 @@ export function joined(a: FlatMesh, b: FlatMesh): FlatMesh {
   return { positions, indices };
 }
 
-/** The `y` of a triangle's face normal, unnormalised: positive when it faces up. */
+/** The `y` of a triangle's face normal, unnormalized: positive when it faces up. */
 export function faceUp(m: FlatMesh, triangle: number): number {
   const p = m.positions;
   const [a, b, c] = [0, 1, 2].map((k) => m.indices[triangle * 3 + k]! * 3);
@@ -109,7 +109,7 @@ export interface Placed {
   heading: number;
 }
 
-/** A circle to outline: its centre and its radius. */
+/** A circle to outline: its center and its radius. */
 export interface Ring {
   x: number;
   z: number;
@@ -154,7 +154,7 @@ export function ringOutlines(
   return { positions, indices };
 }
 
-/** A point on the ground, metres. */
+/** A point on the ground, meters. */
 export interface GroundPoint {
   x: number;
   z: number;
@@ -164,9 +164,9 @@ export interface GroundPoint {
 const ahead = (h: number) => ({ x: Math.sin(h), z: Math.cos(h) });
 
 /**
- * The centre line of a path that starts at `from`, runs `before` metres along its heading,
+ * The center line of a path that starts at `from`, runs `before` meters along its heading,
  * turns through `turn` radians on a circle of `radius` (negative turns right, as steering
- * right makes the heading smaller), then runs `after` metres more. The arc is cut into `steps`
+ * right makes the heading smaller), then runs `after` meters more. The arc is cut into `steps`
  * pieces. Heading 0 faces +Z and grows toward +X.
  */
 export function turnPath(
@@ -177,7 +177,7 @@ export function turnPath(
   const f = ahead(from.heading);
   const start = { x: from.x + f.x * before, z: from.z + f.z * before };
   const points: GroundPoint[] = [{ x: from.x, z: from.z }, start];
-  // The left of the heading is (cos h, −sin h); the turn's centre is on the side it turns to.
+  // The left of the heading is (cos h, −sin h); the turn's center is on the side it turns to.
   const side = Math.sign(turn);
   const centre = {
     x: start.x + side * Math.cos(from.heading) * radius,
@@ -238,7 +238,7 @@ export function arrowMesh(
   positions.push(last.x + d.x * headLength, y, last.z + d.z * headLength);
   indices.push(base, base + 1, base + 2);
   const mesh = { positions: new Float32Array(positions), indices: new Uint32Array(indices) };
-  // Wind every triangle anticlockwise seen from above, whichever way the path runs.
+  // Wind every triangle counterclockwise seen from above, whichever way the path runs.
   for (let t = 0; t < indices.length / 3; t++) {
     if (faceUp(mesh, t) < 0) {
       const k = t * 3;
@@ -248,13 +248,13 @@ export function arrowMesh(
   return mesh;
 }
 
-/** The size of a grid slot's bracket, metres, in the car's own frame (`gridBrackets`). */
+/** The size of a grid slot's bracket, meters, in the car's own frame (`gridBrackets`). */
 export interface Bracket {
   /** The bar's length across the car. */
   across: number;
   /** The width of the paint. */
   line: number;
-  /** How far ahead of the car's centre the bar's middle is. */
+  /** How far ahead of the car's center the bar's middle is. */
   ahead: number;
   /** How far back from the bar each leg runs. */
   legs: number;
@@ -279,7 +279,7 @@ export function gridBrackets(poses: readonly Placed[], b: Bracket, y: number): F
     const sin = Math.sin(p.heading);
     for (const [cx, cz, w, l] of rects) {
       const base = positions.length / 3;
-      // Corners anticlockwise seen from above (+Y), then turned by the heading as three turns a
+      // Corners counterclockwise seen from above (+Y), then turned by the heading as three turns a
       // group about +Y: x' = x cos h + z sin h, z' = −x sin h + z cos h.
       for (const [sx, sz] of [
         [-1, -1],

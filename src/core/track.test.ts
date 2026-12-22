@@ -64,7 +64,7 @@ describe('poseAt', () => {
     expect(poseAt(10, out)).toBe(out);
   });
 
-  it('moves a metre for a metre, all the way round', () => {
+  it('moves a meter for a meter, all the way round', () => {
     const a = pose();
     const b = pose();
     for (let d = 0; d < trackLength; d += 7.3) {
@@ -95,13 +95,13 @@ describe('poseAt', () => {
     for (let d = 0; d < trackLength; d += 0.25) {
       poseAt(d, a);
       poseAt(d + 0.25, b);
-      // A quarter of a metre round the tightest corner (13.5 m) turns 0.0185 rad.
+      // A quarter of a meter round the tightest corner (13.5 m) turns 0.0185 rad.
       expect(turn(a.heading, b.heading)).toBeLessThan(0.025);
     }
   });
 });
 describe('nearestOnTrack', () => {
-  it('measures how far a point is from the centre line, to either side', () => {
+  it('measures how far a point is from the center line, to either side', () => {
     const p = pose();
     const out = nearest();
     for (let d = 2; d < trackLength; d += 11.7) {

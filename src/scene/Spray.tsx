@@ -18,7 +18,7 @@ import { glowTexture } from './glowTexture.ts';
 const SPRAY = RAIN.spray;
 const CARS = OTHERS_MAX + 1;
 const POOL = SPRAY.perCar * CARS;
-/** Metres either side of the centre line, and behind the centre, where the rear wheels are. */
+/** Meters either side of the center line, and behind the center, where the rear wheels are. */
 const WHEEL_SIDE = 0.75;
 const WHEEL_BEHIND = 1.1;
 /** The top speed the spray rate scales to, m/s. */

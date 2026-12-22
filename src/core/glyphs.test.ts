@@ -32,7 +32,7 @@ describe('signCubes', () => {
   const cubes = signCubes(LINES);
   const n = cubes.length / 3;
 
-  it('centres each line on the sign', () => {
+  it('centers each line on the sign', () => {
     for (const [li, line] of LINES.entries()) {
       const top = (LINES.length - li) * (GLYPH_ROWS + SIGN.lineGap) * SIGN.pitch;
       const xs: number[] = [];

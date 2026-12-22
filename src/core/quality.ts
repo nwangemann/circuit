@@ -1,7 +1,7 @@
 /**
  * Adaptive resolution: watches frame intervals and steps the device pixel ratio down when frames
  * run slow and back up when they have room, so a weak GPU keeps a steady frame rate at a slightly
- * softer image. Pure state and maths; the scene applies the ratio.
+ * softer image. Pure state and math; the scene applies the ratio.
  */
 
 export interface QualityParams {

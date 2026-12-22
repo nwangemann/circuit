@@ -23,7 +23,7 @@ void main() {
   vFade = aFade;
   vec4 view = modelViewMatrix * vec4(position, 1.0);
   float pixels = aSize * projectionMatrix[1][1] * uViewHeight * 0.5 / max(-view.z, 0.01);
-  // Depth-tested at its nearest point, not its centre, so a puff against a wall is not cut.
+  // Depth-tested at its nearest point, not its center, so a puff against a wall is not cut.
   view.z += 0.5 * aSize;
   gl_Position = projectionMatrix * view;
   gl_PointSize = aFade > 0.0 ? clamp(pixels, 2.0, 120.0) * uPixelRatio : 0.0;

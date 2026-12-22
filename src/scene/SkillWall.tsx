@@ -33,7 +33,7 @@ const TEXTURE = { width: 2048, height: 1024 } as const;
 const CAP = 0.72;
 
 /**
- * Draws the names into a canvas the shape of the wall, working in metres: a transparent ground and
+ * Draws the names into a canvas the shape of the wall, working in meters: a transparent ground and
  * cream letters, each name from its column on its line, narrowed to its own letters' width when
  * the face runs wider than the nominal advance, so a name is never cut or wrapped.
  */
@@ -56,7 +56,7 @@ function drawWall(): CanvasTexture {
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = PALETTE.signWarm;
-    // The unused metres on each side of the last whole column.
+    // The unused meters on each side of the last whole column.
     const margin = (SKILL_WALL.width - SKILL_WALL_COLUMNS * SKILL_WALL.advance) / 2;
     LINES.forEach((line, row) => {
       const baseline = row * (SKILL_WALL.letter + SKILL_WALL.lineGap) + SKILL_WALL.letter;

@@ -16,12 +16,12 @@ export interface ContrastResult {
  * Measures text contrast for every visible text element in the DOM interface, including text
  * that sits over the 3D scene, which axe reports as "incomplete" because it cannot see behind a
  * canvas. It screenshots the scene with the interface hidden, then, for each element, composites
- * its own and its ancestors' background colours over the lightest and the darkest scene pixel
+ * its own and its ancestors' background colors over the lightest and the darkest scene pixel
  * behind it and keeps the worse of the two ratios. Returns the elements below WCAG AA (4.5:1, or
  * 3:1 for large text).
  */
 export async function contrastFailures(page: Page): Promise<ContrastResult[]> {
-  // Hiding the interface drops focus to the body; the handle puts it back afterwards.
+  // Hiding the interface drops focus to the body; the handle puts it back afterward.
   const focused = await page.evaluateHandle(() => document.activeElement);
   await page.evaluate(() => {
     const layers = document.querySelectorAll<HTMLElement>('.world > *, .resume-layer');
@@ -57,7 +57,7 @@ export async function contrastFailures(page: Page): Promise<ContrastResult[]> {
     type Rgba = [number, number, number, number];
     const probe = document.createElement('canvas').getContext('2d')!;
     const parse = (css: string): Rgba => {
-      // Let the browser resolve any colour syntax to rgba via a 1×1 fill.
+      // Let the browser resolve any color syntax to rgba via a 1×1 fill.
       probe.clearRect(0, 0, 1, 1);
       probe.fillStyle = css;
       probe.fillRect(0, 0, 1, 1);
@@ -90,9 +90,9 @@ export async function contrastFailures(page: Page): Promise<ContrastResult[]> {
       const style = getComputedStyle(el);
       if (style.visibility !== 'visible' || Number(style.opacity) === 0) continue;
 
-      // Backgrounds from the element outwards, stopping at the first opaque one. The body and
+      // Backgrounds from the element outward, stopping at the first opaque one. The body and
       // root are left out: the scene's canvas covers them, and where it doesn't, the screenshot
-      // already shows their colour.
+      // already shows their color.
       const layers: Rgba[] = [];
       for (
         let p: Element | null = el;

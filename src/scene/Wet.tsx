@@ -268,7 +268,7 @@ function show(o: Object3D, visible: boolean): void {
 
 /**
  * Wet tarmac as a true mirror: the scene is drawn a second time, upside down and at half size,
- * and the wet ground shows that picture, smeared and rippled, over its own colour.
+ * and the wet ground shows that picture, smeared and rippled, over its own color.
  */
 export function WetMirror() {
   const mirror = useMemo(() => createMirror(), []);

@@ -1,4 +1,4 @@
-/* Colours mirror src/core/palette.ts (interface group); scripts/stylesheet.test.ts checks them. */
+/* Colors mirror src/core/palette.ts (interface group); scripts/stylesheet.test.ts checks them. */
 :root {
   color-scheme: dark;
   --panel: #0e1226;
@@ -646,7 +646,7 @@ html.scene-offer .scene-loader.offer {
   touch-action: none;
 }
 
-/* The four sections, bottom centre, clear of a phone's home indicator. */
+/* The four sections, bottom center, clear of a phone's home indicator. */
 .dock {
   position: fixed;
   left: 50%;

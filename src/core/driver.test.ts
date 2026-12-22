@@ -56,7 +56,7 @@ function lap(throttle: number) {
 }
 
 describe('drivability', () => {
-  it('laps the circuit flat out in 22 to 25 s without straying 3.5 m from the centre line', () => {
+  it('laps the circuit flat out in 22 to 25 s without straying 3.5 m from the center line', () => {
     const { time, worst, offTarmac } = lap(1);
     expect(time).toBeGreaterThan(22);
     expect(time).toBeLessThan(25);

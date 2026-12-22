@@ -38,14 +38,14 @@ export const ROOM = {
   liner: 0.06,
 } as const;
 
-/** A box: its centre, its size, and its colour. */
+/** A box: its center, its size, and its color. */
 export interface BoxPart {
   at: readonly [number, number, number];
   size: readonly [number, number, number];
   colour: PaletteKey;
 }
 
-/** A box part: its centre, its size and its colour. The bays use it too. */
+/** A box part: its center, its size and its color. The bays use it too. */
 export const box = (
   at: readonly [number, number, number],
   size: readonly [number, number, number],
@@ -55,7 +55,7 @@ export const box = (
 /** The roof beams' places along the room, and their size. */
 export const BEAMS = { z: [-4.5, -1.5, 1.5, 4.5], height: 0.35, depth: 0.3 } as const;
 
-/** The centre lane on the floor: where the car stands and drives out. */
+/** The center lane on the floor: where the car stands and drives out. */
 export const LANE = { width: 3.4, line: 0.1 } as const;
 
 /**
@@ -97,7 +97,7 @@ export function shellBoxes(): BoxPart[] {
     box([-halfX + liner / 2, high / 2, midZ], [liner, high, roomDepth], 'garageInner'),
     box([halfX - liner / 2, high / 2, midZ], [liner, high, roomDepth], 'garageInner'),
     box([0, high - liner / 2, midZ], [2 * halfX, liner, roomDepth], 'garageInner'),
-    // Floor, the centre lane and its two lines.
+    // Floor, the center lane and its two lines.
     box([0, 0.02, midZ], [2 * halfX, 0.04, roomDepth], 'floor'),
     box([0, 0.045, midZ], [LANE.width, 0.01, roomDepth], 'tarmac'),
     box([-LANE.width / 2, 0.05, midZ], [LANE.line, 0.012, roomDepth], 'kerbWhite'),
@@ -186,7 +186,7 @@ export function screenFrames(): BoxPart[] {
 
 /**
  * The name in cube glyphs on the back wall: the hill sign's layout (`core/glyphs.ts`) scaled so
- * one pitch is `pitch` metres, its bottom at `baseY`, standing `off` the wall.
+ * one pitch is `pitch` meters, its bottom at `baseY`, standing `off` the wall.
  */
 export const WALL_NAME = { pitch: 0.16, baseY: 3.0, z: ROOM.backZ + ROOM.liner + 0.1 } as const;
 
@@ -207,7 +207,7 @@ export const MONOGRAMS = {
   floor: { x: 0, y: 0.06, z: 5.9, size: 1.3 },
 } as const;
 
-/** A strip or edge of light: a thin box in a bright colour. */
+/** A strip or edge of light: a thin box in a bright color. */
 export function lightStrips(): BoxPart[] {
   const { halfX, backZ, high } = ROOM;
   const roomDepth = HALF_D - backZ;
@@ -234,7 +234,7 @@ export function lightStrips(): BoxPart[] {
 /** The halos: soft sheets of glow that face the opening, this size, at this strength. */
 export const HALO = { width: 3.6, height: 1.3, opacity: 0.4 } as const;
 
-/** Where the soft halos sit, as x, y, z, and which colour each takes. */
+/** Where the soft halos sit, as x, y, z, and which color each takes. */
 export function haloSpots(): { at: readonly [number, number, number]; colour: PaletteKey }[] {
   const y = ROOM.high - BEAMS.height - 0.1;
   return [
@@ -249,14 +249,14 @@ export function haloSpots(): { at: readonly [number, number, number]; colour: Pa
 /** The one point light in the room. */
 export const ROOM_LIGHT = { at: [0, 4.6, 1], intensity: 60, distance: 16, decay: 2 } as const;
 
-/** The props stay this far from the room's centre line, so the lane is clear to drive. */
+/** The props stay this far from the room's center line, so the lane is clear to drive. */
 export const PROP_CLEAR = 4;
 
 /** The tool cabinets, under the side screens against the back wall. */
 export const CABINET = { width: 1.6, height: 1.1, depth: 0.6 } as const;
 const CABINET_Z = ROOM.backZ + ROOM.liner + CABINET.depth / 2 + 0.2;
 
-/** The tyre stacks: where each stands, and one tyre's size. Three tyres to a stack. */
+/** The tire stacks: where each stands, and one tire's size. Three tires to a stack. */
 export const TYRES = {
   radius: 0.5,
   height: 0.42,
@@ -287,7 +287,7 @@ export const TABLE = {
   outline: { across: 2, y: 1.6, period: 24, every: 6 },
 } as const;
 
-/** The props' solid shapes (the tyres are cylinders: see `TYRES`). */
+/** The props' solid shapes (the tires are cylinders: see `TYRES`). */
 export function propBoxes(): BoxPart[] {
   const w = SPARE_WING;
   return [

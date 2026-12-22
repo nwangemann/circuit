@@ -12,7 +12,7 @@ const font = (px: number, weight: number = SIGN_TEXT.weight) =>
 
 const cellOf = (id: ScreenPart['id']): Rect => SCREENS.find((s) => s.id === id)!.atlas;
 
-/** Clears a cell to the panel colour with a thin edge, and clips drawing to it. */
+/** Clears a cell to the panel color with a thin edge, and clips drawing to it. */
 function begin(ctx: Ctx, [x, y, w, h]: Rect): void {
   ctx.save();
   ctx.beginPath();
@@ -91,7 +91,7 @@ function drawCareer(ctx: Ctx, career: ScreensContent['career']): void {
     ctx.beginPath();
     ctx.arc(tx, lineY, 17, 0, Math.PI * 2);
     ctx.fill();
-    // Years alternate above and below the line, so neighbours never touch.
+    // Years alternate above and below the line, so neighbors never touch.
     const ty = lineY + (i % 2 === 0 ? 58 : -58);
     fitted(ctx, tick.year, tx, ty, 34, 120, tick.lit ? PALETTE.text : PALETTE.textMuted, 600);
   });
@@ -172,7 +172,7 @@ export interface ScreenAtlas {
 
 /**
  * The garage's five screens as one canvas texture (`SCREEN_ATLAS`, cells from `SCREENS`). The
- * content comes from `core/screens.ts`; this only draws it, in the interface's colours and the
+ * content comes from `core/screens.ts`; this only draws it, in the interface's colors and the
  * system font. Redrawn on a route change and when the skills move on, never per frame. The
  * caller disposes the texture.
  */

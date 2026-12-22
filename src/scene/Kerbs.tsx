@@ -15,7 +15,7 @@ function place(mesh: InstancedMesh | null, pieces: readonly KerbPiece[]) {
     dummy.rotation.set(0, p.heading, 0);
     dummy.updateMatrix();
     mesh.setMatrixAt(i, dummy.matrix);
-    // The instance colours exist from the first frame, so lighting a block compiles nothing.
+    // The instance colors exist from the first frame, so lighting a block compiles nothing.
     mesh.setColorAt(i, WHITE);
   });
   mesh.instanceMatrix.needsUpdate = true;
@@ -27,7 +27,7 @@ const tint = new Color();
 
 /**
  * Lights the blocks beside the moving car and lets the ones behind it fade (`kerbGlow`): each
- * block's colour is multiplied through its instance colour. `glow` holds how lit each one is.
+ * block's color is multiplied through its instance color. `glow` holds how lit each one is.
  */
 function answer(
   mesh: InstancedMesh | null,
@@ -50,8 +50,8 @@ function answer(
 }
 
 /**
- * The kerbs (`core/kerbs.ts`): red and white blocks end to end along the inside of every tight
- * corner, just outside the tarmac. One instanced mesh per colour, so two draw calls in all.
+ * The curbs (`core/kerbs.ts`): red and white blocks end to end along the inside of every tight
+ * corner, just outside the tarmac. One instanced mesh per color, so two draw calls in all.
  * With the lit look the blocks beside the car brighten as it passes (not under reduced motion).
  */
 export function Kerbs() {

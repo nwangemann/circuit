@@ -3,7 +3,7 @@
  * turning circle that widens with speed, and a circle that slides along whatever it touches.
  * Pure numbers, so it runs the same in a test as on screen.
  *
- * One unit is one metre and speeds are metres a second. A heading is an angle in radians: 0
+ * One unit is one meter and speeds are meters a second. A heading is an angle in radians: 0
  * faces +Z and it grows toward +X, so forward is `(sin h, cos h)`. The car's right-hand side at
  * heading 0 is −X, so steering right makes the heading smaller.
  */
@@ -48,7 +48,7 @@ export const BOOST = {
   fade: 0.5,
 } as const;
 
-/** A boost strip: a stretch of road, from `from` metres along the lap for `length` metres. */
+/** A boost strip: a stretch of road, from `from` meters along the lap for `length` meters. */
 export interface Strip {
   from: number;
   length: number;
@@ -57,7 +57,7 @@ export interface Strip {
   lapLength: number;
 }
 
-/** Whether a place, as metres along the lap and metres from the centre line, is on the strip. */
+/** Whether a place, as meters along the lap and meters from the center line, is on the strip. */
 export function onStrip(along: number, distance: number, strip: Readonly<Strip>): boolean {
   if (distance > strip.halfWidth) return false;
   const d = (((along - strip.from) % strip.lapLength) + strip.lapLength) % strip.lapLength;
@@ -78,7 +78,7 @@ export interface CarState {
   x: number;
   z: number;
   heading: number;
-  /** Metres a second along the heading; negative in reverse. */
+  /** Meters a second along the heading; negative in reverse. */
   speed: number;
   /** Where the wheel is, −1 to 1; +1 is full right. It follows the input, a little behind. */
   steer: number;
@@ -113,9 +113,9 @@ export interface Contact {
   /** The point of the car's circle that touched. */
   x: number;
   z: number;
-  /** Metres a second of travel straight into the surface that the touch took up: a hit. */
+  /** Meters a second of travel straight into the surface that the touch took up: a hit. */
   impact: number;
-  /** Metres a second of travel along the surface afterwards: a scrape. */
+  /** Meters a second of travel along the surface afterward: a scrape. */
   scrape: number;
 }
 
@@ -166,7 +166,7 @@ function pushOut(state: CarState, c: Collider): boolean {
     const distSq = dx * dx + dz * dz;
     if (distSq >= reach * reach) return false;
     const dist = Math.sqrt(distSq);
-    // Dead centre has no way out of its own: leave toward +X.
+    // Dead center has no way out of its own: leave toward +X.
     const nx = dist > 1e-9 ? dx / dist : 1;
     const nz = dist > 1e-9 ? dz / dist : 0;
     return moveOut(state, c.x + nx * reach, c.z + nz * reach);

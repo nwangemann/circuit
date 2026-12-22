@@ -5,8 +5,8 @@ import { poseAt, trackLength, type TrackPose } from './track.ts';
 
 /**
  * What the chase camera sees of something beside the track during one lap driven flat out along
- * the centre line. The lap is only ever seen through that camera, so where a trackside work
- * stands and how large it is are judged here, in numbers, before it is built. Pure maths: the
+ * the center line. The lap is only ever seen through that camera, so where a trackside work
+ * stands and how large it is are judged here, in numbers, before it is built. Pure math: the
  * camera is `stepChase` itself, lag included. Nothing hides anything: hills, buildings and other
  * works are not considered.
  */
@@ -79,7 +79,7 @@ export interface Work {
    * for something as wide from every side, which is measured square to the camera.
    */
   facing?: number;
-  /** A clear opening at its foot, centred, for something the road passes through. */
+  /** A clear opening at its foot, centered, for something the road passes through. */
   opening?: { width: number; height: number };
 }
 
@@ -122,7 +122,7 @@ export function earnsItsPlace(sight: Readonly<Sight>, minimum: Readonly<SightMin
 }
 
 export const SIGHT = {
-  /** Metres between the points of the lap at which the view is taken. */
+  /** Meters between the points of the lap at which the view is taken. */
   step: 0.5,
   /** Driven before the start line first, so the camera's lag has settled. */
   runIn: 60,
@@ -130,7 +130,7 @@ export const SIGHT = {
   inside: 0.5,
   /** …and what shows is at least this share of the frame's height (36 px of 720). */
   legible: 0.05,
-  /** The road ahead of the car, as metres along the centre line, and the height looked at. */
+  /** The road ahead of the car, as meters along the center line, and the height looked at. */
   roadAhead: [8, 16, 24, 32, 48],
   roadY: 0.5,
 } as const;
@@ -142,7 +142,7 @@ const camera: Point = [0, 0, 0];
 const target: Point = [0, 0, 0];
 
 /**
- * Projects an upright rectangle `width` across, from `y0` to `y1`, centred on the work, into
+ * Projects an upright rectangle `width` across, from `y0` to `y1`, centered on the work, into
  * `out`. Returns false when any corner is behind the camera.
  */
 function projectRect(
@@ -198,8 +198,8 @@ export interface ChaseView {
 }
 
 /**
- * The chase camera `along` metres round the lap, on a window of `aspect`, with the car driven
- * along the centre line at `speed`: the same camera `sightline` looks through, its lag settled
+ * The chase camera `along` meters round the lap, on a window of `aspect`, with the car driven
+ * along the center line at `speed`: the same camera `sightline` looks through, its lag settled
  * over the same run-in. A work that is read from one point takes its eye from here.
  */
 export function chaseCameraAt(
@@ -226,7 +226,7 @@ export function chaseCameraAt(
 }
 
 /**
- * Drives one lap along the centre line at `speed` with the chase camera following, and reports
+ * Drives one lap along the center line at `speed` with the chase camera following, and reports
  * what `view` shows of `work`.
  */
 export function sightline(

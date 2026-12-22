@@ -26,7 +26,7 @@ function radial(kind: string, size: number, stops: readonly Stop[]): CanvasTextu
   return texture;
 }
 
-/** A soft round glow, white at the centre and clear at the edge; the material tints it. */
+/** A soft round glow, white at the center and clear at the edge; the material tints it. */
 export const glowTexture = (): CanvasTexture =>
   radial('glow', 128, [
     [0, 'rgba(255, 255, 255, 1)'],

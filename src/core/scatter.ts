@@ -22,7 +22,7 @@ import {
 } from './track.ts';
 
 /**
- * Where the trackside things stand: the tyres of the boundary wall, the floodlight masts and
+ * Where the trackside things stand: the tires of the boundary wall, the floodlight masts and
  * the trees. Pure numbers; `scene/Trackside.tsx` draws them.
  */
 
@@ -31,7 +31,7 @@ export interface Spot {
   z: number;
 }
 
-/** The tyre wall: one ring of tyres round `BOUNDS`, each sixth white. */
+/** The tire wall: one ring of tires round `BOUNDS`, each sixth white. */
 export const TYRE_WALL = { spacing: 1.1, radius: 0.5, height: 0.9, whiteEvery: 6 } as const;
 
 export interface Tyre extends Spot {
@@ -39,8 +39,8 @@ export interface Tyre extends Spot {
 }
 
 /**
- * The tyres along the four sides of the boundary, about `spacing` apart, centred one radius
- * outside it so their inner faces are the edge the car stops at. Each corner has one tyre.
+ * The tires along the four sides of the boundary, about `spacing` apart, centered one radius
+ * outside it so their inner faces are the edge the car stops at. Each corner has one tire.
  */
 export function tyreWall(): Tyre[] {
   const r = TYRE_WALL.radius;
@@ -103,11 +103,11 @@ function colliderDistance(c: Collider, x: number, z: number): number {
   return Math.hypot(dx, dz);
 }
 
-/** Whether a spot keeps `margin` metres from the paved ground, every solid and every place box. */
+/** Whether a spot keeps `margin` meters from the paved ground, every solid and every place box. */
 function clearOfThings(x: number, z: number, margin: number): boolean {
   for (const shape of Object.values(PAVED)) if (pavedDistance(shape, x, z) < margin) return false;
   for (const c of COLLIDERS) if (colliderDistance(c, x, z) < margin) return false;
-  // A car parked in a place's box reaches about 2.2 m from its centre.
+  // A car parked in a place's box reaches about 2.2 m from its center.
   for (const b of PLACE_BOXES) if (Math.hypot(x - b.x, z - b.z) < margin + 2.2) return false;
   return true;
 }
@@ -122,7 +122,7 @@ function insideBounds(x: number, z: number, inset: number): boolean {
 }
 
 /**
- * Ten masts at even spacing round the lap, `outside` metres beyond the outer edge. A spot that
+ * Ten masts at even spacing round the lap, `outside` meters beyond the outer edge. A spot that
  * would be near another stretch of track, paved ground or a solid moves on along the lap until
  * it is clear.
  */
@@ -216,7 +216,7 @@ function seededTrees(seed: number): Tree[] {
   return trees;
 }
 
-/** One stalk of the field: its foot, its height in metres and a phase, 0 to 1, for its shimmer. */
+/** One stalk of the field: its foot, its height in meters and a phase, 0 to 1, for its shimmer. */
 export interface Stalk extends Spot {
   height: number;
   phase: number;

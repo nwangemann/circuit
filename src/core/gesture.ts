@@ -1,6 +1,6 @@
 /**
  * Turns scroll-wheel, trackpad and swipe input into route steps: at most one step per
- * gesture. Pure state and maths; `ui/useGestures.ts` feeds it DOM events.
+ * gesture. Pure state and math; `ui/useGestures.ts` feeds it DOM events.
  *
  * A trackpad flick arrives as a stream of wheel events that keeps going after the fingers lift
  * (inertia). So after a step the accumulator stays locked until the stream has been quiet for

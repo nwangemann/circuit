@@ -100,7 +100,7 @@ export interface Member {
   /** The route step it is on, and the seconds left at it (−1: not yet arrived). */
   step: number;
   wait: number;
-  /** Metres walked, for the hop. */
+  /** Meters walked, for the hop. */
   travelled: number;
   gesture: Gesture;
   /** The pose for drawing: lift, share of height taken off (negative stretches), forward lean, twist. */

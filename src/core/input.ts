@@ -64,7 +64,7 @@ export function driveIntent(state: InputState, stick: Stick, out: CarInput): Car
     out.steer = (isHeld(state, 'right') ? 1 : 0) - (isHeld(state, 'left') ? 1 : 0);
     return out;
   }
-  // `+ 0` turns −0 into 0, so a centred stick reads as exactly no input.
+  // `+ 0` turns −0 into 0, so a centered stick reads as exactly no input.
   out.throttle = -stick.z + 0;
   out.steer = stick.x + 0;
   return out;

@@ -41,7 +41,7 @@ export function BoostStrip() {
   );
 }
 
-/** One strip's paint, where `from` metres along the lap is, lit once the pulse has passed `at`. */
+/** One strip's paint, where `from` meters along the lap is, lit once the pulse has passed `at`. */
 function Mark({ geometry, from, at }: { geometry: BufferGeometry; from: number; at: number }) {
   const pose = useMemo(() => poseAt(from, { x: 0, z: 0, heading: 0 }), [from]);
   const mesh = useRef<Mesh>(null);

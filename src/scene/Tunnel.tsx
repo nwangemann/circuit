@@ -14,12 +14,12 @@ const UNIT = new BoxGeometry(1, 1, 1);
 const UP = new Vector3(0, 1, 0);
 const tint = new Color();
 const near: TrackNearest = { index: 0, distance: 0, along: 0 };
-/** The masts' mean level the colours were last written at, so the show's end is written once. */
+/** The masts' mean level the colors were last written at, so the show's end is written once. */
 let lastMasts = -1;
 /** The same for how awake the work is (`state/works.ts`). */
 let lastAwake = -1;
 
-/** The frames' instance colours: three instances (two legs and a lintel) for each frame. */
+/** The frames' instance colors: three instances (two legs and a lintel) for each frame. */
 function glowFrames(
   mesh: InstancedMesh | null,
   glow: Float32Array,

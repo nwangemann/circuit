@@ -32,12 +32,12 @@ export const SESSION = {
   parkDwell: 0.8,
   /**
    * An area disarmed where a visit ended (or at the start) arms again once the car is this far
-   * (metres) from where it was disarmed, or out of the area.
+   * (meters) from where it was disarmed, or out of the area.
    */
   rearm: 6,
   /** Seconds of throttle or brake on a visit before the car drives away. */
   leaveHold: 0.25,
-  /** Further than this (metres) from a visit's box, the valet places the car instead of gliding. */
+  /** Further than this (meters) from a visit's box, the valet places the car instead of gliding. */
   placeBeyond: 40,
   /** The valet's spring, 1/s. */
   valetOmega: 6,

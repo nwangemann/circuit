@@ -39,14 +39,14 @@ void main() {
 `;
 
 // The gradient eases from each stop to the next by the height of the view direction. Each lobe
-// of glow is measured in bearing and elevation from its centre, with bearing counted for less,
+// of glow is measured in bearing and elevation from its center, with bearing counted for less,
 // so it lies along the horizon. The afterglow adds cloud and a moon. A little noise hides the
-// steps of 8-bit colour.
+// steps of 8-bit color.
 const SKY_FRAGMENT = /* glsl */ `
 uniform vec3 uColours[STOPS];
 uniform float uStops[STOPS];
 uniform vec3 uLobeColour[LOBES];
-// Per lobe: elevation of its centre, radius, sideways spread, strength.
+// Per lobe: elevation of its center, radius, sideways spread, strength.
 uniform vec4 uLobe[LOBES];
 uniform float uLobeBearing[LOBES];
 uniform float uTime;
@@ -101,7 +101,7 @@ float fbm(vec3 p) {
   return sum;
 }
 // One curtain of aurora: its foot wanders with the bearing, fine rays run up it, and it comes
-// and goes along its length. Bright at the foot, fading and changing colour upward.
+// and goes along its length. Bright at the foot, fading and changing color upward.
 vec3 curtain(float u, float elevation, float seed, float t) {
   float fold = noise(vec3(u * uAuroraShape.z + t, seed, t * 0.5));
   float h = (elevation - uAurora.x * (0.5 + fold)) / uAurora.y;
@@ -349,7 +349,7 @@ function starGeometry() {
  * The blue-hour sky (`core/sky.ts`): a gradient from the teal horizon to deep blue overhead, a
  * glow low toward −Z behind the name sign, and stars that come out higher up. It is drawn on a
  * sphere that moves with the camera, so it shows no parallax, and it ignores fog and tone
- * mapping, so its colours are the palette's own. Under reduced motion the stars do not twinkle.
+ * mapping, so its colors are the palette's own. Under reduced motion the stars do not twinkle.
  * It is the afterglow: three lobes of sunset behind the sign, slow
  * streaks of cloud that catch it, a crescent moon and more stars; and each other heading has its
  * own sky (`QUARTERS`): a cold band in the west, slow aurora in the south (still under reduced

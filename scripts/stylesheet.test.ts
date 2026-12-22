@@ -3,8 +3,8 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { PALETTE, type PaletteKey } from '../src/core/palette.ts';
 
-// The stylesheet repeats the interface colours as custom properties (CSS cannot import the
-// palette). This keeps the two in step: every colour property is a palette colour by name.
+// The stylesheet repeats the interface colors as custom properties (CSS cannot import the
+// palette). This keeps the two in step: every color property is a palette color by name.
 
 const css = readFileSync(join(import.meta.dirname, '..', 'src', 'index.css'), 'utf8');
 const root = css.slice(css.indexOf(':root {'), css.indexOf('}', css.indexOf(':root {')));
@@ -13,7 +13,7 @@ const camel = (kebab: string) => kebab.replace(/-([a-z])/g, (_, c: string) => c.
 describe('index.css', () => {
   const colours = [...root.matchAll(/--([a-z-]+):\s*(#[0-9a-f]{6});/gi)];
 
-  it('declares the interface colours', () => {
+  it('declares the interface colors', () => {
     expect(colours.length).toBeGreaterThanOrEqual(7);
   });
 

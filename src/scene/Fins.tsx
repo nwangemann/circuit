@@ -7,7 +7,7 @@ import { stepWorks, works } from '../state/works.ts';
 
 const UNIT = new BoxGeometry(1, 1, 1);
 const UP = new Vector3(0, 1, 0);
-/** Each row's colour, the front row first, and how bright the blades are. */
+/** Each row's color, the front row first, and how bright the blades are. */
 const LEVEL = 0.4;
 const COLOURS = [
   new Color(PALETTE.signCool).multiplyScalar(LEVEL),
@@ -17,7 +17,7 @@ const tint = new Color();
 
 /**
  * The fins (docs/world.md, "Around the lap"): two rows of tall thin lit blades outside the far
- * sweep, each row one colour, from `finSpots` in `core/layout.ts`. Seen from the road the back
+ * sweep, each row one color, from `finSpots` in `core/layout.ts`. Seen from the road the back
  * row shows through the front one in bands, and the bands run along the rows only while the car
  * moves. With the lit look only. Not solid. Two draw calls, one instanced mesh a row.
  */
@@ -51,9 +51,9 @@ export function Fins() {
     });
   }, [rows]);
 
-  // Lit by the instance colours, times how awake the work is (`state/works.ts`). A mesh with
-  // no colours yet is painted whatever the level: a hot reload makes the meshes anew, and
-  // uncoloured they would draw at full white.
+  // Lit by the instance colors, times how awake the work is (`state/works.ts`). A mesh with
+  // no colors yet is painted whatever the level: a hot reload makes the meshes anew, and
+  // uncolored they would draw at full white.
   const shown = useRef(-1);
   useFrame(({ clock }) => {
     stepWorks(clock.elapsedTime);

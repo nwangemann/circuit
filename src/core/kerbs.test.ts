@@ -6,7 +6,7 @@ import { nearestOnTrack, poseAt, trackLength, TRACK_HALF_WIDTH } from './track.t
 const pieces = kerbPieces();
 const near = { index: 0, distance: 0, along: 0 };
 const pose = { x: 0, z: 0, heading: 0 };
-describe('which stretches get a kerb', () => {
+describe('which stretches get a curb', () => {
   it('marks both hairpins, and every run is one side only', () => {
     const runs = kerbRuns();
     const hairpins = [
@@ -24,7 +24,7 @@ describe('which stretches get a kerb', () => {
   });
 });
 
-describe('the kerb blocks', () => {
+describe('the curb blocks', () => {
   it('sit just outside the tarmac, on the inside of their corner', () => {
     for (const p of pieces) {
       nearestOnTrack(p.x, p.z, near);

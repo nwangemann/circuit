@@ -51,10 +51,10 @@ import { Sky } from './Sky.tsx';
 import { Tower } from './Tower.tsx';
 
 /**
- * Colour (docs/world.md, "Look"). Output is sRGB, with no tone mapping: a surface in plain light
- * shows the colour the palette gives it, and unlit things match the lit things beside them.
+ * Color (docs/world.md, "Look"). Output is sRGB, with no tone mapping: a surface in plain light
+ * shows the color the palette gives it, and unlit things match the lit things beside them.
  * Every tone curve three.js offers was built for photographic scenes and darkens or shifts the
- * dark colours this night scene is made of.
+ * dark colors this night scene is made of.
  */
 reached('scene-chunk');
 
@@ -88,7 +88,7 @@ const CAMERA = { fov: CHASE.fovDeg, near: 0.1, far: 700, position: [0, 30, 60] }
 
 /**
  * The 3D scene: the circuit under the blue-hour sky, the name sign, the trackside and the car
- * that the visitor drives, seen by the camera director. The places are grey boxes until their
+ * that the visitor drives, seen by the camera director. The places are gray boxes until their
  * models are built. It is a picture of content that the DOM interface also holds, so it is one
  * image to assistive technology. Loaded as its own chunk (ADR 3).
  *

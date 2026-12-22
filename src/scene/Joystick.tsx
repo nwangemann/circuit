@@ -43,7 +43,7 @@ const isDriving = () => currentRoute().space === 'drive';
  * `Floating`). Either way the deflection goes into `stick`, which the `Driver` reads each frame:
  * up accelerates, down brakes and reverses, left and right steer. The knob is moved by style, so
  * nothing here sets React state while dragging. Releasing, losing the pointer, the page going
- * hidden or leaving the Drive route recentres it. Hidden from screen readers: the keyboard is the
+ * hidden or leaving the Drive route recenters it. Hidden from screen readers: the keyboard is the
  * accessible way to drive.
  */
 export function Joystick({ stick }: { stick: Stick }) {
@@ -57,7 +57,7 @@ export function Joystick({ stick }: { stick: Stick }) {
 /**
  * The phone stick. It listens to touches on the scene (`#scene`, the canvas wrapper) without
  * taking them over, so taps on buildings and swipes see the same events: a short still tap stays
- * a tap, a drag past the tap threshold shows the stick centred where the thumb landed, and a
+ * a tap, a drag past the tap threshold shows the stick centered where the thumb landed, and a
  * second finger cancels it. The base never takes pointer events.
  */
 function Floating({ stick }: { stick: Stick }) {
